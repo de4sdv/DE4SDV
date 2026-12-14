@@ -235,6 +235,82 @@ package DE4SDV_PlatformAAOSSDVPhysicalSoftwareRealization {
     allocate DE4SDV_PlatformSoftwareLogicalArchitecture::vehicleBaseServicesLogicalSystem::serviceBindingManager
     to aaosSdvIntegrationSoftware::serviceDiscoveryClient;
 
+  #AdapterExchangeExcluded allocation diagnosticAccessSystemToSoftwareSignalCandidate : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_PlatformSoftwareLogicalArchitecture::vehicleBaseServicesLogicalSystem::diagnosticProxy
+    to aaosSdvIntegrationSoftware::diagnosticAccessClient.diagnostics {
+    item <'MAP-MW-AAOS-DIAGNOSTICS'> aaosDiagnosticsMappingRecord : LogicalToSoftwareSignalMappingRecord {
+      doc /* Deferred diagnostic status mapping across the AAOS SDV boundary. */
+      attribute :>> semanticSource = "platform boundary diagnostic status; diagnostic exchange, not a VSS vehicle signal";
+      attribute :>> softwareContractArtifact = "deferred AAOS SDV diagnostic VSIDL and ROS 2 /diagnostics contract";
+      attribute :>> softwareContractMessage = "deferred diagnostic status message; out: diagnostic_msgs/msg/DiagnosticArray";
+      attribute :>> softwareContractField = "deferred boundary diagnostic status fields";
+      attribute :>> dataTypeAndUnit = "status level and key-value diagnostics; no unit";
+      attribute :>> timingQualityAndState = "deferred beyond BL-MW-010-P12";
+      attribute :>> transformationRule = "deferred until production VSIDL diagnostic service binding is pinned";
+      attribute :>> disposition = SignalMappingDisposition::deferred;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "pin production AAOS SDV diagnostic service contract (GAP-MW-025)";
+      attribute :>> evidenceOrGap = "open GAP-MW-025; no runtime interoperability claim";
+    }
+  }
+
+  #AdapterExchangeExcluded allocation lifecycleSystemToSoftwareSignalCandidate : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_PlatformSoftwareLogicalArchitecture::vehicleBaseServicesLogicalSystem::lifecycleBridge
+    to aaosSdvIntegrationSoftware::lifecycleClient.lifecycle {
+    item <'MAP-MW-AAOS-LIFECYCLE'> aaosLifecycleMappingRecord : LogicalToSoftwareSignalMappingRecord {
+      doc /* Deferred lifecycle coordination mapping across the AAOS SDV boundary. */
+      attribute :>> semanticSource = "platform integration lifecycle state; coordination signal, not a VSS vehicle signal";
+      attribute :>> softwareContractArtifact = "deferred AAOS SDV lifecycle VSIDL and ROS 2 /autoware/state contract";
+      attribute :>> softwareContractMessage = "deferred lifecycle event and power-state message";
+      attribute :>> softwareContractField = "deferred lifecycle state transition fields";
+      attribute :>> dataTypeAndUnit = "discrete lifecycle state enumeration; no unit";
+      attribute :>> timingQualityAndState = "deferred beyond BL-MW-010-P12";
+      attribute :>> transformationRule = "deferred until lifecycle transition ordering is pinned";
+      attribute :>> disposition = SignalMappingDisposition::deferred;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "pin lifecycle transition ordering and AAOS SDV binding (GAP-MW-028)";
+      attribute :>> evidenceOrGap = "open GAP-MW-025 and GAP-MW-028; no runtime interoperability claim";
+    }
+  }
+
+  #AdapterExchangeExcluded allocation updateSystemToSoftwareSignalCandidate : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_PlatformSoftwareLogicalArchitecture::vehicleBaseServicesLogicalSystem::updateCoordinator
+    to aaosSdvIntegrationSoftware::updateClient.update {
+    item <'MAP-MW-AAOS-UPDATE'> aaosUpdateMappingRecord : LogicalToSoftwareSignalMappingRecord {
+      doc /* Deferred software-update coordination mapping across the AAOS SDV boundary. */
+      attribute :>> semanticSource = "software update coordination status; lifecycle metadata, not a VSS vehicle signal";
+      attribute :>> softwareContractArtifact = "deferred AAOS SDV update coordination service contract";
+      attribute :>> softwareContractMessage = "deferred update command and status message";
+      attribute :>> softwareContractField = "deferred update coordination state fields";
+      attribute :>> dataTypeAndUnit = "discrete update coordination state; no unit";
+      attribute :>> timingQualityAndState = "deferred beyond BL-MW-010-P12";
+      attribute :>> transformationRule = "deferred until OTA and lifecycle coordination contract is pinned";
+      attribute :>> disposition = SignalMappingDisposition::deferred;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "pin update coordination contract with ADAS lifecycle (GAP-MW-028)";
+      attribute :>> evidenceOrGap = "open GAP-MW-028; no runtime interoperability claim";
+    }
+  }
+
+  #AdapterExchangeExcluded allocation serviceDiscoverySystemToSoftwareSignalCandidate : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_PlatformSoftwareLogicalArchitecture::vehicleBaseServicesLogicalSystem::serviceBindingManager
+    to aaosSdvIntegrationSoftware::serviceDiscoveryClient.discovery {
+    item <'MAP-MW-AAOS-DISCOVERY'> aaosServiceDiscoveryMappingRecord : LogicalToSoftwareSignalMappingRecord {
+      doc /* Deferred service discovery and binding mapping across the AAOS SDV boundary. */
+      attribute :>> semanticSource = "service discovery and authentication decision; binding control, not a VSS vehicle signal";
+      attribute :>> softwareContractArtifact = "deferred AAOS SDV service discovery and trust-boundary contract";
+      attribute :>> softwareContractMessage = "deferred discovery query, result, and authorization decision";
+      attribute :>> softwareContractField = "deferred peer identity and service endpoint fields";
+      attribute :>> dataTypeAndUnit = "endpoint identity and authorization decision; no unit";
+      attribute :>> timingQualityAndState = "deferred beyond BL-MW-010-P12";
+      attribute :>> transformationRule = "deferred until production provider binding and trust boundary are pinned";
+      attribute :>> disposition = SignalMappingDisposition::deferred;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "define trust boundary and discovery binding contract (GAP-MW-012, GAP-MW-025)";
+      attribute :>> evidenceOrGap = "open GAP-MW-012 and GAP-MW-025; no security or interoperability claim";
+    }
+  }
+
   // Candidate boundary and semantic traces.
 
   dependency aaosBoundaryCandidateForSignalAccess

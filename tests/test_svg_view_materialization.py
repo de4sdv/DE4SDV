@@ -125,26 +125,20 @@ def test_privileged_workflow_gates_aebs_context_exchange_artifact() -> None:
     assert "simulationEvidenceSystem2 : AEBSystem2SimulationAssets" in workflow
     assert "--min-flow-count 21" in workflow
     assert "--max-flow-count 21" in workflow
-    assert "diagram-middlewareFunctionalInterfaceView.svg" in workflow
-    assert "VehicleSignalAccessInbound" in workflow
     assert "diagram-mwPhysicalInterfaceView.svg" not in workflow
-    assert "diagram-middlewarePhysicalStructureView.svg" in workflow
+    assert "diagram-platformAAOSSDVAdapterExchangeView.svg" in workflow
+    assert "diagram-platformAAOSSDVStructureView.svg" in workflow
     assert "adapter : AutowareToAAOSSDVAdapterPhysical" in workflow
     assert "aaosSdvBoundary : SDVCoreBoundary" in workflow
-    assert "diagram-middlewareAAOSVehicleSpeedServiceBundleInternalExchangeView.svg" in workflow
-    assert "provider : AAOSVehicleSpeedProvider" in workflow
-    assert "observer : AAOSVehicleSpeedObserver" in workflow
-    assert "--require-exact-label vehicleSpeedOut" in workflow
-    assert "--require-exact-label vehicleSpeedIn" in workflow
-    assert "--require-exact-label providerToObserver" in workflow
+    assert "autowareRos2Boundary : AutowareRos2TopicBoundary" in workflow
+    assert "serviceDiscoveryClient : ServiceDiscoveryClient" in workflow
     assert (
-        '--require-exact-label "providerToObserverPayload of VehicleSpeedProviderMessage"'
+        '--require-exact-label "adapterToAutowareVelocityReportPayload of VelocityReportMessage"'
         in workflow
     )
-    assert "VehicleSpeedProviderMessage" in workflow
-    assert "--forbid-label \"hostForwarder : AAOSHostLogcatForwarder\"" in workflow
-    assert "--min-flow-count 1" in workflow
-    assert "--max-flow-count 1" in workflow
+    assert "--require-exact-label aaosVehicleSpeedToAdapterPayload" in workflow
+    assert "--min-flow-count 2" in workflow
+    assert "--max-flow-count 2" in workflow
 
 
 def test_privileged_workflow_removes_native_grid_placeholders() -> None:

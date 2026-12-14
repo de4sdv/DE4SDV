@@ -21,25 +21,21 @@ EXPECTED_MAPPING_AXES = {
         "conceptual exchange items",
         "simulation/deployment exchange items",
     ),
-    "matrix-middlewareSystemFunctionMappingView": (
-        "system functions (action usages)",
-        "conceptual system elements (part usages)",
-    ),
-    "matrix-middlewarePhysicalLogicalMappingView": (
-        "conceptual system elements (part usages)",
-        "physical/software elements (part usages)",
-    ),
-    "matrix-scoreMiddlewareRequirementFunctionMappingView": (
+    "matrix-platformSoftwareRequirementFunctionMatrixView": (
         "requirements (requirement usages)",
         "system functions (action usages)",
     ),
-    "matrix-scoreMiddlewareFunctionMappingView": (
+    "matrix-platformSoftwareFunctionMappingView": (
         "system functions (action usages)",
-        "conceptual system elements (part usages)",
+        "logical components (part usages)",
     ),
-    "matrix-scoreMiddlewarePhysicalLogicalMappingView": (
-        "conceptual system elements (part usages)",
-        "physical/software elements (part usages)",
+    "matrix-platformAAOSSDVLogicalMappingView": (
+        "logical components (part usages)",
+        "AAOS SDV software elements (part usages)",
+    ),
+    "matrix-platformSCORELogicalMappingView": (
+        "logical components (part usages)",
+        "S-CORE software elements (part usages)",
     ),
 }
 
@@ -53,19 +49,19 @@ def test_all_saf_mapping_grids_define_human_readable_axes() -> None:
 
 
 def test_middleware_tables_have_human_titles() -> None:
-    assert GRID_METADATA["table-middlewareProductLineClassificationView"].title == (
-        "Middleware product-line classification"
+    assert GRID_METADATA["table-platformSoftwareNeedsView"].title == (
+        "Platform software stakeholder needs"
     )
-    assert GRID_METADATA["table-middlewareStakeholderNeedsView"].title == (
-        "Middleware stakeholder needs"
+    assert GRID_METADATA["table-platformSoftwareRequirementsView"].title == (
+        "Platform software system requirements"
     )
-    assert GRID_METADATA["table-middlewareSystemRequirementsView"].title == (
-        "Middleware system requirements"
+    assert GRID_METADATA["table-platformSoftwareVerificationCasesView"].title == (
+        "Platform software verification cases"
     )
 
 
 def test_matrix_svg_labels_row_and_column_element_kinds(tmp_path: Path) -> None:
-    source = tmp_path / "matrix-middlewareSystemFunctionMappingView.csv"
+    source = tmp_path / "matrix-platformSoftwareFunctionMappingView.csv"
     output = tmp_path / "matrix.svg"
     source.write_text(
         ",signalTranslator\ntranslateSignal,↗\n",
@@ -76,8 +72,8 @@ def test_matrix_svg_labels_row_and_column_element_kinds(tmp_path: Path) -> None:
 
     svg = output.read_text(encoding="utf-8")
     assert "Rows ↓: system functions (action usages)" in svg
-    assert "Columns →: conceptual system elements (part usages)" in svg
-    assert "Maps system functions to conceptual system elements." in svg
+    assert "Columns →: logical components (part usages)" in svg
+    assert "Maps platform base-service functions to technology-neutral logical components." in svg
 
 
 def test_render_csv_preserves_grid_headers_cells_and_unicode(tmp_path: Path) -> None:

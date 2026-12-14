@@ -195,7 +195,7 @@ ALLOCATION_FILES = {
     VIS_P: ((VIS_P, VIS_L), {(LOGICAL, PHYSICAL): 9}, {}, None),
     MW_F: ((MW_F, MW_N), {(REQUIREMENT, FUNCTION): 19}, {}, (REQUIREMENT, FUNCTION)),
     MW_L: ((MW_L, MW_F), {(FUNCTION, LOGICAL): 8}, {}, (FUNCTION, LOGICAL)),
-    MW_P: ((MW_P, MW_L), {(LOGICAL, PHYSICAL): 6}, {"SystemToSoftwareSignalMappingCandidate": 1}, None),
+    MW_P: ((MW_P, MW_L), {(LOGICAL, PHYSICAL): 6}, {"SystemToSoftwareSignalMappingCandidate": 5}, None),
     AEBS_NEEDS: ((AEBS_NEEDS, AEBS_L, AEBS_F), {(REQUIREMENT, FUNCTION): 7}, {}, (REQUIREMENT, FUNCTION)),
     AEBS_L: ((AEBS_L, AEBS_F), {(FUNCTION, LOGICAL): 10}, {}, None),
     AEBS_P: ((AEBS_P, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {}, None),
@@ -565,7 +565,13 @@ def test_recorded_composite_deviations_are_never_allocation_endpoints():
 
 def test_signal_mapping_allocation_stays_outside_the_allocated_to_pairs():
     rows = [row for row in allocations(code_of(MW_P)) if row[1] in EXCLUDED_ALLOCATION_DEFS]
-    assert [row[0] for row in rows] == ["vehicleSpeedSystemToSoftwareSignalCandidate"]
+    assert [row[0] for row in rows] == [
+        "vehicleSpeedSystemToSoftwareSignalCandidate",
+        "diagnosticAccessSystemToSoftwareSignalCandidate",
+        "lifecycleSystemToSoftwareSignalCandidate",
+        "updateSystemToSoftwareSignalCandidate",
+        "serviceDiscoverySystemToSoftwareSignalCandidate",
+    ]
     assert rows[0][3].endswith("aaosSignal::vehicleSpeed")
 
 

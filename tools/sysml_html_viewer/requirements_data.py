@@ -18,8 +18,10 @@ from pathlib import Path
 
 from .model_parse import ModelFile
 
-# A requirement usage declaration: `requirement <name> : <DefName> {`
-_REQ_USAGE_RE = re.compile(r"^(\s*)requirement (\w+)(?:\s*:\s*(\w+))? \{")
+# A requirement usage declaration: `requirement [<'ID'>] <name> : <DefName> {`
+_REQ_USAGE_RE = re.compile(
+    r"^(\s*)requirement\s+(?:<([^>]+)>\s+)?(\w+)(?:\s*:\s*([\w:]+))?\s*\{"
+)
 
 # ID carried in the record's doc: `doc /* N-MW-001 ... */`
 _ID_RE = re.compile(r"\b([A-Z]{1,6}-[A-Z0-9]+(?:-[A-Z0-9]+)+)\b")
@@ -30,11 +32,12 @@ _ID_RE = re.compile(r"\b([A-Z]{1,6}-[A-Z0-9]+(?:-[A-Z0-9]+)+)\b")
 _STATEMENT_RE = re.compile(
     r"require constraint(?:\s+statement)?\s*\{[^}]*?/\*(.*?)\*/", re.S
 )
-_SUBJECT_RE = re.compile(r"\bsubject\s+(\w+)\s*:\s*(\w+)\s*;")
+_SUBJECT_RE = re.compile(r"\bsubject\s+(\w+)\s*(:>?)\s*([\w:]+)\s*;")
 _STAKEHOLDER_RE = re.compile(r"\bstakeholder\s+(\w+)\s*:\s*(\w+)\s*;")
 
 # kinds by ID prefix (the model's own convention) or by definition name
 _PREFIX_KIND = (
+    ("NEED-", "need"),
     ("N-", "need"),
     ("REQ-", "requirement"),
     ("AC-", "acceptance criterion"),
@@ -130,7 +133,7 @@ def extract_requirements(mf: ModelFile) -> list[RequirementRecord]:
     for lineno, raw in enumerate(lines, start=1):
         m = _REQ_USAGE_RE.match(raw) if cur is None else None
         if m is not None:
-            cur = (lineno, depth := open_depth, m.group(2))
+            cur = (lineno, depth := open_depth, m.group(3))
             decls.append(m)
         open_depth += raw.count("{") - raw.count("}")
         if cur is not None and open_depth <= cur[1]:
@@ -141,7 +144,8 @@ def extract_requirements(mf: ModelFile) -> list[RequirementRecord]:
         docm = re.search(r"doc\s*/\*(.*?)\*/", block, re.S)
         doc = _clean_doc(docm.group(1)) if docm else ""
         idm = _ID_RE.search(doc)
-        rid = idm.group(1) if idm else ""
+        short_rid = (m.group(2) or "").strip().strip("'\"")
+        rid = short_rid or (idm.group(1) if idm else "")
         # structured ODE4HERA/NRM attributes when present (ADR 0009)
         attr_status = re.search(
             r"attribute :>>\s*status\s*=\s*ReqStatus::(\w+)", block
@@ -169,8 +173,8 @@ def extract_requirements(mf: ModelFile) -> list[RequirementRecord]:
         stm = _STATEMENT_RE.search(block)
         statement = _clean_doc(stm.group(1)) if stm else ""
         subj = _SUBJECT_RE.search(block)
-        subject = f"{subj.group(1)} : {subj.group(2)}" if subj else ""
-        subject_type = subj.group(2) if subj else ""
+        subject = f"{subj.group(1)} {subj.group(2)} {subj.group(3)}" if subj else ""
+        subject_type = subj.group(3).split("::")[-1] if subj else ""
         stakeholders = [m2.group(1) for m2 in _STAKEHOLDER_RE.finditer(block)]
         # ID cross-references: IDs in doc + statement + body, excluding own
         mentions: list[str] = []
@@ -180,9 +184,9 @@ def extract_requirements(mf: ModelFile) -> list[RequirementRecord]:
                 mentions.append(rid2)
         out.append(
             RequirementRecord(
-                name=m.group(2),
-                def_name=m.group(3) or "",
-                kind=_record_kind(rid, m.group(3) or ""),
+                name=m.group(3),
+                def_name=(m.group(4) or "").split("::")[-1],
+                kind=_record_kind(rid, (m.group(4) or "").split("::")[-1]),
                 rid=rid,
                 status=status,
                 doc=doc,
