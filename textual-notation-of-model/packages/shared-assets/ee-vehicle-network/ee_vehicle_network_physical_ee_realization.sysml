@@ -1,16 +1,14 @@
-/*
- * E/E vehicle-network physical E/E realization (SAF Physical Domain,
- * ADR 0030): three zonal and actuation compute nodes, the central-computer
- * network role, four physical links, IEEE 802.1Q
- * strict-priority shaping, and IEEE 802.1AS plus CanTSyn clock synchronization.
- *
- * Refactor-equivalence provenance (ADR 0029): consolidated by inspection from
- * INC-EE-001 (BL-EE-001-P11, commit 95d63671) and INC-EE-002 (BL-EE-002-P11,
- * commit eb23f669) anchored at tag baseline/pre-mbple-consolidation-2026-12
- * (commit 1ff71fdc) and configuration-management/baselines/bl-ee-001-p11.md
- * and bl-ee-002-p11.md. Retained verdicts stay bound to their executed
- * pre-refactor commits; no fresh runtime execution is claimed here.
- */
+// E/E vehicle-network physical E/E realization (SAF Physical Domain,
+// ADR 0030): three zonal and actuation compute nodes, the central-computer
+// network role, four physical links, IEEE 802.1Q
+// strict-priority shaping, and IEEE 802.1AS plus CanTSyn clock synchronization.
+//
+// Refactor-equivalence provenance (ADR 0029): consolidated by inspection from
+// INC-EE-001 (BL-EE-001-P11, commit 95d63671) and INC-EE-002 (BL-EE-002-P11,
+// commit eb23f669) anchored at tag baseline/pre-mbple-consolidation-2026-12
+// (commit 1ff71fdc) and configuration-management/baselines/bl-ee-001-p11.md
+// and bl-ee-002-p11.md. Retained verdicts stay bound to their executed
+// pre-refactor commits; no fresh runtime execution is claimed here.
 
 package DE4SDV_VehicleNetworkPhysicalEERealization {
   private import DE4SDV_IncrementGovernance::*;
@@ -37,7 +35,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
   private import SysideViews::**;
   private import Views::*;
 
-  /* ─── The wire items on the links ─── */
+  // The wire items on the links
 
   item def EECommandFrame :> EEDrivingCommandInput {
     doc /*
@@ -78,7 +76,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * steady flows across the background path (REQ-EE-013, REQ-EE-015). Tagged
      * in the lower-priority IEEE 802.1Q VLAN PCP best-effort class on the
      * Ethernet backbone. Travels solely from the central computer network side
-     * through the Ethernet backbone and the other zone controller to the
+     * through the Ethernet backbone and the non-actuation zone controller to the
      * non-actuation destination. Carries no driving command and no vehicle
      * signal. Shaping and traffic-class configuration roles fix its PCP value
      * and destination address.
@@ -128,14 +126,14 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * the Ethernet backbone to the central computer network side before a
      * run's first driving command (REQ-EE-023). Tagged in the high-priority
      * IEEE 802.1Q VLAN PCP class. Carries startup identity from the actuation
-     * zone controller, the other zone controller, and on the zone route the
+     * zone controller, the non-actuation zone controller, and on the zone route the
      * actuation ECU. Startup configuration metadata, no vehicle signal
      * (MAP-EE-ACTUATION-ZONE-IDENTITY, MAP-EE-OTHER-ZONE-IDENTITY).
      */
     item eeCarriedIdentityFrame : EENodeIdentityFrame;
   }
 
-  /* ─── The ports: one item each, plus one item-less bus attachment ─── */
+  // The ports: one item each, plus one item-less bus attachment
 
   port def EEBoundaryCommandIn {
     doc /*
@@ -192,7 +190,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     doc /*
      * Lower-priority competing background Ethernet frame leaving the central
      * computer onto the backbone. It also covers frames leaving the backbone
-     * or the other zone controller.
+     * or the non-actuation zone controller.
      */
     out item eeBackgroundFrame : EEBackgroundEthernetFrame;
   }
@@ -200,7 +198,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
   port def EEBackgroundFrameIn {
     doc /*
      * Lower-priority competing background Ethernet frame entering the Ethernet
-     * backbone, the other zone controller or the non-actuation destination.
+     * backbone, the non-actuation zone controller or the non-actuation destination.
      */
     in item eeBackgroundFrame : EEBackgroundEthernetFrame;
   }
@@ -290,13 +288,13 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
 
   port def EENetworkAttachment {
     doc /*
-     * Physical attachment between the other zone controller and its zone CAN
+     * Physical attachment between the non-actuation zone controller and its zone CAN
      * FD bus. Carries no driving command, no competing background traffic, no
      * clock synchronization and no startup identity item (REQ-EE-013).
      */
   }
 
-  /* ─── The four active compute-node elements carrying the logical roles ─── */
+  // The four active compute-node elements carrying the logical roles
 
   part def EECentralComputerNetworkSide {
     doc /*
@@ -359,7 +357,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     port eeBackboneIdentityOut : EENodeIdentityPacketOut;
   }
 
-  part def EEOtherZoneController :> ComputeNode {
+  part def EENonActuationZoneController :> ComputeNode {
     doc /*
      * Carries backgroundCarrier and clockSynchronizer on the
      * non-actuation zone gateway (REQ-EE-011). Receives lower-priority
@@ -419,7 +417,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     port eeDirectLinkIdentityOut : EENodeIdentityFrameOut;
   }
 
-  /* ─── Network role of the vehicle's central computer ─── */
+  // Network role of the vehicle's central computer
 
   #PhysicalEERealization part def CentralComputerNetworkEERealization {
     doc /*
@@ -445,7 +443,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     bind eeDirectLinkIdentityIn = eeNetworkSide.eeDirectLinkIdentityIn;
   }
 
-  /* ─── The four links: they carry frames, shape egress and compute nothing ─── */
+  // The four links: they carry frames, shape egress and compute nothing
 
   part def EEEthernetBackbone {
     doc /*
@@ -455,7 +453,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * IEEE 802.1AS clock-sync and startup identity packets take priority ahead
      * of lower-priority competing background Ethernet frames. Sends command
      * packets solely to the actuation zone controller and competing background
-     * frames solely to the other zone controller (REQ-EE-013). Carries
+     * frames solely to the non-actuation zone controller (REQ-EE-013). Carries
      * IEEE 802.1AS packets from the central computer to both zone controllers.
      * It also carries startup identity packets from both zone controllers back
      * to the central computer (REQ-EE-023). It computes nothing and alters no
@@ -469,9 +467,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     port eeBackgroundOut : EEBackgroundFrameOut;
     port eeClockSyncIn : EEEthernetClockSyncIn;
     port eeActuationZoneClockSyncOut : EEEthernetClockSyncOut;
-    port eeOtherZoneClockSyncOut : EEEthernetClockSyncOut;
+    port eeNonActuationZoneClockSyncOut : EEEthernetClockSyncOut;
     port eeActuationZoneIdentityIn : EENodeIdentityPacketIn;
-    port eeOtherZoneIdentityIn : EENodeIdentityPacketIn;
+    port eeNonActuationZoneIdentityIn : EENodeIdentityPacketIn;
     port eeIdentityPacketOut : EENodeIdentityPacketOut;
   }
 
@@ -495,7 +493,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     port eeIdentityFrameOut : EENodeIdentityFrameOut;
   }
 
-  part def EEOtherZoneCANFDBus {
+  part def EENonActuationZoneCANFDBus {
     doc /*
      * CAN FD bus of the non-actuation zone in the four-node zonal topology
      * (REQ-EE-011). Neither driving-command route nor competing background
@@ -527,7 +525,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     port eeIdentityFrameOut : EENodeIdentityFrameOut;
   }
 
-  /* ─── External System 1 context sinks ─── */
+  // External System 1 context sinks
 
   part def EEActuatedVehicle {
     doc /*
@@ -544,7 +542,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     doc /*
      * External non-actuation destination outside the timed vehicle network,
      * modeled as System 1 context. Takes only carried competing non-safety
-     * background Ethernet frames from the other zone controller across the
+     * background Ethernet frames from the non-actuation zone controller across the
      * non-actuation boundary interface and sends nothing back (REQ-EE-013,
      * REQ-EE-015). Carries no logical element of the timed vehicle network. On
      * the bench, a background sink of the software testbed stands in for it.
@@ -552,7 +550,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     port eeBackgroundIn : EEBackgroundFrameIn;
   }
 
-  /* ─── The timed vehicle network physical E/E system ─── */
+  // The timed vehicle network physical E/E system
 
   #PhysicalEERealization part def VehicleNetworkEERealization :> VehicleNetworkSystem {
     doc /*
@@ -571,16 +569,19 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * (REQ-EE-013). Startup identity readback crosses existing links from all
      * three remote compute nodes before the first driving command
      * (REQ-EE-023). Nothing returns from the vehicle or non-actuation
-     * destination, and the other zone CAN FD bus carries no item. Carries
+     * destination, and the non-actuation zone CAN FD bus carries no item. Carries
      * REQ-EE-011 and REQ-EE-013 by explicit dependencies. No part here stands
-     * for an element of the bench.
+     * for an element of the bench. This topology selects strict priority,
+     * not IEEE 802.1Qbv gating. Startup identity is not a diagnostics or
+     * software update service. The zone names indicate routing roles, not
+     * mounting locations. Short names retain the bench identifiers.
      */
     ref part eeCentralComputer : CentralComputerNetworkEERealization;
     part eeEthernetBackbone : EEEthernetBackbone;
     part eeActuationZoneController : EEActuationZoneController;
-    part eeOtherZoneController : EEOtherZoneController;
+    part <'eeOtherZoneController'> eeNonActuationZoneController : EENonActuationZoneController;
     part eeActuationZoneCANFDBus : EEActuationZoneCANFDBus;
-    part eeOtherZoneCANFDBus : EEOtherZoneCANFDBus;
+    part <'eeOtherZoneCANFDBus'> eeNonActuationZoneCANFDBus : EENonActuationZoneCANFDBus;
     part eeDirectCANFDLink : EEDirectCANFDLink;
     part eeActuationECU : EEActuationECU;
     ref part eeActuatedVehicle : EEActuatedVehicle;
@@ -605,18 +606,18 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     // Competing background traffic path confined away from actuation elements.
     connection eeBackboneBackgroundFromCentralComputer
       connect eeCentralComputer.eeBackboneBackgroundOut to eeEthernetBackbone.eeBackgroundIn;
-    connection eeBackboneBackgroundToOtherZone
-      connect eeEthernetBackbone.eeBackgroundOut to eeOtherZoneController.eeBackgroundIn;
+    connection eeBackboneBackgroundToNonActuationZone
+      connect eeEthernetBackbone.eeBackgroundOut to eeNonActuationZoneController.eeBackgroundIn;
     connection eeBackgroundToNonActuationDestination
-      connect eeOtherZoneController.eeBackgroundOut to eeNonActuationDestination.eeBackgroundIn;
+      connect eeNonActuationZoneController.eeBackgroundOut to eeNonActuationDestination.eeBackgroundIn;
 
     // Node clock synchronization across all four compute nodes (IEEE 802.1AS and CanTSyn).
     connection eeBackboneClockSyncFromCentralComputer
       connect eeCentralComputer.eeBackboneClockSyncOut to eeEthernetBackbone.eeClockSyncIn;
     connection eeBackboneClockSyncToActuationZone
       connect eeEthernetBackbone.eeActuationZoneClockSyncOut to eeActuationZoneController.eeClockSyncIn;
-    connection eeBackboneClockSyncToOtherZone
-      connect eeEthernetBackbone.eeOtherZoneClockSyncOut to eeOtherZoneController.eeClockSyncIn;
+    connection eeBackboneClockSyncToNonActuationZone
+      connect eeEthernetBackbone.eeNonActuationZoneClockSyncOut to eeNonActuationZoneController.eeClockSyncIn;
     connection eeZoneBusClockSyncFromZoneController
       connect eeActuationZoneController.eeCanClockSyncOut to eeActuationZoneCANFDBus.eeClockSyncIn;
     connection eeZoneBusClockSyncToActuationECU
@@ -633,8 +634,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       connect eeActuationZoneCANFDBus.eeIdentityFrameOut to eeActuationZoneController.eeZoneBusIdentityIn;
     connection eeBackboneIdentityFromActuationZone
       connect eeActuationZoneController.eeBackboneIdentityOut to eeEthernetBackbone.eeActuationZoneIdentityIn;
-    connection eeBackboneIdentityFromOtherZone
-      connect eeOtherZoneController.eeBackboneIdentityOut to eeEthernetBackbone.eeOtherZoneIdentityIn;
+    connection eeBackboneIdentityFromNonActuationZone
+      connect eeNonActuationZoneController.eeBackboneIdentityOut to eeEthernetBackbone.eeNonActuationZoneIdentityIn;
     connection eeBackboneIdentityToCentralComputer
       connect eeEthernetBackbone.eeIdentityPacketOut to eeCentralComputer.eeBackboneIdentityIn;
     connection eeDirectLinkIdentityFromActuationECU
@@ -646,9 +647,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     connection eeAppliedCommandToVehicle
       connect eeActuationECU.eeAppliedCommandOut to eeActuatedVehicle.eeAppliedCommandIn;
 
-    // Other zone CAN FD bus attachment carrying no item.
-    connection eeOtherZoneBusOnZoneController
-      connect eeOtherZoneController.eeZoneBusAttachment to eeOtherZoneCANFDBus.eeZoneControllerAttachment;
+    // The non-actuation CAN FD attachment carries no item.
+    connection eeNonActuationZoneBusOnZoneController
+      connect eeNonActuationZoneController.eeZoneBusAttachment to eeNonActuationZoneCANFDBus.eeZoneControllerAttachment;
   }
 
   part vehicleNetworkEERealization : VehicleNetworkEERealization {
@@ -658,7 +659,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      */
   }
 
-  /* ─── Logical-to-physical allocations (allocatedTo) ─── */
+  // Logical-to-physical allocations (allocatedTo)
 
   allocation eeRecorderToNetworkSide
     allocate VehicleNetworkLogicalSystem::identityRecorder
@@ -672,18 +673,18 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
   allocation eeBackgroundCarrierToNetworkSide
     allocate VehicleNetworkLogicalSystem::backgroundCarrier
     to vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide;
-  allocation eeBackgroundCarrierToOtherZone
+  allocation eeBackgroundCarrierToNonActuationZone
     allocate VehicleNetworkLogicalSystem::backgroundCarrier
-    to vehicleNetworkEERealization::eeOtherZoneController;
+    to vehicleNetworkEERealization::eeNonActuationZoneController;
   allocation eeClockSyncToNetworkSide
     allocate VehicleNetworkLogicalSystem::clockSynchronizer
     to vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide;
   allocation eeClockSyncToActuationZone
     allocate VehicleNetworkLogicalSystem::clockSynchronizer
     to vehicleNetworkEERealization::eeActuationZoneController;
-  allocation eeClockSyncToOtherZone
+  allocation eeClockSyncToNonActuationZone
     allocate VehicleNetworkLogicalSystem::clockSynchronizer
-    to vehicleNetworkEERealization::eeOtherZoneController;
+    to vehicleNetworkEERealization::eeNonActuationZoneController;
   allocation eeClockSyncToActuationECU
     allocate VehicleNetworkLogicalSystem::clockSynchronizer
     to vehicleNetworkEERealization::eeActuationECU;
@@ -691,14 +692,14 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     allocate VehicleNetworkLogicalSystem::actuationEnd
     to vehicleNetworkEERealization::eeActuationECU;
 
-  /* ─── Structural requirements and baseline lineage carried by dependency ─── */
+  // Structural requirements and baseline lineage carried by dependency
 
   dependency eePhysicalSystemCarriesTopologyAndTimingElements
     from VehicleNetworkEERealization to reqTopologyExtendsZonalRoutes;
   dependency eePhysicalSystemCarriesPathIsolation
     from VehicleNetworkEERealization to reqIsolateActiveRouteAndBackgroundPath;
 
-  /* ─── Signal mappings: complete coverage of all ten logical-to-physical pairs ─── */
+  // Signal mappings: complete coverage of all ten logical-to-physical pairs
 
   allocation eeScoreCommandMapping : SystemToSoftwareSignalMappingCandidate
     allocate VehicleNetworkLogicalSystem::commandCarrier
@@ -787,7 +788,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "zone controller unpacks eeCarriedFrame onto actuation-zone CAN FD bus without repacking or recomputing any detection part (REQ-EE-020)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind System 1 target zone-controller CAN FD routing and unpack firmware once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-014 and REQ-EE-020 is retained in BL-EE-002-P11";
+      attribute :>> nextAction = "bind System 1 target zone-controller CAN FD routing and unpacking software once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-014 and REQ-EE-020 is retained in BL-EE-002-P11";
       attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
@@ -845,7 +846,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       doc /*
        * Lower-priority competing background Ethernet frames leaving the central
        * computer network side onto the Ethernet backbone solely toward the
-       * other zone controller (REQ-EE-013, REQ-EE-015).
+       * non-actuation zone controller (REQ-EE-013, REQ-EE-015).
        */
       attribute :>> semanticSource = "EEBackgroundEthernetFrame tagged in lower-priority IEEE 802.1Q VLAN PCP class on Ethernet backbone: non-actuation background traffic, no vehicle signal";
       attribute :>> softwareContractArtifact = "timed network communication matrix by role: IEEE 802.1Q lower-priority VLAN PCP class and background destination address on Ethernet backbone, candidate";
@@ -853,7 +854,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> softwareContractField = "VLAN PCP tag, non-actuation destination address and background payload bytes, candidate";
       attribute :>> dataTypeAndUnit = "octet stream, byte counts and integer VLAN PCP value, no vehicle signal unit";
       attribute :>> timingQualityAndState = "scheduled in strict-priority lower queue behind command and clock-sync traffic while carrying at least 80% of offered bytes without backbone link loss (REQ-EE-015)";
-      attribute :>> transformationRule = "backbone sends lower-priority frames strictly to the other zone controller with zero path to actuation elements (REQ-EE-013)";
+      attribute :>> transformationRule = "backbone sends lower-priority frames strictly to the non-actuation zone controller with zero path to actuation elements (REQ-EE-013)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target IEEE 802.1Q lower-priority traffic-class hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013 and REQ-EE-015 is retained in BL-EE-002-P11";
@@ -861,48 +862,48 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     }
   }
 
-  allocation eeOtherZoneBackgroundOutMapping : SystemToSoftwareSignalMappingCandidate
+  allocation eeNonActuationZoneBackgroundOutMapping : SystemToSoftwareSignalMappingCandidate
     allocate VehicleNetworkLogicalSystem::backgroundCarrier
-    to vehicleNetworkEERealization.eeOtherZoneController.eeBackgroundOut {
-    item <'MAP-EE-NON-ACTUATION-OUT'> eeOtherZoneBackgroundOutMappingRecord : LogicalToSoftwareSignalMappingRecord {
+    to vehicleNetworkEERealization.eeNonActuationZoneController.eeBackgroundOut {
+    item <'MAP-EE-NON-ACTUATION-OUT'> eeNonActuationZoneBackgroundOutMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * Carried competing background Ethernet frames leaving the other zone
+       * Carried competing background Ethernet frames leaving the non-actuation zone
        * controller across the non-actuation boundary interface to the
        * non-actuation destination (REQ-EE-013, REQ-EE-015).
        */
       attribute :>> semanticSource = "carried EEBackgroundEthernetFrame leaving across the non-actuation boundary interface: non-actuation background traffic, no vehicle signal";
-      attribute :>> softwareContractArtifact = "non-actuation boundary Ethernet interface on the other zone controller, candidate";
+      attribute :>> softwareContractArtifact = "non-actuation boundary Ethernet interface on the non-actuation zone controller, candidate";
       attribute :>> softwareContractMessage = "EEBackgroundEthernetFrame received from backbone and given to non-actuation destination, candidate";
       attribute :>> softwareContractField = "carried background payload bytes, candidate";
       attribute :>> dataTypeAndUnit = "octet stream and carried byte count for the 80% criterion (REQ-EE-015), no vehicle signal unit";
       attribute :>> timingQualityAndState = "at least 80% of offered background bytes carried in every run without Ethernet backbone link loss (REQ-EE-015); zero flow returns";
-      attribute :>> transformationRule = "hands received background Ethernet frames straight to non-actuation destination without entering the other zone CAN FD bus or actuation path (REQ-EE-013)";
+      attribute :>> transformationRule = "hands received background Ethernet frames straight to non-actuation destination without entering the non-actuation zone CAN FD bus or actuation path (REQ-EE-013)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind System 1 target other-zone background sink egress once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013 and REQ-EE-015 is retained in BL-EE-002-P11";
+      attribute :>> nextAction = "bind System 1 target non-actuation zone background sink egress once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013 and REQ-EE-015 is retained in BL-EE-002-P11";
       attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
-  allocation eeOtherZoneIdentityPacketMapping : SystemToSoftwareSignalMappingCandidate
+  allocation eeNonActuationZoneIdentityPacketMapping : SystemToSoftwareSignalMappingCandidate
     allocate VehicleNetworkLogicalSystem::backgroundCarrier
-    to vehicleNetworkEERealization.eeOtherZoneController.eeBackboneIdentityOut {
-    item <'MAP-EE-OTHER-ZONE-IDENTITY'> eeOtherZoneIdentityPacketMappingRecord : LogicalToSoftwareSignalMappingRecord {
+    to vehicleNetworkEERealization.eeNonActuationZoneController.eeBackboneIdentityOut {
+    item <'MAP-EE-OTHER-ZONE-IDENTITY'> eeNonActuationZoneIdentityPacketMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * Startup identity IEEE 1722 packet sent by the other zone controller
+       * Startup identity IEEE 1722 packet sent by the non-actuation zone controller
        * onto the Ethernet backbone before the first driving command
        * (REQ-EE-023).
        */
-      attribute :>> semanticSource = "startup identity frame of the other zone controller held in EENodeIdentityPacket for REQ-EE-023: startup build, background-path and clock-sync metadata, no vehicle signal";
-      attribute :>> softwareContractArtifact = "timed network communication matrix by role: startup identity IEEE 1722 stream from the other zone controller, candidate";
+      attribute :>> semanticSource = "startup identity frame of the non-actuation zone controller held in EENodeIdentityPacket for REQ-EE-023: startup build, background-path and clock-sync metadata, no vehicle signal";
+      attribute :>> softwareContractArtifact = "timed network communication matrix by role: startup identity IEEE 1722 stream from the non-actuation zone controller, candidate";
       attribute :>> softwareContractMessage = "EENodeIdentityPacket carrying one EENodeIdentityFrame at startup before the first command, candidate";
       attribute :>> softwareContractField = "eeCarriedIdentityFrame unchanged, exact";
       attribute :>> dataTypeAndUnit = "startup identity fields and hexadecimal SHA-256 digests, no vehicle signal unit";
       attribute :>> timingQualityAndState = "once per run at startup in high-priority VLAN PCP class before the first driving command";
-      attribute :>> transformationRule = "encapsulates the other zone controller's local build and configuration identity unchanged";
+      attribute :>> transformationRule = "encapsulates the non-actuation zone controller's local build and configuration identity unchanged";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind System 1 target startup identity reporting on the other zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
+      attribute :>> nextAction = "bind System 1 target startup identity reporting on the non-actuation zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
       attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
@@ -925,7 +926,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "central computer Grandmaster emits local node clock origin timestamps unchanged; backbone sends copies to both zone controllers";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind System 1 target IEEE 802.1AS Grandmaster hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> nextAction = "For vehicleTimeDeploymentGap, replace the central transmit path with a receive path. Check hardware timestamps against the zonal grandmaster.";
       attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
@@ -948,7 +949,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "central computer emits local node clock Sync and Follow-Up frames unchanged; direct link computes nothing";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind System 1 target direct-link CanTSyn Time Master hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> nextAction = "Keep the direct CAN time master on the bench only. Exclude it from the zonal deployment in vehicleTimeDeploymentGap.";
       attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
@@ -971,7 +972,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "actuation zone controller updates its local clock discipline from received gPTP timestamps and never alters driving-command issueTime (REQ-EE-020)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind System 1 target IEEE 802.1AS follower hardware configuration on the actuation zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> nextAction = "For vehicleTimeDeploymentGap, replace the zone receive path with a transmit path. Verify that the zone can supply time before the central computer starts.";
       attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
@@ -998,24 +999,25 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     }
   }
 
-  allocation eeOtherZoneClockSyncFollowerMapping : SystemToSoftwareSignalMappingCandidate
+  allocation eeNonActuationZoneClockSyncFollowerMapping : SystemToSoftwareSignalMappingCandidate
     allocate VehicleNetworkLogicalSystem::clockSynchronizer
-    to vehicleNetworkEERealization.eeOtherZoneController.eeClockSyncIn {
-    item <'MAP-EE-OTHER-ZONE-GPTP'> eeOtherZoneClockSyncFollowerMappingRecord : LogicalToSoftwareSignalMappingRecord {
+    to vehicleNetworkEERealization.eeNonActuationZoneController.eeClockSyncIn {
+    item <'MAP-EE-OTHER-ZONE-GPTP'> eeNonActuationZoneClockSyncFollowerMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * IEEE 802.1AS (gPTP) Sync and Follow-Up packets received by the other
-       * zone controller from the Ethernet backbone (REQ-EE-011, REQ-EE-018).
+       * IEEE 802.1AS (gPTP) Sync and Follow-Up packets received by the
+       * non-actuation zone controller from the Ethernet backbone (REQ-EE-011,
+       * REQ-EE-018).
        */
-      attribute :>> semanticSource = "IEEE 802.1AS gPTP packet entering the other zone controller typed by EEEthernetClockSyncPacket: protocol clock metadata, no vehicle signal";
-      attribute :>> softwareContractArtifact = "timed network clock-synchronization configuration by role: IEEE 802.1AS follower profile on other zone controller, candidate";
+      attribute :>> semanticSource = "IEEE 802.1AS gPTP packet entering the non-actuation zone controller typed by EEEthernetClockSyncPacket: protocol clock metadata, no vehicle signal";
+      attribute :>> softwareContractArtifact = "timed network clock-synchronization configuration by role: IEEE 802.1AS follower profile on non-actuation zone controller, candidate";
       attribute :>> softwareContractMessage = "EEEthernetClockSyncPacket received from Ethernet backbone, candidate";
       attribute :>> softwareContractField = "domain number, sequence identifier, precise origin timestamp and correction field, candidate";
       attribute :>> dataTypeAndUnit = "seconds and nanoseconds on vehicle shared time base";
-      attribute :>> timingQualityAndState = "holds other zone controller local clock offset within 5 ms in magnitude of wall-clock time outside SC-EE-010, link loss, 300 ms delay or SC-EE-011 offset injection (REQ-EE-018)";
-      attribute :>> transformationRule = "other zone controller updates its local clock discipline from received gPTP timestamps; touches zero driving commands (REQ-EE-013)";
+      attribute :>> timingQualityAndState = "holds non-actuation zone controller local clock offset within 5 ms in magnitude of wall-clock time outside SC-EE-010, link loss, 300 ms delay or SC-EE-011 offset injection (REQ-EE-018)";
+      attribute :>> transformationRule = "non-actuation zone controller updates its local clock discipline from received gPTP timestamps; touches zero driving commands (REQ-EE-013)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind System 1 target IEEE 802.1AS follower hardware configuration on the other zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> nextAction = "bind System 1 target IEEE 802.1AS follower hardware configuration on the non-actuation zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
       attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
@@ -1146,7 +1148,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
        */
       attribute :>> semanticSource = "startup identity packets entering the central computer network side from the Ethernet backbone typed by EENodeIdentityPacket: startup metadata, no vehicle signal";
       attribute :>> softwareContractArtifact = "timed network communication matrix by role: startup identity IEEE 1722 stream read by central identity recorder, candidate";
-      attribute :>> softwareContractMessage = "EENodeIdentityPacket carrying actuation zone controller, other zone controller and zone-route actuation ECU startup identity frames, candidate";
+      attribute :>> softwareContractMessage = "EENodeIdentityPacket carrying actuation zone controller, non-actuation zone controller and zone-route actuation ECU startup identity frames, candidate";
       attribute :>> softwareContractField = "eeCarriedIdentityFrame, exact";
       attribute :>> dataTypeAndUnit = "startup identity frame bytes and hexadecimal SHA-256 digests, no vehicle signal unit";
       attribute :>> timingQualityAndState = "once per run at startup before the central computer network side takes the first driving command";
@@ -1181,39 +1183,6 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     }
   }
 
-  /* ─── What phase 8 E/E decides on the framing records ─── */
-
-  comment eePhase8ShapingMechanismChosen
-    /*
-     * Chosen in System 1: IEEE 802.1Q strict-priority queuing with VLAN PCP
-     * classes governs the Ethernet backbone and Ethernet egress interfaces.
-     * High-priority classes carry driving-command IEEE 1722 packets, IEEE
-     * 802.1AS clock-sync packets, and startup identity packets. Lower-priority
-     * classes carry competing background Ethernet frames (REQ-EE-011,
-     * REQ-EE-013, REQ-EE-015 to REQ-EE-017). IEEE 802.1Qbv time-aware gating
-     * stays a later hardware-TSN candidate.
-     */
-
-  comment eePhase8ClockSyncChosen
-    /*
-     * Chosen in System 1: IEEE 802.1AS (gPTP) and CAN FD CanTSyn synchronize
-     * all four compute nodes (REQ-EE-011, REQ-EE-018). The central computer
-     * network side acts as Ethernet Grandmaster and direct CAN FD Time Master.
-     * Both zone controllers follow IEEE 802.1AS, the actuation zone controller
-     * acts as zone CAN FD Time Master, and the actuation ECU follows CanTSyn.
-     * System 1 synchronization roles stay distinct from System 2 controls.
-     */
-
-  comment eePhase8StartupIdentityScopeKept
-    /*
-     * Pre-run startup identity readback for REQ-EE-023 runs once per run across
-     * all three remote compute nodes before taking the first driving command.
-     * It introduces no runtime ECU diagnostics, software update service, or
-     * upstream vehicle sensor data on CAN.
-     */
-
-  /* ─── Phase 8 E/E realization gaps ─── */
-
   item gapEECentralComputerHandover : IncrementGap {
     doc /*
      * Level 1 VehicleEERealization supplies the central computer. The HMI
@@ -1224,7 +1193,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  /* ─── Views framing all three Phase 1 Physical concerns ─── */
+  // Physical views
 
   view eeVehicleNetworkPhysicalStructureView {
     viewpoint eePhysicalStructureViewpoint : PhysicalStructureDefinitionViewpoint {
@@ -1235,9 +1204,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide;
     expose vehicleNetworkEERealization::eeEthernetBackbone;
     expose vehicleNetworkEERealization::eeActuationZoneController;
-    expose vehicleNetworkEERealization::eeOtherZoneController;
+    expose vehicleNetworkEERealization::eeNonActuationZoneController;
     expose vehicleNetworkEERealization::eeActuationZoneCANFDBus;
-    expose vehicleNetworkEERealization::eeOtherZoneCANFDBus;
+    expose vehicleNetworkEERealization::eeNonActuationZoneCANFDBus;
     expose vehicleNetworkEERealization::eeDirectCANFDLink;
     expose vehicleNetworkEERealization::eeActuationECU;
     expose vehicleNetworkEERealization::eeActuatedVehicle;
@@ -1263,7 +1232,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     view :>> columnView {
       expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide;
       expose vehicleNetworkEERealization::eeActuationZoneController;
-      expose vehicleNetworkEERealization::eeOtherZoneController;
+      expose vehicleNetworkEERealization::eeNonActuationZoneController;
       expose vehicleNetworkEERealization::eeActuationECU;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
@@ -1281,11 +1250,11 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * network (eeTrafficShapingPathConcern). High-priority IEEE 802.1Q VLAN
      * PCP classes carry command packets, IEEE 802.1AS packets and startup
      * identity packets on the Ethernet backbone. Lower-priority classes carry
-     * competing background Ethernet frames solely to the other zone controller
+     * competing background Ethernet frames solely to the non-actuation zone controller
      * and non-actuation destination. Upstream Eclipse S-CORE and
      * competing-load software contexts enter at eeNetworkSide in the
      * software realization. Every directed edge joins an out port to an in
-     * port of one item. Only the other zone CAN FD bus attachment carries no
+     * port of one item. Only the non-actuation zone CAN FD bus attachment carries no
      * item.
      */
     viewpoint eeTrafficShapingExchangeViewpoint : PhysicalInternalExchangeViewpoint {
@@ -1317,9 +1286,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     expose vehicleNetworkEERealization::eeEthernetBackbone::eeBackgroundOut;
     expose vehicleNetworkEERealization::eeEthernetBackbone::eeClockSyncIn;
     expose vehicleNetworkEERealization::eeEthernetBackbone::eeActuationZoneClockSyncOut;
-    expose vehicleNetworkEERealization::eeEthernetBackbone::eeOtherZoneClockSyncOut;
+    expose vehicleNetworkEERealization::eeEthernetBackbone::eeNonActuationZoneClockSyncOut;
     expose vehicleNetworkEERealization::eeEthernetBackbone::eeActuationZoneIdentityIn;
-    expose vehicleNetworkEERealization::eeEthernetBackbone::eeOtherZoneIdentityIn;
+    expose vehicleNetworkEERealization::eeEthernetBackbone::eeNonActuationZoneIdentityIn;
     expose vehicleNetworkEERealization::eeEthernetBackbone::eeIdentityPacketOut;
     expose vehicleNetworkEERealization::eeActuationZoneController;
     expose vehicleNetworkEERealization::eeActuationZoneController::eePacketIn;
@@ -1328,12 +1297,12 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     expose vehicleNetworkEERealization::eeActuationZoneController::eeCanClockSyncOut;
     expose vehicleNetworkEERealization::eeActuationZoneController::eeZoneBusIdentityIn;
     expose vehicleNetworkEERealization::eeActuationZoneController::eeBackboneIdentityOut;
-    expose vehicleNetworkEERealization::eeOtherZoneController;
-    expose vehicleNetworkEERealization::eeOtherZoneController::eeBackgroundIn;
-    expose vehicleNetworkEERealization::eeOtherZoneController::eeClockSyncIn;
-    expose vehicleNetworkEERealization::eeOtherZoneController::eeBackgroundOut;
-    expose vehicleNetworkEERealization::eeOtherZoneController::eeBackboneIdentityOut;
-    expose vehicleNetworkEERealization::eeOtherZoneController::eeZoneBusAttachment;
+    expose vehicleNetworkEERealization::eeNonActuationZoneController;
+    expose vehicleNetworkEERealization::eeNonActuationZoneController::eeBackgroundIn;
+    expose vehicleNetworkEERealization::eeNonActuationZoneController::eeClockSyncIn;
+    expose vehicleNetworkEERealization::eeNonActuationZoneController::eeBackgroundOut;
+    expose vehicleNetworkEERealization::eeNonActuationZoneController::eeBackboneIdentityOut;
+    expose vehicleNetworkEERealization::eeNonActuationZoneController::eeZoneBusAttachment;
     expose vehicleNetworkEERealization::eeActuationZoneCANFDBus;
     expose vehicleNetworkEERealization::eeActuationZoneCANFDBus::eeFrameIn;
     expose vehicleNetworkEERealization::eeActuationZoneCANFDBus::eeFrameOut;
@@ -1341,8 +1310,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     expose vehicleNetworkEERealization::eeActuationZoneCANFDBus::eeClockSyncOut;
     expose vehicleNetworkEERealization::eeActuationZoneCANFDBus::eeIdentityFrameIn;
     expose vehicleNetworkEERealization::eeActuationZoneCANFDBus::eeIdentityFrameOut;
-    expose vehicleNetworkEERealization::eeOtherZoneCANFDBus;
-    expose vehicleNetworkEERealization::eeOtherZoneCANFDBus::eeZoneControllerAttachment;
+    expose vehicleNetworkEERealization::eeNonActuationZoneCANFDBus;
+    expose vehicleNetworkEERealization::eeNonActuationZoneCANFDBus::eeZoneControllerAttachment;
     expose vehicleNetworkEERealization::eeDirectCANFDLink;
     expose vehicleNetworkEERealization::eeDirectCANFDLink::eeFrameIn;
     expose vehicleNetworkEERealization::eeDirectCANFDLink::eeFrameOut;
@@ -1369,11 +1338,11 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     expose vehicleNetworkEERealization::eeDirectLinkFrameFromCentralComputer;
     expose vehicleNetworkEERealization::eeDirectLinkFrameToActuationECU;
     expose vehicleNetworkEERealization::eeBackboneBackgroundFromCentralComputer;
-    expose vehicleNetworkEERealization::eeBackboneBackgroundToOtherZone;
+    expose vehicleNetworkEERealization::eeBackboneBackgroundToNonActuationZone;
     expose vehicleNetworkEERealization::eeBackgroundToNonActuationDestination;
     expose vehicleNetworkEERealization::eeBackboneClockSyncFromCentralComputer;
     expose vehicleNetworkEERealization::eeBackboneClockSyncToActuationZone;
-    expose vehicleNetworkEERealization::eeBackboneClockSyncToOtherZone;
+    expose vehicleNetworkEERealization::eeBackboneClockSyncToNonActuationZone;
     expose vehicleNetworkEERealization::eeZoneBusClockSyncFromZoneController;
     expose vehicleNetworkEERealization::eeZoneBusClockSyncToActuationECU;
     expose vehicleNetworkEERealization::eeDirectLinkClockSyncFromCentralComputer;
@@ -1381,12 +1350,12 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     expose vehicleNetworkEERealization::eeZoneBusIdentityFromActuationECU;
     expose vehicleNetworkEERealization::eeZoneBusIdentityToZoneController;
     expose vehicleNetworkEERealization::eeBackboneIdentityFromActuationZone;
-    expose vehicleNetworkEERealization::eeBackboneIdentityFromOtherZone;
+    expose vehicleNetworkEERealization::eeBackboneIdentityFromNonActuationZone;
     expose vehicleNetworkEERealization::eeBackboneIdentityToCentralComputer;
     expose vehicleNetworkEERealization::eeDirectLinkIdentityFromActuationECU;
     expose vehicleNetworkEERealization::eeDirectLinkIdentityToCentralComputer;
     expose vehicleNetworkEERealization::eeAppliedCommandToVehicle;
-    expose vehicleNetworkEERealization::eeOtherZoneBusOnZoneController;
+    expose vehicleNetworkEERealization::eeNonActuationZoneBusOnZoneController;
     filter not (@ SysML::AllocationUsage);
     filter not (@ SysML::InterfaceUsage);
     attribute depth = -1;

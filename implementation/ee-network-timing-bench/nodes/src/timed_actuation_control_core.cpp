@@ -38,11 +38,13 @@ EETimedActuationControlFirmware::EETimedActuationControlFirmware(
     std::array<std::uint8_t, 8> configDigestPrefix,
     RouteKind activeRoute,
     TimedShapingMode shapingMode,
-    double runStartMonoSimTimeS)
+    double runStartMonoSimTimeS,
+    ClockPolicy policy)
     : build_id_prefix_(buildIdPrefix),
       config_digest_prefix_(configDigestPrefix),
       active_route_(activeRoute),
       shaping_mode_(shapingMode),
+      clock_policy_(policy),
       run_start_mono_sim_time_s_(runStartMonoSimTimeS),
       last_valid_mono_sim_time_s_(runStartMonoSimTimeS) {}
 
@@ -50,6 +52,7 @@ bool EETimedActuationControlFirmware::ExceedsStopWindow(double monotonicSimTimeS
   if (!std::isfinite(monotonicSimTimeS)) return true;
   const double refTimeS =
       has_valid_command_ ? last_valid_mono_sim_time_s_ : run_start_mono_sim_time_s_;
+  if (!std::isfinite(refTimeS) || monotonicSimTimeS < refTimeS) return true;
   // Strictly > 200.0 ms of continuous monotonic simulation time (REQ-EE-022):
   // an arrival at exactly 200.0 ms still qualifies.
   const double elapsedMs = (monotonicSimTimeS - refTimeS) * 1000.0;
@@ -120,13 +123,25 @@ bool EETimedActuationControlFirmware::TickWatchdog(double monotonicSimTimeS,
   return false;
 }
 
+bool EETimedActuationControlFirmware::AnchorReplayRunStart(double runStartMonoSimTimeS) {
+  if (clock_policy_ != ClockPolicy::kReplay || replay_run_start_anchored_ ||
+      has_valid_command_ || stop_latched_ || !std::isfinite(runStartMonoSimTimeS)) {
+    return false;
+  }
+  replay_run_start_anchored_ = true;
+  run_start_mono_sim_time_s_ = runStartMonoSimTimeS;
+  last_valid_mono_sim_time_s_ = runStartMonoSimTimeS;
+  return true;
+}
+
 TimedActuationStepDecision EETimedActuationControlFirmware::OnDrivingCommandFrame(
     const CanFdFrame24& frame,
     bool fromZoneBus,
-    double localSyncedSimTimeS,
+    const LocalClockReading& reading,
     double monotonicSimTimeS,
     EETimedActuationOutputHAL& outputHal) {
   TimedActuationStepDecision decision{};
+  const double localSyncedSimTimeS = reading.synchronizedTimeS;
   decision.localSyncedSimTimeS = localSyncedSimTimeS;
   decision.monotonicSimTimeS = monotonicSimTimeS;
   decision.referenceBefore = reference_seq_;
@@ -198,6 +213,22 @@ TimedActuationStepDecision EETimedActuationControlFirmware::OnDrivingCommandFram
       !std::isfinite(cmd.acceleration) ||
       !std::isfinite(cmd.steeringAngle)) {
     decision.dropReason = TimedCommandDropReason::kNonFinite;
+    ++rejected_count_;
+    return decision;
+  }
+
+  // The provider correlates both stamps at the same receive event. A cached
+  // reading, an expired assurance or a replay epoch cannot qualify a command.
+  // Keep the sequence rule above, but never refresh last_valid on rejection.
+  const bool qualified = !reading.replay && reading.synchronizedToSource &&
+                         reading.expectedDomain && reading.integrityValid &&
+                         std::isfinite(reading.validUntilMonoS) &&
+                         monotonicSimTimeS < reading.validUntilMonoS &&
+                         reading.errorBoundMs >= 0.0 &&
+                         reading.errorBoundMs <= kMaxClockOffsetToleranceMs;
+  const bool usable = clock_policy_ == ClockPolicy::kReplay ? reading.replay : qualified;
+  if (!usable || reading.sampleMonoS != monotonicSimTimeS) {
+    decision.dropReason = TimedCommandDropReason::kUnqualifiedTime;
     ++rejected_count_;
     return decision;
   }

@@ -15,6 +15,15 @@ retained bounded verification evidence from the `INC-EE-002` System 2 bench
 (`ee-timed-c2-20261206`). Neither evidence set is operational validation,
 hardware timing, safety, or product-line admission.
 
+## Vehicle time
+
+The [Eclipse S-CORE time feature](https://github.com/eclipse-score/score/blob/v0.8.0/docs/features/time/index.rst)
+assumes a central Ethernet follower and describes a fast-starting zonal
+grandmaster. It excludes Ethernet-to-CAN bridging and CAN synchronization.
+DE4SDV proposes the actuation zone as the source for both networks.
+That placement and the local clock quality checks are design choices,
+not evidence of an S-CORE deployment. The timed bench uses a central source.
+
 ## Zone controller route
 
 Read for the framing of INC-EE-001 on 2026-11-17. The pages carry no revision

@@ -60,6 +60,7 @@ EE_L = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_logical_architectu
 EE_P = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml"
 EE_SW = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml"
 VEHICLE_P = SHARED_ASSETS / "vehicle/vehicle_physical_architecture.sysml"
+PLATFORM_SW = SHARED_ASSETS / "platform-software/platform_physical_software_realization.sysml"
 ODD_N = FEATURES / "odd/odd_monitoring_needs_requirements.sysml"
 ODD_F = FEATURES / "odd/odd_monitoring_functional_architecture.sysml"
 ODD_L = FEATURES / "odd/odd_monitoring_logical_architecture.sysml"
@@ -99,7 +100,8 @@ LAYER_ANCHORS = {
     EE_L: ("LogicalArchitecture", {"VehicleNetworkLogicalSystem"}),
     EE_P: ("PhysicalEERealization", {"VehicleNetworkEERealization", "CentralComputerNetworkEERealization"}),
     VEHICLE_P: ("PhysicalEERealization", {"VehicleEERealization"}),
-    EE_SW: ("PhysicalSoftwareRealization", {"VehicleNetworkSoftwareRealization"}),
+    PLATFORM_SW: ("PhysicalSoftwareRealization", {"PlatformSoftwareRealization"}),
+    EE_SW: ("PhysicalSoftwareRealization", {"VehicleNetworkSoftwareRealization", "ActuationECUSoftwareRealization"}),
     ODD_L: ("LogicalArchitecture", {"ODDComplianceMonitorLogicalSystem"}),
     ODD_P: ("PhysicalSoftwareRealization", {"ODDComplianceMonitorSoftwareRealization"}),
 }
@@ -148,12 +150,12 @@ GOVERNED = {
            "CommandCarrier", "BackgroundCarrier",
            "ActuationEnd"},
     EE_P: {"EECentralComputerNetworkSide", "EEActuationZoneController",
-           "EEOtherZoneController", "EEActuationECU"},
+           "EENonActuationZoneController", "EEActuationECU"},
     EE_SW: {"EENetworkIdentityRecorderService", "EENetworkGatewayService",
             "EEBackgroundTrafficService", "EECentralClockSyncService",
-            "EEActuationZoneGatewayFirmware", "EEActuationZoneClockSyncFirmware",
-            "EEOtherZoneBackgroundFirmware", "EEOtherZoneClockSyncFirmware",
-            "EEActuationControlFirmware", "EEActuationClockSyncFirmware"},
+            "ZoneCommandGateway", "EthernetToCanTimeSynchronizationGateway",
+            "NonActuationTrafficForwarder", "EthernetTimeSynchronizationClient",
+            "ActuationCommandSupervisor", "CanTimeSynchronizationClient"},
     ODD_F: {"ODDLoadProjectedODDRuleset", "ODDRecordMonitorRunIdentity",
             "ODDSuperviseCODObservations", "ODDEvaluateCODCompliance",
             "ODDTriggerControlledDisengagement", "ODDGateHighwayEngagement",
@@ -221,9 +223,9 @@ ALLOCATION_FILES = {
     EE_P: ((EE_P, EE_L), {(LOGICAL, PHYSICAL): 10},
            {"SystemToSoftwareSignalMappingCandidate": 21}, (LOGICAL, PHYSICAL)),
     EE_SW: ((EE_SW, EE_L, EE_P), {(LOGICAL, PHYSICAL): 10},
-            {"SystemToSoftwareSignalMappingCandidate": 12, "SoftwareToNodeAssignment": 6},
+            {"SystemToSoftwareSignalMappingCandidate": 12, "SoftwareToNodeAssignment": 5},
             (LOGICAL, PHYSICAL)),
-    VEHICLE_P: ((VEHICLE_P, EE_SW, EE_P), {}, {"SoftwareToNodeAssignment": 4}, None),
+    VEHICLE_P: ((VEHICLE_P, EE_SW, EE_P, PLATFORM_SW), {}, {"SoftwareToNodeAssignment": 20}, None),
     ODD_F: ((ODD_F, ODD_N), {(REQUIREMENT, FUNCTION): 18}, {}, (REQUIREMENT, FUNCTION)),
     ODD_L: ((ODD_L, ODD_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
     ODD_P: ((ODD_P, ODD_L), {(LOGICAL, PHYSICAL): 5}, {"SystemToSoftwareSignalMappingCandidate": 7},
@@ -299,7 +301,7 @@ def lineage(codes, name, seen=None):
 # may precede the declared name, and a usage may have more than one type (``part adapter : A, B``).
 USAGE = (
     r"\b(?:ref\s+)?(?:#(?:LogicalArchitecture|PhysicalEERealization|PhysicalSoftwareRealization)\s+)?"
-    r"(?:part|action|requirement)\s+(?:<'[^']*'>\s*)?{name}(?:\s*:\s*(\w+(?:\s*,\s*\w+)*))?\s*([{{;])"
+    r"(?:part|action|requirement)\s+(?:(?::>>|redefines)\s+)?(?:<'[^']*'>\s*)?{name}(?:\s*:\s*(\w+(?:\s*,\s*\w+)*))?\s*([{{;])"
 )
 
 
@@ -333,10 +335,19 @@ def resolve(path: str, files) -> str:
     for segment in rest:
         found = member(inline, segment) if inline else None
         for typed in types_of(current) if found is None else ():
-            try:
-                found = member(definition(codes, typed)[1], segment)
-            except AssertionError:
-                found = None  # a type that the searched files do not define, such as a kernel class
+            queue, seen = [typed], set()
+            while queue and found is None:
+                candidate = queue.pop(0)
+                if candidate in seen:
+                    continue
+                seen.add(candidate)
+                try:
+                    header, body = definition(codes, candidate)
+                except AssertionError:
+                    continue  # a type that the searched files do not define, such as a kernel class
+                found = member(body, segment)
+                if found is None:
+                    queue.extend(re.findall(r"[A-Za-z_]\w*", header.replace(":>", " ")))
             if found is not None:
                 break
         assert found is not None, (path, segment)
@@ -382,12 +393,13 @@ def test_retired_markers_and_phantom_carriers_have_no_model_usage():
 
 @pytest.mark.parametrize("path", sorted(LAYER_ANCHORS, key=str), ids=lambda p: p.stem)
 def test_every_architecture_slice_anchors_its_system1_root(path):
+    assert path.is_file(), f"missing architecture slice: {path.name}"
     code = code_of(path)
-    expected_anchor, expected_roots = LAYER_ANCHORS[path]
+    spec = LAYER_ANCHORS[path]
+    expected_pairs = spec if isinstance(spec, set) else {(spec[0], root) for root in spec[1]}
     found = _anchors_in(code)
     assert found, f"no layer anchor in {path.relative_to(ROOT)}"
-    assert {anchor for anchor, _ in found} == {expected_anchor}, (path.stem, found)
-    assert {name for _, name in found} == expected_roots, (path.stem, found)
+    assert set(found) == expected_pairs, (path.stem, found)
 
 
 @pytest.mark.parametrize("path", sorted(GOVERNED, key=str), ids=lambda p: p.stem)
@@ -430,7 +442,7 @@ def test_every_native_allocation_grounds_one_governed_end_pair(path):
     assert excluded == expected_excluded
 
 
-def test_central_services_target_the_one_vehicle_computer():
+def test_vehicle_assigns_platform_services_and_application_to_their_own_nodes():
     """Resolve both ends, including the complete path through the composed vehicle."""
     package = block(code_of(VEHICLE_P), code_of(VEHICLE_P).index("{"))
     rows = allocations(direct(package))
@@ -440,15 +452,95 @@ def test_central_services_target_the_one_vehicle_computer():
         "eeBackgroundTrafficService": "EEBackgroundTrafficService",
         "eeCentralClockSyncService": "EECentralClockSyncService",
     }
-    assert len(rows) == len(expected)
+    platform = {
+        "centralOS": ("OSPlatformLayer", "centralComputer", "VehicleCentralComputer"),
+        "actuationZoneRuntime": ("EmbeddedExecutionRuntime", "vehicleNetworkEERealization.eeActuationZoneController", "EEActuationZoneController"),
+        "nonActuationZoneRuntime": ("EmbeddedExecutionRuntime", "vehicleNetworkEERealization.eeNonActuationZoneController", "EENonActuationZoneController"),
+        "actuationRuntime": ("EmbeddedExecutionRuntime", "vehicleNetworkEERealization.eeActuationECU", "EEActuationECU"),
+    }
+    # Each capability must sit on its consumer's node, not merely on any valid node.
+    for runtime, services in {
+        "centralOS": {"centralClock": "NodeClock", "centralNetworkAccess": "EthernetAndCanAccess",
+                      "centralMiddleware": "MiddlewareLayer"},
+        "actuationZoneRuntime": {"actuationZoneClock": "NodeClock", "actuationZoneNetworkAccess": "EthernetAndCanAccess"},
+        "nonActuationZoneRuntime": {"nonActuationZoneClock": "NodeClock", "nonActuationZoneNetworkAccess": "EthernetAccess"},
+        "actuationRuntime": {"actuationClock": "NodeClock", "actuationNetworkAccess": "CanAccess",
+                             "actuationAbsenceTimer": "MonotonicTimer", "actuatorOutputAccess": "ActuatorDeviceAccess"},
+    }.items():
+        _, node, node_type = platform[runtime]
+        for name, kind in services.items():
+            platform[name] = (kind, node, node_type)
+    application = {"vehiclePhysicalSystem.actuationSoftware.actuationCommandSupervisor"}
+    assert len(rows) == len(expected) + len(platform) + len(application)
     files = ALLOCATION_FILES[VEHICLE_P][0]
     for _, kind, source, target in rows:
         assert kind == "SoftwareToNodeAssignment"
+        if source in application:
+            application.remove(source)
+            assert resolve(source, files) == "ActuationCommandSupervisor"
+            assert target == "vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU"
+            assert resolve(target, files) == "EEActuationECU"
+            continue
+        if source.startswith("vehiclePhysicalSystem.platformSoftware."):
+            role = source.removeprefix("vehiclePhysicalSystem.platformSoftware.")
+            assert role in platform
+            sw_type, node, node_type = platform.pop(role)
+            assert target == f"vehiclePhysicalSystem.vehicleEERealization.{node}"
+            assert resolve(source, files) == sw_type
+            assert resolve(target, files) == node_type
+            continue
         assert target == "vehiclePhysicalSystem.vehicleEERealization.centralComputer"
         assert resolve(target, files) == "VehicleCentralComputer"
         service = source.removeprefix("vehiclePhysicalSystem.vehicleNetworkSoftwareRealization.eeCentralSoftware.")
         assert service != source and service in expected
         assert resolve(source, files) == expected.pop(service)
+    assert not expected
+    assert not platform
+    assert not application
+
+
+def test_network_software_assigns_each_zonal_and_ecu_protocol_component_to_its_own_node():
+    """Every SoftwareToNodeAssignment in the network software package must resolve to the exact node."""
+    package = block(code_of(EE_SW), code_of(EE_SW).index("{"))
+    rows = [
+        row for row in allocations(direct(package))
+        if row[1] == "SoftwareToNodeAssignment"
+    ]
+    expected = {
+        "vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::zoneCommandGateway": (
+            "ZoneCommandGateway",
+            "vehicleNetworkEERealization::eeActuationZoneController",
+            "EEActuationZoneController",
+        ),
+        "vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::ethernetToCanTimeGateway": (
+            "EthernetToCanTimeSynchronizationGateway",
+            "vehicleNetworkEERealization::eeActuationZoneController",
+            "EEActuationZoneController",
+        ),
+        "vehicleNetworkSoftwareRealization::eeNonActuationZoneSoftware::nonActuationTrafficForwarder": (
+            "NonActuationTrafficForwarder",
+            "vehicleNetworkEERealization::eeNonActuationZoneController",
+            "EENonActuationZoneController",
+        ),
+        "vehicleNetworkSoftwareRealization::eeNonActuationZoneSoftware::ethernetTimeClient": (
+            "EthernetTimeSynchronizationClient",
+            "vehicleNetworkEERealization::eeNonActuationZoneController",
+            "EENonActuationZoneController",
+        ),
+        "vehicleNetworkSoftwareRealization::eeActuationNetworkSoftware::canTimeClient": (
+            "CanTimeSynchronizationClient",
+            "vehicleNetworkEERealization::eeActuationECU",
+            "EEActuationECU",
+        ),
+    }
+    files = ALLOCATION_FILES[EE_SW][0]
+    assert len(rows) == len(expected)
+    for _, _, source, target in rows:
+        assert source in expected, source
+        sw_type, exp_target, node_type = expected.pop(source)
+        assert target == exp_target, (source, target, exp_target)
+        assert resolve(source, files) == sw_type
+        assert resolve(target, files) == node_type
     assert not expected
 
 

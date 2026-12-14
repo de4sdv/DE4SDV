@@ -433,6 +433,7 @@ def build_node_launch_commands(
         "actuation_ecu": [
             "ip", "netns", "exec", ns_act_ecu,
             str(bin_dir / "ee_timed_actuation_ecu"),
+            "--replay-clock",
             "--zone-can", "canfd_zone",
             "--direct-can", "canfd_direct",
             "--route", spec.route,

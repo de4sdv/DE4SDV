@@ -250,7 +250,7 @@ def test_network_references_only_the_central_role_and_owns_the_zonal_nodes() -> 
     assert "ref part eeCentralComputer : CentralComputerNetworkEERealization;" in body
     assert "DE4SDV_VehiclePhysicalArchitecture" not in code
     assert set(re.findall(r"\bpart def (\w+)\s*:>\s*ComputeNode\b", code)) == {
-        "EEActuationZoneController", "EEOtherZoneController", "EEActuationECU",
+        "EEActuationZoneController", "EENonActuationZoneController", "EEActuationECU",
     }
     role = braced_body(code, "part def CentralComputerNetworkEERealization")
     assert "part eeNetworkSide : EECentralComputerNetworkSide;" in role
@@ -258,6 +258,66 @@ def test_network_references_only_the_central_role_and_owns_the_zonal_nodes() -> 
     assert len(set(ports)) == len(ports) == 7
     for port in ports:
         assert f"bind {port} = eeNetworkSide.{port};" in role
+
+
+def test_network_and_actuation_have_separate_responsibilities() -> None:
+    code = strip_comments(PHYS_SW_FILE.read_text(encoding="utf-8"))
+    root = braced_body(code, "part def VehicleNetworkSoftwareRealization")
+    assert "ref part eeActuationSoftware : ActuationECUSoftwareRealization;" in root
+    assert "part eeActuationNetworkSoftware : ActuationECUNetworkSoftware;" in root
+    app = braced_body(code, "part def ActuationECUSoftwareRealization")
+    transport = braced_body(code, "part def ActuationECUNetworkSoftware")
+    assert re.findall(r"(?m)^\s*part (\w+) : (\w+);", app) == [
+        ("actuationCommandSupervisor", "ActuationCommandSupervisor"),
+        ("actuatorOutputAdapter", "ActuatorOutputAdapter"),
+    ]
+    assert "part actuationNetworkAdapter : ActuationNetworkAdapter;" in transport
+    assert "part canTimeClient : CanTimeSynchronizationClient;" in transport
+    assert "ActuationCommandSupervisor" not in transport
+    assert "ActuatorOutputAdapter" not in transport
+    assert not re.search(r"\bpart def \w*(?:HAL|Firmware|SoftwareStack)\b", code)
+    assert not re.search(r"\b\w*OtherZone\w*\b", code)
+    for src, dst in (
+        ("eeSwActZoneCmdOut", "eeSwActZoneCmdIn"),
+        ("eeSwActDirectCmdOut", "eeSwActDirectCmdIn"),
+        ("eeSwActLocalClockOut", "eeSwActLocalClockIn"),
+    ):
+        assert f"connect eeActuationNetworkSoftware.{src} to eeActuationSoftware.{dst};" in root
+    for channel in ("Zone", "Direct"):
+        assert (f"connect eeActuationSoftware.eeSwAct{channel}IdOut "
+                f"to eeActuationNetworkSoftware.eeSwAct{channel}IdIn;") in root
+
+
+def test_historical_realizations_and_their_tests_link_to_the_executed_revision() -> None:
+    guide = (ROOT / "docs/guides/ee-network-timing-increment.md").read_text(encoding="utf-8")
+    executed = "https://github.com/de4sdv/DE4SDV/blob/eb23f669672b1368b3714834c5b963a593ba7075/"
+    for heading, domain in (("E/E", "ee"), ("Software", "software")):
+        section = guide.split(f"## {heading} realization (Phase 8)", 1)[1].split("\n## ", 1)[0]
+        stem = f"ee_network_timing_physical_{domain}_realization"
+        links = re.findall(r"\]\(([^)]+)\)", section)
+        assert executed + f"textual-notation-of-model/packages/features/ee/{stem}.sysml" in links
+        assert executed + f"tests/test_{stem}.py" in links
+        assert not any("/shared-assets/" in link for link in links)
+
+
+def test_time_gateway_and_followers_use_their_own_protocols() -> None:
+    code = strip_comments(PHYS_SW_FILE.read_text(encoding="utf-8"))
+    ports = {
+        "EthernetToCanTimeSynchronizationGateway": ["EEEthernetClockSyncIn", "EECanClockSyncOut"],
+        "EthernetTimeSynchronizationClient": ["EEEthernetClockSyncIn"],
+        "CanTimeSynchronizationClient": ["EECanClockSyncIn", "EECanClockSyncIn", "EESwLocalClockReadingOut"],
+    }
+    for name, types in ports.items():
+        body = braced_body(code, f"part def {name}")
+        assert sorted(re.findall(r"\bport \w+ : (\w+);", body)) == sorted(types)
+    assert "bind eeSwActLocalClockOut = canTimeClient.eeSwActClockReadingOut;" in code
+    assert "bind eeSwActLocalClockIn = actuationCommandSupervisor.eeSwActControlLocalClockIn;" in code
+
+
+@pytest.mark.parametrize("path", [PHYS_SW_FILE, PHYS_EE_FILE])
+def test_physical_models_do_not_export_section_banners_or_increment_summaries(path) -> None:
+    raw = path.read_text(encoding="utf-8")
+    assert not re.search(r"/\*\s*──|\bcomment\s+eePhase8", raw)
 
 
 def test_bench_uses_the_composed_network_not_the_standalone_views() -> None:
@@ -271,13 +331,24 @@ def test_bench_uses_the_composed_network_not_the_standalone_views() -> None:
     assert len(deployed) == 8
     assert all(path.startswith(owner) for _, path in deployed)
     assert ("Node", owner + "eeCentralComputer") in deployed
+    assert ("Node", owner + "eeNonActuationZoneController") in deployed
+    assert ("Link", owner + "eeNonActuationZoneCANFDBus") in deployed
 
 
 VEHICLE_PHYSICAL = SHARED_ASSETS / "vehicle" / "vehicle_physical_architecture.sysml"
 BIND_CENTRAL = "bind vehicleNetworkEERealization.eeCentralComputer = centralComputer;"
+TOPOLOGY_USAGE = "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {"
 
 
 @pytest.mark.parametrize("file, original, replacement, diagnostic", [
+    *((VEHICLE_PHYSICAL, BIND_CENTRAL,
+       BIND_CENTRAL + f" bind vehicleNetworkEERealization::{member} = spare;", "eeCentralComputer")
+      for member in ("eeOtherZoneController", "eeOtherZoneCANFDBus",
+                     "eeNonActuationZoneController", "eeNonActuationZoneCANFDBus")),
+    (VERIF_FILE, "vehicleNetworkEERealization.eeNonActuationZoneController;",
+     "vehicleNetworkEERealization.eeActuationZoneController;", "otherZoneNodeDeployment"),
+    (VERIF_FILE, "vehicleNetworkEERealization.eeNonActuationZoneCANFDBus;",
+     "vehicleNetworkEERealization.eeActuationZoneCANFDBus;", "otherZoneCanDeployment"),
     (PHYS_EE_FILE, "ref part eeCentralComputer :", "part eeCentralComputer :", "eeCentralComputer"),
     (VEHICLE_PHYSICAL, "part centralComputer :", "ref part centralComputer :", "centralComputer"),
     (VEHICLE_PHYSICAL, "part vehicleEERealization :", "ref part vehicleEERealization :", "vehicleEERealization"),
@@ -285,7 +356,7 @@ BIND_CENTRAL = "bind vehicleNetworkEERealization.eeCentralComputer = centralComp
     (VERIF_FILE, "vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer;",
      "vehicleNetworkEERealization.eeCentralComputer;", "centralNodeDeployment"),
     (VERIF_FILE, "vehicleNetworkEERealization.eeCentralComputer;",
-     "vehicleNetworkEERealization.eeOtherZoneController;", "centralNodeDeployment"),
+     "vehicleNetworkEERealization.eeNonActuationZoneController;", "centralNodeDeployment"),
     *((VEHICLE_PHYSICAL, BIND_CENTRAL, replacement, "eeCentralComputer") for replacement in (
         "", BIND_CENTRAL.replace("= centralComputer", "= spare"), BIND_CENTRAL * 2,
         BIND_CENTRAL + "\n    binding b2 bind vehicleNetworkEERealization.eeCentralComputer = spare;",
@@ -312,12 +383,207 @@ BIND_CENTRAL = "bind vehicleNetworkEERealization.eeCentralComputer = centralComp
     (VEHICLE_PHYSICAL, BIND_CENTRAL,
      BIND_CENTRAL + "\n    bind centralComputer = spare;",
      "eeCentralComputer"),
+    (PHYS_EE_FILE, "ref part eeCentralComputer :",
+     "part spare : CentralComputerNetworkEERealization; bind eeCentralComputer = spare; ref part eeCentralComputer :",
+     "VehicleNetworkEERealization"),
+    (VEHICLE_PHYSICAL, "part vehicleEERealization : VehicleEERealization;",
+     "part vehicleEERealization : VehicleEERealization; part spare : VehicleCentralComputer; "
+     "private binding conflict bind spare = vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer;",
+     "VehiclePhysicalSystem"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part spare : VehicleCentralComputer; "
+     "bind vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer = spare; "
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {", "DE4SDV_VehiclePhysicalArchitecture"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + " part spareNet : VehicleNetworkEERealization; bind vehicleNetworkEERealization = spareNet;",
+     "eeCentralComputer"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + " part spare : VehicleCentralComputer; bind spare = 'centralComputer';", "eeCentralComputer"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part spare : VehiclePhysicalSystem; bind spare = vehiclePhysicalSystem; "
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {", "DE4SDV_VehiclePhysicalArchitecture"),
     (VEHICLE_PHYSICAL, "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;",
      "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;\n  part def VehicleCentralComputer :> ComputeNode;",
      "VehicleCentralComputer"),
     (VEHICLE_PHYSICAL, "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;",
      "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization {\n    ref part :>> eeNetworkSide : EECentralComputerNetworkSide;\n  }",
      "VehicleCentralComputer"),
+    # Nested package or usage blocks and verification-file bindings cannot silently rebind deployed nodes.
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "package Override { part spare : VehicleCentralComputer; "
+     "bind vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer = spare; } "
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "DE4SDV_VehiclePhysicalArchitecture"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {\n    occurrence rebind { "
+     "bind vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer = spare; }",
+     "vehiclePhysicalSystem"),
+    (VERIF_FILE, "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
+     "part spare : CentralComputerNetworkEERealization; "
+     "bind vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer = spare; "
+     "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
+     "DE4SDV_VehicleNetworkVerification"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + "\n    part spareZone : EEActuationZoneController; "
+     "bind vehicleNetworkEERealization.eeActuationZoneController = spareZone;",
+     "VehicleEERealization"),
+    (PHYS_EE_FILE, "ref part eeCentralComputer :",
+     "part spareZone : EEActuationZoneController; bind eeActuationZoneController = spareZone; "
+     "ref part eeCentralComputer :",
+     "VehicleNetworkEERealization"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     "bind OtherDef::centralComputer = vehicleNetworkEERealization.eeCentralComputer;",
+     "eeCentralComputer"),
+    # ::-separated and mixed ::/. usage paths cannot bypass scope guards (R1).
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + "\n    part spare : CentralComputerNetworkEERealization; "
+     "bind vehicleNetworkEERealization::eeCentralComputer = spare;",
+     "eeCentralComputer"),
+    (VEHICLE_PHYSICAL, "part vehicleEERealization : VehicleEERealization;",
+     "part vehicleEERealization : VehicleEERealization; part spare : VehicleCentralComputer; "
+     "bind vehicleEERealization::centralComputer = spare;",
+     "VehiclePhysicalSystem"),
+    (VEHICLE_PHYSICAL, "part vehicleEERealization : VehicleEERealization;",
+     "part vehicleEERealization : VehicleEERealization; part spare : CentralComputerNetworkEERealization; "
+     "bind vehicleEERealization::vehicleNetworkEERealization.eeCentralComputer = spare;",
+     "VehiclePhysicalSystem"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part spare : CentralComputerNetworkEERealization; "
+     "bind vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization::eeCentralComputer = spare; "
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "DE4SDV_VehiclePhysicalArchitecture"),
+    (VERIF_FILE, "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
+     "part spare : CentralComputerNetworkEERealization; "
+     "bind vehiclePhysicalSystem::vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer = spare; "
+     "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
+     "DE4SDV_VehicleNetworkVerification"),
+    # Bindings inside eeBenchRuntimeTopology or node/link deployment blocks fail closed (R2).
+    (VERIF_FILE, "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer;",
+     "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer; "
+     "part spare : CentralComputerNetworkEERealization; bind realizedNode = spare;",
+     "eeBenchRuntimeTopology"),
+    (VERIF_FILE, "part :>> centralNodeDeployment {",
+     "part spare : CentralComputerNetworkEERealization; bind centralNodeDeployment.realizedNode = spare; "
+     "part :>> centralNodeDeployment {",
+     "eeBenchRuntimeTopology"),
+    (VERIF_FILE, "ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeEthernetBackbone;",
+     "ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeEthernetBackbone; "
+     "bind realizedLink = spare;",
+     "eeBenchRuntimeTopology"),
+    (VERIF_FILE, "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
+     "part spare : CentralComputerNetworkEERealization; "
+     "bind eeBenchRuntimeTopology.centralNodeDeployment.realizedNode = spare; "
+     "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
+     "DE4SDV_VehicleNetworkVerification"),
+    # A binding can replace a whole deployment without naming its realized endpoint.
+    *((VERIF_FILE, TOPOLOGY_USAGE, statement + " " + TOPOLOGY_USAGE, "DE4SDV_VehicleNetworkVerification")
+      for statement in (
+          "part spare : EEBenchNodeDeployment; bind eeBenchRuntimeTopology.centralNodeDeployment = spare;",
+          "bind spare = eeBenchRuntimeTopology::otherZoneNodeDeployment;",
+          "bind eeBenchRuntimeTopology.ethernetBackboneDeployment = spare;",
+          "bind DE4SDV_VehicleNetworkVerification::eeBenchRuntimeTopology::directCanDeployment = spare;",
+          "bind eeBenchRuntimeTopology.zoneRouteSpec = spare;",
+          "bind eeBenchRuntimeTopology.platformSoftwareConfigRole.repoPath = spare;",
+          "bind EEBenchRuntimeTopology::centralNodeDeployment = spare;",
+          "bind DE4SDV_VehicleNetworkVerification::EEBenchRuntimeTopology::directCanDeployment = spare;",
+          "bind EEBenchLinkDeployment::protocol = spare;",
+      )),
+    (VERIF_FILE, "part def EEVehicleNetworkVerificationBench {",
+     "part def EEVehicleNetworkVerificationBench { bind eeBenchRuntimeTopology.actuationZoneNodeDeployment = spare;",
+     "DE4SDV_VehicleNetworkVerification"),
+    *((VERIF_FILE, f"part def {definition} {{", f"part def {definition} {{ bind a = b;", definition)
+      for definition in ("EEBenchRuntimeTopology", "EEBenchNodeDeployment", "EEBenchLinkDeployment")),
+    *((VERIF_FILE, f"part {name} : {kind};", replacement, name)
+      for name, kind, replacement in (
+          ("centralNodeDeployment", "EEBenchNodeDeployment", "part centralNodeDeployment : SpoofNodeDeployment;"),
+          ("directCanDeployment", "EEBenchLinkDeployment", "part directCanDeployment : Other::EEBenchLinkDeployment;"),
+          ("otherZoneNodeDeployment", "EEBenchNodeDeployment",
+           "part decoy { part otherZoneNodeDeployment : EEBenchNodeDeployment; }"),
+          ("otherZoneCanDeployment", "EEBenchLinkDeployment",
+           "part otherZoneCanDeployment : EEBenchLinkDeployment; part otherZoneCanDeployment : Spoof;"),
+          ("centralNodeDeployment", "EEBenchNodeDeployment",
+           "part centralNodeDeployment : EEBenchNodeDeployment { ref part decoy references spare; }"),
+          ("centralNodeDeployment", "EEBenchNodeDeployment",
+           "part centralNodeDeployment : EEBenchNodeDeployment; part alias :>> centralNodeDeployment : EEBenchNodeDeployment;"),
+      )),
+    # Redefining realizedNode/realizedLink inside a deployment block must fail closed.
+    (VERIF_FILE,
+     "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer;",
+     "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer; "
+     "ref part alias :>> realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
+     "realizedNode"),
+    # Qualified, comma-listed, shorthand, and short-named duplicate/redefinition forms must fail closed.
+    *((VERIF_FILE, "part centralNodeDeployment : EEBenchNodeDeployment;", replacement, "centralNodeDeployment")
+      for replacement in (
+          "part centralNodeDeployment : EEBenchNodeDeployment; part alias :>> EEBenchRuntimeTopology::centralNodeDeployment : Spoof;",
+          "part centralNodeDeployment : EEBenchNodeDeployment; part alias :>> other, centralNodeDeployment : Spoof;",
+          "part centralNodeDeployment : EEBenchNodeDeployment; :>> centralNodeDeployment : Spoof;",
+          "part centralNodeDeployment : EEBenchNodeDeployment; ref :>> centralNodeDeployment : Spoof;",
+          "part centralNodeDeployment : EEBenchNodeDeployment; part <'alt'> centralNodeDeployment : Spoof;",
+          "part centralNodeDeployment : EEBenchNodeDeployment; part <'centralNodeDeployment'> alias : Spoof;",
+      )),
+    *((VERIF_FILE,
+       "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer;",
+       "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer; " + extra,
+       "realizedNode")
+      for extra in (
+          "ref part alias :>> centralNodeDeployment::realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
+          ":>> realizedNode = vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
+          "ref :>> realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
+          "ref part <'alt'> realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
+      )),
+    *((PHYS_EE_FILE, "part eeActuationZoneController : EEActuationZoneController;", replacement, "eeActuationZoneController")
+      for replacement in (
+          "part eeActuationZoneController : Other::EEActuationZoneController;",
+          "part eeActuationZoneController : EEActuationZoneController; part alias :>> VehicleNetworkEERealization::eeActuationZoneController : WrongType;",
+          "part eeActuationZoneController : EEActuationZoneController; :>> eeActuationZoneController : WrongType;",
+          "part eeActuationZoneController : EEActuationZoneController; part <'alt'> eeActuationZoneController : WrongType;",
+          "part eeActuationZoneController : EEActuationZoneController; part <'eeActuationZoneController'> alias : WrongType;",
+      )),
+    *((PHYS_EE_FILE, "part <'eeOtherZoneController'> eeNonActuationZoneController : EENonActuationZoneController;",
+       replacement, "eeNonActuationZoneController")
+      for replacement in (
+          "part <'eeOtherZoneController'> eeNonActuationZoneController : Other::EENonActuationZoneController;",
+          "part <'eeOtherZoneController'> eeNonActuationZoneController : EENonActuationZoneController; :>> eeNonActuationZoneController : WrongType;",
+      )),
+    # Duplicate or nested-decoy deployment blocks in eeBenchRuntimeTopology must fail closed.
+    *((VERIF_FILE, "part :>> centralNodeDeployment {", extra + " part :>> centralNodeDeployment {", "centralNodeDeployment")
+      for extra in (
+          "part alias :>> centralNodeDeployment { ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU; }",
+          "part redefines centralNodeDeployment { ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU; }",
+          "part :>> EEBenchRuntimeTopology::centralNodeDeployment { ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU; }",
+      )),
+    (VERIF_FILE, "part :>> centralNodeDeployment {",
+     "part decoy { part :>> centralNodeDeployment { ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer; } } part :>> otherUnused {",
+     "centralNodeDeployment"),
+    # Swapping non-otherZone node or link deployments or retyping owned network parts must fail closed.
+    (VERIF_FILE,
+     "part :>> actuationZoneNodeDeployment {\n      ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationZoneController;",
+     "part :>> actuationZoneNodeDeployment {\n      ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
+     "actuationZoneNodeDeployment"),
+    (VERIF_FILE,
+     "part :>> directCanDeployment {\n      ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeDirectCANFDLink;",
+     "part :>> directCanDeployment {\n      ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeEthernetBackbone;",
+     "directCanDeployment"),
+    (PHYS_EE_FILE, "part eeActuationZoneController : EEActuationZoneController;",
+     "part eeActuationZoneController : WrongType;", "eeActuationZoneController"),
+    (PHYS_EE_FILE, "part eeActuationZoneController : EEActuationZoneController;",
+     "part eeActuationZoneController : EEActuationZoneController { ref part decoy references spare; }",
+     "eeActuationZoneController"),
+    # String literals must not satisfy the physical software part-def presence check.
+    (PHYS_SW_FILE, "part def ActuationCommandSupervisor {",
+     'part def RenamedSupervisor { attribute note = "part def ActuationCommandSupervisor";',
+     "ActuationCommandSupervisor"),
+    *((VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+       f"bind {endpoint} = spare; part vehiclePhysicalSystem : VehiclePhysicalSystem {{",
+       "DE4SDV_VehiclePhysicalArchitecture") for endpoint in (
+           "VehicleEERealization::centralComputer",
+           "DE4SDV_VehiclePhysicalArchitecture::VehiclePhysicalSystem::vehicleEERealization",
+           "VehicleNetworkEERealization::eeCentralComputer",
+       )),
+    (PHYS_EE_FILE, "package DE4SDV_VehicleNetworkPhysicalEERealization {",
+     "package DE4SDV_VehicleNetworkPhysicalEERealization { bind VehicleNetworkEERealization::eeCentralComputer = spare;",
+     "DE4SDV_VehicleNetworkPhysicalEERealization"),
 ])
 def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, original, replacement, diagnostic) -> None:
     read = Path.read_text
@@ -339,8 +605,45 @@ def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, origina
      "part def VehicleCentralComputer :> CentralComputerNetworkEERealization, DE4SDV_ExecutionEnvironments::ComputeNode { doc /* central */ }"),
     (VEHICLE_PHYSICAL, BIND_CENTRAL,
      "binding bindCentral bind centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + " ref part a; ref part b; binding centralComputerBackup bind a = b;"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + " ref part side; bind side = centralComputer.eeNetworkSide;"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part other { ref part centralComputer; ref part spare; bind centralComputer = spare; } "
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {"),
     (VEHICLE_PHYSICAL, "part centralComputer : VehicleCentralComputer;",
      "part centralComputer : VehicleCentralComputer { doc /* owned */ }"),
+    # Colliding leaf names on unrelated parts, single-quoted/short-named bindings, and qualified ends stay valid.
+    (VEHICLE_PHYSICAL, "part vehicleEERealization : VehicleEERealization;",
+     "part vehicleEERealization : VehicleEERealization; "
+     "bind sensingAssembly.centralComputer = platformSoftware.centralOS;"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part otherVehicle : OtherVehicle; bind otherVehicle.vehicleEERealization = otherEE; "
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + " part aux : AuxSubsystem; bind aux.centralComputer = auxHost;"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     "binding 'bindCentral' bind centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     "binding <'B1'> bindCentral bind centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     "bind VehicleEERealization::centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
+    (VERIF_FILE, TOPOLOGY_USAGE,
+     "bind otherTopology.centralNodeDeployment = aux; "
+     "bind Unrelated::eeBenchRuntimeTopology.centralNodeDeployment = aux; " + TOPOLOGY_USAGE),
+    (VERIF_FILE, "part centralNodeDeployment : EEBenchNodeDeployment;",
+     "part centralNodeDeployment : DE4SDV_VehicleNetworkVerification::EEBenchNodeDeployment;"),
+    (PHYS_EE_FILE, "part <'eeOtherZoneController'> eeNonActuationZoneController : EENonActuationZoneController;",
+     "public part <'eeOtherZoneController'> eeNonActuationZoneController : DE4SDV_VehicleNetworkPhysicalEERealization::EENonActuationZoneController { doc /* owned */ }"),
+    (PHYS_EE_FILE, "part <'eeOtherZoneController'> eeNonActuationZoneController : EENonActuationZoneController;",
+     "part <'eeOtherZoneController'> eeNonActuationZoneController : DE4SDV_VehicleNetworkPhysicalEERealization :: EENonActuationZoneController;"),
+    (PHYS_EE_FILE, "part eeActuationZoneController : EEActuationZoneController;",
+     "public part eeActuationZoneController : DE4SDV_VehicleNetworkPhysicalEERealization::EEActuationZoneController { doc /* owned */ }"),
+    (VERIF_FILE, "part :>> centralNodeDeployment {",
+     "part redefines DE4SDV_VehicleNetworkVerification :: EEBenchRuntimeTopology :: centralNodeDeployment {"),
+    (VERIF_FILE, 'attribute :>> clockRole = "cantsyn_follower";',
+     "attribute :>> 'clockRole' = \"cantsyn_follower\";"),
 ])
 def test_projection_accepts_equivalent_valid_sysml_forms(monkeypatch, file, original, replacement) -> None:
     read = Path.read_text
@@ -359,10 +662,14 @@ def test_projection_accepts_equivalent_valid_sysml_forms(monkeypatch, file, orig
     }
 
 
-def test_projection_verify_rejects_missing_parsed_sysml_config_role(monkeypatch) -> None:
+@pytest.mark.parametrize("relative", [
+    "vehicle/vehicle_physical_architecture.sysml",
+    "platform-software/platform_physical_software_realization.sysml",
+])
+def test_projection_rejects_redirected_sysml_config_role(monkeypatch, relative) -> None:
     read = Path.read_text
     text = read(VERIF_FILE, encoding="utf-8")
-    target = 'attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml";'
+    target = f'attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/{relative}";'
     assert text.count(target) == 1
 
     def swap(path, *args, **kwargs):
@@ -371,8 +678,128 @@ def test_projection_verify_rejects_missing_parsed_sysml_config_role(monkeypatch)
         return read(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "read_text", swap)
-    with pytest.raises(ee_projector.GenerationError, match="vehicle_physical_architecture.sysml"):
+    with pytest.raises(ee_projector.GenerationError, match=re.escape(relative)):
+        ee_projector.build_topology_dict(ROOT)
+    with pytest.raises(ee_projector.GenerationError, match=re.escape(relative)):
         ee_projector.verify_sysml_projection(ROOT)
+
+
+@pytest.mark.parametrize("original, replacement, diagnostic", [
+    ("sysml_platform_software", "sysml_physical_software_realization", "roleName"),
+    ("scripts/generate_ee_timed_bench_artifacts.py", "implementation/ee-network-timing-bench/runner/shaping_control.py", "repoPath"),
+])
+def test_projection_rejects_duplicate_configuration_keys(monkeypatch, original, replacement, diagnostic) -> None:
+    read = Path.read_text
+    text = read(VERIF_FILE, encoding="utf-8")
+    target = f'"{original}"'
+    assert text.count(target) == 1 and f'"{replacement}"' in text
+
+    def duplicate(path, *args, **kwargs):
+        if path == VERIF_FILE:
+            return text.replace(target, f'"{replacement}"')
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", duplicate)
+    with pytest.raises(ee_projector.GenerationError, match=diagnostic):
+        ee_projector.build_topology_dict(ROOT)
+
+
+def test_projection_rejects_missing_platform_software_file(monkeypatch) -> None:
+    real_is_file = Path.is_file
+    platform_path = ROOT / ee_projector.PLATFORM_PATH
+
+    def hide_platform(path: Path) -> bool:
+        if path == platform_path:
+            return False
+        return real_is_file(path)
+
+    monkeypatch.setattr(Path, "is_file", hide_platform)
+    with pytest.raises(ee_projector.GenerationError, match=r"platform_sw|platform_physical_software_realization"):
+        ee_projector.build_topology_dict(ROOT)
+
+
+@pytest.mark.parametrize("kind", ["Controller", "CANFDBus"])
+def test_non_actuation_bench_keys_are_short_names_of_the_deployed_parts(kind, monkeypatch) -> None:
+    read = Path.read_text
+    raw = read(PHYS_EE_FILE, encoding="utf-8")
+    short = f"eeOtherZone{kind}"
+    member = f"eeNonActuationZone{kind}"
+    declaration = f"part <'{short}'> {member} : EENonActuationZone{kind};"
+    assert raw.count(declaration) == 1
+    rows = ee_projector.build_topology_dict(ROOT)["nodes" if kind == "Controller" else "links"]
+    assert [row["sysmlElement"] for row in rows].count(short) == 1
+    for mutation in (
+        declaration.replace(short, "unrelated"),
+        declaration.replace("part <", "ref part <"),
+        declaration.replace(f"EENonActuationZone{kind}", "WrongType"),
+        declaration + f" part {short} : EENonActuationZone{kind};",
+    ):
+        def replace(path, *args, **kwargs):
+            if path == PHYS_EE_FILE:
+                return raw.replace(declaration, mutation)
+            return read(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "read_text", replace)
+        with pytest.raises(ee_projector.GenerationError, match=member):
+            ee_projector.build_topology_dict(ROOT)
+
+
+@pytest.mark.parametrize("role", [
+    "gptp_grandmaster_and_direct_cantsyn_master", "gptp_follower_and_zone_cantsyn_master",
+    "gptp_follower", "cantsyn_follower",
+])
+def test_bench_refuses_a_clock_role_its_nodes_do_not_implement(monkeypatch, role) -> None:
+    read = Path.read_text
+    text = read(VERIF_FILE, encoding="utf-8")
+    original = f'attribute :>> clockRole = "{role}";'
+    assert text.count(original) == 1
+    different = "gptp_follower" if role != "gptp_follower" else "cantsyn_follower"
+
+    def swap(path, *args, **kwargs):
+        if path == VERIF_FILE:
+            return text.replace(original, f'attribute :>> clockRole = "{different}";')
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", swap)
+    with pytest.raises(ee_projector.GenerationError, match=f"clockRole.*{role}"):
+        ee_projector.build_topology_dict(ROOT)
+
+
+def test_nested_clock_role_cannot_substitute_for_the_node_role(monkeypatch) -> None:
+    read = Path.read_text
+    text = read(VERIF_FILE, encoding="utf-8")
+    role = 'attribute :>> clockRole = "cantsyn_follower";'
+    assert text.count(role) == 1
+
+    def nest(path, *args, **kwargs):
+        if path == VERIF_FILE:
+            return text.replace(role, 'part spare { attribute clockRole = "cantsyn_follower"; }')
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", nest)
+    with pytest.raises(ee_projector.GenerationError, match="clockRole"):
+        ee_projector.build_topology_dict(ROOT)
+
+
+@pytest.mark.parametrize("mutation", [
+    'attribute :>> \'clockRole\' = "zonal_grandmaster"; part spare { attribute clockRole = "cantsyn_follower"; }',
+    'attribute :>> \'clockRole\' = "cantsyn_follower"; part spare { attribute clockRole = "zonal_grandmaster"; }',
+    'attribute :>> \'clockRole\' = "zonal_grandmaster";',
+])
+def test_quoted_clock_role_or_nested_decoy_cannot_bypass_node_role(monkeypatch, mutation) -> None:
+    read = Path.read_text
+    text = read(VERIF_FILE, encoding="utf-8")
+    role = 'attribute :>> clockRole = "cantsyn_follower";'
+    assert text.count(role) == 1
+
+    def mutate(path, *args, **kwargs):
+        if path == VERIF_FILE:
+            return text.replace(role, mutation)
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", mutate)
+    with pytest.raises(ee_projector.GenerationError, match="clockRole"):
+        ee_projector.build_topology_dict(ROOT)
 
 
 def test_ee_timed_bench_projector_verifies_against_living_shared_assets() -> None:
@@ -382,7 +809,8 @@ def test_ee_timed_bench_projector_verifies_against_living_shared_assets() -> Non
     topo = ee_projector.build_topology_dict(ROOT)
     assert topo["increment"] == "ee-vehicle-network"
     assert topo["configurationIdentity"] == "EE-CONFIG-002"
-    assert len(topo["configurationRoles"]) == 11
+    assert len(topo["configurationRoles"]) == 12
+    assert len({r["repoPath"] for r in topo["configurationRoles"]}) == 12
     assert any(
         r["repoPath"] == "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml"
         for r in topo["configurationRoles"]
@@ -591,12 +1019,18 @@ def _build_living_ee_and_verification_model_view() -> ModelView:
     sw_pkg = b.package("DE4SDV_VehicleNetworkPhysicalSoftwareRealization", source=ee_sw_src)
     sw_root = b.definition("PartDefinition", "VehicleNetworkSoftwareRealization", sw_pkg, [soi_def])
     b.annotate(sw_root, b.kernel_definition("PhysicalSoftwareRealization"))
+    act_root = b.definition("PartDefinition", "ActuationECUSoftwareRealization", sw_pkg)
+    b.annotate(act_root, b.kernel_definition("PhysicalSoftwareRealization"))
+    sup_def = b.definition("PartDefinition", "ActuationCommandSupervisor", sw_pkg)
+    sup_sw = b.usage("PartUsage", "actuationCommandSupervisor", act_root, [sup_def], membership="FeatureMembership", isComposite=True)
+    b.usage("PartUsage", "eeActuationSoftware", sw_root, [act_root], membership="FeatureMembership", isComposite=False, isReference=True)
     gw_def = b.definition("PartDefinition", "EENetworkGatewayService", sw_pkg)
     gw_sw = b.usage("PartUsage", "eeNetworkGatewayService", sw_root, [gw_def], membership="FeatureMembership", isComposite=True)
-    zone_fw_def = b.definition("PartDefinition", "EEActuationZoneGatewayFirmware", sw_pkg)
-    zone_fw = b.usage("PartUsage", "eeActuationZoneGatewayFirmware", sw_root, [zone_fw_def], membership="FeatureMembership", isComposite=True)
+    zone_fw_def = b.definition("PartDefinition", "ZoneCommandGateway", sw_pkg)
+    zone_fw = b.usage("PartUsage", "zoneCommandGateway", sw_root, [zone_fw_def], membership="FeatureMembership", isComposite=True)
     b.allocation("allocCarrierToGw", sw_pkg, cmd_carrier, gw_sw)
     b.allocation("allocCarrierToZoneFw", sw_pkg, cmd_carrier, zone_fw)
+    b.allocation("allocCarrierToSup", sw_pkg, cmd_carrier, sup_sw)
     b.allocation("assignZoneFwToZone", sw_pkg, zone_fw, zone_node, typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
 
     veh_phys_src = SHARED_ASSETS_PREFIX + "vehicle/vehicle_physical_architecture.sysml"
@@ -606,7 +1040,10 @@ def _build_living_ee_and_verification_model_view() -> ModelView:
     b.annotate(veh_ee_root, b.kernel_definition("PhysicalEERealization"))
     veh_central = b.usage("PartUsage", "centralComputer", veh_ee_root, [veh_central_def], membership="FeatureMembership", isComposite=True)
     b.usage("PartUsage", "vehicleNetworkEERealization", veh_ee_root, [phy_root], membership="FeatureMembership", isComposite=True)
+    veh_phys_def = b.definition("PartDefinition", "VehiclePhysicalSystem", veh_pkg)
+    b.usage("PartUsage", "actuationSoftware", veh_phys_def, [act_root], membership="FeatureMembership", isComposite=True)
     b.allocation("assignGwToCentral", veh_pkg, gw_sw, veh_central, typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
+    b.allocation("assignSupToZone", veh_pkg, sup_sw, zone_node, typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
 
     # System 2 verification domain (one-way import into System 1)
     verif_pkg = b.package("DE4SDV_VehicleNetworkVerification", source=verif_src)

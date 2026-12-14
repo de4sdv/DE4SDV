@@ -40,6 +40,69 @@ decision. The vehicle breakdown and asset ownership do not change.
   relate the participants by shared parts or explicit bindings. See the
   [context choices](../../methodologies/sysmod-sysmlv2/saf-viewpoint-map.md#choosing-a-context-view).
 
+### Platform execution-role ownership
+
+**Update on 2026-12-12.** `VehiclePhysicalSystem` no longer composes
+`SDVPlatformStack` or `VehicleTargetExecutionEnvironment` directly.
+`DE4SDV_PlatformPhysicalSoftwareRealization::PlatformSoftwareRealization`
+owns the central OS role and three `EmbeddedExecutionRuntime` roles.
+`VehiclePhysicalSystem` composes `platformSoftware : PlatformSoftwareRealization`,
+binds the network's `OSPlatformLayer` and `ExecutionRuntime` references to
+those platform roles, and assigns each role to its existing E/E compute node
+via `SoftwareToNodeAssignment`. Only `VehicleSensingAssembly` remains
+a transitional mixed-layer asset on `VehiclePhysicalSystem`. The original
+`SDVPlatformStack` and `VehicleTargetExecutionEnvironment` definitions stay
+in place for their current product consumers until the unified PLEML cut.
+
+**Update on 2026-12-13.** `VehiclePhysicalSystem` owns the actuation
+application. The network references it and supplies commands and synchronized
+time. The application checks commands, monitors their absence and supplies
+set-points. Both use the same runtime on the actuation ECU. Neither owns that
+runtime. The actuation zone gateway runs on a separate controller.
+
+The platform supplies node clocks, a monotonic timer and device access.
+Vehicle-level dependencies identify clients. `SoftwareToNodeAssignment`
+places each capability. Neither relationship prescribes a driver API or a
+custom hardware abstraction layer. Protocols and routing stay in the network.
+The four nodes, competing traffic and idle CAN FD attachment describe the
+reference topology, not a mandatory layout for all products.
+
+### Middleware and clock roles
+
+**Update on 2026-12-14.** The platform owns one central middleware role.
+It connects to the central OS through `MiddlewareOSInterface`. The vehicle
+places both on the same computer. It binds `eeSwCentralSCORE` to that role
+for this gateway. Other products do not inherit an S-CORE selection.
+
+The central computer may start after other nodes need time. The
+[vehicle model](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml)
+therefore separates two clock arrangements:
+
+- **Vehicle candidate (`zonalTimeCandidate`):** the actuation zone starts
+  first. It supplies gPTP to the central computer and the other zone.
+  It supplies CanTSyn to the actuation ECU. The zone owns the bridge,
+  not the central middleware. The [upstream time assumptions](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/upstream.md#vehicle-time)
+  inform this choice. They do not prove the startup order of our hardware.
+- **Timing experiment:** the central computer supplies gPTP and the direct
+  CAN time source. The actuation zone follows gPTP and supplies zone CAN
+  time. The projector rejects other clock roles for these binaries.
+  This is the only arrangement that the replay bench implements.
+
+The network runs the protocols. The platform supplies the clock reading
+and its quality at the same event. The gateway needs a qualified sample
+to report delay. The supervisor needs one to check command age. The sample
+must match the event and the expected time domain. Synchronization and
+integrity must be valid. The monotonic expiry must be in the future.
+The candidate uses the 5 ms limit from `REQ-EE-018` as an error budget
+between issuer and receiver, not a separate allowance for each link.
+The age window stays at −5 to +100 ms. A rejected command cannot reset
+the monotonic absence timer. A clock correction cannot clear a stop.
+
+`vehicleTimeDeploymentGap` remains open. Before deployment, bind the zonal
+ports and clock provider on the target. Verify startup, loss and recovery,
+the error budget and the watchdog independently of command timestamps.
+The replay epoch provides none of that evidence.
+
 ## Context
 
 ADR 0029 established `textual-notation-of-model/packages/shared-assets/` as the

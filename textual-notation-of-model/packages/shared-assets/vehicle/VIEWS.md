@@ -30,15 +30,15 @@ Reviewers need to inspect the hardware-agnostic Level 1 logical vehicle root and
 
 ### `vehiclePhysicalStructureView`
 
-Which assembly owns the central computer and the network, and where does network software sit relative to that assembly?
+Which assembly owns the central computer and the network, and where do platform, network and actuation software sit relative to it?
 
 - **Source:** `vehicle_physical_architecture.sysml`
 - **Viewpoint:** `selectedPhysicalStructureViewpoint` (`PhysicalStructureDefinitionViewpoint`)
 - **Concern:** `vehiclePhysicalStructureConcern`
-- **Exposes:** `vehiclePhysicalSystem`, `vehiclePhysicalSystem::platformStack`, `vehiclePhysicalSystem::sensingAssembly`, `vehiclePhysicalSystem::vehicleComputeTarget`, `vehiclePhysicalSystem::vehicleEERealization`, `vehiclePhysicalSystem::vehicleEERealization::centralComputer`, `vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization`, `vehiclePhysicalSystem::vehicleNetworkSoftwareRealization`
+- **Exposes:** `vehiclePhysicalSystem`, `vehiclePhysicalSystem::platformSoftware`, `vehiclePhysicalSystem::actuationSoftware`, `vehiclePhysicalSystem::sensingAssembly`, `vehiclePhysicalSystem::vehicleEERealization`, `vehiclePhysicalSystem::vehicleEERealization::centralComputer`, `vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization`, `vehiclePhysicalSystem::vehicleNetworkSoftwareRealization`
 - **Render:** `asTreeDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
-- **Presentation note:** SysIDE lists `^eeCentralComputer` under `^vehicleNetworkEERealization` without the `ref` keyword. In the source it is a `ref part` bound to `centralComputer`, which `VehicleEERealization` owns once.
+- **Presentation note:** Feature compartments are suppressed (`maxCompartmentEntries = 0`) because SysIDE lists bound `ref part` slots without the `ref` keyword and repeats shared targets. Ownership and bindings stay authoritative in the source.
 
 ![vehiclePhysicalStructureView](diagrams/diagram-vehiclePhysicalStructureView.svg)

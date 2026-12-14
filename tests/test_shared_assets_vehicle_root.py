@@ -1,4 +1,4 @@
-"""Deterministic verification for living shared-assets vehicle roots and ADAS/AD sensing (ADR 0029, ADR 0030)."""
+"""Check the living vehicle roots, platform software and ADAS/AD sensing (ADR 0029, ADR 0030)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from de4sdv.semantic import method_evaluator as me
+from de4sdv.semantic import relation_checks as rc
 from de4sdv.semantic.increment_scope import ModelView
 from de4sdv.semantic.living_evaluation import check_system2_isolation, evaluate_domain
 from de4sdv.semantic.living_scope import (
@@ -27,6 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SHARED_ASSETS = MODEL_ROOT / "packages" / "shared-assets"
 VEHICLE_DIR = SHARED_ASSETS / "vehicle"
 ADAS_AD_DIR = SHARED_ASSETS / "adas-ad"
+PLATFORM_DIR = SHARED_ASSETS / "platform-software"
+PLATFORM_FILE = PLATFORM_DIR / "platform_physical_software_realization.sysml"
 ARCHITECTURE_DIR = MODEL_ROOT / "packages" / "architecture"
 
 VEHICLE_SYSTEM_FILE = VEHICLE_DIR / "vehicle_system.sysml"
@@ -49,6 +52,9 @@ def test_adr_0030_is_recorded_and_indexed() -> None:
     assert "VehicleLogicalSystem" in adr_text
     assert "VehiclePhysicalSystem" in adr_text
     assert ADR_0030.name in ADR_README.read_text(encoding="utf-8")
+    # Accepted Decision 1 preserves its original transitional-assets record; platform ownership lives in a dated note.
+    assert "### Platform execution-role ownership" in adr_text
+    assert "SDVPlatformStack`,\n     `VehicleSensingAssembly`, and `VehicleTargetExecutionEnvironment` remain" in adr_text
 
 
 def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> None:
@@ -101,18 +107,18 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "expose vehicleLogicalSystem::vehicleNetwork;" in logical_view
     assert "render asTreeDiagram;" in logical_view
 
-    # Level 1 Physical realization root specializes VehicleSystem and composes discipline realizations + transitional mixed assets.
+    # Sensing remains transitional. Neither mixed platform catalogue belongs to the vehicle.
     assert "package DE4SDV_VehiclePhysicalArchitecture" in phys_code
     assert "private import DE4SDV_VehicleSystem::VehicleSystem;" in phys_code
-    assert "private import DE4SDV_SDVPlatformStack::SDVPlatformStack;" in phys_code
+    assert "private import DE4SDV_PlatformPhysicalSoftwareRealization::PlatformSoftwareRealization;" in phys_code
     assert "private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;" in phys_code
-    assert "private import DE4SDV_ExecutionEnvironments::VehicleTargetExecutionEnvironment;" in phys_code
+    assert not re.search(r"\b(?:SDVPlatformStack|VehicleTargetExecutionEnvironment|platformStack|vehicleComputeTarget)\b", phys_code)
     assert "private import DE4SDV_VehicleNetworkPhysicalEERealization::VehicleNetworkEERealization;" in phys_code
     assert "private import DE4SDV_VehicleNetworkPhysicalSoftwareRealization::VehicleNetworkSoftwareRealization;" in phys_code
+    assert "#PhysicalSoftwareRealization" not in phys_code
     physical_body = braced_body(phys_code, "part def VehiclePhysicalSystem :> VehicleSystem")
-    assert "part platformStack : SDVPlatformStack;" in physical_body
+    assert "part platformSoftware : PlatformSoftwareRealization;" in physical_body
     assert "part sensingAssembly : VehicleSensingAssembly;" in physical_body
-    assert "part vehicleComputeTarget : VehicleTargetExecutionEnvironment;" in physical_body
     assert "part vehicleEERealization : VehicleEERealization;" in physical_body
     assert "VehicleNetworkEERealization" not in physical_body
     assert "part vehicleNetworkSoftwareRealization : VehicleNetworkSoftwareRealization;" in physical_body
@@ -127,13 +133,15 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "viewpoint selectedPhysicalStructureViewpoint : PhysicalStructureDefinitionViewpoint" in physical_view
     assert "frame vehiclePhysicalStructureConcern;" in physical_view
     assert "expose vehiclePhysicalSystem;" in physical_view
-    assert "expose vehiclePhysicalSystem::platformStack;" in physical_view
+    assert "expose vehiclePhysicalSystem::platformSoftware;" in physical_view
+    assert "expose vehiclePhysicalSystem::actuationSoftware;" in physical_view
     assert "expose vehiclePhysicalSystem::sensingAssembly;" in physical_view
-    assert "expose vehiclePhysicalSystem::vehicleComputeTarget;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleEERealization;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleEERealization::centralComputer;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleNetworkSoftwareRealization;" in physical_view
+    # Compartment rows show bound references as if they were additional owned parts.
+    assert "attribute maxCompartmentEntries = 0;" in physical_view
     assert "render asTreeDiagram;" in physical_view
 
     # Requirements root targets black-box VehicleSystem; VehicleIntegrationRequirements binds subsystem groups.
@@ -166,6 +174,144 @@ def test_vehicle_owns_the_central_computer_and_binds_the_network_role() -> None:
         assert required in ee_norm, required
     assert len(re.findall(r"\bpart\s+\w+\s*:\s*VehicleCentralComputer\b", code)) == 1
     assert "SoftwareToNodeAssignment" not in braced_body(code, "part def VehiclePhysicalSystem")
+
+
+def test_platform_owns_node_services_and_exposes_each_role() -> None:
+    assert PLATFORM_FILE.is_file(), "missing platform software realization"
+    code = strip_comments(PLATFORM_FILE.read_text(encoding="utf-8"))
+    assert "package DE4SDV_PlatformPhysicalSoftwareRealization" in code
+    assert "private import DE4SDV_SDVPlatformStack::OSPlatformLayer;" in code
+    assert "private import DE4SDV_SDVPlatformStack::MiddlewareLayer;" in code
+    assert "private import DE4SDV_SDVPlatformStack::MiddlewareOSInterface;" in code
+    assert "private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;" in code
+    assert not re.search(r"\b(?:ComputeNode|HardwareLayer|VehicleTargetExecutionEnvironment|SDVPlatformStack|FeatureBinding)\b", code)
+    assert not re.search(r"\bDE4SDV_(?:Vehicle|ADAS|DriverAssistance|HMI|ODD)\w*", code)
+    assert re.search(r"part def EmbeddedExecutionRuntime\s*:>\s*ExecutionRuntime\b", code)
+    body = braced_body(code, "#PhysicalSoftwareRealization part def PlatformSoftwareRealization")
+    expected = {"centralOS": "OSPlatformLayer", "actuationZoneRuntime": "EmbeddedExecutionRuntime",
+                "nonActuationZoneRuntime": "EmbeddedExecutionRuntime", "actuationRuntime": "EmbeddedExecutionRuntime"}
+    expected.update({
+        "centralMiddleware": "MiddlewareLayer",
+        "centralNetworkAccess": "EthernetAndCanAccess",
+        "actuationZoneNetworkAccess": "EthernetAndCanAccess",
+        "nonActuationZoneNetworkAccess": "EthernetAccess",
+        "actuationNetworkAccess": "CanAccess",
+        "centralClock": "NodeClock",
+        "actuationZoneClock": "NodeClock",
+        "nonActuationZoneClock": "NodeClock",
+        "actuationClock": "NodeClock",
+        "actuationAbsenceTimer": "MonotonicTimer",
+        "actuatorOutputAccess": "ActuatorDeviceAccess",
+    })
+    assert sorted(re.findall(r"\bpart\s+(\w+)\s*:\s*(\w+)\s*;", body)) == sorted(expected.items())
+    assert len(re.findall(r"\bpart\b", body)) == len(expected)
+    assert not re.search(r"\b(?:ref|variation|variant)\b", body)
+    assert ("interface centralMiddlewareOS : MiddlewareOSInterface "
+            "connect centralMiddleware.osPort to centralOS.middlewarePort;") in " ".join(body.split())
+    assert "EclipseSCORE" not in code
+    assert "part platformSoftware : PlatformSoftwareRealization;" in code
+    view = braced_body(code, "view platformSoftwareStructureView")
+    assert "frame platformSoftwareStructureConcern;" in view
+    assert "PhysicalStructureDefinitionViewpoint" in view
+    assert "expose platformSoftware;" in view
+    assert sorted(re.findall(r"expose platformSoftware::(\w+);", view)) == sorted(expected)
+
+
+def test_network_and_actuation_reference_the_same_vehicle_platform_roles() -> None:
+    path = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml"
+    network = strip_comments(path.read_text(encoding="utf-8"))
+    # Share the clock contract only. The network cannot import the platform assembly.
+    assert re.findall(r"DE4SDV_PlatformPhysicalSoftwareRealization::(\w+)", network) == ["EESwLocalClockReading"]
+    assembly = braced_body(network, "part def VehicleNetworkSoftwareRealization")
+    vehicle = strip_comments(VEHICLE_PHYSICAL_FILE.read_text(encoding="utf-8"))
+    root = braced_body(vehicle, "part def VehiclePhysicalSystem")
+    expected: set[frozenset[str]] = set()
+    for stack, definition, role, owner in (
+        ("eeCentralSoftware", "CentralComputerNetworkSoftware", "eeSwCentralOS", "centralOS"),
+        ("eeCentralSoftware", "CentralComputerNetworkSoftware", "eeSwCentralSCORE", "centralMiddleware"),
+        ("eeActuationZoneSoftware", "ActuationZoneNetworkSoftware", "eeSwActZoneRuntime", "actuationZoneRuntime"),
+        ("eeNonActuationZoneSoftware", "NonActuationZoneNetworkSoftware", "eeSwNonActuationZoneRuntime", "nonActuationZoneRuntime"),
+        ("eeActuationNetworkSoftware", "ActuationECUNetworkSoftware", "eeSwActRuntime", "actuationRuntime"),
+    ):
+        assert re.search(rf"(?m)^\s*part {stack} : {definition};", assembly)
+        role_type = {"centralOS": "OSPlatformLayer", "centralMiddleware": "EclipseSCORE"}.get(owner, "ExecutionRuntime")
+        assert f"ref part {role} : {role_type};" in braced_body(network, f"part def {definition}")
+        expected.add(frozenset({f"vehicleNetworkSoftwareRealization.{stack}.{role}", f"platformSoftware.{owner}"}))
+    assert "ref part eeActuationSoftware : ActuationECUSoftwareRealization;" in assembly
+    assert re.search(r"(?m)^\s*part actuationSoftware : ActuationECUSoftwareRealization;", root)
+    assert "expose vehiclePhysicalSystem::actuationSoftware;" in vehicle
+    application = braced_body(network, "part def ActuationECUSoftwareRealization")
+    assert "ref part applicationRuntime : ExecutionRuntime;" in application
+    expected.add(frozenset({"vehicleNetworkSoftwareRealization.eeActuationSoftware", "actuationSoftware"}))
+    expected.add(frozenset({"actuationSoftware.applicationRuntime", "platformSoftware.actuationRuntime"}))
+    for path, clock in (
+        ("eeCentralSoftware.eeCentralClockSyncService.eeSwCentralClkLocalOut", "centralClock"),
+        ("eeActuationNetworkSoftware.canTimeClient.eeSwActClockReadingOut", "actuationClock"),
+    ):
+        expected.add(frozenset({f"vehicleNetworkSoftwareRealization.{path}.eeSwLocalClockReading",
+                                f"platformSoftware.{clock}.reading"}))
+    assert "EEEmbeddedRuntimeLayer" not in network
+    raw_binds = re.findall(
+        r"\b(?:binding(?:\s*<[^>]+>)?(?:\s+\w+)?\s+)?bind\s+([\w.:]+)\s*=\s*([\w.:]+)\s*[{;]", root
+    )
+    assert len(raw_binds) == len(expected), raw_binds
+    assert {frozenset({lhs, rhs}) for lhs, rhs in raw_binds} == expected
+
+
+def test_vehicle_time_source_is_a_separate_zonal_candidate_not_a_second_active_master() -> None:
+    vehicle = strip_comments(VEHICLE_PHYSICAL_FILE.read_text(encoding="utf-8"))
+    profile = braced_body(vehicle, "part zonalTimeCandidate")
+    assert "zonalTimeCandidate" not in braced_body(vehicle, "part def VehiclePhysicalSystem")
+    assert "ref part clocks references DE4SDV_PlatformPhysicalSoftwareRealization::platformSoftware;" in profile
+    assert sorted(re.findall(r"connection \w+ : (\w+)\s+connect clocks\.(\w+) to clocks\.(\w+);", profile)) == [
+        ("CanTimeDistribution", "actuationZoneClock", "actuationClock"),
+        ("EthernetTimeDistribution", "actuationZoneClock", "centralClock"),
+        ("EthernetTimeDistribution", "actuationZoneClock", "nonActuationZoneClock"),
+    ]
+    assert "to zonalTimeCandidate;" in vehicle
+
+
+def test_clock_contract_includes_platform_quality_and_monotonic_validity() -> None:
+    platform = strip_comments(PLATFORM_FILE.read_text(encoding="utf-8"))
+    assert "item reading : EESwLocalClockReading;" in braced_body(platform, "part def NodeClock")
+    reading = braced_body(platform, "item def EESwLocalClockReading")
+    for field in ("synchronizedTimeS", "errorBoundMs", "sampleMonoS", "validUntilMonoS"):
+        assert f"attribute {field} : ScalarValues::Real;" in reading
+    for field in ("synchronizedToSource", "expectedDomain", "integrityValid"):
+        assert f"attribute {field} : ScalarValues::Boolean;" in reading
+    assert "synchronizedToSource and expectedDomain and integrityValid" in " ".join(reading.split())
+    assert "errorBoundMs >= 0 and errorBoundMs <= 5" in " ".join(reading.split())
+
+
+def test_only_the_expected_software_clients_depend_on_each_platform_service() -> None:
+    vehicle = strip_comments(VEHICLE_PHYSICAL_FILE.read_text(encoding="utf-8"))
+    clients = {
+        "centralMiddleware": "eeCentralSoftware::eeNetworkGatewayService",
+        "centralNetworkAccess": "eeCentralSoftware::centralNetworkAdapter",
+        "actuationZoneNetworkAccess": "eeActuationZoneSoftware::actuationZoneNetworkAdapter",
+        "nonActuationZoneNetworkAccess": "eeNonActuationZoneSoftware::nonActuationZoneNetworkAdapter",
+        "actuationNetworkAccess": "eeActuationNetworkSoftware::actuationNetworkAdapter",
+        "centralClock": "eeCentralSoftware::eeCentralClockSyncService",
+        "actuationZoneClock": "eeActuationZoneSoftware::ethernetToCanTimeGateway",
+        "nonActuationZoneClock": "eeNonActuationZoneSoftware::ethernetTimeClient",
+        "actuationClock": "eeActuationNetworkSoftware::canTimeClient",
+        "actuationAbsenceTimer": "actuationSoftware::actuationCommandSupervisor",
+        "actuatorOutputAccess": "actuationSoftware::actuatorOutputAdapter",
+    }
+    no_strings = re.sub(r'"(?:[^"\\]|\\.)*"', '""', vehicle)
+    rows = re.findall(
+        r"\bdependency\s+\w+\s+from\s+vehiclePhysicalSystem::([\w:]+)\s+"
+        r"to\s+vehiclePhysicalSystem::platformSoftware::(\w+)\s*;", no_strings,
+    )
+    total_deps = len(re.findall(r"\bdependency\b(?!\s+def\b)", no_strings))
+    assert "from vehicleTimeDeploymentGap to zonalTimeCandidate;" in " ".join(no_strings.split())
+    assert len(rows) == len(clients) and total_deps == len(clients) + 1, (len(rows), total_deps)
+    for client, role in rows:
+        expected = clients.pop(role)
+        if not expected.startswith("actuationSoftware::"):
+            expected = "vehicleNetworkSoftwareRealization::" + expected
+        assert client == expected
+    assert not clients
 
 
 def test_exported_vehicle_integration_binds_network_requirement_subject_to_vehicle_network() -> None:
@@ -265,15 +411,17 @@ def test_shared_assets_system1_isolation_and_no_rollout_jargon() -> None:
 
 
 def test_shared_assets_view_folders_and_committed_indexes_are_complete() -> None:
-    """list_view_folders discovers vehicle and adas-ad; VIEWS.md and SVGs match declared views."""
+    """VIEWS.md and licensed SVGs match the declared shared-asset views."""
     folders = list_view_folders.view_folders(repository=ROOT)
     assert "textual-notation-of-model/packages/shared-assets/vehicle" in folders
     assert "textual-notation-of-model/packages/shared-assets/adas-ad" in folders
+    assert "textual-notation-of-model/packages/shared-assets/platform-software" in folders
     assert "textual-notation-of-model/packages/shared-assets/sensing" not in folders
 
     for folder, expected_heading, expected_views in (
         (VEHICLE_DIR, "# Vehicle Views", ("vehicleLogicalStructureView", "vehiclePhysicalStructureView")),
         (ADAS_AD_DIR, "# ADAS/AD Views", ("sensingBoundaryView",)),
+        (PLATFORM_DIR, "# Platform Software Views", ("platformSoftwareStructureView",)),
     ):
         collected = generate_view_index.collect_views(folder)
         view_names = [spec.name for _path, specs in collected for spec in specs]
@@ -296,7 +444,7 @@ def test_shared_assets_view_folders_and_committed_indexes_are_complete() -> None
 
 
 def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> ModelView:
-    """Build a minimal synthetic ModelView covering transitional vehicle and ADAS/AD roots and System 2 isolation."""
+    """Model the vehicle's System 1 imports and keep a separate System 2 population."""
     b = cut_method_builder("vehicle-root")
     veh_sys_src = SHARED_ASSETS_PREFIX + "vehicle/vehicle_system.sysml"
     veh_log_src = SHARED_ASSETS_PREFIX + "vehicle/vehicle_logical_architecture.sysml"
@@ -304,7 +452,7 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     veh_req_src = SHARED_ASSETS_PREFIX + "vehicle/vehicle_requirements.sysml"
     adas_src = SHARED_ASSETS_PREFIX + "adas-ad/vehicle_sensing_boundary.sysml"
     verif_src = SHARED_ASSETS_PREFIX + "verification/synthetic_verification.sysml"
-    stack_src = "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml"
+    platform_src = SHARED_ASSETS_PREFIX + "platform-software/platform_physical_software_realization.sysml"
 
     # SAF_Viewpoints roots + concrete Conceptual/Physical concern & viewpoint definitions.
     saf_pkg = b.package("SAF_Viewpoints", source=SAF_CATALOGUE)
@@ -333,12 +481,38 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     se_def = b.definition("PartDefinition", "SystemsEngineer", stk_pkg, [b.kernel_definition("Stakeholder")])
     rev_def = b.definition("PartDefinition", "OpenSourceReviewer", stk_pkg, [b.kernel_definition("Stakeholder")])
 
-    stack_pkg = b.package("DE4SDV_SDVPlatformStack", source=stack_src)
-    stack_def = b.definition("PartDefinition", "SDVPlatformStack", stack_pkg)
-
     exec_pkg = b.package("DE4SDV_ExecutionEnvironments", source=EXECUTION_ENVIRONMENTS_SOURCE)
     b.definition("PartDefinition", "EngineeringExecutionEnvironment", exec_pkg)
-    target_env_def = b.definition("PartDefinition", "VehicleTargetExecutionEnvironment", exec_pkg)
+    compute = b.definition("PartDefinition", "ComputeNode", exec_pkg)
+    runtime = b.definition("PartDefinition", "ExecutionRuntime", exec_pkg)
+    os_def = b.definition("PartDefinition", "OperatingSystem", exec_pkg)
+    env_def = b.definition("PartDefinition", "ExecutionEnvironment", exec_pkg)
+
+    platform_pkg = b.package("DE4SDV_PlatformPhysicalSoftwareRealization", source=platform_src)
+    platform_def = b.definition("PartDefinition", "PlatformSoftwareRealization", platform_pkg)
+    b.annotate(platform_def, b.kernel_definition("PhysicalSoftwareRealization"))
+    b.relationship("MembershipImport", platform_pkg, importedMembership=dict(runtime["owningRelationship"]))
+    os_layer = b.definition("PartDefinition", "OSPlatformLayer", platform_pkg)
+    emb_rt = b.definition("PartDefinition", "EmbeddedExecutionRuntime", platform_pkg, [runtime])
+    node_clock_def = b.definition("PartDefinition", "NodeClock", platform_pkg)
+    central_os = b.usage("PartUsage", "centralOS", platform_def, [os_layer], membership="FeatureMembership", isComposite=True)
+    b.usage("PartUsage", "actuationZoneRuntime", platform_def, [emb_rt], membership="FeatureMembership", isComposite=True)
+    central_clock = b.usage("PartUsage", "centralClock", platform_def, [node_clock_def], membership="FeatureMembership", isComposite=True)
+    platform_usage = b.usage("PartUsage", "platformSoftware", platform_pkg, [platform_def])
+    platform_concern = b.usage("ConcernUsage", "platformSoftwareStructureConcern", platform_pkg, [physical_concern_def])
+    b.subject(platform_concern, platform_def)
+    b.stakeholder(platform_concern, "systemsEngineer", se_def)
+    b.stakeholder(platform_concern, "reviewer", rev_def)
+    platform_view = b.usage("ViewUsage", "platformSoftwareStructureView", platform_pkg)
+    platform_vp = b.usage(
+        "ViewpointUsage",
+        "selectedPhysicalStructureViewpoint",
+        platform_view,
+        [physical_vp_def],
+        membership="FeatureMembership",
+    )
+    b.frame(platform_vp, platform_concern)
+    b.relationship("MembershipExpose", platform_view, importedMembership=dict(platform_usage["owningRelationship"]))
 
     # Isolated System 2 populations (verification domain + engineering feature model) so isolation checks are non-vacuous.
     verif_pkg = b.package("DE4SDV_SyntheticVerification", source=verif_src)
@@ -406,14 +580,22 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     b.relationship("MembershipExpose", logical_view, importedMembership=dict(logical_usage["owningRelationship"]))
 
     veh_phys_pkg = b.package("DE4SDV_VehiclePhysicalArchitecture", source=veh_phys_src)
-    for imported in (veh_sys_def, stack_def, sens_asm_def, target_env_def):
+    for imported in (veh_sys_def, platform_def, sens_asm_def):
         b.relationship("MembershipImport", veh_phys_pkg, importedMembership=dict(imported["owningRelationship"]))
     if leak_system2_import:
         b.relationship("MembershipImport", veh_phys_pkg, importedMembership=dict(verif_bench["owningRelationship"]))
     physical_def = b.definition("PartDefinition", "VehiclePhysicalSystem", veh_phys_pkg, specializes=[veh_sys_def])
-    b.usage("PartUsage", "platformStack", physical_def, [stack_def])
+    ee_def = b.definition("PartDefinition", "VehicleEERealization", veh_phys_pkg)
+    b.annotate(ee_def, b.kernel_definition("PhysicalEERealization"))
+    veh_central_def = b.definition("PartDefinition", "VehicleCentralComputer", veh_phys_pkg, [compute])
+    central = b.usage("PartUsage", "centralComputer", ee_def, [veh_central_def], membership="FeatureMembership", isComposite=True)
+    b.usage("PartUsage", "vehicleEERealization", physical_def, [ee_def])
+    b.allocation("assignCentralOSToCentralComputer", veh_phys_pkg, central_os, central,
+                 typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
+    b.allocation("assignCentralClockToCentralComputer", veh_phys_pkg, central_clock, central,
+                 typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
+    b.usage("PartUsage", "platformSoftware", physical_def, [platform_def])
     b.usage("PartUsage", "sensingAssembly", physical_def, [sens_asm_def])
-    b.usage("PartUsage", "vehicleComputeTarget", physical_def, [target_env_def])
     physical_usage = b.usage("PartUsage", "vehiclePhysicalSystem", veh_phys_pkg, [physical_def])
 
     physical_concern = b.usage("ConcernUsage", "vehiclePhysicalStructureConcern", veh_phys_pkg, [physical_concern_def])
@@ -436,20 +618,26 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     req_root = b.definition("RequirementDefinition", "VehicleRequirements", req_pkg)
     b.subject(req_root, veh_sys_def)
 
-    return ModelView(b.elements, _traversal(b), sources=b.sources)
+    return ModelView(b.elements, _traversal(b), sources=b.sources, library_bindings={
+        rc.COMPUTE_NODE: compute["@id"],
+        rc.EXECUTION_RUNTIME: runtime["@id"],
+        rc.OPERATING_SYSTEM: os_def["@id"],
+        rc.EXECUTION_ENVIRONMENT: env_def["@id"],
+    })
 
 
 def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> None:
-    """Both living shared-asset domains pass continuous evaluation and System 2 isolation without blocking findings."""
+    """The vehicle and sensing roots remain isolated from System 2 with the new platform import."""
     view = _build_vehicle_root_model_view()
     domains = {d.domain_id: d for d in discover_domains(view)}
-    assert sorted(domains) == ["adas-ad", "vehicle", "verification"]
+    assert sorted(domains) == ["adas-ad", "platform-software", "vehicle", "verification"]
     assert domains["adas-ad"].system_layer == SYSTEM1_LAYER
+    assert domains["platform-software"].system_layer == SYSTEM1_LAYER
     assert domains["vehicle"].system_layer == SYSTEM1_LAYER
     assert domains["verification"].system_layer == SYSTEM2_LAYER
 
     veh_status = evaluate_domain(view, "vehicle", revision=REVISION).status()
-    assert veh_status["readiness"] == "READY"
+    assert veh_status["readiness"] == "READY", veh_status
     assert veh_status["conformance_verdict"] == "PASS"
     assert veh_status["counts"]["blocking"] == 0
     assert veh_status["counts"]["method_side_blockers"] == 0
@@ -462,7 +650,45 @@ def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> Non
     assert set(veh_status["domain"]["active_phases"]) == {
         "phase1_concernFraming",
         "phase7_logicalArchitecture",
+        "phase8_physicalRealization",
         "phase11_baseline",
+    }
+    veh_p8 = next(ph for ph in veh_status["phases"] if ph["phase"] == "phase8_physicalRealization")
+    assert {
+        gate: veh_p8["gates"][gate] for gate in (
+            "physicalDisciplinePurity",
+            "computeNodeDeclaredInEERealization",
+            "computeNodeDeclaredOnce",
+            "computeNodeHasSoftwareAssignment",
+            "softwareToNodeAssignmentValid",
+        )
+    } == {
+        "physicalDisciplinePurity": "PASS",
+        "computeNodeDeclaredInEERealization": "PASS",
+        "computeNodeDeclaredOnce": "PASS",
+        "computeNodeHasSoftwareAssignment": "PASS",
+        "softwareToNodeAssignmentValid": "PASS",
+    }
+
+    platform_status = evaluate_domain(view, "platform-software", revision=REVISION).status()
+    assert platform_status["readiness"] == "READY", platform_status
+    assert platform_status["conformance_verdict"] == "PASS"
+    assert platform_status["counts"]["blocking"] == 0
+    assert platform_status["counts"]["method_side_blockers"] == 0
+    platform_notes = evaluate_domain(view, "platform-software", revision=REVISION).gaps()["advisory"]
+    assert {note["gate"] for note in platform_notes} == {"livingConcernAnsweredInDomain"}
+    assert platform_status["counts"]["advisory"] == platform_status["counts"]["advisory_indeterminate"] == 1
+    assert set(platform_status["domain"]["active_phases"]) == {
+        "phase1_concernFraming",
+        "phase8_physicalRealization",
+        "phase11_baseline",
+    }
+    plat_p8 = next(ph for ph in platform_status["phases"] if ph["phase"] == "phase8_physicalRealization")
+    assert {
+        gate: plat_p8["gates"][gate] for gate in ("physicalDisciplinePurity", "physicalPartEarnsItsPlace")
+    } == {
+        "physicalDisciplinePurity": "PASS",
+        "physicalPartEarnsItsPlace": "PASS",
     }
 
     adas_status = evaluate_domain(view, "adas-ad", revision=REVISION).status()

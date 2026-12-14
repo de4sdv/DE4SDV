@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -412,7 +413,9 @@ def test_dry_run_cli_and_live_helpers_and_jsonl_assembler(tmp_path: Path) -> Non
     assert res.returncode == 0, res.stderr
     plan = json.loads(plan_out.read_text(encoding="utf-8"))
     assert plan["runCount"] == 24
-    assert len(plan["configDigests"]) == 11
+    assert len(plan["configDigests"]) == 12
+    platform = "textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml"
+    assert plan["configDigests"][platform] == hashlib.sha256((REPO_ROOT / platform).read_bytes()).hexdigest()
     assert (
         "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml"
         in plan["configDigests"]
@@ -443,6 +446,7 @@ def test_dry_run_cli_and_live_helpers_and_jsonl_assembler(tmp_path: Path) -> Non
         repo_root=REPO_ROOT,
     )
     assert set(launch) == {"actuation_ecu", "actuation_zone", "other_zone", "central_net", "s1_replayer"}
+    assert "--replay-clock" in launch["actuation_ecu"]
 
     # Verify binary S1 loader + JSONL run record assembler (R1, R5, R7)
     stream_bin = tmp_path / "s1.bin"

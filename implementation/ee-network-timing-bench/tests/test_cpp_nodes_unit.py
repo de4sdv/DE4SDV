@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -52,6 +53,19 @@ def test_ee_timed_nodes_cpp20_unit_suite_compiles_and_passes(tmp_path: Path) -> 
     run = subprocess.run([str(binary)], capture_output=True, text=True)
     assert run.returncode == 0, f"C++20 unit test failed:\n{run.stdout}\n{run.stderr}"
     assert "ALL_EE_TIMED_CPP_NODE_TESTS_PASSED" in run.stdout
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="The daemon uses Linux SocketCAN")
+def test_actuation_daemon_refuses_implicit_replay_before_opening_can(tmp_path: Path) -> None:
+    binary = tmp_path / "actuation"
+    subprocess.run([
+        _compiler(), "-std=c++20", "-Wall", "-Wextra", "-Werror",
+        f"-I{EE001_CONTRACTS_INC}", f"-I{TIMED_CONTRACTS_INC}", f"-I{TIMED_NODES_INC}",
+        str(TIMED_NODES_SRC / "ee_timed_actuation_ecu_main.cpp"),
+        str(TIMED_NODES_SRC / "timed_actuation_control_core.cpp"), "-o", str(binary),
+    ], check=True)
+    result = subprocess.run([str(binary)], capture_output=True, text=True, timeout=5)
+    assert result.returncode == 2 and "--replay-clock" in result.stderr
 
 
 def test_reused_driving_command_can_id_and_crc_parity_with_python_and_da(tmp_path: Path) -> None:

@@ -35,8 +35,17 @@ catalogue. Zero generated YAML or JSON files sit under this directory.
 
 The pure-SysML projector
 [`scripts/generate_ee_timed_bench_artifacts.py`](../../scripts/generate_ee_timed_bench_artifacts.py)
-verifies all eleven `REQ-EE-023` configuration roles and materializes six
-ephemeral runtime files on demand outside this directory:
+verifies twelve `REQ-EE-023` configuration roles. The campaign now hashes
+the [platform software](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml)
+that owns the execution roles, clocks, timer and device access. The bench's
+Linux HAL classes implement test interfaces. They do not require a separate
+vehicle HAL. The non-actuation controller and bus keep their SysML short
+names `eeOtherZoneController` and `eeOtherZoneCANFDBus` in the manifests.
+The projector checks these against the owned parts before emitting either
+key. The retained campaign keeps its original inputs.
+
+The projector materializes six ephemeral
+runtime files on demand outside this directory:
 
 - `config/topology.json`
 - `config/vxedge/vehicle.yaml`
@@ -85,6 +94,19 @@ python3 tools/run_bench_unit_tests.py --suite "ee-network-timing-bench (ee-vehic
 
 ## Key engineering contracts
 
+- **Clock source:** the four daemons implement a central gPTP master.
+  The Linux runner explicitly requests `--replay-clock` on the actuation ECU.
+  Without that option the daemon refuses to start. The first active-route
+  command with a valid CRC and finite issue time can set the replay epoch.
+  It does not count as a CanTSyn update. The ready event marks replay mode.
+  This clock cannot prove vehicle startup or independent time quality.
+- **Vehicle time contract:** the C++ supervisor defaults to qualified time.
+  It rejects replay samples, missing synchronization, wrong domains, failed
+  integrity checks and error bounds outside 0 to 5 ms. The sample must
+  match the monotonic receive timestamp and precede its finite expiry.
+  The target must supply both timestamps together and arm the watchdog
+  independently of command reception. Unit tests exercise that interface,
+  not a target clock driver or the zonal time source.
 - **Command age window (`REQ-EE-019`, `REQ-EE-021`):** the actuation ECU checks
   command issue time across `[-5.0 ms, +100.0 ms]` of simulation time against
   its local synchronized clock.

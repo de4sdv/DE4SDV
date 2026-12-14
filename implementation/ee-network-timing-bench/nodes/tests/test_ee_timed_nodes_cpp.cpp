@@ -293,6 +293,8 @@ void TestSoftwareClockServoAndOffsetSeparation() {
   CHECK(std::fabs(synced.OffsetMs(25.125, 25.125) - 150.0) < 0.2);
 }
 
+LocalClockReading Qualified(double timeS, double monoS);
+
 void TestFourNodeStartupIdentityAndVerbatimCarriage(RouteKind route) {
   MockCentralHal centralHal;
   MockActuationZoneHal actZoneHal;
@@ -396,11 +398,129 @@ void TestFourNodeStartupIdentityAndVerbatimCarriage(RouteKind route) {
   }
   const auto decodedAtEcu = de4sdv::ee_bench::DeserializeDrivingCommandLe(arrived.payload);
   CHECK(decodedAtEcu.checkValue == corrupted.checkValue);
-  const auto dropDec = actFw.OnDrivingCommandFrame(arrived, fromZone, 1.002, 1.002, outHal);
+  const auto dropDec = actFw.OnDrivingCommandFrame(arrived, fromZone, Qualified(1.002, 1.002), 1.002, outHal);
   CHECK(!dropDec.accepted && !dropDec.crcOk);
   CHECK(dropDec.dropReason == TimedCommandDropReason::kCorruption);
   CHECK(actFw.ReferenceSequence() == 0);  // unchanged on corruption
   CHECK(outHal.applied.empty());
+}
+
+LocalClockReading Qualified(double timeS, double monoS) {
+  return {.synchronizedTimeS = timeS, .sampleMonoS = monoS, .validUntilMonoS = monoS + 0.1,
+          .errorBoundMs = 5.0, .synchronizedToSource = true, .expectedDomain = true,
+          .integrityValid = true};
+}
+
+void TestQualifiedTime(RouteKind route) {
+  const bool zone = route == RouteKind::kZoneControllerRoute;
+  MockActuationOutputHal out;
+  EETimedActuationControlFirmware fw({}, {}, route, TimedShapingMode::kShapedStrictPriority, 1.0);
+  std::uint32_t seq = 0;
+  auto receive = [&](LocalClockReading reading, double mono) {
+    return fw.OnDrivingCommandFrame(PackCommandFrame(MakeValidCommand(++seq, 10.0)),
+                                    zone, reading, mono, out);
+  };
+  auto reject = [&](LocalClockReading reading) {
+    const auto d = receive(reading, 1.05);
+    CHECK(!d.accepted && d.dropReason == TimedCommandDropReason::kUnqualifiedTime);
+    CHECK(fw.ReferenceSequence() == seq && !fw.HasValidCommand() && out.applied.empty());
+  };
+  auto clock = Qualified(10.0, 1.05);
+  reject({});
+  reject(LocalClockReading::Replay(10.0, 1.05));
+  // An omitted error budget is unknown, not a perfect clock.
+  reject({.synchronizedTimeS = 10.0, .sampleMonoS = 1.05, .validUntilMonoS = 1.15,
+          .synchronizedToSource = true, .expectedDomain = true, .integrityValid = true});
+  auto bad = clock;
+  bad.synchronizedToSource = false;
+  reject(bad);
+  bad = clock;
+  bad.expectedDomain = false;
+  reject(bad);
+  bad = clock;
+  bad.integrityValid = false;
+  reject(bad);
+  bad = clock;
+  bad.validUntilMonoS = 1.05;
+  reject(bad);
+  reject(Qualified(10.0, 1.04));  // Even an unexpired sample from another arrival is not this timestamp.
+  reject(Qualified(10.0, 1.06));
+  bad = clock;
+  bad.validUntilMonoS = std::numeric_limits<double>::infinity();
+  reject(bad);
+  for (double bound : {-0.1, 5.001, std::numeric_limits<double>::quiet_NaN()}) {
+    bad = clock;
+    bad.errorBoundMs = bound;
+    reject(bad);
+  }
+  CHECK(receive(clock, 1.05).accepted);
+  const auto last = fw.LastValidSequence();
+  bad = Qualified(10.0, 1.20);
+  bad.synchronizedToSource = false;
+  CHECK(!receive(bad, 1.20).accepted && fw.LastValidSequence() == last);
+  CHECK(out.applied.size() == 1 && !fw.TickWatchdog(1.25, out));
+  CHECK(fw.TickWatchdog(1.251, out));
+  CHECK(!receive(Qualified(10.0, 1.26), 1.26).accepted);
+  CHECK(out.applied.size() == 2 && fw.StopResponseLatched());
+
+  EETimedActuationControlFirmware broken({}, {}, route, TimedShapingMode::kShapedStrictPriority, 1.0);
+  CHECK(broken.TickWatchdog(0.99, out));
+  EETimedActuationControlFirmware invalid({}, {}, route, TimedShapingMode::kShapedStrictPriority,
+                                          std::numeric_limits<double>::quiet_NaN());
+  CHECK(invalid.TickWatchdog(1.0, out));
+  EETimedActuationControlFirmware startup({}, {}, route, TimedShapingMode::kShapedStrictPriority, 0.0);
+  CHECK(!startup.TickWatchdog(0.200, out));
+  CHECK(startup.TickWatchdog(0.201, out));
+  EETimedActuationControlFirmware replay({}, {}, route, TimedShapingMode::kShapedStrictPriority,
+                                         1.0, ClockPolicy::kReplay);
+  CHECK(replay.OnDrivingCommandFrame(PackCommandFrame(MakeValidCommand(1, 10.0)), zone,
+                                     LocalClockReading::Replay(10.0, 1.01), 1.01, out).accepted);
+  CHECK(!replay.AnchorReplayRunStart(20.0));  // Cannot re-anchor after a valid command.
+
+  // Production policy cannot re-anchor startup watchdog from a command.
+  EETimedActuationControlFirmware prod({}, {}, route, TimedShapingMode::kShapedStrictPriority, 1.0);
+  CHECK(!prod.AnchorReplayRunStart(10.0));
+  CHECK(prod.TickWatchdog(1.201, out));
+
+  // Replay epoch anchoring preserves pre-epoch isolation counters and sequence reference.
+  MockActuationOutputHal replayOut;
+  EETimedActuationControlFirmware pre({}, {}, route, TimedShapingMode::kShapedStrictPriority,
+                                      0.0, ClockPolicy::kReplay);
+  const auto wrongBus = pre.OnDrivingCommandFrame(
+      PackCommandFrame(MakeValidCommand(1, 1515.0)), !zone,
+      LocalClockReading::Replay(0.0, 0.0), 0.0, replayOut);
+  CHECK(!wrongBus.accepted && wrongBus.dropReason == TimedCommandDropReason::kWrongRouteOrCanId);
+  CHECK(pre.InactiveRouteCommandCount() == 1 && pre.RejectedCount() == 1 &&
+        pre.ReferenceSequence() == 0);
+
+  const auto nanCmd = pre.OnDrivingCommandFrame(
+      PackCommandFrame(MakeValidCommand(1, std::numeric_limits<double>::quiet_NaN())), zone,
+      LocalClockReading::Replay(0.0, 0.0), 0.0, replayOut);
+  CHECK(!nanCmd.accepted && nanCmd.dropReason == TimedCommandDropReason::kNonFinite);
+  CHECK(pre.InactiveRouteCommandCount() == 1 && pre.RejectedCount() == 2 &&
+        pre.ReferenceSequence() == 1);
+
+  CHECK(!pre.AnchorReplayRunStart(std::numeric_limits<double>::quiet_NaN()));
+  CHECK(pre.AnchorReplayRunStart(1515.0));
+  CHECK(!pre.AnchorReplayRunStart(1520.0));  // One-shot: cannot slide startup watchdog forward.
+  CHECK(pre.InactiveRouteCommandCount() == 1 && pre.RejectedCount() == 2 &&
+        pre.ReferenceSequence() == 1);
+
+  const auto dup = pre.OnDrivingCommandFrame(
+      PackCommandFrame(MakeValidCommand(1, 1515.0)), zone,
+      LocalClockReading::Replay(1515.0, 1515.0), 1515.0, replayOut);
+  CHECK(!dup.accepted && dup.dropReason == TimedCommandDropReason::kRepetition);
+  CHECK(pre.InactiveRouteCommandCount() == 1 && pre.RejectedCount() == 3 &&
+        pre.ReferenceSequence() == 1);
+
+  const auto valid = pre.OnDrivingCommandFrame(
+      PackCommandFrame(MakeValidCommand(2, 1515.05)), zone,
+      LocalClockReading::Replay(1515.05, 1515.05), 1515.05, replayOut);
+  CHECK(valid.accepted && pre.AcceptedCount() == 1 && pre.LastValidSequence() == 2);
+  CHECK(pre.InactiveRouteCommandCount() == 1 && pre.RejectedCount() == 3);
+  CHECK(!pre.TickWatchdog(1515.25, replayOut));
+  CHECK(pre.TickWatchdog(1515.251, replayOut));
+  CHECK(!pre.AnchorReplayRunStart(1600.0));
 }
 
 void TestAgeBoundariesAndStopUnderClockOffsets() {
@@ -411,29 +531,29 @@ void TestAgeBoundariesAndStopUnderClockOffsets() {
 
   // Exact -5.0 ms boundary: ACCEPTED (REQ-EE-019)
   auto d1 = fw.OnDrivingCommandFrame(
-      PackCommandFrame(MakeValidCommand(1, 1.005, -0.5f, 1.0f)), true, 1.000, 1.000, outHal);
+      PackCommandFrame(MakeValidCommand(1, 1.005, -0.5f, 1.0f)), true, Qualified(1.000, 1.000), 1.000, outHal);
   CHECK(d1.accepted && fw.ReferenceSequence() == 1);
 
   // -5.1 ms future-dated: REJECTED, reference advances to 2
   auto d2 = fw.OnDrivingCommandFrame(
-      PackCommandFrame(MakeValidCommand(2, 1.1051, -0.6f, 2.0f)), true, 1.100, 1.100, outHal);
+      PackCommandFrame(MakeValidCommand(2, 1.1051, -0.6f, 2.0f)), true, Qualified(1.100, 1.100), 1.100, outHal);
   CHECK(!d2.accepted && d2.dropReason == TimedCommandDropReason::kFutureDated);
   CHECK(fw.ReferenceSequence() == 2);
 
   // Exact +100.0 ms boundary: ACCEPTED (seq 3, ref=2 -> valid)
   auto d3 = fw.OnDrivingCommandFrame(
-      PackCommandFrame(MakeValidCommand(3, 1.050, -0.7f, 4.5f)), true, 1.150, 1.150, outHal);
+      PackCommandFrame(MakeValidCommand(3, 1.050, -0.7f, 4.5f)), true, Qualified(1.150, 1.150), 1.150, outHal);
   CHECK(d3.accepted && fw.LastValidSequence() == 3);
 
   // +100.1 ms stale: REJECTED, reference advances to 4
   auto d4 = fw.OnDrivingCommandFrame(
-      PackCommandFrame(MakeValidCommand(4, 1.0999, -0.8f, 6.0f)), true, 1.200, 1.200, outHal);
+      PackCommandFrame(MakeValidCommand(4, 1.0999, -0.8f, 6.0f)), true, Qualified(1.200, 1.200), 1.200, outHal);
   CHECK(!d4.accepted && d4.dropReason == TimedCommandDropReason::kStale);
   CHECK(fw.ReferenceSequence() == 4);
 
   // Inactive-route CAN arrival is rejected & counted without touching ref
   auto dWrong = fw.OnDrivingCommandFrame(
-      PackCommandFrame(MakeValidCommand(5, 1.200)), false, 1.200, 1.200, outHal);
+      PackCommandFrame(MakeValidCommand(5, 1.200)), false, Qualified(1.200, 1.200), 1.200, outHal);
   CHECK(!dWrong.accepted && dWrong.dropReason == TimedCommandDropReason::kWrongRouteOrCanId);
   CHECK(fw.InactiveRouteCommandCount() == 1);
   CHECK(fw.ReferenceSequence() == 4);
@@ -444,7 +564,7 @@ void TestAgeBoundariesAndStopUnderClockOffsets() {
   // (201 ms after last valid at 1.150 s -> inside (200, 300] ms!) and latches
   // -4.0 m/s^2 holding steering 4.5 deg.
   auto d5 = fw.OnDrivingCommandFrame(
-      PackCommandFrame(MakeValidCommand(5, 1.250)), true, 1.100, 1.250, outHal);
+      PackCommandFrame(MakeValidCommand(5, 1.250)), true, Qualified(1.100, 1.250), 1.250, outHal);
   CHECK(!d5.accepted && d5.dropReason == TimedCommandDropReason::kFutureDated);
   CHECK(!fw.StopResponseLatched());
 
@@ -462,7 +582,7 @@ void TestAgeBoundariesAndStopUnderClockOffsets() {
 
   // Late valid command arriving after stop latch MUST NOT be applied (REQ-EE-022)
   auto dLate = fw.OnDrivingCommandFrame(
-      PackCommandFrame(MakeValidCommand(6, 1.400, 0.0f, 0.0f)), true, 1.400, 1.400, outHal);
+      PackCommandFrame(MakeValidCommand(6, 1.400, 0.0f, 0.0f)), true, Qualified(1.400, 1.400), 1.400, outHal);
   CHECK(!dLate.accepted && dLate.dropReason == TimedCommandDropReason::kAfterStopResponse);
   CHECK(fw.CurrentOutput().mode == ActuationOutputMode::kStopResponse);
 }
@@ -554,6 +674,8 @@ int main() {
   TestFourNodeStartupIdentityAndVerbatimCarriage(RouteKind::kZoneControllerRoute);
   TestFourNodeStartupIdentityAndVerbatimCarriage(RouteKind::kDirectLinkRoute);
   TestAgeBoundariesAndStopUnderClockOffsets();
+  TestQualifiedTime(RouteKind::kZoneControllerRoute);
+  TestQualifiedTime(RouteKind::kDirectLinkRoute);
   TestIsolationMonitorsAndBackgroundForwarding();
   TestEndToEndClockSyncChain();
   std::printf("ALL_EE_TIMED_CPP_NODE_TESTS_PASSED\n");
