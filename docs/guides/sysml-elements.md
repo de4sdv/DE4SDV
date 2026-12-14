@@ -184,7 +184,7 @@ Product-line slices assemble **configured members** from shared assets:
 ```sysml
 part def MiddlewareAutowareAAOSSDVConfiguredMember :> DE4SDV_AEBSProductLineScope::AAOSIntegratedAutowareAEBSReferenceMember {
   part platformStack : MiddlewareAutowareAAOSSDVReference;
-  part middlewareBoundary : MiddlewarePhysicalSoftwareBoundary;
+  part middlewareBoundary : AAOSSDVIntegrationSoftwareRealization;
   binding adapterBoundToDerivedAdapter
     bind middlewareBoundary.adapter = platformStack.applicationMiddlewareAdapter;
   binding aaosSdvBoundaryBoundToGuestMiddleware
@@ -206,7 +206,7 @@ part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember {
   and `model-based-product-line-engineering/`.
 - A configured member should have **one instance and one owner per platform
   layer**. The platform stack owns its layers. Another asset that needs a
-  layer declares it as a `ref part`. `MiddlewarePhysicalSoftwareBoundary`
+  layer declares it as a `ref part`. `AAOSSDVIntegrationSoftwareRealization`
   does so for the adapter and the AAOS SDV boundary, and `SDVCoreBoundary`
   for its platform software. A `binding` in the configured member then makes
   each reference the same thing as the layer of the stack. A binding end can
@@ -214,20 +214,11 @@ part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember {
   Declare `ref` in the definition that does not own the part. A `ref` on a
   redefinition (`ref part :>> x`) does not remove the composite semantics of
   `x`.
-- The single-owner guest-layer rule is guarded lexically by
-  `tests/test_shared_assets_platform_software.py` across the five validated
-  model roots (`scripts/validate_sysml.py`), without their fixtures, covering
-  `MW-CONFIG-001`, `MW-CONFIG-002`, and their specializations.
-  In those files, a part usage typed by an SDV Core boundary definition, or by
-  a specialization of one, must be a reference. So must a part usage that
-  redefines or subsets `aaosSdvBoundary` or `platformSoftware` by name; the
-  guard does not read feature chains. In typed part usages, the member must
-  compose these definitions only through `platformStack`, at any depth:
-  `AndroidHLOS`, `AndroidSDVMiddleware`, `AutowareToAAOSSDVAdapter`,
-  `SDVCoreBoundary`, `SDVPlatformSoftwareBoundary`, `SdvIviCfGuestTarget` and
-  their specializations. The same holds for its supertypes and its
-  specializations. One named exception remains: the display guest of the
-  INC-AEBS-010 test article, an open owner decision.
+- `tests/test_shared_assets_platform_software.py` guards `SDVCoreBoundary`
+  usages lexically across the five validated model roots (excluding fixtures).
+  Every non-comment `part` usage typed by `SDVCoreBoundary` must use `ref`.
+  The configured members bind those references to the layers owned by
+  `platformStack`.
 - A characteristic is a **feature** only when it distinguishes one member
   product from another; otherwise it is common. Phase 3 records only the
   feature candidates (`ProductLineFeatureCandidate`) an increment adds, the

@@ -196,8 +196,10 @@ def build_method_context(ref, files) -> dict:
             continue
         subj_name = re.split(r"\s+:>?\s+", r.subject, maxsplit=1)[0].strip()
         subj_type = r.subject_type or re.split(r"\s+:>?\s+", r.subject, maxsplit=1)[-1].strip().split("::")[-1]
-        if subj_name == ref.name or (
-            ref.type_name and subj_type == ref.type_name
+        if (
+            subj_name == ref.name
+            or subj_type == ref.name
+            or (ref.type_name and subj_type == ref.type_name)
         ):
             entry: dict = {
                 "requirement": r.name,

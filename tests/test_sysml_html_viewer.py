@@ -2866,7 +2866,7 @@ def test_requirements_data_handles_short_names_subset_subjects_and_ask_model(tmp
         "  part sampleSystem : SampleSystem {}\n"
         "  requirement <'NEED-SMP-001'> needOne : StakeholderNeedCandidate {\n"
         "    doc /* See GAP-SMP-001 draft note. */\n"
-        "    subject sampleSystem :> SampleReqs::sampleSystem;\n"
+        "    subject platformAlias :> SampleReqs::sampleSystem;\n"
         "    require constraint statement { language \"English\" /* Need statement. */ }\n"
         "  }\n"
         "  requirement <'EC-009D-01'>evidenceContractNoSpace : EvidenceContract {\n"

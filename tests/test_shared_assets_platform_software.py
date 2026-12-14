@@ -274,13 +274,16 @@ def test_sdv_core_boundary_usages_stay_references_across_model_roots() -> None:
         ROOT / "model-based-product-line-engineering/feature-models",
         ROOT / "model-based-product-line-engineering/feature-configurations",
     )
+    block_comment = re.compile(r"/\*.*?\*/", re.S)
+    line_comment = re.compile(r"//[^\n]*")
     pattern = re.compile(r"^\s*(?!ref\b)(?:#[A-Za-z0-9_]+\s+)*part\s+\w+\s*:\s*(?:[\w:]+::)?SDVCoreBoundary\b", re.M)
     offenders: list[str] = []
     for base in roots:
         for path in sorted(base.rglob("*.sysml")):
             if "fixtures" in path.parts:
                 continue
-            text = path.read_text(encoding="utf-8")
+            raw = path.read_text(encoding="utf-8")
+            text = line_comment.sub("", block_comment.sub("", raw))
             for m in pattern.finditer(text):
                 offenders.append(f"{path.relative_to(ROOT)}: {m.group(0).strip()}")
     assert offenders == [], f"Non-ref SDVCoreBoundary usages found: {offenders}"
