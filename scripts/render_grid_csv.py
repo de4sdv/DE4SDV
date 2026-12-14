@@ -54,35 +54,29 @@ GRID_METADATA = {
         "conceptual exchange items",
         "simulation/deployment exchange items",
     ),
-    "matrix-middlewareSystemFunctionMappingView": GridMetadata(
-        "Middleware system-function mapping",
-        "Maps system functions to conceptual system elements.",
-        "system functions (action usages)",
-        "conceptual system elements (part usages)",
-    ),
-    "matrix-scoreMiddlewareRequirementFunctionMappingView": GridMetadata(
-        "S-CORE middleware requirement-function mapping",
-        "Maps the requirements of the S-CORE member's integration layer to the system functions that carry them.",
+    "matrix-platformSoftwareRequirementFunctionMatrixView": GridMetadata(
+        "Platform software requirement-function mapping",
+        "Maps all nineteen platform-software requirements (REQ-MW-001 to REQ-MW-008 and REQ-MW-010 to REQ-MW-020) to carrying base-service functions.",
         "requirements (requirement usages)",
         "system functions (action usages)",
     ),
-    "matrix-scoreMiddlewareFunctionMappingView": GridMetadata(
-        "S-CORE middleware system-function mapping",
-        "Maps the system functions that carry the S-CORE member's requirements to the conceptual system elements they are allocated to.",
+    "matrix-platformSoftwareFunctionMappingView": GridMetadata(
+        "Platform software function-to-logical mapping",
+        "Maps platform base-service functions to technology-neutral logical components.",
         "system functions (action usages)",
-        "conceptual system elements (part usages)",
+        "logical components (part usages)",
     ),
-    "matrix-middlewarePhysicalLogicalMappingView": GridMetadata(
-        "Middleware conceptual-to-physical mapping",
-        "Maps conceptual system elements to physical/software elements.",
-        "conceptual system elements (part usages)",
-        "physical/software elements (part usages)",
+    "matrix-platformAAOSSDVLogicalMappingView": GridMetadata(
+        "Platform AAOS SDV logical-to-physical mapping",
+        "Maps logical base-service components to AAOS SDV physical software clients and signal endpoints.",
+        "logical components (part usages)",
+        "AAOS SDV software elements (part usages)",
     ),
-    "matrix-scoreMiddlewarePhysicalLogicalMappingView": GridMetadata(
-        "S-CORE middleware conceptual-to-physical mapping",
-        "Maps the conceptual system elements of the S-CORE member's integration layer to the physical/software elements they are allocated to.",
-        "conceptual system elements (part usages)",
-        "physical/software elements (part usages)",
+    "matrix-platformSCORELogicalMappingView": GridMetadata(
+        "Platform S-CORE logical-to-physical mapping",
+        "Maps logical base-service components to Eclipse S-CORE host and guest software processes.",
+        "logical components (part usages)",
+        "S-CORE software elements (part usages)",
     ),
     "matrix-closedLoopDrivingRequirementFunctionMappingView": GridMetadata(
         "Closed-loop driving requirement-function mapping",
@@ -241,17 +235,17 @@ GRID_METADATA = {
         "Lists all thirteen INC-ODD-001 verification cases (VC-ODD-001 to VC-ODD-013) with verified requirements, "
         "methods, scenarios, criteria, and status.",
     ),
-    "table-middlewareProductLineClassificationView": GridMetadata(
-        "Middleware product-line classification",
-        "Classifies middleware characteristics and attaches each rationale to its element.",
+    "table-platformSoftwareNeedsView": GridMetadata(
+        "Platform software stakeholder needs",
+        "Lists all nine living platform-software stakeholder needs (NEED-MW-001 to NEED-MW-009) with authoritative statements and sources.",
     ),
-    "table-middlewareStakeholderNeedsView": GridMetadata(
-        "Middleware stakeholder needs",
-        "Lists stakeholder needs with their authoritative natural-language statements.",
+    "table-platformSoftwareRequirementsView": GridMetadata(
+        "Platform software system requirements",
+        "Lists all nineteen living platform-software requirements (REQ-MW-001 to REQ-MW-008 and REQ-MW-010 to REQ-MW-020) with methods and criteria.",
     ),
-    "table-middlewareSystemRequirementsView": GridMetadata(
-        "Middleware system requirements",
-        "Lists system requirements with their authoritative natural-language statements.",
+    "table-platformSoftwareVerificationCasesView": GridMetadata(
+        "Platform software verification cases",
+        "Lists all nineteen platform-software verification cases (VC-MW-001 to VC-MW-008 and VC-MW-011 to VC-MW-021) with methods, criteria, and status.",
     ),
     "table-aebsStakeholderNeedsView": GridMetadata(
         "AEBS stakeholder needs",

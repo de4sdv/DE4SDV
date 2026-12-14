@@ -21,7 +21,7 @@ package DE4SDV_AEBSVisualizationFraming {
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_ProductLine::*;
-  private import DE4SDV_MiddlewareVerificationEvidence::*;
+  private import DE4SDV_PlatformSoftwareVerification::*;
   private import SAF_Viewpoints::*;
   private import Views::*;
 

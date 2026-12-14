@@ -298,7 +298,7 @@ DE4SDV receiver work is re-scoped to the IVI frame relay.
   product-line authority, with the guest side
 - [Project charter](../project-goals/project-charter.md)
 - [AAOS SDV boundary model](../../textual-notation-of-model/packages/architecture/aaos_sdv_middleware_boundary.sysml)
-- [INC-MW-011 phase 8](../../textual-notation-of-model/packages/features/middleware/middleware_score_physical_software_realization.sysml)
+- [S-CORE physical/software realization](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_score_software_realization.sysml)
 - [SOME/IP integration](https://source.android.com/docs/automotive/sdv/some-ip-integration)
 - [SOME/IP stack](https://source.android.com/docs/automotive/sdv/some-ip-integration/some-ip-stack)
 - [Integrate SOME/IP with SDV](https://source.android.com/docs/automotive/sdv/some-ip-integration/deployment)

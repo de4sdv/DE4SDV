@@ -95,7 +95,7 @@ full_autoware_application_runtime: not_proven
 
 The physical realization model records the bounded campaign separately from the
 candidate System 1 middleware boundary:
-[`middleware_physical_software_realization.sysml`](../../textual-notation-of-model/packages/features/middleware/middleware_physical_software_realization.sysml).
+[`platform_aaos_sdv_software_realization.sysml`](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_aaos_sdv_software_realization.sysml).
 
 The campaign structure is explicitly:
 

@@ -121,7 +121,7 @@ def test_score_path_and_aaos_sdv_are_context_outside_the_candidate():
     guest = braced_body(context, "part aaosSDVGuest : AAOSSDVGuestExecutionDomain")
     assert re.findall(r"\bpart\s+(\w+)\s*:\s*(\w+)", guest) == [("warningPresentation", "DriverWarningPresentation")], \
         "the AAOS SDV holds the warning presentation and nothing else here"
-    assert "private import DE4SDV_MiddlewareSCOREOperationalContext::AAOSSDVGuestExecutionDomain;" in code
+    assert "private import DE4SDV_PlatformSoftwareOperationalContext::AAOSSDVGuestExecutionDomain;" in code
     assert not re.search(r"\bpart\s+def\s+AAOSSDVGuestExecutionDomain\b", code), "reuse the guest, never redeclare it"
     for definition in ("SCORECommandAndWarningPath", "DriverWarningPresentation"):
         assert re.search(rf"\bpart\s+def\s+{definition}\s*\{{", code), \

@@ -460,8 +460,8 @@ _REQUIREMENT_SLICES = (
     / "textual-notation-of-model/packages/features/aebs"
     / "aebs_visualization_needs_requirements.sysml",
     ROOT
-    / "textual-notation-of-model/packages/features/middleware"
-    / "middleware_requirements.sysml",
+    / "textual-notation-of-model/packages/shared-assets/platform-software"
+    / "platform_software_needs_requirements.sysml",
 )
 
 # Governed requirement usage: optional visibility modifier, unqualified or

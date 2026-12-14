@@ -47,14 +47,14 @@ MEMBERS = {
         "aebs_autoware_linux_lidar_camera.sysml",
     ),
     "AAOSIntegratedAutowareAEBSReferenceMember": (
-        Path("textual-notation-of-model/packages/features/middleware/middleware_variability_configuration.sysml"),
+        PROJECTIONS / "middleware_autoware_aaos_sdv_configured_member.sysml",
         "MiddlewareAutowareAAOSSDVConfiguredMember",
         "DE4SDV_AEBSProductLineScope::AAOSIntegratedAutowareAEBSReferenceMember",
         "middleware_autoware_aaos_sdv_reference.sysml",
     ),
     # ADR 0023, decision 8: the configured product of MW-CONFIG-002 specializes the new member definition.
     "SCOREIntegratedAutowareAEBSReferenceMember": (
-        Path("textual-notation-of-model/packages/features/middleware/middleware_score_variability_configuration.sysml"),
+        PROJECTIONS / "middleware_autoware_score_configured_product.sysml",
         "MiddlewareAutowareSCOREConfiguredProduct",
         "DE4SDV_AEBSProductLineScope::SCOREIntegratedAutowareAEBSReferenceMember",
         "middleware_autoware_score_reference.sysml",

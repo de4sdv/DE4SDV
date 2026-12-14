@@ -91,7 +91,7 @@ increment answers one engineering question; see
 [part 2](#2-how-the-engineering-work-runs)) tests whether S-CORE can realize
 that middleware layer. It connects Autoware on a Linux host with an Android
 Automotive OS (AAOS) guest for the display
-([framing model](../../textual-notation-of-model/packages/features/middleware/middleware_score_framing.sysml)).
+([platform-software root](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml)).
 On 2026-11-13 the owner accepted ADR 0023, admitting that member before its
 runnable proof. `INC-MW-011` is now baselined across Phases 0–11
 (`BL-MW-011-P12`), with open limits (`GAP-MW-033`–`GAP-MW-048`) carried
@@ -141,7 +141,7 @@ states the evidence status `planned`.
 
 This is what the AAOS-integrated column looks like in the model itself:
 
-![SysIDE render of the model view middlewareProductLineConfigurationView: the part definition MiddlewareAutowareAAOSSDVReference specializes SDVPlatformStack and selects vehicleApplication autoware, middleware androidSDV, osPlatform linux, hypervisor kvm, guestOSPlatform android, guestMiddleware androidSDV and applicationMiddlewareAdapter autowareToAAOSSDV.](../../textual-notation-of-model/packages/features/middleware/diagrams/diagram-middlewareProductLineConfigurationView.svg)
+![SysIDE render of the model view platformSoftwareStructureView showing the vehicle platform-software execution, clock, and device-access roles.](../../textual-notation-of-model/packages/shared-assets/platform-software/diagrams/diagram-platformSoftwareStructureView.svg)
 
 *SysIDE render of the model view `middlewareProductLineConfigurationView`.*
 It shows the platform-stack product model that the configurator generated for
@@ -226,10 +226,10 @@ In the repository today:
   carries AEBS signals to the guest HMI. Variability (phase 9) adds the guest
   side and configured product `MW-CONFIG-002`, admitted under ADR 0023. Phase
   10 retains bounded verification evidence
-  ([framing model](../../textual-notation-of-model/packages/features/middleware/middleware_score_framing.sysml),
-  [physical realization](../../textual-notation-of-model/packages/features/middleware/middleware_score_physical_software_realization.sysml),
-  [configured product](../../textual-notation-of-model/packages/features/middleware/middleware_score_variability_configuration.sysml),
-  [verification cases](../../textual-notation-of-model/packages/features/middleware/middleware_score_verification_evidence.sysml));
+  ([platform-software root](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml),
+  [physical realization](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_score_software_realization.sysml),
+  [configured product](../../model-based-product-line-engineering/product-models/middleware_autoware_score_configured_product.sysml),
+  [verification cases](../../textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml));
 - the PLEML feature model and the feature configurations of the three planned
   members, the configurator, and the product models it generates from the
   configurations' receipts. The YAML feature catalogue and bills of features
@@ -303,7 +303,7 @@ That export can also be re-evaluated offline.
 INC-AEBS-010 was walked this way, push by push
 ([framing model](../../textual-notation-of-model/packages/features/aebs/aebs_visualization_framing.sysml)),
 and INC-MW-011 followed the same loop to BL-MW-011-P12
-([framing model](../../textual-notation-of-model/packages/features/middleware/middleware_score_framing.sysml)).
+([platform-software root](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml)).
 
 The scope is deliberately narrow. Today every step of the workflow declares
 executable checks, from framing to the baseline decision (phases 0 to 11). A

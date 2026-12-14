@@ -292,4 +292,4 @@ This ADR does not:
 - [PLEML feature models: admission](../product-line-engineering/pleml-feature-models.md#admission)
 - [AEBS needs and requirements (REQ-AEBS-002)](../../textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml)
 - [INC-AEBS-010 framing](../../textual-notation-of-model/packages/features/aebs/aebs_visualization_framing.sysml)
-- [INC-MW-011 framing (ASM-MW-024)](../../textual-notation-of-model/packages/features/middleware/middleware_score_framing.sysml)
+- [Platform-software living root (ASM-MW-024)](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml)

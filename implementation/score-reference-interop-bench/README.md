@@ -14,7 +14,7 @@ until independent review.
 ## What the adapter does
 
 The adapter realizes the phase-8 ports of
-[`middleware_score_physical_software_realization.sysml`](../../textual-notation-of-model/packages/features/middleware/middleware_score_physical_software_realization.sysml),
+[`platform_score_software_realization.sysml`](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_score_software_realization.sysml),
 one to one:
 
 | Port | Realization |

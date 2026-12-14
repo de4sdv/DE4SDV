@@ -648,7 +648,7 @@ def test_the_repository_wide_scans_pass_the_new_files() -> None:
     """
     sys.path.insert(0, str(ROOT / "tests"))
     from test_configured_product_and_baseline_kernel import _maps_a_disposition_literal
-    from test_middleware_score_physical_software_realization import RELAY_MARKERS
+    from test_shared_assets_platform_software import RELAY_MARKERS
     from test_retired_semantic_authority import RETIRED_AUTHORITY
 
     generator = ROOT / "scripts" / "generate_driving_case_catalogue.py"

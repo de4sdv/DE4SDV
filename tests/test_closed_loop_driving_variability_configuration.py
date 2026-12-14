@@ -21,8 +21,8 @@ SLICE = DRIVING / "closed_loop_driving_variability_configuration.sysml"
 PHYSICAL = DRIVING / "closed_loop_driving_physical_software_realization.sysml"
 FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 REQUIREMENTS = DRIVING / "closed_loop_driving_needs_requirements.sysml"
-MW_SLICE = ROOT / "textual-notation-of-model" / "packages" / "features" / "middleware" / (
-    "middleware_score_variability_configuration.sysml")
+MW_SLICE = ROOT / "model-based-product-line-engineering" / "product-models" / (
+    "middleware_autoware_score_configured_product.sysml")
 PLATFORM_STACK = ROOT / "textual-notation-of-model" / "packages" / "architecture" / "sdv_platform_stack.sysml"
 PLE = ROOT / "model-based-product-line-engineering"
 FEATURE_MODEL = PLE / "feature-models" / "sdv_product_line.sysml"

@@ -106,7 +106,7 @@ REALIZATION_RECORD_DEFINITIONS = {
     "BlockedRealizationBranchRecord": "item def BlockedRealizationBranchRecord",
 }
 REALIZATION_RECORD_USAGES = {
-    "textual-notation-of-model/packages/features/middleware/middleware_variability_configuration.sysml": [
+    "model-based-product-line-engineering/product-models/middleware_autoware_aaos_sdv_configured_member.sysml": [
         "item directVSIDLToROS2Realization : MissingRealizationRecord {",
     ],
     "textual-notation-of-model/packages/features/aebs/aebs_physical_software_realization.sysml": [
@@ -132,7 +132,7 @@ PRODUCT_LINE_USAGES = {
     "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml": [
         "part memberProduct : ProductLineMemberProduct;",
     ],
-    "textual-notation-of-model/packages/features/middleware/middleware_feature_classification.sysml": [
+    "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml": [
         "part safetyPathDecision : DeferredProductLineScope {",
         "part securityTrustBoundary : DeferredProductLineScope {",
     ],
@@ -169,7 +169,7 @@ CHARACTERISTIC_AND_SCENARIO_ROWS = ("ProductLineCharacteristic", "Scenario")
 
 #: Scenario identity enums present in the governed model (representation only).
 SCENARIO_IDENTITY_ENUMS = {
-    "textual-notation-of-model/packages/features/middleware/middleware_verification_evidence.sysml": (
+    "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml": (
         "MiddlewareScenarioIdentity"
     ),
     "textual-notation-of-model/packages/features/aebs/aebs_override_verification.sysml": (

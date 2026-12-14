@@ -39,7 +39,7 @@ AEBS_OPERATIONAL = (
 )
 MW_OPERATIONAL = (
     ROOT
-    / "textual-notation-of-model/packages/features/middleware/middleware_operational_context.sysml"
+    / "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_operational_context.sysml"
 )
 METHOD_README = ROOT / "methodologies/sysmod-sysmlv2/README.md"
 PROCESS_SET_README = ROOT / "approach/process-set/README.md"
@@ -278,10 +278,10 @@ def test_middleware_use_case_def_specializes_sysmod_use_case_base() -> None:
     text = MW_OPERATIONAL.read_text(encoding="utf-8")
     assert "private import DE4SDV_SYSMODAdapter::*;" in text
     assert (
-        "use case def IntegrateADASWithVehiclePlatform :> SYSMODSystemUseCaseBase"
+        "use case def OperatePlatformSoftwareServices :> SYSMODSystemUseCaseBase"
         in text
     )
     assert (
-        "use case 'integrate ADAS with vehicle platform' "
-        ": IntegrateADASWithVehiclePlatform" in text
+        "use case operatePlatformSoftwareServices : OperatePlatformSoftwareServices"
+        in text
     )

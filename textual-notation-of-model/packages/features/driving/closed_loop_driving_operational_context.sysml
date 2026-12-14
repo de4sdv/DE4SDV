@@ -21,7 +21,7 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
   private import DE4SDV_ClosedLoopDrivingFraming::*;
-  private import DE4SDV_MiddlewareSCOREOperationalContext::AAOSSDVGuestExecutionDomain;
+  private import DE4SDV_PlatformSoftwareOperationalContext::AAOSSDVGuestExecutionDomain;
   private import SAF_Viewpoints::*;
   private import Views::*;
 

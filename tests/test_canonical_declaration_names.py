@@ -36,7 +36,7 @@ def test_active_model_discovery_includes_scoping():
              for p in check_naming.iter_declaration_model_files()}
     assert 'model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml' in paths
     assert any(p.startswith('model-based-product-line-engineering/product-models/') for p in paths)
-    assert any(p.startswith('textual-notation-of-model/packages/features/middleware/') for p in paths)
+    assert any(p.startswith('textual-notation-of-model/packages/shared-assets/platform-software/') for p in paths)
     assert not any('/libraries/' in p or '/snapshots/' in p or '/fixtures/' in p for p in paths)
 
 

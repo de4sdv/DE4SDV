@@ -51,16 +51,6 @@
     "DE4SDV_AEBSPhysicalSoftwareRealization": "textual-notation-of-model/packages/features/aebs/aebs_physical_software_realization.sysml",
     "DE4SDV_AEBSRegulatoryCriterionVerification": "textual-notation-of-model/packages/features/aebs/aebs_regulatory_criterion_verification.sysml",
     "DE4SDV_AEBSSimulationDeployment": "textual-notation-of-model/packages/features/aebs/aebs_simulation_deployment.sysml",
-    "DE4SDV_MiddlewareFeatureClassification": "textual-notation-of-model/packages/features/middleware/middleware_feature_classification.sysml",
-    "DE4SDV_MiddlewareFunctionalArchitecture": "textual-notation-of-model/packages/features/middleware/middleware_functional_architecture.sysml",
-    "DE4SDV_MiddlewareIncrementFraming": "textual-notation-of-model/packages/features/middleware/middleware_increment_framing.sysml",
-    "DE4SDV_MiddlewareLogicalArchitecture": "textual-notation-of-model/packages/features/middleware/middleware_logical_architecture.sysml",
-    "DE4SDV_MiddlewareOperationalContext": "textual-notation-of-model/packages/features/middleware/middleware_operational_context.sysml",
-    "DE4SDV_MiddlewarePhysicalSoftwareRealization": "textual-notation-of-model/packages/features/middleware/middleware_physical_software_realization.sysml",
-    "DE4SDV_MiddlewareRequirements": "textual-notation-of-model/packages/features/middleware/middleware_requirements.sysml",
-    "DE4SDV_MiddlewareStakeholderNeeds": "textual-notation-of-model/packages/features/middleware/middleware_stakeholder_needs.sysml",
-    "DE4SDV_MiddlewareVariabilityConfiguration": "textual-notation-of-model/packages/features/middleware/middleware_variability_configuration.sysml",
-    "DE4SDV_MiddlewareVerificationEvidence": "textual-notation-of-model/packages/features/middleware/middleware_verification_evidence.sysml",
     "DE4SDV_MethodViewpoints": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml",
     "DE4SDV_MethodProcess": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_process.sysml",
     "DE4SDV_OperationalContext": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
@@ -72,7 +62,18 @@
     "MiddlewareAutowareSCOREReference": "model-based-product-line-engineering/product-models/middleware_autoware_score_reference.sysml",
     "DE4SDV_IncrementGovernance": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
     "DE4SDV_RequirementsKernel": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
-    "DE4SDV_AssuranceVocabulary": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml"
+    "DE4SDV_AssuranceVocabulary": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+    "DE4SDV_VehicleBaseServicesSystem": "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml",
+    "DE4SDV_PlatformSoftwareOperationalContext": "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_operational_context.sysml",
+    "DE4SDV_PlatformSoftwareNeedsRequirements": "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_needs_requirements.sysml",
+    "DE4SDV_PlatformSoftwareFunctionalArchitecture": "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_functional_architecture.sysml",
+    "DE4SDV_PlatformSoftwareLogicalArchitecture": "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_logical_architecture.sysml",
+    "DE4SDV_PlatformPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml",
+    "DE4SDV_PlatformAAOSSDVPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/platform-software/platform_aaos_sdv_software_realization.sysml",
+    "DE4SDV_PlatformSCOREPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/platform-software/platform_score_software_realization.sysml",
+    "DE4SDV_PlatformSoftwareVerification": "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml",
+    "DE4SDV_MiddlewareAutowareAAOSSDVConfiguredMember": "model-based-product-line-engineering/product-models/middleware_autoware_aaos_sdv_configured_member.sysml",
+    "DE4SDV_MiddlewareAutowareSCOREConfiguredProduct": "model-based-product-line-engineering/product-models/middleware_autoware_score_configured_product.sysml"
   },
   "created": "2026-08-29T14:14:52Z",
   "checksum": {
@@ -280,46 +281,6 @@
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/middleware/middleware_feature_classification.sysml": {
-      "value": "",
-      "algorithm": "NONE"
-    },
-    "textual-notation-of-model/packages/features/middleware/middleware_functional_architecture.sysml": {
-      "value": "",
-      "algorithm": "NONE"
-    },
-    "textual-notation-of-model/packages/features/middleware/middleware_increment_framing.sysml": {
-      "value": "",
-      "algorithm": "NONE"
-    },
-    "textual-notation-of-model/packages/features/middleware/middleware_logical_architecture.sysml": {
-      "value": "",
-      "algorithm": "NONE"
-    },
-    "textual-notation-of-model/packages/features/middleware/middleware_operational_context.sysml": {
-      "value": "",
-      "algorithm": "NONE"
-    },
-    "textual-notation-of-model/packages/features/middleware/middleware_physical_software_realization.sysml": {
-      "value": "",
-      "algorithm": "NONE"
-    },
-    "textual-notation-of-model/packages/features/middleware/middleware_requirements.sysml": {
-      "value": "",
-      "algorithm": "NONE"
-    },
-    "textual-notation-of-model/packages/features/middleware/middleware_stakeholder_needs.sysml": {
-      "value": "",
-      "algorithm": "NONE"
-    },
-    "textual-notation-of-model/packages/features/middleware/middleware_variability_configuration.sysml": {
-      "value": "",
-      "algorithm": "NONE"
-    },
-    "textual-notation-of-model/packages/features/middleware/middleware_verification_evidence.sysml": {
-      "value": "",
-      "algorithm": "NONE"
-    },
     "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml": {
       "value": "",
       "algorithm": "NONE"
@@ -365,6 +326,50 @@
       "algorithm": "NONE"
     },
     "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_operational_context.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_needs_requirements.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_functional_architecture.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_logical_architecture.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/platform-software/platform_aaos_sdv_software_realization.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/platform-software/platform_score_software_realization.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "model-based-product-line-engineering/product-models/middleware_autoware_aaos_sdv_configured_member.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "model-based-product-line-engineering/product-models/middleware_autoware_score_configured_product.sysml": {
       "value": "",
       "algorithm": "NONE"
     }

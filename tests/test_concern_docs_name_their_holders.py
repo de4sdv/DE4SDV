@@ -38,8 +38,6 @@ CHARTERS = {
                     "hmiDisplayCharter", "HMI001", 12),
     "INC-AEBS-010": ("features/aebs/aebs_visualization_framing.sysml",
                      "visualizationTraceObligations", "AEBS010", 7),
-    "INC-MW-011": ("features/middleware/middleware_score_framing.sysml",
-                   "scoreMiddlewareCharter", "MW011", 17),
     "INC-ODD-001": ("features/odd/odd_monitoring_framing.sysml",
                     "oddMonitoringCharter", "ODD001", 22),
 }
