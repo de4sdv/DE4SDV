@@ -142,6 +142,8 @@ class EETimedActuationControlFirmware {
 
   bool TickWatchdog(double monotonicSimTimeS, EETimedActuationOutputHAL& outputHal);
 
+  bool AnchorReplayRunStart(double runStartMonoSimTimeS);
+
   bool StopResponseLatched() const { return stop_latched_; }
   double StopStartMonoSimTimeS() const { return stop_start_mono_sim_time_s_; }
   bool HasValidCommand() const { return has_valid_command_; }
@@ -161,6 +163,7 @@ class EETimedActuationControlFirmware {
   RouteKind active_route_;
   TimedShapingMode shaping_mode_;
   ClockPolicy clock_policy_;
+  bool replay_run_start_anchored_ = false;
   double run_start_mono_sim_time_s_ = 0.0;
   double last_valid_mono_sim_time_s_ = 0.0;
   bool has_valid_command_ = false;

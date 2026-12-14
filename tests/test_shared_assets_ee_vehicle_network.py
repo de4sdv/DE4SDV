@@ -642,6 +642,8 @@ def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, origina
      "public part eeActuationZoneController : DE4SDV_VehicleNetworkPhysicalEERealization::EEActuationZoneController { doc /* owned */ }"),
     (VERIF_FILE, "part :>> centralNodeDeployment {",
      "part redefines DE4SDV_VehicleNetworkVerification :: EEBenchRuntimeTopology :: centralNodeDeployment {"),
+    (VERIF_FILE, 'attribute :>> clockRole = "cantsyn_follower";',
+     "attribute :>> 'clockRole' = \"cantsyn_follower\";"),
 ])
 def test_projection_accepts_equivalent_valid_sysml_forms(monkeypatch, file, original, replacement) -> None:
     read = Path.read_text
@@ -775,6 +777,27 @@ def test_nested_clock_role_cannot_substitute_for_the_node_role(monkeypatch) -> N
         return read(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "read_text", nest)
+    with pytest.raises(ee_projector.GenerationError, match="clockRole"):
+        ee_projector.build_topology_dict(ROOT)
+
+
+@pytest.mark.parametrize("mutation", [
+    'attribute :>> \'clockRole\' = "zonal_grandmaster"; part spare { attribute clockRole = "cantsyn_follower"; }',
+    'attribute :>> \'clockRole\' = "cantsyn_follower"; part spare { attribute clockRole = "zonal_grandmaster"; }',
+    'attribute :>> \'clockRole\' = "zonal_grandmaster";',
+])
+def test_quoted_clock_role_or_nested_decoy_cannot_bypass_node_role(monkeypatch, mutation) -> None:
+    read = Path.read_text
+    text = read(VERIF_FILE, encoding="utf-8")
+    role = 'attribute :>> clockRole = "cantsyn_follower";'
+    assert text.count(role) == 1
+
+    def mutate(path, *args, **kwargs):
+        if path == VERIF_FILE:
+            return text.replace(role, mutation)
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", mutate)
     with pytest.raises(ee_projector.GenerationError, match="clockRole"):
         ee_projector.build_topology_dict(ROOT)
 

@@ -19,7 +19,7 @@ Which execution, clock and device services does the platform supply for the cent
 - **Source:** `platform_physical_software_realization.sysml`
 - **Viewpoint:** `platformStructureViewpoint` (`PhysicalStructureDefinitionViewpoint`)
 - **Concern:** `platformSoftwareStructureConcern`
-- **Exposes:** `platformSoftware`, `platformSoftware::centralOS`, `platformSoftware::actuationZoneRuntime`, `platformSoftware::nonActuationZoneRuntime`, `platformSoftware::actuationRuntime`, `platformSoftware::centralNetworkAccess`, `platformSoftware::actuationZoneNetworkAccess`, `platformSoftware::nonActuationZoneNetworkAccess`, `platformSoftware::actuationNetworkAccess`, `platformSoftware::centralClock`, `platformSoftware::actuationZoneClock`, `platformSoftware::nonActuationZoneClock`, `platformSoftware::actuationClock`, `platformSoftware::actuationAbsenceTimer`, `platformSoftware::actuatorOutputAccess`
+- **Exposes:** `platformSoftware`, `platformSoftware::centralOS`, `platformSoftware::centralMiddleware`, `platformSoftware::actuationZoneRuntime`, `platformSoftware::nonActuationZoneRuntime`, `platformSoftware::actuationRuntime`, `platformSoftware::centralNetworkAccess`, `platformSoftware::actuationZoneNetworkAccess`, `platformSoftware::nonActuationZoneNetworkAccess`, `platformSoftware::actuationNetworkAccess`, `platformSoftware::centralClock`, `platformSoftware::actuationZoneClock`, `platformSoftware::nonActuationZoneClock`, `platformSoftware::actuationClock`, `platformSoftware::actuationAbsenceTimer`, `platformSoftware::actuatorOutputAccess`
 - **Render:** `asTreeDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.

@@ -164,14 +164,12 @@ int main(int argc, char** argv) {
       const auto decoded = de4sdv::ee_bench::DeserializeDrivingCommandLe(frame.payload);
       const bool expectedZone = (route == de4sdv::ee_timed_bench::RouteKind::kZoneControllerRoute);
       if (!hasRunEpoch && fromZoneBus == expectedZone && std::isfinite(decoded.issueTime) &&
-          de4sdv::ee_bench::DrivingCommandCheckValue(decoded) == decoded.checkValue) {
+          de4sdv::ee_bench::DrivingCommandCheckValue(decoded) == decoded.checkValue &&
+          fw.AnchorReplayRunStart(decoded.issueTime)) {
         hasRunEpoch = true;
         runEpochMonoNs = rxMonoNs;
         runEpochSimS = decoded.issueTime;
         // The replay epoch is not a CanTSyn update. Keep it out of the servo.
-        fw = de4sdv::ee_timed_bench::EETimedActuationControlFirmware(
-            ParseHex8(buildHex), ParseHex8(configHex), route, shaping, runEpochSimS,
-            de4sdv::ee_timed_bench::ClockPolicy::kReplay);
       }
       const double monoSimS =
           hasRunEpoch

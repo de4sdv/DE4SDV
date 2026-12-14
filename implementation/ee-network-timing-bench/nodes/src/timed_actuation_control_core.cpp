@@ -123,6 +123,17 @@ bool EETimedActuationControlFirmware::TickWatchdog(double monotonicSimTimeS,
   return false;
 }
 
+bool EETimedActuationControlFirmware::AnchorReplayRunStart(double runStartMonoSimTimeS) {
+  if (clock_policy_ != ClockPolicy::kReplay || replay_run_start_anchored_ ||
+      has_valid_command_ || stop_latched_ || !std::isfinite(runStartMonoSimTimeS)) {
+    return false;
+  }
+  replay_run_start_anchored_ = true;
+  run_start_mono_sim_time_s_ = runStartMonoSimTimeS;
+  last_valid_mono_sim_time_s_ = runStartMonoSimTimeS;
+  return true;
+}
+
 TimedActuationStepDecision EETimedActuationControlFirmware::OnDrivingCommandFrame(
     const CanFdFrame24& frame,
     bool fromZoneBus,

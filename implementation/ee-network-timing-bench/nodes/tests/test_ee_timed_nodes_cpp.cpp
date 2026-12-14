@@ -475,6 +475,52 @@ void TestQualifiedTime(RouteKind route) {
                                          1.0, ClockPolicy::kReplay);
   CHECK(replay.OnDrivingCommandFrame(PackCommandFrame(MakeValidCommand(1, 10.0)), zone,
                                      LocalClockReading::Replay(10.0, 1.01), 1.01, out).accepted);
+  CHECK(!replay.AnchorReplayRunStart(20.0));  // Cannot re-anchor after a valid command.
+
+  // Production policy cannot re-anchor startup watchdog from a command.
+  EETimedActuationControlFirmware prod({}, {}, route, TimedShapingMode::kShapedStrictPriority, 1.0);
+  CHECK(!prod.AnchorReplayRunStart(10.0));
+  CHECK(prod.TickWatchdog(1.201, out));
+
+  // Replay epoch anchoring preserves pre-epoch isolation counters and sequence reference.
+  MockActuationOutputHal replayOut;
+  EETimedActuationControlFirmware pre({}, {}, route, TimedShapingMode::kShapedStrictPriority,
+                                      0.0, ClockPolicy::kReplay);
+  const auto wrongBus = pre.OnDrivingCommandFrame(
+      PackCommandFrame(MakeValidCommand(1, 1515.0)), !zone,
+      LocalClockReading::Replay(0.0, 0.0), 0.0, replayOut);
+  CHECK(!wrongBus.accepted && wrongBus.dropReason == TimedCommandDropReason::kWrongRouteOrCanId);
+  CHECK(pre.InactiveRouteCommandCount() == 1 && pre.RejectedCount() == 1 &&
+        pre.ReferenceSequence() == 0);
+
+  const auto nanCmd = pre.OnDrivingCommandFrame(
+      PackCommandFrame(MakeValidCommand(1, std::numeric_limits<double>::quiet_NaN())), zone,
+      LocalClockReading::Replay(0.0, 0.0), 0.0, replayOut);
+  CHECK(!nanCmd.accepted && nanCmd.dropReason == TimedCommandDropReason::kNonFinite);
+  CHECK(pre.InactiveRouteCommandCount() == 1 && pre.RejectedCount() == 2 &&
+        pre.ReferenceSequence() == 1);
+
+  CHECK(!pre.AnchorReplayRunStart(std::numeric_limits<double>::quiet_NaN()));
+  CHECK(pre.AnchorReplayRunStart(1515.0));
+  CHECK(!pre.AnchorReplayRunStart(1520.0));  // One-shot: cannot slide startup watchdog forward.
+  CHECK(pre.InactiveRouteCommandCount() == 1 && pre.RejectedCount() == 2 &&
+        pre.ReferenceSequence() == 1);
+
+  const auto dup = pre.OnDrivingCommandFrame(
+      PackCommandFrame(MakeValidCommand(1, 1515.0)), zone,
+      LocalClockReading::Replay(1515.0, 1515.0), 1515.0, replayOut);
+  CHECK(!dup.accepted && dup.dropReason == TimedCommandDropReason::kRepetition);
+  CHECK(pre.InactiveRouteCommandCount() == 1 && pre.RejectedCount() == 3 &&
+        pre.ReferenceSequence() == 1);
+
+  const auto valid = pre.OnDrivingCommandFrame(
+      PackCommandFrame(MakeValidCommand(2, 1515.05)), zone,
+      LocalClockReading::Replay(1515.05, 1515.05), 1515.05, replayOut);
+  CHECK(valid.accepted && pre.AcceptedCount() == 1 && pre.LastValidSequence() == 2);
+  CHECK(pre.InactiveRouteCommandCount() == 1 && pre.RejectedCount() == 3);
+  CHECK(!pre.TickWatchdog(1515.25, replayOut));
+  CHECK(pre.TickWatchdog(1515.251, replayOut));
+  CHECK(!pre.AnchorReplayRunStart(1600.0));
 }
 
 void TestAgeBoundariesAndStopUnderClockOffsets() {

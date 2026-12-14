@@ -410,11 +410,11 @@ def _direct_headers(body: str) -> list[str]:
     return [header for header, _ in _direct_statements(body)]
 
 
-def _direct_raw_statements(body: str) -> list[tuple[str, str | None]]:
-    """Return direct (normalized_structural_header, raw_block_body_or_None) at depth 0."""
-    statements: list[tuple[str, str | None]] = []
+def _scan_direct_statements(body: str) -> list[tuple[str, str, str | None]]:
+    """Return direct (structural_header, raw_header, raw_block_body_or_None) at depth 0."""
+    statements: list[tuple[str, str, str | None]] = []
     start = depth = 0
-    open_header: str | None = None
+    open_header: tuple[str, str] | None = None
     block_start = 0
     in_quote: str | None = None
     escaped = False
@@ -433,13 +433,14 @@ def _direct_raw_statements(body: str) -> list[tuple[str, str | None]]:
         if ch not in "{};":
             continue
         if depth == 0:
-            header = " ".join(_structural_code(body[start:idx + 1]).split())
+            raw_header = body[start:idx + 1]
+            header = " ".join(_structural_code(raw_header).split())
             if ch == "{":
-                open_header = header
+                open_header = (header, raw_header)
                 block_start = idx + 1
                 depth = 1
             elif ch == ";":
-                statements.append((header, None))
+                statements.append((header, raw_header, None))
                 start = idx + 1
             else:
                 raise GenerationError("Unexpected closing brace in structural body")
@@ -447,12 +448,44 @@ def _direct_raw_statements(body: str) -> list[tuple[str, str | None]]:
             depth += (ch == "{") - (ch == "}")
             if depth == 0:
                 assert open_header is not None
-                statements.append((open_header, body[block_start:idx]))
+                statements.append((open_header[0], open_header[1], body[block_start:idx]))
                 open_header = None
                 start = idx + 1
     if in_quote is not None or depth != 0:
         raise GenerationError("Unbalanced quotes or braces in structural body")
     return statements
+
+
+def _direct_raw_statements(body: str) -> list[tuple[str, str | None]]:
+    """Return direct (normalized_structural_header, raw_block_body_or_None) at depth 0."""
+    return [(header, block) for header, _raw, block in _scan_direct_statements(body)]
+
+
+def _extract_direct_string_attr(body: str, attr_name: str, *, context: str) -> str:
+    """Extract one direct depth-0 redefined string attribute with no nested/extra copies."""
+    records = _scan_direct_statements(body)
+    direct_hits = [rec for rec in records if re.search(rf"\b{re.escape(attr_name)}\b", rec[0])]
+    total_refs = len(re.findall(rf"\b{re.escape(attr_name)}\b", _structural_code(body)))
+    if len(direct_hits) != 1 or total_refs != 1 or direct_hits[0][2] is not None:
+        raise GenerationError(
+            f"{context}.{attr_name} must have one direct declaration with no nested copies"
+        )
+    struct_hdr, raw_hdr, _ = direct_hits[0]
+    if not re.fullmatch(
+        rf'(?:(?:public|private|protected)\s+)?attribute\s+(?::>>|redefines)\s+{re.escape(attr_name)}'
+        rf'(?:\s*:\s*(?:ScalarValues\s*::\s*)?String)?\s*=\s*""\s*;',
+        struct_hdr,
+    ):
+        raise GenerationError(f"{context}.{attr_name} must directly redefine {attr_name} to a string literal")
+    raw_match = re.fullmatch(
+        rf'\s*(?:(?:public|private|protected)\s+)?attribute\s+(?::>>|redefines)\s+'
+        rf"(?:{re.escape(attr_name)}|'{re.escape(attr_name)}')"
+        rf'(?:\s*:\s*(?:ScalarValues\s*::\s*)?String)?\s*=\s*"((?:[^"\\]|\\.)*)"\s*;\s*',
+        raw_hdr,
+    )
+    if not raw_match:
+        raise GenerationError(f"{context}.{attr_name} must directly specify a string literal")
+    return json.loads(f'"{raw_match.group(1)}"')
 
 
 def _member_hits(
@@ -907,13 +940,9 @@ def _extract_runtime_topology(
                 f"{part_name} references {realized!r}, not found in VehicleNetworkEERealization"
             )
         realized = _network_key(part_name, realized)
-        clock_role = _extract_string_attr(pbody, "clockRole", context=part_name)
+        clock_role = _extract_direct_string_attr(pbody, "clockRole", context=part_name)
         expected = BENCH_CLOCK_ROLES[part_name]
-        declarations = [h for h in _direct_headers(_structural_code(pbody))
-                        if re.search(r"\bclockRole\b", h)]
-        if (clock_role != expected or len(declarations) != 1 or not re.fullmatch(
-            r'(?:public |private |protected )?attribute\s+:>>\s*clockRole\s*=\s*""\s*;', declarations[0]
-        )):
+        if clock_role != expected:
             raise GenerationError(f"{part_name}.clockRole must directly specify {expected!r}")
         node_sysml_names.add(realized)
         nodes.append(
