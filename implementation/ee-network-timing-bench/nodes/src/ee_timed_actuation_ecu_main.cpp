@@ -8,6 +8,7 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <csignal>
 #include <cstdint>
 #include <cstdio>
@@ -65,6 +66,7 @@ int main(int argc, char** argv) {
   double driftPpm = 250.0;
   double injectOffsetMs = 0.0;
   int injectAfterSeq = 0;
+  bool replayClock = false;
   std::string logPath;
 
   for (int i = 1; i < argc; ++i) {
@@ -78,9 +80,15 @@ int main(int argc, char** argv) {
     else if (a == "--drift-ppm" && i + 1 < argc) driftPpm = std::atof(argv[++i]);
     else if (a == "--inject-clock-offset-ms" && i + 1 < argc) injectOffsetMs = std::atof(argv[++i]);
     else if (a == "--inject-after-seq" && i + 1 < argc) injectAfterSeq = std::atoi(argv[++i]);
+    else if (a == "--replay-clock") replayClock = true;
     else if (a == "--log" && i + 1 < argc) logPath = argv[++i];
   }
 
+  // This daemon has a simulation clock, not a target platform quality provider.
+  if (!replayClock) {
+    std::fprintf(stderr, "No platform time provider. Use --replay-clock only for the timed bench.\n");
+    return 2;
+  }
   const auto route = (routeStr == "directLinkRoute")
                          ? de4sdv::ee_timed_bench::RouteKind::kDirectLinkRoute
                          : de4sdv::ee_timed_bench::RouteKind::kZoneControllerRoute;
@@ -107,7 +115,8 @@ int main(int argc, char** argv) {
 
   de4sdv::ee_timed_bench::EETimedActuationClockSyncFirmware clockSync(driftPpm, 0.0, bootMonoS);
   de4sdv::ee_timed_bench::EETimedActuationControlFirmware fw(
-      ParseHex8(buildHex), ParseHex8(configHex), route, shaping, 0.0);
+      ParseHex8(buildHex), ParseHex8(configHex), route, shaping, 0.0,
+      de4sdv::ee_timed_bench::ClockPolicy::kReplay);
 
   bool hasRunEpoch = false;
   std::int64_t runEpochMonoNs = 0;
@@ -116,7 +125,7 @@ int main(int argc, char** argv) {
 
   std::fprintf(log,
                "{\"event\":\"actuation.ready\",\"route\":\"%s\",\"zone_can\":\"%s\","
-               "\"direct_can\":\"%s\",\"inactive_can_monitor_active\":true}\n",
+               "\"direct_can\":\"%s\",\"clock_policy\":\"replay\",\"inactive_can_monitor_active\":true}\n",
                de4sdv::ee_timed_bench::RouteKindName(route), zoneCan.c_str(), directCan.c_str());
   std::fflush(log);
 
@@ -153,24 +162,28 @@ int main(int argc, char** argv) {
     }
     if (frame.canId == de4sdv::ee_timed_bench::kDrivingCommandCanId) {
       const auto decoded = de4sdv::ee_bench::DeserializeDrivingCommandLe(frame.payload);
-      if (!hasRunEpoch && de4sdv::ee_bench::DrivingCommandCheckValue(decoded) == decoded.checkValue) {
+      const bool expectedZone = (route == de4sdv::ee_timed_bench::RouteKind::kZoneControllerRoute);
+      if (!hasRunEpoch && fromZoneBus == expectedZone && std::isfinite(decoded.issueTime) &&
+          de4sdv::ee_bench::DrivingCommandCheckValue(decoded) == decoded.checkValue) {
         hasRunEpoch = true;
         runEpochMonoNs = rxMonoNs;
         runEpochSimS = decoded.issueTime;
-        clockSync.AnchorInitialEpochIfUnsynced(runEpochSimS, rxMonoS);
+        // The replay epoch is not a CanTSyn update. Keep it out of the servo.
         fw = de4sdv::ee_timed_bench::EETimedActuationControlFirmware(
-            ParseHex8(buildHex), ParseHex8(configHex), route, shaping, runEpochSimS);
+            ParseHex8(buildHex), ParseHex8(configHex), route, shaping, runEpochSimS,
+            de4sdv::ee_timed_bench::ClockPolicy::kReplay);
       }
       const double monoSimS =
           hasRunEpoch
               ? (runEpochSimS + static_cast<double>(rxMonoNs - runEpochMonoNs) * 1e-9)
               : 0.0;
       const double localSyncedSimS =
-          (clockSync.SyncUpdatesApplied() > 0 || clockSync.InjectionActive())
+          clockSync.SyncUpdatesApplied() > 0
               ? clockSync.LocalSimTimeS(rxMonoS)
-              : monoSimS;
+              : monoSimS + clockSync.InjectedOffsetMs() * 1e-3;
 
-      const auto dec = fw.OnDrivingCommandFrame(frame, fromZoneBus, localSyncedSimS, monoSimS, outHal);
+      const auto reading = de4sdv::ee_timed_bench::LocalClockReading::Replay(localSyncedSimS, monoSimS);
+      const auto dec = fw.OnDrivingCommandFrame(frame, fromZoneBus, reading, monoSimS, outHal);
       // Sample doneMonoNs AFTER checking and output commit (Phase 5 Carriage delay, R7).
       const std::int64_t doneMonoNs = MonotonicNs();
       // Log exact 24-byte payload_hex so System 2 preserves bit-exact IEEE 754

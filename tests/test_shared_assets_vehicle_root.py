@@ -181,6 +181,8 @@ def test_platform_owns_node_services_and_exposes_each_role() -> None:
     code = strip_comments(PLATFORM_FILE.read_text(encoding="utf-8"))
     assert "package DE4SDV_PlatformPhysicalSoftwareRealization" in code
     assert "private import DE4SDV_SDVPlatformStack::OSPlatformLayer;" in code
+    assert "private import DE4SDV_SDVPlatformStack::MiddlewareLayer;" in code
+    assert "private import DE4SDV_SDVPlatformStack::MiddlewareOSInterface;" in code
     assert "private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;" in code
     assert not re.search(r"\b(?:ComputeNode|HardwareLayer|VehicleTargetExecutionEnvironment|SDVPlatformStack|FeatureBinding)\b", code)
     assert not re.search(r"\bDE4SDV_(?:Vehicle|ADAS|DriverAssistance|HMI|ODD)\w*", code)
@@ -189,6 +191,7 @@ def test_platform_owns_node_services_and_exposes_each_role() -> None:
     expected = {"centralOS": "OSPlatformLayer", "actuationZoneRuntime": "EmbeddedExecutionRuntime",
                 "nonActuationZoneRuntime": "EmbeddedExecutionRuntime", "actuationRuntime": "EmbeddedExecutionRuntime"}
     expected.update({
+        "centralMiddleware": "MiddlewareLayer",
         "centralNetworkAccess": "EthernetAndCanAccess",
         "actuationZoneNetworkAccess": "EthernetAndCanAccess",
         "nonActuationZoneNetworkAccess": "EthernetAccess",
@@ -203,6 +206,9 @@ def test_platform_owns_node_services_and_exposes_each_role() -> None:
     assert sorted(re.findall(r"\bpart\s+(\w+)\s*:\s*(\w+)\s*;", body)) == sorted(expected.items())
     assert len(re.findall(r"\bpart\b", body)) == len(expected)
     assert not re.search(r"\b(?:ref|variation|variant)\b", body)
+    assert ("interface centralMiddlewareOS : MiddlewareOSInterface "
+            "connect centralMiddleware.osPort to centralOS.middlewarePort;") in " ".join(body.split())
+    assert "EclipseSCORE" not in code
     assert "part platformSoftware : PlatformSoftwareRealization;" in code
     view = braced_body(code, "view platformSoftwareStructureView")
     assert "frame platformSoftwareStructureConcern;" in view
@@ -214,19 +220,21 @@ def test_platform_owns_node_services_and_exposes_each_role() -> None:
 def test_network_and_actuation_reference_the_same_vehicle_platform_roles() -> None:
     path = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml"
     network = strip_comments(path.read_text(encoding="utf-8"))
-    assert "DE4SDV_PlatformPhysicalSoftwareRealization" not in network
+    # Share the clock contract only. The network cannot import the platform assembly.
+    assert re.findall(r"DE4SDV_PlatformPhysicalSoftwareRealization::(\w+)", network) == ["EESwLocalClockReading"]
     assembly = braced_body(network, "part def VehicleNetworkSoftwareRealization")
     vehicle = strip_comments(VEHICLE_PHYSICAL_FILE.read_text(encoding="utf-8"))
     root = braced_body(vehicle, "part def VehiclePhysicalSystem")
     expected: set[frozenset[str]] = set()
     for stack, definition, role, owner in (
         ("eeCentralSoftware", "CentralComputerNetworkSoftware", "eeSwCentralOS", "centralOS"),
+        ("eeCentralSoftware", "CentralComputerNetworkSoftware", "eeSwCentralSCORE", "centralMiddleware"),
         ("eeActuationZoneSoftware", "ActuationZoneNetworkSoftware", "eeSwActZoneRuntime", "actuationZoneRuntime"),
         ("eeNonActuationZoneSoftware", "NonActuationZoneNetworkSoftware", "eeSwNonActuationZoneRuntime", "nonActuationZoneRuntime"),
         ("eeActuationNetworkSoftware", "ActuationECUNetworkSoftware", "eeSwActRuntime", "actuationRuntime"),
     ):
         assert re.search(rf"(?m)^\s*part {stack} : {definition};", assembly)
-        role_type = "OSPlatformLayer" if owner == "centralOS" else "ExecutionRuntime"
+        role_type = {"centralOS": "OSPlatformLayer", "centralMiddleware": "EclipseSCORE"}.get(owner, "ExecutionRuntime")
         assert f"ref part {role} : {role_type};" in braced_body(network, f"part def {definition}")
         expected.add(frozenset({f"vehicleNetworkSoftwareRealization.{stack}.{role}", f"platformSoftware.{owner}"}))
     assert "ref part eeActuationSoftware : ActuationECUSoftwareRealization;" in assembly
@@ -236,6 +244,12 @@ def test_network_and_actuation_reference_the_same_vehicle_platform_roles() -> No
     assert "ref part applicationRuntime : ExecutionRuntime;" in application
     expected.add(frozenset({"vehicleNetworkSoftwareRealization.eeActuationSoftware", "actuationSoftware"}))
     expected.add(frozenset({"actuationSoftware.applicationRuntime", "platformSoftware.actuationRuntime"}))
+    for path, clock in (
+        ("eeCentralSoftware.eeCentralClockSyncService.eeSwCentralClkLocalOut", "centralClock"),
+        ("eeActuationNetworkSoftware.canTimeClient.eeSwActClockReadingOut", "actuationClock"),
+    ):
+        expected.add(frozenset({f"vehicleNetworkSoftwareRealization.{path}.eeSwLocalClockReading",
+                                f"platformSoftware.{clock}.reading"}))
     assert "EEEmbeddedRuntimeLayer" not in network
     raw_binds = re.findall(
         r"\b(?:binding(?:\s*<[^>]+>)?(?:\s+\w+)?\s+)?bind\s+([\w.:]+)\s*=\s*([\w.:]+)\s*[{;]", root
@@ -244,9 +258,35 @@ def test_network_and_actuation_reference_the_same_vehicle_platform_roles() -> No
     assert {frozenset({lhs, rhs}) for lhs, rhs in raw_binds} == expected
 
 
+def test_vehicle_time_source_is_a_separate_zonal_candidate_not_a_second_active_master() -> None:
+    vehicle = strip_comments(VEHICLE_PHYSICAL_FILE.read_text(encoding="utf-8"))
+    profile = braced_body(vehicle, "part zonalTimeCandidate")
+    assert "zonalTimeCandidate" not in braced_body(vehicle, "part def VehiclePhysicalSystem")
+    assert "ref part clocks references DE4SDV_PlatformPhysicalSoftwareRealization::platformSoftware;" in profile
+    assert sorted(re.findall(r"connection \w+ : (\w+)\s+connect clocks\.(\w+) to clocks\.(\w+);", profile)) == [
+        ("CanTimeDistribution", "actuationZoneClock", "actuationClock"),
+        ("EthernetTimeDistribution", "actuationZoneClock", "centralClock"),
+        ("EthernetTimeDistribution", "actuationZoneClock", "nonActuationZoneClock"),
+    ]
+    assert "to zonalTimeCandidate;" in vehicle
+
+
+def test_clock_contract_includes_platform_quality_and_monotonic_validity() -> None:
+    platform = strip_comments(PLATFORM_FILE.read_text(encoding="utf-8"))
+    assert "item reading : EESwLocalClockReading;" in braced_body(platform, "part def NodeClock")
+    reading = braced_body(platform, "item def EESwLocalClockReading")
+    for field in ("synchronizedTimeS", "errorBoundMs", "sampleMonoS", "validUntilMonoS"):
+        assert f"attribute {field} : ScalarValues::Real;" in reading
+    for field in ("synchronizedToSource", "expectedDomain", "integrityValid"):
+        assert f"attribute {field} : ScalarValues::Boolean;" in reading
+    assert "synchronizedToSource and expectedDomain and integrityValid" in " ".join(reading.split())
+    assert "errorBoundMs >= 0 and errorBoundMs <= 5" in " ".join(reading.split())
+
+
 def test_only_the_expected_software_clients_depend_on_each_platform_service() -> None:
     vehicle = strip_comments(VEHICLE_PHYSICAL_FILE.read_text(encoding="utf-8"))
     clients = {
+        "centralMiddleware": "eeCentralSoftware::eeNetworkGatewayService",
         "centralNetworkAccess": "eeCentralSoftware::centralNetworkAdapter",
         "actuationZoneNetworkAccess": "eeActuationZoneSoftware::actuationZoneNetworkAdapter",
         "nonActuationZoneNetworkAccess": "eeNonActuationZoneSoftware::nonActuationZoneNetworkAdapter",
@@ -264,7 +304,8 @@ def test_only_the_expected_software_clients_depend_on_each_platform_service() ->
         r"to\s+vehiclePhysicalSystem::platformSoftware::(\w+)\s*;", no_strings,
     )
     total_deps = len(re.findall(r"\bdependency\b(?!\s+def\b)", no_strings))
-    assert len(rows) == total_deps == len(clients), (len(rows), total_deps)
+    assert "from vehicleTimeDeploymentGap to zonalTimeCandidate;" in " ".join(no_strings.split())
+    assert len(rows) == len(clients) and total_deps == len(clients) + 1, (len(rows), total_deps)
     for client, role in rows:
         expected = clients.pop(role)
         if not expected.startswith("actuationSoftware::"):

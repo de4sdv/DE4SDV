@@ -19,6 +19,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;
   private import DE4SDV_SDVPlatformStack::OSPlatformLayer;
   private import DE4SDV_SDVPlatformStack::EclipseSCORE;
+  private import DE4SDV_PlatformPhysicalSoftwareRealization::EESwLocalClockReading;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventPayload;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventOut;
   private import DE4SDV_VehicleNetworkSystem::VehicleNetworkSystem;
@@ -62,19 +63,6 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
      */
   }
 
-  item def EESwLocalClockReading {
-    doc /*
-     * Node-local synchronized clock reading supplied by a node's
-     * clock-synchronization software (REQ-EE-018, REQ-EE-019). On the central
-     * computer, it gives the synchronized take time for carriage-delay bounds
-     * (REQ-EE-016). On the bench, host wall-clock and simulation time stand in
-     * at 1:1. On the actuation ECU, it gives the synchronized arrival time for
-     * checking command issue-time age across [-5 ms, +100 ms]. Monotonic
-     * elapsed local time stays separate for stop-response absence tracking
-     * (REQ-EE-022). Protocol timing metadata, no vehicle signal.
-     */
-  }
-
   item def EESwActuatorMotionSetpoint :> EEActuationOutput {
     doc /*
      * Applied motion set-points crossing ActuatorOutputAdapter to smart
@@ -110,8 +98,8 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   port def EESwLocalClockReadingOut {
     doc /*
-     * Node-local synchronized clock reading leaving a node's
-     * clock-synchronization software.
+     * The network service exposes one platform sample with its quality.
+     * It never infers clock integrity from receipt of a protocol packet.
      */
     out item eeSwLocalClockReading : EESwLocalClockReading;
   }
@@ -257,8 +245,9 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
      * Carries commandCarrier on the central computer as an Eclipse
      * S-CORE mw::com gateway service on the main-side OS. After receiving
      * EESwIdentityReady, it takes each DrivingCommandEventPayload solely
-     * from the Eclipse S-CORE path (REQ-EE-012). It reads synchronized take
-     * time from EECentralClockSyncService for carriage-delay bounds
+     * from the Eclipse S-CORE path (REQ-EE-012). It uses the platform
+     * sample at take time only if qualifiedAtSample is true. Otherwise
+     * it cannot report a valid synchronized carriage delay
      * (REQ-EE-016). It builds one 24-byte EECommandFrame unchanged with
      * no vehicle signal broker and no recomputed detection part (REQ-EE-020).
      * By route configuration, it sends either a high-priority VLAN PCP
@@ -292,7 +281,8 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   part def EECentralClockSyncService {
     doc /*
      * Carries clockSynchronizer on the central computer on the
-     * main-side OS (REQ-EE-011, REQ-EE-018). It acts as IEEE 802.1AS (gPTP)
+     * main-side OS (REQ-EE-011, REQ-EE-018). In the timing experiment
+     * only, it acts as IEEE 802.1AS (gPTP)
      * Ethernet Grandmaster and direct CAN FD CanTSyn Time Master. It sends
      * high-priority VLAN PCP EEEthernetClockSyncPacket messages over the
      * Ethernet backbone and EECanClockSyncFrame messages over the direct
@@ -387,8 +377,10 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
      * this node's combined EENodeIdentityFrame on the active CAN FD route
      * (REQ-EE-023). That identity covers both actuation control and co-located
      * CanTSyn clock-sync software and configuration. For each incoming
-     * EECommandFrame, it reads local synchronized time from
-     * CanTimeSynchronizationClient. It checks CRC-32, sequence count and
+     * EECommandFrame, it reads the platform sample via the CanTSyn client.
+     * It rejects a sample from another event or one for which
+     * qualifiedAtSample is false. Rejection never resets the absence
+     * timer. It checks CRC-32, sequence count and
      * issue-time age across [-5 ms, +100 ms] without computing any detection
      * part anew (REQ-EE-019 to REQ-EE-021). Valid commands update
      * EESwActuatorMotionSetpoint at ActuatorOutputAdapter immediately
@@ -432,9 +424,8 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   part def CentralComputerNetworkSoftware {
     doc /*
      * Only the central computer's network services and protocol adapter.
-     * The vehicle binds the OS reference to the central platform role.
-     * The S-CORE reference is a candidate for command ingress, not a
-     * middleware choice for all products.
+     * The vehicle binds both the OS and S-CORE references to platform
+     * roles. Only this candidate requires S-CORE for command ingress.
      */
     port eeSwCentralCmdIn : EEBoundaryCommandIn;
     port eeSwCentralBgIn : EEBoundaryCompetingTrafficIn;
@@ -885,10 +876,10 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
       attribute :>> softwareContractField = "sync domain, sequence counter, precise origin timestamp and local synchronized timestamp, candidate";
       attribute :>> dataTypeAndUnit = "timestamps in seconds on the vehicle shared time base (simulation time on the bench), no vehicle signal unit";
       attribute :>> timingQualityAndState = "periodic sync and follow-up transmission in high-priority VLAN PCP class and on direct CAN FD link; anchors all remote node clocks within 5 ms in magnitude of wall-clock time in shaped or direct-route runs without link loss, a 300 ms delay fault or clock-offset injection (REQ-EE-018)";
-      attribute :>> transformationRule = "publishes central master time without adding clock offset; supplies synchronized take time to gateway service";
+      attribute :>> transformationRule = "publishes central master time in the timing experiment; exposes the platform sample at take time. The gateway rejects unqualified delay measurements.";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind System 1 target IEEE 802.1AS and CanTSyn hardware clock-master drivers for EECentralClockSyncService once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> nextAction = "For vehicleTimeDeploymentGap, replace the bench master with a central gPTP follower. Verify the platform reading at take time against the zonal source.";
       attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 production OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
@@ -957,7 +948,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
       attribute :>> transformationRule = "disciplines local node clock from IEEE 802.1AS without clock-offset injection and translates disciplined time into zone CanTSyn frames";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind System 1 MCU RTOS clock support for EthernetToCanTimeSynchronizationGateway once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> nextAction = "For vehicleTimeDeploymentGap, replace the Ethernet follower with the zonal grandmaster. Verify that gPTP and zone CanTSyn use the same time base.";
       attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 production MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
@@ -1022,7 +1013,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
       attribute :>> softwareContractMessage = "EECommandFrame (inbound), EESwLocalClockReading (local) and EENodeIdentityFrame (startup outbound covering actuation control and co-located CanTSyn time service), candidate";
       attribute :>> softwareContractField = "steeringAngle, acceleration, issueTime, sequenceCount, checkValue, synchronized arrival timestamp, monotonic elapsed time and node startup identity covering control and CanTSyn software, exact";
       attribute :>> dataTypeAndUnit = "steeringAngle in degrees; acceleration in m/s²; issueTime and arrival time in seconds on node clock; elapsed absence in monotonic seconds; sequenceCount uint32; checkValue CRC-32";
-      attribute :>> timingQualityAndState = "checks command age across [-5 ms, +100 ms] against local synchronized clock; latches stop response once monotonic absence exceeds 200 ms (onset <= 300 ms)";
+      attribute :>> timingQualityAndState = "requires a qualified platform sample at arrival before checking age across [-5 ms, +100 ms]. Unknown or expired time does not refresh the watchdog. Stop latches once monotonic absence exceeds 200 ms (onset <= 300 ms).";
       attribute :>> transformationRule = "checks received CRC-32 over the other received parts without computing any detection part anew (REQ-EE-020), checks sequenceCount == referenceCount + 1 and age in [-5 ms, +100 ms], discards invalid frames and keeps monotonic absence independent of clock-offset steps";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
@@ -1065,10 +1056,10 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
       attribute :>> semanticSource = "CanTSyn Sync/Follow-Up frames received across ActuationNetworkAdapter and local EESwLocalClockReading handed to ActuationCommandSupervisor: protocol time-sync metadata, no vehicle signal";
       attribute :>> softwareContractArtifact = "ActuationNetworkAdapter for CanTSyn RX and CanTimeSynchronizationClient for synchronized time delivery to ActuationCommandSupervisor, candidate";
       attribute :>> softwareContractMessage = "EECanClockSyncFrame (inbound) and EESwLocalClockReading (local outbound), candidate";
-      attribute :>> softwareContractField = "CanTSyn sequence counter, time-master timestamp and local synchronized node clock reading, candidate";
+      attribute :>> softwareContractField = "CanTSyn sequence counter and master timestamp on the wire. The local platform reading adds sample and expiry times, synchronization state, domain check, integrity and error bound in ms.";
       attribute :>> dataTypeAndUnit = "timestamps in seconds on the vehicle shared time base (simulation time on the bench), no vehicle signal unit";
       attribute :>> timingQualityAndState = "holds actuation ECU local clock offset within 5 ms in magnitude of wall-clock time in shaped or direct-route runs without link loss, a 300 ms delay fault or clock-offset injection (REQ-EE-018); reflects System 2 SC-EE-011 +150 ms or -150 ms clock-offset disturbances without altering monotonic absence timers";
-      attribute :>> transformationRule = "disciplines local synchronized clock to active CAN FD CanTSyn Time Master and exposes synchronized readings to ActuationCommandSupervisor";
+      attribute :>> transformationRule = "disciplines the node clock from the active CanTSyn master. Exposes the platform reading and its quality to ActuationCommandSupervisor without changing the command.";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 MCU RTOS CanTSyn follower drivers for CanTimeSynchronizationClient once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 and SC-EE-011 is retained in BL-EE-002-P11";

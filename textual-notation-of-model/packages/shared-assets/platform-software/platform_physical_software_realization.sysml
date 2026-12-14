@@ -8,6 +8,8 @@
 package DE4SDV_PlatformPhysicalSoftwareRealization {
   private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_SDVPlatformStack::OSPlatformLayer;
+  private import DE4SDV_SDVPlatformStack::MiddlewareLayer;
+  private import DE4SDV_SDVPlatformStack::MiddlewareOSInterface;
   private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;
   private import DE4SDV_IncrementGovernance::IncrementGap;
   private import DE4SDV_IncrementGovernance::LifecycleDisposition;
@@ -44,11 +46,33 @@ package DE4SDV_PlatformPhysicalSoftwareRealization {
      */
   }
 
+  item def EESwLocalClockReading {
+    doc /*
+     * The platform samples both clocks at the same event. The source and
+     * domain checks refer to the configured vehicle time base. The error
+     * bound includes the path to the command issuer, not just one link.
+     * The provider sets a finite expiry on the local monotonic clock.
+     * Unknown quality means invalid. A command cannot qualify its own time.
+     * The consumer matches sampleMonoS to the event before it checks age.
+     */
+    attribute synchronizedTimeS : ScalarValues::Real;
+    attribute sampleMonoS : ScalarValues::Real;
+    attribute validUntilMonoS : ScalarValues::Real;
+    attribute errorBoundMs : ScalarValues::Real;
+    attribute synchronizedToSource : ScalarValues::Boolean;
+    attribute expectedDomain : ScalarValues::Boolean;
+    attribute integrityValid : ScalarValues::Boolean;
+    attribute qualifiedAtSample : ScalarValues::Boolean =
+      synchronizedToSource and expectedDomain and integrityValid
+      and sampleMonoS < validUntilMonoS and errorBoundMs >= 0 and errorBoundMs <= 5;
+  }
+
   part def NodeClock {
     doc /*
      * Provides local clock reads and clock adjustment. The network service
      * implements the time protocol. A clock adjustment can change apparent age.
      */
+    item reading : EESwLocalClockReading;
   }
 
   part def MonotonicTimer {
@@ -74,6 +98,9 @@ package DE4SDV_PlatformPhysicalSoftwareRealization {
      * The vehicle places these capabilities and identifies their clients.
      */
     part centralOS : OSPlatformLayer;
+    part centralMiddleware : MiddlewareLayer;
+    interface centralMiddlewareOS : MiddlewareOSInterface
+      connect centralMiddleware.osPort to centralOS.middlewarePort;
     part actuationZoneRuntime : EmbeddedExecutionRuntime;
     part nonActuationZoneRuntime : EmbeddedExecutionRuntime;
     part actuationRuntime : EmbeddedExecutionRuntime;
@@ -118,6 +145,7 @@ package DE4SDV_PlatformPhysicalSoftwareRealization {
     }
     expose platformSoftware;
     expose platformSoftware::centralOS;
+    expose platformSoftware::centralMiddleware;
     expose platformSoftware::actuationZoneRuntime;
     expose platformSoftware::nonActuationZoneRuntime;
     expose platformSoftware::actuationRuntime;

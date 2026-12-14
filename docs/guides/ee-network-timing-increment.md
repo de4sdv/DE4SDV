@@ -61,8 +61,8 @@ claimed.
   assigns the identity recorder, gateway, background traffic and clock
   services to it. This placement selects no board or runtime.
 - [Platform software](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml):
-  The platform owns the central OS, three embedded runtimes, local clocks,
-  a monotonic timer and device access. The vehicle assigns each role to
+  The platform owns the central OS and middleware, three embedded runtimes,
+  local clocks, a monotonic timer and device access. The vehicle assigns each role to
   its node. A dependency identifies the client of each platform service.
   The bench hashes the platform source under `REQ-EE-023`.
 - [SysML physical E/E realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml):
@@ -75,7 +75,10 @@ claimed.
   The two zone names describe roles, not physical locations.
 - [SysML physical software realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml):
   `CentralComputerNetworkSoftware` covers only the network services and
-  adapter on the central computer. The actuation zone gateway follows
+  adapter on the central computer. Its S-CORE reference binds to the same
+  middleware that the platform connects to the central OS. This binding
+  applies to the reference network, not every product.
+  In the timed bench, the actuation zone gateway follows
   Ethernet time and sends CanTSyn on the zone bus. The non-actuation
   controller follows Ethernet time only. The actuation ECU follows CanTSyn
   on the selected zone or direct link.
@@ -88,6 +91,10 @@ claimed.
   It has its own software realization root. The vehicle assigns its command
   supervisor to the actuation ECU. The network assigns the CanTSyn client
   to that ECU.
+  For the vehicle candidate, the actuation zone supplies time to the
+  central computer, the other zone and the actuation ECU. This proposal
+  does not change the direction of the bench packets. See
+  [the clock roles and admission conditions](../architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md#middleware-and-clock-roles).
   The reference topology does not prescribe a product layout or custom HAL.
   The historical placements below describe the executed baseline only.
 - [SysML variability and configuration](../../configuration-management/baselines/bl-ee-002-p11.md):
@@ -647,8 +654,9 @@ skeleton and guide parity.
 
 ## E/E realization (Phase 8)
 
-Phase 8 realizes the timed zonal vehicle network in two packages. The first is
-the [E/E realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml),
+Both Phase 8 sections describe the executed revision, not the current model.
+The first package is the
+[E/E realization](https://github.com/de4sdv/DE4SDV/blob/eb23f669672b1368b3714834c5b963a593ba7075/textual-notation-of-model/packages/features/ee/ee_network_timing_physical_ee_realization.sysml),
 `DE4SDV_EENetworkTimingPhysicalEERealization`: four active compute nodes, four
 links, wire items, priority shaping and node clock synchronization. The second
 package, `DE4SDV_EENetworkTimingPhysicalSoftwareRealization`, places node
@@ -721,14 +729,14 @@ the physical structure tree (`eeNetworkTimingPhysicalStructureView`), the
 five-by-four logical-to-physical mapping matrix
 (`eeNetworkTimingPhysicalLogicalMappingView`), and the exchange diagram
 (`eeNetworkTimingTrafficShapingExchangeView`).
-`tests/test_ee_network_timing_physical_ee_realization.py` pins the four compute
-nodes, four links, wire items, 25 connections, path isolation, ten allocations,
-21 signal mappings, three views and this section.
+The [E/E test at that revision](https://github.com/de4sdv/DE4SDV/blob/eb23f669672b1368b3714834c5b963a593ba7075/tests/test_ee_network_timing_physical_ee_realization.py) pins the four compute
+nodes, four links, wire items and 25 connections. It also checks path isolation,
+ten allocations, 21 signal mappings, three views and this section.
 
 ## Software realization (Phase 8)
 
-The second Phase 8 package is the
-[software realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml),
+The second package at the executed revision is the
+[software realization](https://github.com/de4sdv/DE4SDV/blob/eb23f669672b1368b3714834c5b963a593ba7075/textual-notation-of-model/packages/features/ee/ee_network_timing_physical_software_realization.sysml),
 `DE4SDV_EENetworkTimingPhysicalSoftwareRealization`. It imports all four
 active compute nodes from `DE4SDV_EENetworkTimingPhysicalEERealization` and
 never redeclares them. Ten single-responsibility software elements realize the
@@ -793,7 +801,7 @@ implementation (`gapEETimedSwImplementationOpen`). Three views publish this
 package: `eeNetworkTimingSoftwareStructureView`,
 `eeNetworkTimingSoftwareLogicalMappingView` and
 `eeNetworkTimingSoftwareExchangeView`.
-`tests/test_ee_network_timing_physical_software_realization.py` pins the ten
+The [software test at that revision](https://github.com/de4sdv/DE4SDV/blob/eb23f669672b1368b3714834c5b963a593ba7075/tests/test_ee_network_timing_physical_software_realization.py) pins the ten
 software elements, five HALs, 43 connections, 26 binds and path isolation. It
 also pins ten allocations, ten `SoftwareToNodeAssignment` placements, twelve
 signal mappings, three views and this section.
@@ -1054,31 +1062,17 @@ capacity and available credit. Before that run, obtain the owner's
 authorization and verify bounded shutdown with evidence export first. Starting
 this increment launches no compute and authorizes no spend.
 
-## Check the framing change
+## Check the current model
 
 Run `sysand sync`, `python scripts/check_repo.py` and `python
 scripts/smoke_test.py`. Then run `python -m pytest
-tests/test_ee_network_timing_framing.py
-tests/test_ee_network_timing_operational_context.py
-tests/test_ee_network_timing_capability_classification.py
-tests/test_ee_network_timing_needs_requirements.py
-tests/test_ee_network_timing_requirements.py
-tests/test_ee_network_timing_functional_architecture.py
-tests/test_ee_network_timing_logical_architecture.py
-tests/test_ee_network_timing_physical_ee_realization.py
-tests/test_ee_network_timing_physical_software_realization.py
-tests/test_ee_network_timing_variability_configuration.py
-tests/test_ee_network_timing_verification_evidence.py
-tests/test_ee_network_timing_c2_evidence.py
-tests/test_ee_network_timing_baseline.py
+tests/test_shared_assets_vehicle_root.py
+tests/test_shared_assets_ee_vehicle_network.py
+tests/test_trace_allocation_completeness.py
 tests/test_views_per_phase.py
 tests/test_concern_docs_name_their_holders.py -q`. These are repository and
 lexical checks, not SysML semantic validation and not runtime verification.
 Use `python scripts/validate_sysml.py` where a licensed validator is
 available, or request **Privileged Syside Validation** on the reviewed head.
-The framing, operational context, operational story, stakeholder needs, planned
-validation review and requirements views come from that Syside run. The five
-Phase 6 functional views and three Phase 7 logical views come from that run.
-The three Phase 8 E/E views, three Phase 8 software views and two Phase 9
-configuration views come from that run. The Phase 10 assurance view,
-verification-case table view and published diagrams come from that same run.
+Use the [bench checks](../../implementation/ee-network-timing-bench/README.md)
+to test the projection and command supervisor. They do not repeat the campaign.

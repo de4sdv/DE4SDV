@@ -225,7 +225,7 @@ ALLOCATION_FILES = {
     EE_SW: ((EE_SW, EE_L, EE_P), {(LOGICAL, PHYSICAL): 10},
             {"SystemToSoftwareSignalMappingCandidate": 12, "SoftwareToNodeAssignment": 5},
             (LOGICAL, PHYSICAL)),
-    VEHICLE_P: ((VEHICLE_P, EE_SW, EE_P, PLATFORM_SW), {}, {"SoftwareToNodeAssignment": 19}, None),
+    VEHICLE_P: ((VEHICLE_P, EE_SW, EE_P, PLATFORM_SW), {}, {"SoftwareToNodeAssignment": 20}, None),
     ODD_F: ((ODD_F, ODD_N), {(REQUIREMENT, FUNCTION): 18}, {}, (REQUIREMENT, FUNCTION)),
     ODD_L: ((ODD_L, ODD_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
     ODD_P: ((ODD_P, ODD_L), {(LOGICAL, PHYSICAL): 5}, {"SystemToSoftwareSignalMappingCandidate": 7},
@@ -460,7 +460,8 @@ def test_vehicle_assigns_platform_services_and_application_to_their_own_nodes():
     }
     # Each capability must sit on its consumer's node, not merely on any valid node.
     for runtime, services in {
-        "centralOS": {"centralClock": "NodeClock", "centralNetworkAccess": "EthernetAndCanAccess"},
+        "centralOS": {"centralClock": "NodeClock", "centralNetworkAccess": "EthernetAndCanAccess",
+                      "centralMiddleware": "MiddlewareLayer"},
         "actuationZoneRuntime": {"actuationZoneClock": "NodeClock", "actuationZoneNetworkAccess": "EthernetAndCanAccess"},
         "nonActuationZoneRuntime": {"nonActuationZoneClock": "NodeClock", "nonActuationZoneNetworkAccess": "EthernetAccess"},
         "actuationRuntime": {"actuationClock": "NodeClock", "actuationNetworkAccess": "CanAccess",

@@ -8,6 +8,9 @@
 package DE4SDV_VehiclePhysicalArchitecture {
   private import DE4SDV_VehicleSystem::VehicleSystem;
   private import DE4SDV_PlatformPhysicalSoftwareRealization::PlatformSoftwareRealization;
+  private import DE4SDV_PlatformPhysicalSoftwareRealization::NodeClock;
+  private import DE4SDV_IncrementGovernance::IncrementGap;
+  private import DE4SDV_IncrementGovernance::LifecycleDisposition;
   private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;
   private import DE4SDV_ExecutionEnvironments::ComputeNode;
   private import DE4SDV_TraceVocabulary::PhysicalEERealization;
@@ -35,8 +38,8 @@ package DE4SDV_VehiclePhysicalArchitecture {
     doc /*
      * The vehicle owns the actuation application separately from network
      * transport. Both use the same runtime on the actuation ECU. The zone
-     * gateway runs on a different controller. The S-CORE ingress belongs to
-     * this network candidate, not to the platform of every vehicle.
+     * gateway runs on a different controller. This network candidate uses
+     * the central middleware as its S-CORE ingress. The platform owns it.
      */
     part platformSoftware : PlatformSoftwareRealization;
     part sensingAssembly : VehicleSensingAssembly;
@@ -49,12 +52,20 @@ package DE4SDV_VehiclePhysicalArchitecture {
 
     bind vehicleNetworkSoftwareRealization.eeCentralSoftware.eeSwCentralOS
       = platformSoftware.centralOS;
+    bind vehicleNetworkSoftwareRealization.eeCentralSoftware.eeSwCentralSCORE
+      = platformSoftware.centralMiddleware;
     bind vehicleNetworkSoftwareRealization.eeActuationZoneSoftware.eeSwActZoneRuntime
       = platformSoftware.actuationZoneRuntime;
     bind vehicleNetworkSoftwareRealization.eeNonActuationZoneSoftware.eeSwNonActuationZoneRuntime
       = platformSoftware.nonActuationZoneRuntime;
     bind vehicleNetworkSoftwareRealization.eeActuationNetworkSoftware.eeSwActRuntime
       = platformSoftware.actuationRuntime;
+
+    // The local service ports expose the platform snapshots, not a second clock.
+    bind vehicleNetworkSoftwareRealization.eeCentralSoftware.eeCentralClockSyncService.eeSwCentralClkLocalOut.eeSwLocalClockReading
+      = platformSoftware.centralClock.reading;
+    bind vehicleNetworkSoftwareRealization.eeActuationNetworkSoftware.canTimeClient.eeSwActClockReadingOut.eeSwLocalClockReading
+      = platformSoftware.actuationClock.reading;
   }
 
   part vehiclePhysicalSystem : VehiclePhysicalSystem {
@@ -63,9 +74,50 @@ package DE4SDV_VehiclePhysicalArchitecture {
      */
   }
 
+  connection def EthernetTimeDistribution {
+    end grandmaster : NodeClock;
+    end follower : NodeClock;
+  }
+
+  connection def CanTimeDistribution {
+    end timeMaster : NodeClock;
+    end follower : NodeClock;
+  }
+
+  part zonalTimeCandidate {
+    doc /*
+     * The actuation zone starts before the central computer. It supplies
+     * gPTP to the Ethernet followers and CanTSyn to the actuation ECU.
+     * This alternative uses the standalone platform roles. It does not
+     * add a second master to the central-led timing experiment.
+     */
+    ref part clocks references DE4SDV_PlatformPhysicalSoftwareRealization::platformSoftware;
+    connection centralTimeFeed : EthernetTimeDistribution
+      connect clocks.actuationZoneClock to clocks.centralClock;
+    connection peerTimeFeed : EthernetTimeDistribution
+      connect clocks.actuationZoneClock to clocks.nonActuationZoneClock;
+    connection actuationTimeFeed : CanTimeDistribution
+      connect clocks.actuationZoneClock to clocks.actuationClock;
+  }
+
+  item vehicleTimeDeploymentGap : IncrementGap {
+    doc /*
+     * Before deployment, replace the central master ports and services
+     * with the zonal source and central follower. Verify startup order,
+     * loss and recovery, domain identity and the end-to-end error bound
+     * on target clocks. The direct link is a bench comparison only.
+     */
+    attribute :>> disposition = LifecycleDisposition::deferred;
+  }
+  dependency vehicleTimeDeploymentNeedsZonalSource
+    from vehicleTimeDeploymentGap to zonalTimeCandidate;
+
   // Cross-domain placement belongs to the vehicle, not to the network or the bench.
   allocation assignCentralOSToCentralComputer : SoftwareToNodeAssignment
     allocate vehiclePhysicalSystem.platformSoftware.centralOS
+    to vehiclePhysicalSystem.vehicleEERealization.centralComputer;
+  allocation assignCentralMiddlewareToCentralComputer : SoftwareToNodeAssignment
+    allocate vehiclePhysicalSystem.platformSoftware.centralMiddleware
     to vehiclePhysicalSystem.vehicleEERealization.centralComputer;
   allocation assignActuationZoneRuntimeToController : SoftwareToNodeAssignment
     allocate vehiclePhysicalSystem.platformSoftware.actuationZoneRuntime
@@ -109,6 +161,9 @@ package DE4SDV_VehiclePhysicalArchitecture {
     to vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;
 
   // Clients depend on platform capabilities, not on a specific OS API.
+  dependency gatewayUsesCentralMiddleware
+    from vehiclePhysicalSystem::vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkGatewayService
+    to vehiclePhysicalSystem::platformSoftware::centralMiddleware;
   dependency centralNetworkAdapterUsesCentralNetworkAccess
     from vehiclePhysicalSystem::vehicleNetworkSoftwareRealization::eeCentralSoftware::centralNetworkAdapter
     to vehiclePhysicalSystem::platformSoftware::centralNetworkAccess;

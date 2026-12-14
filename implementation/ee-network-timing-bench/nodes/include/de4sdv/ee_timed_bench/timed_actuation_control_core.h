@@ -21,6 +21,25 @@
 
 namespace de4sdv::ee_timed_bench {
 
+enum class ClockPolicy { kQualifiedOnly, kReplay };
+
+// One atomic platform snapshot at receive time. Both monotonic stamps use
+// the watchdog's time base. Unknown quality is never a successful check.
+struct LocalClockReading {
+  double synchronizedTimeS = 0.0;
+  double sampleMonoS = 0.0;
+  double validUntilMonoS = 0.0;
+  double errorBoundMs = -1.0;  // Unknown, not a perfect clock.
+  bool synchronizedToSource = false;
+  bool expectedDomain = false;
+  bool integrityValid = false;
+  bool replay = false;
+
+  static LocalClockReading Replay(double simS, double monoS) {
+    return {.synchronizedTimeS = simS, .sampleMonoS = monoS, .replay = true};
+  }
+};
+
 enum class TimedCommandDropReason : std::uint8_t {
   kNone = 0,
   kCorruption = 1,
@@ -31,6 +50,7 @@ enum class TimedCommandDropReason : std::uint8_t {
   kNonFinite = 6,
   kAfterStopResponse = 7,
   kWrongRouteOrCanId = 8,
+  kUnqualifiedTime = 9,
 };
 
 inline const char* TimedCommandDropReasonName(TimedCommandDropReason reason) {
@@ -44,6 +64,7 @@ inline const char* TimedCommandDropReasonName(TimedCommandDropReason reason) {
     case TimedCommandDropReason::kNonFinite: return "non_finite";
     case TimedCommandDropReason::kAfterStopResponse: return "after_stop_response";
     case TimedCommandDropReason::kWrongRouteOrCanId: return "wrong_route_or_can_id";
+    case TimedCommandDropReason::kUnqualifiedTime: return "unqualified_time";
   }
   return "unknown";
 }
@@ -79,14 +100,6 @@ class EETimedActuationClockSyncFirmware {
   }
   std::uint64_t SyncUpdatesApplied() const { return servo_.SyncUpdatesApplied(); }
 
-  // Anchor the initial simulation epoch when the first driving command locks
-  // the run start before the first CanTSyn round arrives (no-op if already synced).
-  void AnchorInitialEpochIfUnsynced(double simTimeS, double hostMonoS) {
-    if (servo_.SyncUpdatesApplied() == 0 && !servo_.InjectionActive()) {
-      (void)servo_.OnSyncUpdate(hostMonoS, simTimeS, 0.0);
-    }
-  }
-
   // Separated System 2 testbed fault-injection hook (SC-EE-011).
   void InjectSystem2ClockOffsetMs(double offsetMs, double atHostMonoS) {
     servo_.InjectSystem2ClockOffsetMs(offsetMs, atHostMonoS);
@@ -112,7 +125,8 @@ class EETimedActuationControlFirmware {
                                   std::array<std::uint8_t, 8> configDigestPrefix,
                                   RouteKind activeRoute,
                                   TimedShapingMode shapingMode,
-                                  double runStartMonoSimTimeS);
+                                  double runStartMonoSimTimeS,
+                                  ClockPolicy policy = ClockPolicy::kQualifiedOnly);
 
   bool HandleStartupIdentityFrame(const CanFdFrame24& frame,
                                   bool fromZoneBus,
@@ -122,7 +136,7 @@ class EETimedActuationControlFirmware {
 
   TimedActuationStepDecision OnDrivingCommandFrame(const CanFdFrame24& frame,
                                                    bool fromZoneBus,
-                                                   double localSyncedSimTimeS,
+                                                   const LocalClockReading& reading,
                                                    double monotonicSimTimeS,
                                                    EETimedActuationOutputHAL& outputHal);
 
@@ -146,6 +160,7 @@ class EETimedActuationControlFirmware {
   std::array<std::uint8_t, 8> config_digest_prefix_;
   RouteKind active_route_;
   TimedShapingMode shaping_mode_;
+  ClockPolicy clock_policy_;
   double run_start_mono_sim_time_s_ = 0.0;
   double last_valid_mono_sim_time_s_ = 0.0;
   bool has_valid_command_ = false;

@@ -926,7 +926,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "central computer Grandmaster emits local node clock origin timestamps unchanged; backbone sends copies to both zone controllers";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind System 1 target IEEE 802.1AS Grandmaster hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> nextAction = "For vehicleTimeDeploymentGap, replace the central transmit path with a receive path. Check hardware timestamps against the zonal grandmaster.";
       attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
@@ -949,7 +949,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "central computer emits local node clock Sync and Follow-Up frames unchanged; direct link computes nothing";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind System 1 target direct-link CanTSyn Time Master hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> nextAction = "Keep the direct CAN time master on the bench only. Exclude it from the zonal deployment in vehicleTimeDeploymentGap.";
       attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
@@ -972,7 +972,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "actuation zone controller updates its local clock discipline from received gPTP timestamps and never alters driving-command issueTime (REQ-EE-020)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind System 1 target IEEE 802.1AS follower hardware configuration on the actuation zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> nextAction = "For vehicleTimeDeploymentGap, replace the zone receive path with a transmit path. Verify that the zone can supply time before the central computer starts.";
       attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }

@@ -69,12 +69,15 @@ EVIDENCE_PATH = f"{VERIF_MODEL_DIR}/ee_verification.sysml"
 
 VERDICT_KINDS = ("pass", "fail", "inconclusive", "error")
 
-NODE_DEPLOYMENT_ORDER = (
-    "centralNodeDeployment",
-    "actuationZoneNodeDeployment",
-    "otherZoneNodeDeployment",
-    "actuationEcuNodeDeployment",
-)
+# The four replay binaries implement fixed protocol directions. Reject a
+# different deployment instead of relabelling a central-led run as zonal.
+BENCH_CLOCK_ROLES = {
+    "centralNodeDeployment": "gptp_grandmaster_and_direct_cantsyn_master",
+    "actuationZoneNodeDeployment": "gptp_follower_and_zone_cantsyn_master",
+    "otherZoneNodeDeployment": "gptp_follower",
+    "actuationEcuNodeDeployment": "cantsyn_follower",
+}
+NODE_DEPLOYMENT_ORDER = tuple(BENCH_CLOCK_ROLES)
 
 LINK_DEPLOYMENT_ORDER = (
     "ethernetBackboneDeployment",
@@ -904,6 +907,14 @@ def _extract_runtime_topology(
                 f"{part_name} references {realized!r}, not found in VehicleNetworkEERealization"
             )
         realized = _network_key(part_name, realized)
+        clock_role = _extract_string_attr(pbody, "clockRole", context=part_name)
+        expected = BENCH_CLOCK_ROLES[part_name]
+        declarations = [h for h in _direct_headers(_structural_code(pbody))
+                        if re.search(r"\bclockRole\b", h)]
+        if (clock_role != expected or len(declarations) != 1 or not re.fullmatch(
+            r'(?:public |private |protected )?attribute\s+:>>\s*clockRole\s*=\s*""\s*;', declarations[0]
+        )):
+            raise GenerationError(f"{part_name}.clockRole must directly specify {expected!r}")
         node_sysml_names.add(realized)
         nodes.append(
             {
@@ -923,7 +934,7 @@ def _extract_runtime_topology(
                 "clockSyncPort": _extract_int_attr(pbody, "clockSyncPort", context=part_name),
                 "backgroundPort": _extract_int_attr(pbody, "backgroundPort", context=part_name),
                 "canInterfaces": _extract_string_list_attr(pbody, "canInterfaces", context=part_name),
-                "clockRole": _extract_string_attr(pbody, "clockRole", context=part_name),
+                "clockRole": clock_role,
                 "containerPartId": _extract_string_attr(pbody, "containerPartId", context=part_name),
                 "containerImageRef": _extract_string_attr(pbody, "containerImageRef", context=part_name),
                 "containerCapabilities": _extract_string_list_attr(

@@ -446,6 +446,7 @@ def test_dry_run_cli_and_live_helpers_and_jsonl_assembler(tmp_path: Path) -> Non
         repo_root=REPO_ROOT,
     )
     assert set(launch) == {"actuation_ecu", "actuation_zone", "other_zone", "central_net", "s1_replayer"}
+    assert "--replay-clock" in launch["actuation_ecu"]
 
     # Verify binary S1 loader + JSONL run record assembler (R1, R5, R7)
     stream_bin = tmp_path / "s1.bin"

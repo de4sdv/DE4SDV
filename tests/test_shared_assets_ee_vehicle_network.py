@@ -288,6 +288,18 @@ def test_network_and_actuation_have_separate_responsibilities() -> None:
                 f"to eeActuationNetworkSoftware.eeSwAct{channel}IdIn;") in root
 
 
+def test_historical_realizations_and_their_tests_link_to_the_executed_revision() -> None:
+    guide = (ROOT / "docs/guides/ee-network-timing-increment.md").read_text(encoding="utf-8")
+    executed = "https://github.com/de4sdv/DE4SDV/blob/eb23f669672b1368b3714834c5b963a593ba7075/"
+    for heading, domain in (("E/E", "ee"), ("Software", "software")):
+        section = guide.split(f"## {heading} realization (Phase 8)", 1)[1].split("\n## ", 1)[0]
+        stem = f"ee_network_timing_physical_{domain}_realization"
+        links = re.findall(r"\]\(([^)]+)\)", section)
+        assert executed + f"textual-notation-of-model/packages/features/ee/{stem}.sysml" in links
+        assert executed + f"tests/test_{stem}.py" in links
+        assert not any("/shared-assets/" in link for link in links)
+
+
 def test_time_gateway_and_followers_use_their_own_protocols() -> None:
     code = strip_comments(PHYS_SW_FILE.read_text(encoding="utf-8"))
     ports = {
@@ -728,6 +740,43 @@ def test_non_actuation_bench_keys_are_short_names_of_the_deployed_parts(kind, mo
         monkeypatch.setattr(Path, "read_text", replace)
         with pytest.raises(ee_projector.GenerationError, match=member):
             ee_projector.build_topology_dict(ROOT)
+
+
+@pytest.mark.parametrize("role", [
+    "gptp_grandmaster_and_direct_cantsyn_master", "gptp_follower_and_zone_cantsyn_master",
+    "gptp_follower", "cantsyn_follower",
+])
+def test_bench_refuses_a_clock_role_its_nodes_do_not_implement(monkeypatch, role) -> None:
+    read = Path.read_text
+    text = read(VERIF_FILE, encoding="utf-8")
+    original = f'attribute :>> clockRole = "{role}";'
+    assert text.count(original) == 1
+    different = "gptp_follower" if role != "gptp_follower" else "cantsyn_follower"
+
+    def swap(path, *args, **kwargs):
+        if path == VERIF_FILE:
+            return text.replace(original, f'attribute :>> clockRole = "{different}";')
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", swap)
+    with pytest.raises(ee_projector.GenerationError, match=f"clockRole.*{role}"):
+        ee_projector.build_topology_dict(ROOT)
+
+
+def test_nested_clock_role_cannot_substitute_for_the_node_role(monkeypatch) -> None:
+    read = Path.read_text
+    text = read(VERIF_FILE, encoding="utf-8")
+    role = 'attribute :>> clockRole = "cantsyn_follower";'
+    assert text.count(role) == 1
+
+    def nest(path, *args, **kwargs):
+        if path == VERIF_FILE:
+            return text.replace(role, 'part spare { attribute clockRole = "cantsyn_follower"; }')
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", nest)
+    with pytest.raises(ee_projector.GenerationError, match="clockRole"):
+        ee_projector.build_topology_dict(ROOT)
 
 
 def test_ee_timed_bench_projector_verifies_against_living_shared_assets() -> None:
