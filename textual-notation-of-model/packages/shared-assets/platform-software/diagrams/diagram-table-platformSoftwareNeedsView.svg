@@ -220,8 +220,8 @@
   </text>
   <rect x="424" y="1394" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="436" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="436" dy="0">Security experts need the DE4SDV</tspan>
-    <tspan x="436" dy="20">middleware increment to define the trust</tspan>
+    <tspan x="436" dy="0">Security experts need the DE4SDV platform-</tspan>
+    <tspan x="436" dy="20">software subsystem to define the trust</tspan>
     <tspan x="436" dy="20">boundary that middleware service bindings</tspan>
     <tspan x="436" dy="20">must authenticate across before the ADAS</tspan>
     <tspan x="436" dy="20">application accepts service data or</tspan>

@@ -564,6 +564,7 @@ def test_a_code_identity_difference_is_recorded_as_an_advisory_and_never_fails_t
     _stub_evaluator(monkeypatch, calls, [], [], [])
     monkeypatch.setattr(runner.pleml_receipts, "evaluator_advisories",
                         lambda receipt: ["evaluated by another revision of de4sdv/semantic/validation.py"])
+    monkeypatch.setattr(runner.pleml_receipts, "source_advisories", lambda receipt, root: [])
     _scoped, args = _stub_run(monkeypatch, tmp_path)
     record, code = runner.run(args)
     assert code == 0 and record["evaluation"]["status"] == "evaluated"

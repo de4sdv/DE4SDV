@@ -296,7 +296,7 @@
   </text>
   <rect x="1160" y="614" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1172" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Retained bounded (BL-MW-011-P12)</tspan>
+    <tspan x="1172" dy="0">Not started (GAP-MW-044)</tspan>
   </text>
   <rect x="0" y="674" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -327,7 +327,7 @@
   </text>
   <rect x="1160" y="674" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1172" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Retained bounded (BL-MW-011-P12)</tspan>
+    <tspan x="1172" dy="0">Not started (GAP-MW-044)</tspan>
   </text>
   <rect x="0" y="754" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -357,7 +357,7 @@
   </text>
   <rect x="1160" y="754" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1172" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Retained bounded (BL-MW-011-P12)</tspan>
+    <tspan x="1172" dy="0">Not started (GAP-MW-044)</tspan>
   </text>
   <rect x="0" y="814" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -386,7 +386,7 @@
   </text>
   <rect x="1160" y="814" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1172" y="838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Retained bounded (BL-MW-011-P12)</tspan>
+    <tspan x="1172" dy="0">Not started (GAP-MW-039, GAP-MW-044)</tspan>
   </text>
   <rect x="0" y="874" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -415,8 +415,8 @@
   </text>
   <rect x="1160" y="874" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1172" y="898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Retained bounded (BL-MW-011-P12; GAP-</tspan>
-    <tspan x="1172" dy="20">MW-038)</tspan>
+    <tspan x="1172" dy="0">Bounded HMI frame-path retained (BL-</tspan>
+    <tspan x="1172" dy="20">MW-011-P12; GAP-MW-038)</tspan>
   </text>
   <rect x="0" y="934" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -445,8 +445,8 @@
   </text>
   <rect x="1160" y="934" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1172" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Retained bounded (BL-MW-011-P12; GAP-</tspan>
-    <tspan x="1172" dy="20">MW-038)</tspan>
+    <tspan x="1172" dy="0">Bounded HMI frame-path retained (BL-</tspan>
+    <tspan x="1172" dy="20">MW-011-P12; GAP-MW-038)</tspan>
   </text>
   <rect x="0" y="994" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -475,7 +475,7 @@
   </text>
   <rect x="1160" y="994" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1172" y="1018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Deferred firewall probe (GAP-MW-046)</tspan>
+    <tspan x="1172" dy="0">Not started (GAP-MW-044, GAP-MW-046)</tspan>
   </text>
   <rect x="0" y="1054" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -504,7 +504,7 @@
   </text>
   <rect x="1160" y="1054" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1172" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Retained bounded (BL-MW-011-P12)</tspan>
+    <tspan x="1172" dy="0">Not started (GAP-MW-044)</tspan>
   </text>
   <rect x="0" y="1114" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -533,7 +533,8 @@
   </text>
   <rect x="1160" y="1114" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1172" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Retained bounded (BL-MW-011-P12)</tspan>
+    <tspan x="1172" dy="0">Not started (bench rehearsal only; GAP-</tspan>
+    <tspan x="1172" dy="20">MW-044)</tspan>
   </text>
   <rect x="0" y="1174" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -563,8 +564,7 @@
   </text>
   <rect x="1160" y="1174" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1172" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Retained bounded (BL-MW-011-P12; GAP-</tspan>
-    <tspan x="1172" dy="20">MW-045)</tspan>
+    <tspan x="1172" dy="0">Not started (GAP-MW-044, GAP-MW-045)</tspan>
   </text>
   <rect x="0" y="1254" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -594,7 +594,6 @@
   </text>
   <rect x="1160" y="1254" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1172" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Retained bounded (BL-MW-011-P12; GAP-</tspan>
-    <tspan x="1172" dy="20">MW-033)</tspan>
+    <tspan x="1172" dy="0">Not started (GAP-MW-033, GAP-MW-044)</tspan>
   </text>
 </svg>
