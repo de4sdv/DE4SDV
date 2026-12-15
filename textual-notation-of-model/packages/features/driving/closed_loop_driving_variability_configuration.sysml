@@ -135,7 +135,7 @@ package DE4SDV_ClosedLoopDrivingVariabilityConfiguration {
      * publisher, gateway or observer behavior and no requirement
      * satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "8c0cf6332df196c87cb92bb4738cd13fd04c621ade25b2e416793bc7795edda1";
+    attribute receiptSha256 : ScalarValues::String = "7c0851daac03082c55c91e6358f2488b499125500a94530e3418d5fdf6a29526";
   }
 
   dependency configuredDrivingSoftwareTrace
