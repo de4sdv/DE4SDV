@@ -76,7 +76,12 @@ package DE4SDV_PlatformSoftwareVerification {
   item def ReceiptBoundMiddlewareEvidence :> RetainedMiddlewareEvidence {
     doc /*
      * Receipt-bound evidence record adding receipt SHA-256, model revision,
-     * and pinned Eclipse S-CORE reference and gateway commits.
+     * and pinned Eclipse S-CORE reference and gateway commits. Guest runs
+     * record both SDV Core and IVI image builds, their shared
+     * android17-release revision, and matching boot mode (ADR 0025 decision
+     * 8). An UNLOCKED run declares cleartext HTTP/2 in claimBoundary
+     * (GAP-MW-038). A missing or partial record yields inconclusive, never
+     * pass.
      */
     attribute receiptSha256 : String;
     attribute modelRevision : String;
@@ -824,10 +829,12 @@ package DE4SDV_PlatformSoftwareVerification {
      * also records
      * GAP-MW-046 SOME/IP hardening (UDP 30490, TCP 30509) as a design measure
      * only, not a pass condition (GAP-MW-012). A reachable layer DDS port
-     * yields failObservedBehavior regardless of control or ASM-MW-031. A
-     * failed control or violated ASM-MW-031 yields inconclusiveMissingEvidence
-     * for non-layer processes. A reachable port 4721 is a finding against
-     * ASM-MW-029.
+     * yields failObservedBehavior regardless of control or ASM-MW-031. If the
+     * positive control fails, an unreachable result shows nothing and yields
+     * inconclusiveMissingEvidence. If ASM-MW-031 does not hold, the case shows
+     * nothing about non-layer processes. Even when no layer port is reachable,
+     * violated ASM-MW-031 yields inconclusiveMissingEvidence. A reachable port
+     * 4721 is a finding against ASM-MW-029.
      */
     attribute verifiedRequirement : String = "REQ-MW-016";
     attribute verificationMethod : String = "inspect, test";
@@ -948,10 +955,13 @@ package DE4SDV_PlatformSoftwareVerification {
      * failObservedBehavior whatever else holds. Otherwise, if ASM-MW-030 does
      * not hold, the outcome is inconclusiveMissingEvidence. For IVI reboot,
      * the bench resets the clock and restarts ingress before judging the new
-     * phase (GAP-MW-045). processData takes the later of relay phase_start and
-     * loopback ingress accept, making the check stricter. It also cross-checks
-     * VLAN 2 Data Tunnel subscription time, where disagreement yields
-     * inconclusiveMissingEvidence. A pass covers these four conditions only
+     * phase (GAP-MW-045). collectData still records the first post-reboot
+     * phase as data, and claimBoundary marks it outside the judged scope.
+     * processData takes the later of relay phase_start and loopback ingress
+     * accept, making the check stricter. It runs the same check with VLAN 2
+     * Data Tunnel subscription time. If that second check fails while the
+     * first check passes, the outcome is inconclusiveMissingEvidence. A pass
+     * covers these four conditions only
      * and does not close REQ-MW-019 while GAP-MW-039 remains open.
      */
     attribute verifiedRequirement : String = "REQ-MW-019";

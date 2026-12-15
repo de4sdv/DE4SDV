@@ -81,8 +81,8 @@ package DE4SDV_PlatformSoftwareFunctionalArchitecture {
 
   action def CoordinateLifecycle {
     doc /*
-     * Coordinates startup, readiness, degradation, shutdown, and fail-fast
-     * exception termination across the integration boundary.
+     * Coordinates startup, readiness, degradation, and shutdown across the
+     * integration boundary.
      */
     in lifecycleRequest : LifecycleCoordinationRequest;
     out lifecycleStatus : LifecycleCoordinationStatus;

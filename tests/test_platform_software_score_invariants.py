@@ -21,9 +21,7 @@ against the consolidated living assets under ``shared-assets/platform-software``
 from __future__ import annotations
 
 import hashlib
-import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -534,7 +532,8 @@ def test_score_verification_cases_preserve_methods_identity_and_honest_status() 
     raw = VERIFICATION_FILE.read_text(encoding="utf-8")
     code = strip_comments(raw)
 
-    # ReceiptBoundMiddlewareEvidence retains all four run-identity attributes.
+    # ReceiptBoundMiddlewareEvidence retains all four run-identity attributes
+    # plus ADR 0025 guest-build, UNLOCKED cleartext, and fail-closed rules.
     ev_body = braced_body(code, "item def ReceiptBoundMiddlewareEvidence :> RetainedMiddlewareEvidence")
     assert re.findall(r"\battribute\s+(\w+)\s*:", ev_body) == [
         "receiptSha256",
@@ -542,6 +541,9 @@ def test_score_verification_cases_preserve_methods_identity_and_honest_status() 
         "scoreReferenceIntegrationCommit",
         "scoreSOMEIPGatewayCommit",
     ]
+    ev_raw = _flat(braced_body(raw, "item def ReceiptBoundMiddlewareEvidence :> RetainedMiddlewareEvidence"))
+    for tok in ("android17-release", "ADR 0025 decision 8", "UNLOCKED", "cleartext HTTP/2", "GAP-MW-038", "missing or partial record"):
+        assert tok in ev_raw, tok
     assert "dependency environmentGapOnVerificationSystem" in code
 
     for vid, (vdef, req_name, collect_kinds, usage_kinds) in SCORE_VC_CASES.items():
@@ -578,7 +580,9 @@ def test_score_verification_procedures_preserve_critical_fail_and_inconclusive_r
 
     vc17 = _flat(braced_body(raw, "verification def NoApplicationDataFromHMIGuestVerification"))
     for tok in ("30150-30151", "30160-30401", "TCP 4721", "SDV Core VM and IVI VM",
-                "positive control", "ASM-MW-031", "failObservedBehavior", "inconclusiveMissingEvidence"):
+                "positive control", "ASM-MW-031", "failObservedBehavior", "inconclusiveMissingEvidence",
+                "If the positive control fails, an unreachable result shows nothing",
+                "If ASM-MW-031 does not hold, the case shows nothing about non-layer processes"):
         assert tok in vc17, tok
 
     vc19 = _flat(braced_body(raw, "verification def AdapterAbortOnExceptionVerification"))
@@ -588,7 +592,10 @@ def test_score_verification_procedures_preserve_critical_fail_and_inconclusive_r
     vc20 = _flat(braced_body(raw, "verification def UnsubscribedFrameDiscardVerification"))
     for tok in ("HMI down", "IVI VM reboot", "GAP-MW-048", "gatewayd/someipd pair restart",
                 "clock-independent violation", "failObservedBehavior", "inconclusiveMissingEvidence",
-                "later of relay phase_start and loopback ingress accept", "VLAN 2 Data Tunnel"):
+                "later of relay phase_start and loopback ingress accept", "VLAN 2 Data Tunnel",
+                "second check fails while the first check passes",
+                "first post-reboot phase as data"):
         assert tok in vc20, tok
     assert vc20.index("clock-independent violation") < vc20.index("Otherwise, if ASM-MW-030 does not hold")
     assert not re.search(r"\bearlier of\b", vc20), "earlier start loosens the discard check"
+    assert "where disagreement yields" not in vc20, "Data Tunnel cross-check must stay asymmetric"
