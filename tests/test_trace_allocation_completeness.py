@@ -193,7 +193,7 @@ ALLOCATION_FILES = {
     VIS_F: ((VIS_F, VIS_N), {(REQUIREMENT, FUNCTION): 10}, {}, None),
     VIS_L: ((VIS_L, VIS_F), {(FUNCTION, LOGICAL): 8}, {}, None),
     VIS_P: ((VIS_P, VIS_L), {(LOGICAL, PHYSICAL): 9}, {}, None),
-    MW_F: ((MW_F, MW_N), {(REQUIREMENT, FUNCTION): 19}, {}, (REQUIREMENT, FUNCTION)),
+    MW_F: ((MW_F, MW_N), {(REQUIREMENT, FUNCTION): 17}, {}, (REQUIREMENT, FUNCTION)),
     MW_L: ((MW_L, MW_F), {(FUNCTION, LOGICAL): 8}, {}, (FUNCTION, LOGICAL)),
     MW_P: ((MW_P, MW_L), {(LOGICAL, PHYSICAL): 6}, {"SystemToSoftwareSignalMappingCandidate": 6}, None),
     AEBS_NEEDS: ((AEBS_NEEDS, AEBS_L, AEBS_F), {(REQUIREMENT, FUNCTION): 7}, {}, (REQUIREMENT, FUNCTION)),

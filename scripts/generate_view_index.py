@@ -239,6 +239,11 @@ KNOWN_PRESENTATION_NOTES = {
         "`=` end boxes. The operating system, hypervisor and Launch Manager "
         "appear in `oddMonitoringPhysicalStructureView`."
     ),
+    "platformAAOSSDVStructureView": (
+        "SysIDE prints `adapter` and `aaosSdvBoundary` inside the parts "
+        "compartment without the `ref` keyword. Both stay `ref part` usages "
+        "in `platform_aaos_sdv_software_realization.sysml`."
+    ),
     "platformAAOSSDVAdapterExchangeView": (
         "The adapter and AAOS SDV boundary are dashed `«ref part»` boxes owned "
         "by the configured member stack. Only the wired vehicle-speed path is "
@@ -250,8 +255,11 @@ KNOWN_PRESENTATION_NOTES = {
     ),
     "platformSCORELayerExchangeView": (
         "SysIDE 0.10.3 draws the referenced S-CORE, SDV Core, and SDV Gateway "
-        "containers alongside the integration layer. Connections through "
-        "referenced parts that SysIDE omits stay authoritative in the source."
+        "containers alongside the integration layer. It omits five frame-path "
+        "connections through referenced parts (`frameEventOverSCORECommunication`, "
+        "`frameEventOverGatewayIPC`, `frameEventOverSOMEIPAcrossHypervisor`, "
+        "`frameTopicPublishedByBroker`, `frameTopicOverDataTunnelAcrossVMs`); "
+        "they stay authoritative in `platform_score_software_realization.sysml`."
     ),
     "vehiclePhysicalStructureView": (
         "Feature compartments are suppressed (`maxCompartmentEntries = 0`) "

@@ -27,13 +27,6 @@ package DE4SDV_PlatformSoftwareOperationalContext {
      */
   }
 
-  item def LifecycleCommand {
-    doc /*
-     * Lifecycle coordination command exchanged across the platform boundary
-     * for startup, readiness, degraded operation, and shutdown.
-     */
-  }
-
   item def HealthStatus {
     doc /*
      * Observable health and freshness status of a platform middleware
@@ -45,13 +38,6 @@ package DE4SDV_PlatformSoftwareOperationalContext {
     doc /*
      * Software update coordination notification exchanged between update
      * management and the platform boundary.
-     */
-  }
-
-  item def EmergencyInterventionCommand {
-    doc /*
-     * Safety-relevant emergency braking command routed on the host outside
-     * non-safety middleware transport.
      */
   }
 
@@ -114,21 +100,18 @@ package DE4SDV_PlatformSoftwareOperationalContext {
 
   part def LinuxHostExecutionDomain {
     doc /*
-     * Linux host execution domain hosting the ADAS application stack,
-     * speed provider, AEB node, and vehicle command gate.
+     * Linux host execution domain container reused across two-domain
+     * operational contexts. Domain actors are composed inside each context
+     * usage rather than fixed on the shared definition.
      */
-    part autowareAEBSStack : ADASApplicationStack;
-    part vehicleSpeedProvider : VehicleSpeedProvider;
-    part aebNode : AEBNode;
-    part vehicleCommandGate : VehicleCommandGate;
   }
 
   part def AAOSSDVGuestExecutionDomain {
     doc /*
      * AAOS SDV guest execution domain running under the host hypervisor.
-     * Reused as a guest partner across driving, ODD, and HMI contexts.
+     * Reused across driving, ODD, HMI, and platform-software contexts.
+     * Domain-specific guest apps are composed inside each context usage.
      */
-    part hmiApplication : AAOSSDVHMIApplication;
   }
 
   // Conceptual System Context (SAF Conceptual Domain, ADR 0030).
@@ -141,14 +124,16 @@ package DE4SDV_PlatformSoftwareOperationalContext {
      * vehicle occupant.
      */
     part platformSoftware : VehicleBaseServicesSystem :>> systemOfInterest;
-    part linuxHost : LinuxHostExecutionDomain;
+    part linuxHost : LinuxHostExecutionDomain {
+      part autowareAEBSStack : ADASApplicationStack;
+      part vehicleSpeedProvider : VehicleSpeedProvider;
+      part aebNode : AEBNode;
+      part vehicleCommandGate : VehicleCommandGate;
+    }
     part hypervisor : HostHypervisor;
-    part aaosSDVGuest : AAOSSDVGuestExecutionDomain;
-    part autowareAEBSStack : ADASApplicationStack;
-    part vehicleSpeedProvider : VehicleSpeedProvider;
-    part aebNode : AEBNode;
-    part vehicleCommandGate : VehicleCommandGate;
-    part hmiApplication : AAOSSDVHMIApplication;
+    part aaosSDVGuest : AAOSSDVGuestExecutionDomain {
+      part hmiApplication : AAOSSDVHMIApplication;
+    }
     part diagnosticTechnician : DiagnosticTechnician;
     part otaCoordinator : OTAUpdateCoordinator;
     part driver : Driver;
@@ -169,11 +154,11 @@ package DE4SDV_PlatformSoftwareOperationalContext {
      * lifecycle, health, updates, and safety-path isolation.
      */
     subject platformSoftware : VehicleBaseServicesSystem = platformSoftwareOperationalContext::platformSoftware;
-    actor autowareAEBSStack : ADASApplicationStack = platformSoftwareOperationalContext::autowareAEBSStack;
-    actor vehicleSpeedProvider : VehicleSpeedProvider = platformSoftwareOperationalContext::vehicleSpeedProvider;
-    actor aebNode : AEBNode = platformSoftwareOperationalContext::aebNode;
-    actor vehicleCommandGate : VehicleCommandGate = platformSoftwareOperationalContext::vehicleCommandGate;
-    actor hmiApplication : AAOSSDVHMIApplication = platformSoftwareOperationalContext::hmiApplication;
+    actor autowareAEBSStack : ADASApplicationStack = platformSoftwareOperationalContext::linuxHost::autowareAEBSStack;
+    actor vehicleSpeedProvider : VehicleSpeedProvider = platformSoftwareOperationalContext::linuxHost::vehicleSpeedProvider;
+    actor aebNode : AEBNode = platformSoftwareOperationalContext::linuxHost::aebNode;
+    actor vehicleCommandGate : VehicleCommandGate = platformSoftwareOperationalContext::linuxHost::vehicleCommandGate;
+    actor hmiApplication : AAOSSDVHMIApplication = platformSoftwareOperationalContext::aaosSDVGuest::hmiApplication;
     actor diagnosticTechnician : DiagnosticTechnician = platformSoftwareOperationalContext::diagnosticTechnician;
     actor otaCoordinator : OTAUpdateCoordinator = platformSoftwareOperationalContext::otaCoordinator;
     actor driver : Driver = platformSoftwareOperationalContext::driver;
@@ -184,8 +169,8 @@ package DE4SDV_PlatformSoftwareOperationalContext {
        * through middleware to non-braking ADAS velocity consumers.
        */
       subject platformSoftware : VehicleBaseServicesSystem = platformSoftwareOperationalContext::platformSoftware;
-      actor vehicleSpeedProvider : VehicleSpeedProvider = platformSoftwareOperationalContext::vehicleSpeedProvider;
-      actor autowareAEBSStack : ADASApplicationStack = platformSoftwareOperationalContext::autowareAEBSStack;
+      actor vehicleSpeedProvider : VehicleSpeedProvider = platformSoftwareOperationalContext::linuxHost::vehicleSpeedProvider;
+      actor autowareAEBSStack : ADASApplicationStack = platformSoftwareOperationalContext::linuxHost::autowareAEBSStack;
     }
 
     include use case <'SC-MW-002'> showAEBSEventOnHMI {
@@ -194,11 +179,11 @@ package DE4SDV_PlatformSoftwareOperationalContext {
        * emergency braking commands direct on the Linux host.
        */
       subject platformSoftware : VehicleBaseServicesSystem = platformSoftwareOperationalContext::platformSoftware;
-      actor autowareAEBSStack : ADASApplicationStack = platformSoftwareOperationalContext::autowareAEBSStack;
-      actor hmiApplication : AAOSSDVHMIApplication = platformSoftwareOperationalContext::hmiApplication;
+      actor autowareAEBSStack : ADASApplicationStack = platformSoftwareOperationalContext::linuxHost::autowareAEBSStack;
+      actor hmiApplication : AAOSSDVHMIApplication = platformSoftwareOperationalContext::aaosSDVGuest::hmiApplication;
       actor driver : Driver = platformSoftwareOperationalContext::driver;
-      actor aebNode : AEBNode = platformSoftwareOperationalContext::aebNode;
-      actor vehicleCommandGate : VehicleCommandGate = platformSoftwareOperationalContext::vehicleCommandGate;
+      actor aebNode : AEBNode = platformSoftwareOperationalContext::linuxHost::aebNode;
+      actor vehicleCommandGate : VehicleCommandGate = platformSoftwareOperationalContext::linuxHost::vehicleCommandGate;
     }
 
     include use case <'SC-MW-003'> degradeOnSpeedProviderLoss {
@@ -207,8 +192,8 @@ package DE4SDV_PlatformSoftwareOperationalContext {
        * restored health indication without repeating frozen speed values.
        */
       subject platformSoftware : VehicleBaseServicesSystem = platformSoftwareOperationalContext::platformSoftware;
-      actor vehicleSpeedProvider : VehicleSpeedProvider = platformSoftwareOperationalContext::vehicleSpeedProvider;
-      actor autowareAEBSStack : ADASApplicationStack = platformSoftwareOperationalContext::autowareAEBSStack;
+      actor vehicleSpeedProvider : VehicleSpeedProvider = platformSoftwareOperationalContext::linuxHost::vehicleSpeedProvider;
+      actor autowareAEBSStack : ADASApplicationStack = platformSoftwareOperationalContext::linuxHost::autowareAEBSStack;
     }
 
     include use case <'SC-MW-004'> tolerateUnavailableOrStaleHMIGuest {
@@ -217,10 +202,10 @@ package DE4SDV_PlatformSoftwareOperationalContext {
        * isolated from the host ADAS stack and emergency path.
        */
       subject platformSoftware : VehicleBaseServicesSystem = platformSoftwareOperationalContext::platformSoftware;
-      actor hmiApplication : AAOSSDVHMIApplication = platformSoftwareOperationalContext::hmiApplication;
-      actor autowareAEBSStack : ADASApplicationStack = platformSoftwareOperationalContext::autowareAEBSStack;
-      actor aebNode : AEBNode = platformSoftwareOperationalContext::aebNode;
-      actor vehicleCommandGate : VehicleCommandGate = platformSoftwareOperationalContext::vehicleCommandGate;
+      actor hmiApplication : AAOSSDVHMIApplication = platformSoftwareOperationalContext::aaosSDVGuest::hmiApplication;
+      actor autowareAEBSStack : ADASApplicationStack = platformSoftwareOperationalContext::linuxHost::autowareAEBSStack;
+      actor aebNode : AEBNode = platformSoftwareOperationalContext::linuxHost::aebNode;
+      actor vehicleCommandGate : VehicleCommandGate = platformSoftwareOperationalContext::linuxHost::vehicleCommandGate;
     }
 
     include use case <'SC-MW-005'> startAndManagePlatformServices {
@@ -229,7 +214,7 @@ package DE4SDV_PlatformSoftwareOperationalContext {
        * lifecycle state transitions, diagnostics, and software updates.
        */
       subject platformSoftware : VehicleBaseServicesSystem = platformSoftwareOperationalContext::platformSoftware;
-      actor autowareAEBSStack : ADASApplicationStack = platformSoftwareOperationalContext::autowareAEBSStack;
+      actor autowareAEBSStack : ADASApplicationStack = platformSoftwareOperationalContext::linuxHost::autowareAEBSStack;
       actor diagnosticTechnician : DiagnosticTechnician = platformSoftwareOperationalContext::diagnosticTechnician;
       actor otaCoordinator : OTAUpdateCoordinator = platformSoftwareOperationalContext::otaCoordinator;
     }

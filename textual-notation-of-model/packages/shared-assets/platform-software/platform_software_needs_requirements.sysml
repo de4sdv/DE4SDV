@@ -185,6 +185,30 @@ package DE4SDV_PlatformSoftwareNeedsRequirements {
   connection securityTrustBoundaryValidationPlanning : ValidationPlanningAssociation
     connect needSecurityTrustBoundary to securityTrustBoundaryValidationPlan;
 
+  // Trace links from validation plans to operational scenarios and open gaps.
+
+  dependency referenceVehicleSpeedValidationFromSpeedPathScenario
+    from referenceVehicleSpeedValidationPlan
+    to DE4SDV_PlatformSoftwareOperationalContext::operatePlatformSoftwareServices::carryReferenceVehicleSpeedIntoAutoware;
+  dependency referenceVehicleSpeedValidationFromProviderLossScenario
+    from referenceVehicleSpeedValidationPlan
+    to DE4SDV_PlatformSoftwareOperationalContext::operatePlatformSoftwareServices::degradeOnSpeedProviderLoss;
+  dependency aebsSignalPathValidationFromAEBSEventScenario
+    from aebsSignalPathToHMIValidationPlan
+    to DE4SDV_PlatformSoftwareOperationalContext::operatePlatformSoftwareServices::showAEBSEventOnHMI;
+  dependency aebsSignalPathValidationFromHMIGuestLossScenario
+    from aebsSignalPathToHMIValidationPlan
+    to DE4SDV_PlatformSoftwareOperationalContext::operatePlatformSoftwareServices::tolerateUnavailableOrStaleHMIGuest;
+  dependency emergencyPathValidationFromAEBSEventScenario
+    from emergencyPathValidationPlan
+    to DE4SDV_PlatformSoftwareOperationalContext::operatePlatformSoftwareServices::showAEBSEventOnHMI;
+  dependency scoreAssumptionsOfUseValidationFromServiceLifecycleScenario
+    from scoreAssumptionsOfUseValidationPlan
+    to DE4SDV_PlatformSoftwareOperationalContext::operatePlatformSoftwareServices::startAndManagePlatformServices;
+  dependency speedTopicGapOnNoAEBVelocityRequirement
+    from DE4SDV_VehicleBaseServicesSystem::gapSCORESpeedTopicOwnershipOpen
+    to reqNoSpeedSampleToAEBVelocityInput;
+
   // Phase 5: Living System 1 requirements (REQ-MW-001..008 and REQ-MW-010..020).
 
   requirement <'REQ-MW-001'> reqProvideMiddlewareSignalAccess : FunctionalRequirementCandidate {
@@ -227,7 +251,7 @@ package DE4SDV_PlatformSoftwareNeedsRequirements {
     attribute :>> source = "NEED-MW-005 (N-MW-001); SC-MW-003; BL-MW-010-P12";
     attribute :>> rationale = "Degraded integration services must be detected and indicated.";
     attribute :>> verificationMethod = "test";
-    attribute :>> successCriteria = "Met when stopping or degrading a required provider produces an observable stale or unavailable health indication within the stated window.";
+    attribute :>> successCriteria = "Met when stopping or degrading a required provider produces an observable stale or unavailable health indication within the realization-defined staleness bound (specialized for S-CORE by REQ-MW-012).";
     attribute :>> verificationStatus = VVStatus::NotStarted;
   }
 
@@ -249,7 +273,7 @@ package DE4SDV_PlatformSoftwareNeedsRequirements {
     attribute :>> source = "NEED-MW-008 (N-MW-004); SC-MW-002; GAP-MW-029";
     attribute :>> rationale = "Middleware failure must not cause uncontrolled emergency intervention; containment criteria open per GAP-MW-029.";
     attribute :>> verificationMethod = "inspect";
-    attribute :>> successCriteria = "Met when architecture inspection and safety-path criteria confirm non-safety middleware failures cannot trigger uncontrolled emergency commands.";
+    attribute :>> successCriteria = "Met when architecture inspection confirms non-safety middleware elements neither issue nor intercept AEBS emergency braking commands (detailed failure-containment criteria remain open under GAP-MW-029).";
     attribute :>> verificationStatus = VVStatus::NotStarted;
   }
 
@@ -467,6 +491,9 @@ package DE4SDV_PlatformSoftwareNeedsRequirements {
     subject platformSoftware : VehicleBaseServicesSystem;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder productLineEngineer : ProductLineEngineer;
+    stakeholder vehicleOccupant : VehicleOccupant;
+    stakeholder safetyExpert : SafetyExpert;
+    stakeholder verificationEngineer : VerificationEngineer;
     stakeholder reviewer : OpenSourceReviewer;
   }
 

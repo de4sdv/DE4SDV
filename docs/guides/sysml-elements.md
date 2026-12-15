@@ -214,11 +214,15 @@ part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember {
   Declare `ref` in the definition that does not own the part. A `ref` on a
   redefinition (`ref part :>> x`) does not remove the composite semantics of
   `x`.
-- `tests/test_shared_assets_platform_software.py` guards `SDVCoreBoundary`
-  usages lexically across the five validated model roots (excluding fixtures).
-  Every non-comment `part` usage typed by `SDVCoreBoundary` must use `ref`.
-  The configured members bind those references to the layers owned by
-  `platformStack`.
+- `tests/test_platform_software_score_invariants.py` guards single-owner
+  platform-layer composition across the five validated model roots (excluding
+  fixtures). Every `SDVCoreBoundary` or `SDVPlatformSoftwareBoundary` usage
+  stays a `ref`, specializations included. Redefinitions and subsets of
+  `aaosSdvBoundary` or `platformSoftware` stay `ref` too. The guard also walks
+  `MiddlewareAutowareAAOSSDVConfiguredMember`,
+  `MiddlewareAutowareSCOREConfiguredProduct`, and their specializations.
+  Shared layers stay composed only inside `platformStack`, outside one named
+  `SdvIviCfGuestTarget` test-article exception.
 - A characteristic is a **feature** only when it distinguishes one member
   product from another; otherwise it is common. Phase 3 records only the
   feature candidates (`ProductLineFeatureCandidate`) an increment adds, the

@@ -236,7 +236,10 @@ package DE4SDV_PlatformSoftwareFunctionalArchitecture {
 
   part platformSoftwareFunctionalBoundary : PlatformSoftwareFunctionalBoundary;
 
-  // Requirement-to-function allocations (covers all 19 living requirements).
+  // Requirement-to-function allocations (17 functional/allocated requirements).
+  // REQ-MW-017 and REQ-MW-018 are non-functional RequirementCandidates carried
+  // directly by architecture elements via hasRelevantArchitecture in
+  // platform_score_software_realization.sysml.
 
   allocation allocReqSignalAccess
     allocate reqProvideMiddlewareSignalAccess to platformSoftwareFunctionalFlow::translateSignal;
@@ -254,8 +257,6 @@ package DE4SDV_PlatformSoftwareFunctionalArchitecture {
 
   allocation allocReqCoordinateLifecycle
     allocate reqCoordinateMiddlewareLifecycle to platformSoftwareFunctionalFlow::coordinateLifecycle;
-  allocation allocReqTerminateOnException
-    allocate reqTerminateAdapterOnException to platformSoftwareFunctionalFlow::coordinateLifecycle;
 
   allocation allocReqMonitorHealth
     allocate reqMonitorMiddlewareHealth to platformSoftwareFunctionalFlow::forwardHealth;
@@ -272,8 +273,6 @@ package DE4SDV_PlatformSoftwareFunctionalArchitecture {
 
   allocation allocReqIsolateSafetyPath
     allocate reqIsolateSafetyPath to platformSoftwareFunctionalFlow::protectSafetyPath;
-  allocation allocReqNoEmergencyCommand
-    allocate reqNoEmergencyCommandOnMiddleware to platformSoftwareFunctionalFlow::protectSafetyPath;
 
   allocation allocReqAEBSFrameOrder
     allocate reqDeliverAEBSSignalsInSourceOrder to platformSoftwareFunctionalFlow::carryAEBSSignalFramesToHMI;

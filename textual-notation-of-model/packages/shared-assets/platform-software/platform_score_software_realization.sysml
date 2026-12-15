@@ -62,7 +62,12 @@ package DE4SDV_PlatformSCOREPhysicalSoftwareRealization {
        * Host adapter process translating finite VSS Vehicle.Speed to Autoware
        * VelocityReport and bridging AEBS signal frames to S-CORE mw::com.
        * Links aborts_upon_exception per REQ-MW-018 and discards pre-subscribe
-       * LoLa samples per REQ-MW-013 and GAP-MW-039.
+       * LoLa samples per REQ-MW-013 and GAP-MW-039. Stamps VelocityReport
+       * from RCL_SYSTEM_TIME and starts without ROS 2 parameter services or
+       * /rosout. Fault-injection interface for REQ-MW-018: SIGRTMIN+1 throws
+       * inside librclcpp.so via get_parameter with an undeclared name,
+       * SIGRTMIN+2 throws in adapter code, and SIGRTMIN+3 throws
+       * std::vector::at inside libstdc++.
        */
       port referenceSpeedIn : ReferenceVehicleSpeedEventIn {
         doc /* S-CORE mw::com proxy port for reference vehicle speed. */
@@ -93,9 +98,12 @@ package DE4SDV_PlatformSCOREPhysicalSoftwareRealization {
 
     part iviFrameRelay {
       doc /*
-       * IVI VM guest relay subscribing to the Data Tunnel frame topic through
-       * SDV Gateway on IVI and forwarding to local ingress loopback.
-       * Discards frames produced before the active subscription phase.
+       * IVI VM native init service (de4sdv_ivi_frame_relay.rc) subscribing to
+       * the Data Tunnel frame topic through SDV Gateway on IVI and serving
+       * local ingress loopback 127.0.0.1:4731. Sets frame-server host
+       * 127.0.0.1 and triggers oneshot ingress startup via property 0 then 1
+       * until its first client connects. Discards frames produced before the
+       * active subscription phase per relaySubscriptionPhaseDiscardRule.
        */
       port frameTopicIn : DataTunnelPort {
         doc /* Data Tunnel subscription port carrying wrapped AEBS frames. */
@@ -354,6 +362,10 @@ package DE4SDV_PlatformSCOREPhysicalSoftwareRealization {
     from scoreTwoDomainPhysicalSystem::integrationLayer::adapter
     to DE4SDV_PlatformSoftwareNeedsRequirements::reqTerminateAdapterOnException;
 
+  dependency scoreLayerEnforcesNoEmergencyCommand
+    from scoreTwoDomainPhysicalSystem::integrationLayer
+    to DE4SDV_PlatformSoftwareNeedsRequirements::reqNoEmergencyCommandOnMiddleware;
+
   dependency frameAssemblerReusedOnLinuxHost
     from DE4SDV_VehicleBaseServicesSystem::asmFrameAssemblerAndIngressReusedUnchanged
     to scoreTwoDomainPhysicalSystem::linuxHost::aebsSignalFrameAssembler;
@@ -428,11 +440,23 @@ package DE4SDV_PlatformSCOREPhysicalSoftwareRealization {
   comment relaySubscriptionPhaseDiscardRule
     about scoreTwoDomainPhysicalSystem::integrationLayer::iviFrameRelay,
       DE4SDV_PlatformSoftwareNeedsRequirements::reqDiscardFramesWhileHMIUnsubscribed,
+      DE4SDV_PlatformSoftwareNeedsRequirements::reqDeliverAEBSSignalsInSourceOrder,
+      DE4SDV_PlatformSoftwareNeedsRequirements::reqPreserveAEBSSignalProvenance,
+      DE4SDV_VehicleBaseServicesSystem::gapLoLaReturnsStoredSamplesOnSubscription,
       DE4SDV_VehicleBaseServicesSystem::asmHostAndGuestClocksAgree,
       DE4SDV_VehicleBaseServicesSystem::gapPhaseStartDiscardBand
   /*
-   * Outside an active subscription phase the relay discards frames; inside a
-   * phase it drops frames stamped earlier than phase start minus clock margin.
+   * Discard rule for REQ-MW-019 at the IVI frame relay (ADR 0025). A
+   * subscription phase runs while the relay holds a Data Tunnel subscription
+   * and the ingress connects to loopback 127.0.0.1:4731. The phase ends on
+   * PublicationDestroyed, Disconnected, or a 3 s silence timeout. Outside a
+   * phase, the relay drops every frame. Inside a phase, it forwards a frame
+   * unchanged only if two checks pass. First, frame_timestamp_ns is not
+   * earlier than the IVI VM phase start minus the fixed 20 ms margin of
+   * ASM-MW-030. Second, the frame is no copy of the last 40 frames served
+   * in this phase, cleared at each phase start. That 40-frame copy window
+   * equals 20 adapter frame slots plus 20 gatewayd slots. The relay inspects
+   * sequence and frame_timestamp_ns without modifying bytes (REQ-MW-015).
    */
 
   comment gatewayAbortOnStopAcceptedGuardRail
@@ -450,8 +474,14 @@ package DE4SDV_PlatformSCOREPhysicalSoftwareRealization {
       DE4SDV_PlatformSoftwareNeedsRequirements::reqTerminateAdapterOnException,
       DE4SDV_VehicleBaseServicesSystem::asmOneROS2EnvironmentOnHost
   /*
-   * The adapter runs with rmw_cyclonedds_cpp and no ROS 2 parameter services
-   * so normal operation avoids exceptions while any thrown exception aborts.
+   * Conditions of the one-process adapter (REQ-MW-018). Every host ROS 2
+   * process runs in one ROS 2 Humble environment with
+   * RMW_IMPLEMENTATION=rmw_cyclonedds_cpp, one ROS_DOMAIN_ID, one
+   * CYCLONEDDS_URI, MaxAutoParticipantIndex set to at least 120, and
+   * ROS_LOCALHOST_ONLY unset. The adapter starts without ROS 2 parameter
+   * services (start_parameter_services set to false) so peers cannot trigger
+   * ParameterNotDeclaredException. The REQ-MW-018 test triggers throws via
+   * the adapter fault-injection signals (SIGRTMIN+1, SIGRTMIN+2, SIGRTMIN+3).
    */
 
   // Views and concerns (SAF Physical Domain).

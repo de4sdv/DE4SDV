@@ -567,7 +567,15 @@ package DE4SDV_PlatformSoftwareVerification {
   // Verification case definitions: Eclipse S-CORE two-domain path (VC-MW-011 to VC-MW-021).
 
   verification def ReferenceVehicleSpeedDeliveryVerification {
-    doc /* Verifies REQ-MW-010 finite speed delivery (36/72 km/h -> 10/20 m/s). */
+    doc /*
+     * Test of REQ-MW-010. The vehicle-speed provider publishes finite samples
+     * over Eclipse S-CORE communication. An observer independent of the layer
+     * subscribes to /de4sdv/middleware/velocity_status at the Autoware vehicle
+     * velocity converter. collectData records each provider sample and each
+     * message that the observer receives, with the observer identity.
+     * processData pairs each sample with its message and compares longitudinal
+     * velocity with the criteria values (36 and 72 km/h -> 10 and 20 m/s).
+     */
     attribute verifiedRequirement : String = "REQ-MW-010";
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-001";
@@ -595,7 +603,14 @@ package DE4SDV_PlatformSoftwareVerification {
   }
 
   verification def NonFiniteSpeedSampleWithholdingVerification {
-    doc /* Verifies REQ-MW-011 withholding of NaN and infinite speed samples. */
+    doc /*
+     * Test of REQ-MW-011. The vehicle-speed provider publishes finite samples,
+     * then NaN, positive-infinity, and negative-infinity samples, then finite
+     * samples again. An observer subscribes to the velocity input of the
+     * Autoware vehicle velocity converter. collectData records each provider
+     * sample and each message at that input. processData checks that no
+     * message comes from a non-finite sample and each finite sample arrives.
+     */
     attribute verifiedRequirement : String = "REQ-MW-011";
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-001";
@@ -623,7 +638,16 @@ package DE4SDV_PlatformSoftwareVerification {
   }
 
   verification def StaleReferenceVehicleSpeedIndicationVerification {
-    doc /* Verifies REQ-MW-012 stale (<= 6 s) and restored (<= 2 s) health status. */
+    doc /*
+     * Test of REQ-MW-012. The vehicle-speed provider publishes, stops, and
+     * publishes again. An observer subscribes to the speed topic and to
+     * /de4sdv/middleware/velocity_status_health. collectData records all times
+     * on the Linux host clock, including publish time, receipt time, first
+     * stale indication, and first restored indication. Each delay starts when
+     * the provider publishes its sample. The 5 s threshold and 1 s watchdog of
+     * healthProxyNode already reach the stale bound. processData compares both
+     * delays with the 6 s stale and 2 s restored criteria bounds.
+     */
     attribute verifiedRequirement : String = "REQ-MW-012";
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-003";
@@ -651,7 +675,18 @@ package DE4SDV_PlatformSoftwareVerification {
   }
 
   verification def AtMostOnceSpeedSampleDeliveryVerification {
-    doc /* Verifies REQ-MW-013 at-most-once speed sample delivery across restarts. */
+    doc /*
+     * Test of REQ-MW-013. It checks both clauses of the success criteria and
+     * adds no criterion. The provider publishes distinct samples, stops, and
+     * publishes again. While the provider publishes, the run restarts the
+     * adapter to expose stored LoLa samples (GAP-MW-039). The run declares an
+     * in-flight bound before it starts and measures one-way path latency.
+     * collectData records each sample, provider stop and restart, adapter
+     * restart, and each delivered message. processData fails the second clause
+     * if a message has no prior distinct sample or duplicates one. After stop
+     * until resume, only an undelivered sample arriving within the in-flight
+     * bound avoids failing the first clause.
+     */
     attribute verifiedRequirement : String = "REQ-MW-013";
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-003";
@@ -679,12 +714,35 @@ package DE4SDV_PlatformSoftwareVerification {
   }
 
   verification def AEBSSignalSourceOrderVerification {
-    doc /* Verifies REQ-MW-014 ordered AEBS frame delivery with < 500 ms gaps. */
+    doc /*
+     * Test of REQ-MW-014. The Autoware-based AEBS stack runs the AEBS event
+     * (SC-MW-002) while the HMI application in the IVI VM is subscribed. The
+     * event runs near the end of a long session sized by ASM-MW-030 so many
+     * SD offer and renewal cycles occur first (GAP-MW-047). Before and after
+     * the event, host ss checks on port 4721 verify the adapter is the sole
+     * loopback client of the frame assembler (ASM-MW-029). collectData records
+     * host produced frames and IVI loopback frames captured on 127.0.0.1:4731
+     * independently of relay and ingress logs. It also records relay phase
+     * starts and ends, VLAN 2 Data Tunnel and loopback corroboration, relay
+     * DATA_LOSS counts, SD captures, and ASM-MW-030 clock controls. Where
+     * captures differ from the relay log, processData uses capture times.
+     * processData decodes produced frames with the INC-AEBS-010 contract;
+     * missing any of MONITORING, WARNING, INTERVENTION, or RELEASED yields
+     * inconclusiveMissingEvidence. processData compares completeness, order,
+     * sequence gaps, DATA_LOSS, and the 500 ms inter-arrival bound. A
+     * layer-caused phase end (timeout, PublicationDestroyed, Disconnected, or
+     * relay exit/close) during the event yields failObservedBehavior. A
+     * clock-independent delivery failure (layer phase end, DATA_LOSS, or order
+     * change) fails the run whatever else holds. Otherwise an ingress
+     * disconnect, a second port 4721 client, or failed ASM-MW-030 yields
+     * inconclusiveMissingEvidence. A second port 4721 client also records a
+     * bench discrepancy before counting any failure against the layer.
+     */
     attribute verifiedRequirement : String = "REQ-MW-014";
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-002";
     attribute verificationCriteria : String = "Subscribed HMI receives every AEBS frame in order with gaps under 500 ms.";
-    attribute verificationStatus : String = "Bounded HMI frame-path retained (BL-MW-011-P12; GAP-MW-038)";
+    attribute verificationStatus : String = "Not started (BL-MW-011-P12 bounded demo retained; GAP-MW-038)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective aebsSignalSourceOrderObjective {
       verify reqDeliverAEBSSignalsInSourceOrder { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -707,12 +765,27 @@ package DE4SDV_PlatformSoftwareVerification {
   }
 
   verification def AEBSSignalProvenanceVerification {
-    doc /* Verifies REQ-MW-015 byte-identical frame and provenance preservation. */
+    doc /*
+     * Test of REQ-MW-015. The Autoware-based AEBS stack runs an AEBS event
+     * (SC-MW-002) while the IVI VM HMI application is subscribed. collectData
+     * records produced frames on the Linux host and received frames captured
+     * on 127.0.0.1:4731 of the IVI VM independently of relay and ingress logs.
+     * processData decodes both lists with the INC-AEBS-010 contract and
+     * compares every field and source kind, checking ASM-MW-032 bytes end to
+     * end. The case inspects the SDV Core stack configuration for a remote
+     * endpoint pinned to 192.168.98.1 or an SD filter to that address. If
+     * either exists, the run sends a rogue SD offer of the frame service from
+     * the IVI VM during the event. Redirecting the stack off 192.168.98.1 or
+     * stopping frames for 500 ms or more yields failObservedBehavior. If
+     * neither pin nor filter exists, the record logs the residual under
+     * GAP-MW-012. GAP-MW-046 SOME/IP hardening is a design measure only and no
+     * pass condition of this case.
+     */
     attribute verifiedRequirement : String = "REQ-MW-015";
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-002";
     attribute verificationCriteria : String = "Guest HMI receives each frame field-by-field identical with source kinds intact.";
-    attribute verificationStatus : String = "Bounded HMI frame-path retained (BL-MW-011-P12; GAP-MW-038)";
+    attribute verificationStatus : String = "Not started (BL-MW-011-P12 bounded demo retained; GAP-MW-038)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective aebsSignalProvenanceObjective {
       verify reqPreserveAEBSSignalProvenance { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -735,9 +808,29 @@ package DE4SDV_PlatformSoftwareVerification {
   }
 
   verification def NoApplicationDataFromHMIGuestVerification {
-    doc /* Verifies REQ-MW-016 one-way guest isolation and host DDS port blocking. */
+    doc /*
+     * Inspection of REQ-MW-016 with a runtime probe for its second finding.
+     * First, it inspects the HMI interface definition, S-CORE services,
+     * adapter, gatewayd, someipd, healthProxyNode, iviFrameRelay, and DE4SDV
+     * guest artifacts (SOME/IP mapping, stack config, and authorization
+     * entries). The mapping must map only the frame event, and the guest stack
+     * must offer no SOME/IP service. Second, it inspects host ROS 2
+     * environments, DDS configurations, and GAP-MW-046 host firewall rules.
+     * Those rules drop UDP 30150-30151, UDP 30160-30401, and TCP 4721 outside
+     * lo (ROS_DOMAIN_ID 91, MaxAutoParticipantIndex 120). While the layer
+     * runs, collectData probes host DDS sockets and TCP listeners (including
+     * port 4721) from both the SDV Core VM and IVI VM. Probes run over eth1,
+     * buried_eth0, VLANs, and wlan, alongside a positive control socket. It
+     * also records
+     * GAP-MW-046 SOME/IP hardening (UDP 30490, TCP 30509) as a design measure
+     * only, not a pass condition (GAP-MW-012). A reachable layer DDS port
+     * yields failObservedBehavior regardless of control or ASM-MW-031. A
+     * failed control or violated ASM-MW-031 yields inconclusiveMissingEvidence
+     * for non-layer processes. A reachable port 4721 is a finding against
+     * ASM-MW-029.
+     */
     attribute verifiedRequirement : String = "REQ-MW-016";
-    attribute verificationMethod : String = "inspect";
+    attribute verificationMethod : String = "inspect, test";
     attribute verificationScenarios : String = "SC-MW-004";
     attribute verificationCriteria : String = "No inbound guest endpoint exists and host DDS ports stay unreachable from guests.";
     attribute verificationStatus : String = "Not started (GAP-MW-044, GAP-MW-046)";
@@ -746,7 +839,7 @@ package DE4SDV_PlatformSoftwareVerification {
       verify reqNoApplicationDataFromHMIGuest { subject platformSoftware = verifiedBench.integrationLayer; }
     }
     action collectData {
-      @VerificationMethod{ kind = inspect; }
+      @VerificationMethod{ kind = (inspect, test); }
       out item retainedEvidence : ReceiptBoundMiddlewareEvidence;
     }
     action processData {
@@ -763,7 +856,16 @@ package DE4SDV_PlatformSoftwareVerification {
   }
 
   verification def NoEmergencyCommandOnMiddlewareVerification {
-    doc /* Verifies REQ-MW-017 absence of emergency braking commands in middleware. */
+    doc /*
+     * Inspection of REQ-MW-017. It inspects the S-CORE service configuration,
+     * adapter interfaces, gatewayd, someipd, iviFrameRelay, DE4SDV guest
+     * configurations (SOME/IP mapping, stack config, authorization), and the
+     * HMI interface definition. It also traces the AEBS emergency intervention
+     * command from the AEB node to the vehicle command gate on the Linux host.
+     * collectData records each artifact revision, any element carrying the
+     * command, and every element on that path. processData compares findings
+     * with the criteria.
+     */
     attribute verifiedRequirement : String = "REQ-MW-017";
     attribute verificationMethod : String = "inspect";
     attribute verificationScenarios : String = "SC-MW-002";
@@ -791,7 +893,16 @@ package DE4SDV_PlatformSoftwareVerification {
   }
 
   verification def AdapterAbortOnExceptionVerification {
-    doc /* Verifies REQ-MW-018 adapter process abort on every thrown exception. */
+    doc /*
+     * Test of REQ-MW-018. The adapter process runs on the Linux host in the
+     * ROS 2 environment of adapterAbortConditions without ROS 2 parameter
+     * services. The case triggers throws through the adapter fault-injection
+     * interface using real-time signals on the member binary and start config.
+     * Triggers cover adapter code, librclcpp.so via get_parameter with an
+     * undeclared name, and libstdc++. collectData records each trigger and
+     * process exit. processData checks that every thrown exception aborts the
+     * adapter process.
+     */
     attribute verifiedRequirement : String = "REQ-MW-018";
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-005";
@@ -819,7 +930,30 @@ package DE4SDV_PlatformSoftwareVerification {
   }
 
   verification def UnsubscribedFrameDiscardVerification {
-    doc /* Verifies REQ-MW-019 discard of unsubscribed frames within clock margin. */
+    doc /*
+     * Test of REQ-MW-019. It runs four conditions while the AEBS stack emits
+     * frames: HMI down, IVI VM reboot, SDV Core death, and gatewayd/someipd
+     * pair restart. SDV Core death kills the broker or stack with manual VM
+     * reboot (GAP-MW-048); pair restart exercises GAP-MW-039. collectData
+     * records produced host frames, stop and new
+     * subscription times, ASM-MW-030 clock controls, and IVI loopback frames
+     * on 127.0.0.1:4731 independently of relay and ingress logs. It records
+     * SDV Core death detection ("Critical agent has died", VmHealth), stale
+     * duration, and PublicationDestroyed latency as context with no criterion.
+     * When start and end offsets exist without a logged clock step,
+     * processData first applies a wider limit. That limit equals 20 ms plus
+     * the larger absolute offset plus its uncertainty. A frame stamped earlier
+     * than that limit
+     * before the new subscription is a clock-independent violation that yields
+     * failObservedBehavior whatever else holds. Otherwise, if ASM-MW-030 does
+     * not hold, the outcome is inconclusiveMissingEvidence. For IVI reboot,
+     * the bench resets the clock and restarts ingress before judging the new
+     * phase (GAP-MW-045). processData takes the later of relay phase_start and
+     * loopback ingress accept, making the check stricter. It also cross-checks
+     * VLAN 2 Data Tunnel subscription time, where disagreement yields
+     * inconclusiveMissingEvidence. A pass covers these four conditions only
+     * and does not close REQ-MW-019 while GAP-MW-039 remains open.
+     */
     attribute verifiedRequirement : String = "REQ-MW-019";
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-004";
@@ -847,7 +981,14 @@ package DE4SDV_PlatformSoftwareVerification {
   }
 
   verification def NoSpeedSampleToAEBVelocityInputVerification {
-    doc /* Verifies REQ-MW-020 separation of S-CORE speed from the AEB velocity topic. */
+    doc /*
+     * Inspection of REQ-MW-020. It inspects the member launch configuration
+     * and topic remappings on the Linux host for all publishers of
+     * /vehicle/status/velocity_status. collectData records artifact revisions
+     * and every publisher with its owner. processData verifies no publisher
+     * belongs to the middleware integration layer. The external publisher of
+     * that topic stays open under GAP-MW-033.
+     */
     attribute verifiedRequirement : String = "REQ-MW-020";
     attribute verificationMethod : String = "inspect";
     attribute verificationScenarios : String = "SC-MW-002";
@@ -925,67 +1066,67 @@ package DE4SDV_PlatformSoftwareVerification {
   }
 
   verification <'VC-MW-011'> referenceVehicleSpeedDeliveryVerification : ReferenceVehicleSpeedDeliveryVerification {
-    doc /* Not started; no runtime evidence of record yet; host bench identity tracked in GAP-MW-044. */
+    doc /* Not started. Bench: Linux host only with speed provider, layer host processes, Autoware velocity converter, and an independent observer (GAP-MW-044). */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-012'> nonFiniteSpeedSampleWithholdingVerification : NonFiniteSpeedSampleWithholdingVerification {
-    doc /* Not started; no runtime evidence of record yet; host bench identity tracked in GAP-MW-044. */
+    doc /* Not started. Bench: Linux host only, as VC-MW-011, with a provider publishing NaN and infinite samples (GAP-MW-044). */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-013'> staleReferenceVehicleSpeedIndicationVerification : StaleReferenceVehicleSpeedIndicationVerification {
-    doc /* Not started; no runtime evidence of record yet; host bench identity tracked in GAP-MW-044. */
+    doc /* Not started. Bench: Linux host only, as VC-MW-011, with healthProxyNode and a health topic observer (GAP-MW-044). */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-014'> atMostOnceSpeedSampleDeliveryVerification : AtMostOnceSpeedSampleDeliveryVerification {
-    doc /* Not started; no runtime evidence of record yet; includes adapter restart and GAP-MW-039 check (GAP-MW-044). */
+    doc /* Not started. Bench: Linux host only, as VC-MW-011, with adapter restart support for GAP-MW-039 (GAP-MW-044). */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-015'> aebsSignalSourceOrderVerification : AEBSSignalSourceOrderVerification {
-    doc /* Bounded HMI frame-path demonstration retained in BL-MW-011-P12; formal SOME/IP guest proof open in GAP-MW-038. */
+    doc /* Not started for formal ReceiptBoundMiddlewareEvidence (GAP-MW-038, GAP-MW-044); bounded HMI frame-path demonstration retained in BL-MW-011-P12. Bench: Linux host and AAOS SDV guest under KVM capturing SOME/IP, SD, IVI loopback, and VLAN 2 Data Tunnel. */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-016'> aebsSignalProvenanceVerification : AEBSSignalProvenanceVerification {
-    doc /* Bounded HMI frame-path demonstration retained in BL-MW-011-P12; formal SOME/IP guest proof open in GAP-MW-038. */
+    doc /* Not started for formal ReceiptBoundMiddlewareEvidence (GAP-MW-038, GAP-MW-044); bounded HMI frame-path demonstration retained in BL-MW-011-P12. Bench: as VC-MW-015 plus rogue SD offer injection from the IVI VM. */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-017'> noApplicationDataFromHMIGuestVerification : NoApplicationDataFromHMIGuestVerification {
-    doc /* Not started; requires host firewall and two-VM reachability probes tracked in GAP-MW-046 and GAP-MW-044. */
+    doc /* Not started. Bench: Linux host with the layer running, SDV Core VM and IVI VM probes, and a positive control socket. Needs GAP-MW-046 firewall plus HMI, mw::com, gateway, vsomeip, relay, guest, and ROS 2/DDS configurations (GAP-MW-044). */
     @VerificationMethod{ kind = (inspect, test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-018'> noEmergencyCommandOnMiddlewareVerification : NoEmergencyCommandOnMiddlewareVerification {
-    doc /* Not started; inspection over S-CORE, gateway, relay, and AEBS wiring stays open in GAP-MW-044. */
+    doc /* Not started. Bench: no run. Requires the HMI interface and mw::com, gateway, vsomeip, relay, and DE4SDV guest configurations of VC-MW-017 plus host AEBS wiring (GAP-MW-044). */
     @VerificationMethod{ kind = (inspect, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-019'> adapterAbortOnExceptionVerification : AdapterAbortOnExceptionVerification {
-    doc /* Not started; abort matrix is a bench rehearsal only, not evidence of record (GAP-MW-044). */
+    doc /* Not started; abort matrix is a bench rehearsal only, not evidence of record. Bench: Linux host with adapter in the adapterAbortConditions ROS 2 environment and fault-injection signals (GAP-MW-044). */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-020'> unsubscribedFrameDiscardVerification : UnsubscribedFrameDiscardVerification {
-    doc /* Not started; no runtime evidence of record yet; subscription-start band open in GAP-MW-045 (GAP-MW-044). */
+    doc /* Not started. Bench: Linux host and AAOS SDV guest as VC-MW-015, supporting HMI stop/start and IVI VM reboot. Also supports SDV Core broker/stack kill with reboot (GAP-MW-048) and gatewayd/someipd pair restart (GAP-MW-044, GAP-MW-045). */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-021'> noSpeedSampleToAEBVelocityInputVerification : NoSpeedSampleToAEBVelocityInputVerification {
-    doc /* Not started; member publisher of AEB velocity stays open in GAP-MW-033 (GAP-MW-044). */
+    doc /* Not started. Bench: no run. Requires Linux host launch configuration and remappings; external AEB velocity publisher stays open in GAP-MW-033 (GAP-MW-044). */
     @VerificationMethod{ kind = (inspect, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }

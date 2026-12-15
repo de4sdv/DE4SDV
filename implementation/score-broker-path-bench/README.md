@@ -111,7 +111,9 @@ cases. The evaluator compares raw clock readings with no offset correction, as
 the phase-8 rule and the verification case do.
 
 Precedence follows the verification cases
-(`middleware_score_verification_evidence.sysml`). Only a failure whose evidence
+(`platform_software_verification.sysml`, consolidated from
+`middleware_score_verification_evidence.sysml` at
+`baseline/pre-mbple-consolidation-2026-12`). Only a failure whose evidence
 does not depend on an inconclusive condition dominates. Therefore, a capture
 gap, a second `:4721` client, or a failed clock bound turns a completeness
 failure into missing evidence, not a fail. The evaluators never open a socket

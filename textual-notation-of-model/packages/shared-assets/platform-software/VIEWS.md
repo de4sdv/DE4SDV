@@ -23,6 +23,7 @@ Which adapter, AAOS SDV boundary, ROS 2 topic boundary, and client roles form th
 - **Render:** `asTreeDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
+- **Presentation note:** SysIDE prints `adapter` and `aaosSdvBoundary` inside the parts compartment without the `ref` keyword. Both stay `ref part` usages in `platform_aaos_sdv_software_realization.sysml`.
 
 ![platformAAOSSDVStructureView](diagrams/diagram-platformAAOSSDVStructureView.svg)
 
@@ -102,7 +103,7 @@ Which internal connections link the S-CORE adapter, health proxy, SOME/IP gatewa
 
 - **Diagram status:** Published from the committed SysIDE SVG.
 - **Presentation note:** This is a dense review artifact; open the SVG at full size rather than reading it from the page thumbnail.
-- **Presentation note:** SysIDE 0.10.3 draws the referenced S-CORE, SDV Core, and SDV Gateway containers alongside the integration layer. Connections through referenced parts that SysIDE omits stay authoritative in the source.
+- **Presentation note:** SysIDE 0.10.3 draws the referenced S-CORE, SDV Core, and SDV Gateway containers alongside the integration layer. It omits five frame-path connections through referenced parts (`frameEventOverSCORECommunication`, `frameEventOverGatewayIPC`, `frameEventOverSOMEIPAcrossHypervisor`, `frameTopicPublishedByBroker`, `frameTopicOverDataTunnelAcrossVMs`); they stay authoritative in `platform_score_software_realization.sysml`.
 
 ![platformSCORELayerExchangeView](diagrams/diagram-platformSCORELayerExchangeView.svg)
 

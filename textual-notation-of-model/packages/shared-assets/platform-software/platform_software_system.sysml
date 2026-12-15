@@ -67,11 +67,12 @@ package DE4SDV_VehicleBaseServicesSystem {
      * 71b00dda29e73433064f0b2536e916099ffe75a9. It is pre-1.0 software, not
      * a series-ready product. One bounded deviation applies (owner decision
      * 2026-10-22). The AEBS HMI frame path uses eclipse-score/inc_someip_gateway
-     * at commit d9eac670b7534352749da3d30f52aebf5129f168 (no tag). That gateway
-     * pairs communication 0.5.0 (two gateway patches), baselibs 0.2.16 (one
-     * patch), and patched vsomeip 3.6.1. Everything else stays bound to v0.9.0,
-     * including lifecycle v0.6.1 (commit 432c85d91db8bd72a39a61f245eaf119a570b88d).
-     * GAP-MW-036 tracks this deviation and its revisit trigger.
+     * at commit d9eac670b7534352749da3d30f52aebf5129f168 (no tag). The gateway
+     * needs communication 0.5.0 with two patches of the gateway and
+     * baselibs 0.2.16 with one, plus patched vsomeip 3.6.1. Everything else stays bound
+     * to v0.9.0, including lifecycle v0.6.1
+     * (commit 432c85d91db8bd72a39a61f245eaf119a570b88d). GAP-MW-036 tracks this
+     * deviation and its revisit trigger.
      */
   }
 
@@ -114,17 +115,27 @@ package DE4SDV_VehicleBaseServicesSystem {
   item <'ASM-MW-030'> asmHostAndGuestClocksAgree : IncrementAssumption {
     doc /*
      * While the layer runs, the Linux host and AAOS SDV IVI VM system clocks
-     * differ by less than 20 ms, and neither clock is stepped. The IVI frame
-     * relay discard rule relies on this 20 ms bound. Any run whose measured
-     * offset plus uncertainty exceeds 20 ms, or in which either clock steps,
-     * is void. Such a run renders REQ-MW-019 verification inconclusive.
+     * differ by less than 20 ms, and neither clock is stepped. The frame
+     * assembler stamps frames on the host clock, and the relay takes phase
+     * start on the IVI VM clock. Before each session, auto_time and
+     * auto_time_zone stay off. A two-way time exchange with host chrony sets
+     * the IVI clock and measures offset and half-RTT uncertainty at session
+     * start and end. Both host chrony and the relay log CLOCK_REALTIME minus
+     * CLOCK_MONOTONIC clock steps. Any run whose measured offset plus
+     * uncertainty is not below 20 ms, or where either clock steps, is void.
+     * That 20 ms bound keeps the GAP-MW-045 band below half of the 100 ms
+     * frame period (REQ-MW-019).
      */
   }
 
   item <'ASM-MW-031'> asmOneROS2EnvironmentOnHost : IncrementAssumption {
     doc /*
-     * Host ROS 2 processes share one host network boundary. Guest-isolation
-     * findings extend beyond the middleware layer only while this holds.
+     * Every ROS 2 process on the Linux host outside the layer runs in the one
+     * ROS 2 environment of adapterAbortConditions. Every host process uses
+     * ROS 2 Humble, rmw_cyclonedds_cpp, one ROS_DOMAIN_ID, one CYCLONEDDS_URI,
+     * and one participant index range. Humble matters because Gid is 24 bytes
+     * in Humble versus 16 bytes in Iron and Jazzy. Guest-isolation findings
+     * extend beyond the layer only while this assumption holds.
      */
   }
 
