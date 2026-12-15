@@ -627,9 +627,8 @@
     <tspan x="1084" dy="0"></tspan>
   </text>
   <rect x="1184" y="724" width="160" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <rect x="1187" y="727" width="154" height="34" rx="5" fill="#dff4e5"/>
-  <text x="1264.0" y="748" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
-    <tspan x="1264.0" dy="0">↗</tspan>
+  <text x="1196" y="748" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1196" dy="0"></tspan>
   </text>
   <rect x="1344" y="724" width="232" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1356" y="748" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -648,9 +647,8 @@
     <tspan x="476" dy="0"></tspan>
   </text>
   <rect x="616" y="764" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <rect x="619" y="767" width="170" height="34" rx="5" fill="#dff4e5"/>
-  <text x="704.0" y="788" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
-    <tspan x="704.0" dy="0">↗</tspan>
+  <text x="628" y="788" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="628" dy="0"></tspan>
   </text>
   <rect x="792" y="764" width="128" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="804" y="788" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">

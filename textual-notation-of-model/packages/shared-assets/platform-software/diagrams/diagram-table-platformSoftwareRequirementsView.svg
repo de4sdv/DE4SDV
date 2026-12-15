@@ -181,7 +181,8 @@
     <tspan x="1632" dy="0">Met when stopping or degrading a required</tspan>
     <tspan x="1632" dy="20">provider produces an observable stale or</tspan>
     <tspan x="1632" dy="20">unavailable health indication within the</tspan>
-    <tspan x="1632" dy="20">stated window.</tspan>
+    <tspan x="1632" dy="20">realization-defined staleness bound</tspan>
+    <tspan x="1632" dy="20">(specialized for S-CORE by REQ-MW-012).</tspan>
   </text>
   <rect x="0" y="614" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -257,10 +258,11 @@
   </text>
   <rect x="1620" y="754" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1632" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1632" dy="0">Met when architecture inspection and</tspan>
-    <tspan x="1632" dy="20">safety-path criteria confirm non-safety</tspan>
-    <tspan x="1632" dy="20">middleware failures cannot trigger</tspan>
-    <tspan x="1632" dy="20">uncontrolled emergency commands.</tspan>
+    <tspan x="1632" dy="0">Met when architecture inspection confirms</tspan>
+    <tspan x="1632" dy="20">non-safety middleware elements neither</tspan>
+    <tspan x="1632" dy="20">issue nor intercept AEBS emergency braking</tspan>
+    <tspan x="1632" dy="20">commands (detailed failure-containment</tspan>
+    <tspan x="1632" dy="20">criteria remain open under GAP-MW-029).</tspan>
   </text>
   <rect x="0" y="934" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">

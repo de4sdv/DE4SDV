@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1314" viewBox="0 0 1520 1314" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1538" height="1314" viewBox="0 0 1538 1314" role="img" aria-labelledby="title description">
   <title id="title">Platform software verification cases</title>
   <desc id="description">Lists all nineteen platform-software verification cases (VC-MW-001 to VC-MW-008 and VC-MW-011 to VC-MW-021) with methods, criteria, and status.</desc>
   <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
   <rect width="100%" height="100%" fill="#ffffff"/>
-  <rect x="0" y="0" width="1520" height="54" fill="#172033"/>
+  <rect x="0" y="0" width="1538" height="54" fill="#172033"/>
   <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Platform software verification cases</text>
   <rect x="0" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -18,21 +18,21 @@
   <text x="482" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">Verifies</tspan>
   </text>
-  <rect x="580" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="54" width="128" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">Method</tspan>
   </text>
-  <rect x="690" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">Scenarios</tspan>
+  <rect x="708" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">Scenarios</tspan>
   </text>
-  <rect x="800" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Criteria</tspan>
+  <rect x="818" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Criteria</tspan>
   </text>
-  <rect x="1160" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Status</tspan>
+  <rect x="1178" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Status</tspan>
   </text>
   <rect x="0" y="94" width="110" height="80" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -46,24 +46,24 @@
   <text x="482" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-001</tspan>
   </text>
-  <rect x="580" y="94" width="110" height="80" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="94" width="128" height="80" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">test</tspan>
   </text>
-  <rect x="690" y="94" width="110" height="80" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-001</tspan>
+  <rect x="708" y="94" width="110" height="80" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-001</tspan>
   </text>
-  <rect x="800" y="94" width="360" height="80" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Independent observer confirms required</tspan>
-    <tspan x="812" dy="20">vehicle signal semantics and unit</tspan>
-    <tspan x="812" dy="20">conversion.</tspan>
+  <rect x="818" y="94" width="360" height="80" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Independent observer confirms required</tspan>
+    <tspan x="830" dy="20">vehicle signal semantics and unit</tspan>
+    <tspan x="830" dy="20">conversion.</tspan>
   </text>
-  <rect x="1160" y="94" width="360" height="80" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Retained bounded (BL-MW-010-P12</tspan>
-    <tspan x="1172" dy="20">E-MW-011..013)</tspan>
+  <rect x="1178" y="94" width="360" height="80" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Retained bounded (BL-MW-010-P12</tspan>
+    <tspan x="1190" dy="20">E-MW-011..013)</tspan>
   </text>
   <rect x="0" y="174" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -77,22 +77,22 @@
   <text x="482" y="198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-002</tspan>
   </text>
-  <rect x="580" y="174" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="174" width="128" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">inspect</tspan>
   </text>
-  <rect x="690" y="174" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-005</tspan>
+  <rect x="708" y="174" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-005</tspan>
   </text>
-  <rect x="800" y="174" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Diagnostic status interfaces expose</tspan>
-    <tspan x="812" dy="20">observable boundary health state.</tspan>
+  <rect x="818" y="174" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Diagnostic status interfaces expose</tspan>
+    <tspan x="830" dy="20">observable boundary health state.</tspan>
   </text>
-  <rect x="1160" y="174" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Planned (GAP-MW-025)</tspan>
+  <rect x="1178" y="174" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Planned (GAP-MW-025)</tspan>
   </text>
   <rect x="0" y="234" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -106,22 +106,22 @@
   <text x="482" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-003</tspan>
   </text>
-  <rect x="580" y="234" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="234" width="128" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">test</tspan>
   </text>
-  <rect x="690" y="234" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-005</tspan>
+  <rect x="708" y="234" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-005</tspan>
   </text>
-  <rect x="800" y="234" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Startup, readiness, degradation, and</tspan>
-    <tspan x="812" dy="20">shutdown transitions are observable.</tspan>
+  <rect x="818" y="234" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Startup, readiness, degradation, and</tspan>
+    <tspan x="830" dy="20">shutdown transitions are observable.</tspan>
   </text>
-  <rect x="1160" y="234" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Deferred beyond BL-MW-010-P12 (GAP-MW-028)</tspan>
+  <rect x="1178" y="234" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Deferred beyond BL-MW-010-P12 (GAP-MW-028)</tspan>
   </text>
   <rect x="0" y="294" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -135,22 +135,22 @@
   <text x="482" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-004</tspan>
   </text>
-  <rect x="580" y="294" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="294" width="128" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">test</tspan>
   </text>
-  <rect x="690" y="294" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-003</tspan>
+  <rect x="708" y="294" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-003</tspan>
   </text>
-  <rect x="800" y="294" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Missing or stale provider emits observable</tspan>
-    <tspan x="812" dy="20">degraded health indication.</tspan>
+  <rect x="818" y="294" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Missing or stale provider emits observable</tspan>
+    <tspan x="830" dy="20">degraded health indication.</tspan>
   </text>
-  <rect x="1160" y="294" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Retained bounded (BL-MW-010-P12 E-MW-014)</tspan>
+  <rect x="1178" y="294" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Retained bounded (BL-MW-010-P12 E-MW-014)</tspan>
   </text>
   <rect x="0" y="354" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -164,22 +164,22 @@
   <text x="482" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-005</tspan>
   </text>
-  <rect x="580" y="354" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="354" width="128" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">inspect</tspan>
   </text>
-  <rect x="690" y="354" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-005</tspan>
+  <rect x="708" y="354" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-005</tspan>
   </text>
-  <rect x="800" y="354" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Update contracts gate or preserve signal,</tspan>
-    <tspan x="812" dy="20">diagnostic, lifecycle, and health paths.</tspan>
+  <rect x="818" y="354" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Update contracts gate or preserve signal,</tspan>
+    <tspan x="830" dy="20">diagnostic, lifecycle, and health paths.</tspan>
   </text>
-  <rect x="1160" y="354" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Deferred beyond BL-MW-010-P12 (GAP-MW-028)</tspan>
+  <rect x="1178" y="354" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Deferred beyond BL-MW-010-P12 (GAP-MW-028)</tspan>
   </text>
   <rect x="0" y="414" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -193,23 +193,23 @@
   <text x="482" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-006</tspan>
   </text>
-  <rect x="580" y="414" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="414" width="128" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">inspect</tspan>
   </text>
-  <rect x="690" y="414" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-002</tspan>
+  <rect x="708" y="414" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-002</tspan>
   </text>
-  <rect x="800" y="414" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Inspection confirms non-safety middleware</tspan>
-    <tspan x="812" dy="20">failures cannot trigger emergency</tspan>
-    <tspan x="812" dy="20">commands.</tspan>
+  <rect x="818" y="414" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Inspection confirms non-safety middleware</tspan>
+    <tspan x="830" dy="20">failures cannot trigger emergency</tspan>
+    <tspan x="830" dy="20">commands.</tspan>
   </text>
-  <rect x="1160" y="414" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Open criteria (GAP-MW-029)</tspan>
+  <rect x="1178" y="414" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Open criteria (GAP-MW-029)</tspan>
   </text>
   <rect x="0" y="494" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="518" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -223,22 +223,22 @@
   <text x="482" y="518" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-007</tspan>
   </text>
-  <rect x="580" y="494" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="494" width="128" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="518" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">inspect</tspan>
   </text>
-  <rect x="690" y="494" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="518" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-005</tspan>
+  <rect x="708" y="494" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="518" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-005</tspan>
   </text>
-  <rect x="800" y="494" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="518" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Required services complete discovery and</tspan>
-    <tspan x="812" dy="20">binding before application use.</tspan>
+  <rect x="818" y="494" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="518" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Required services complete discovery and</tspan>
+    <tspan x="830" dy="20">binding before application use.</tspan>
   </text>
-  <rect x="1160" y="494" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="518" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Planned (GAP-MW-025)</tspan>
+  <rect x="1178" y="494" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="518" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Planned (GAP-MW-025)</tspan>
   </text>
   <rect x="0" y="554" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -252,22 +252,22 @@
   <text x="482" y="578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-008</tspan>
   </text>
-  <rect x="580" y="554" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="554" width="128" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">inspect</tspan>
   </text>
-  <rect x="690" y="554" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-005</tspan>
+  <rect x="708" y="554" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-005</tspan>
   </text>
-  <rect x="800" y="554" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Service bindings authenticate peers before</tspan>
-    <tspan x="812" dy="20">accepting cross-boundary data.</tspan>
+  <rect x="818" y="554" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Service bindings authenticate peers before</tspan>
+    <tspan x="830" dy="20">accepting cross-boundary data.</tspan>
   </text>
-  <rect x="1160" y="554" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Deferred (GAP-MW-012)</tspan>
+  <rect x="1178" y="554" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Deferred (GAP-MW-012)</tspan>
   </text>
   <rect x="0" y="614" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -281,22 +281,22 @@
   <text x="482" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-010</tspan>
   </text>
-  <rect x="580" y="614" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="614" width="128" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">test</tspan>
   </text>
-  <rect x="690" y="614" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-001</tspan>
+  <rect x="708" y="614" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-001</tspan>
   </text>
-  <rect x="800" y="614" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Independent observer records 10 and 20 m/s</tspan>
-    <tspan x="812" dy="20">for 36 and 72 km/h S-CORE samples.</tspan>
+  <rect x="818" y="614" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Independent observer records 10 and 20 m/s</tspan>
+    <tspan x="830" dy="20">for 36 and 72 km/h S-CORE samples.</tspan>
   </text>
-  <rect x="1160" y="614" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Not started (GAP-MW-044)</tspan>
+  <rect x="1178" y="614" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Not started (GAP-MW-044)</tspan>
   </text>
   <rect x="0" y="674" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -311,23 +311,23 @@
   <text x="482" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-011</tspan>
   </text>
-  <rect x="580" y="674" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="674" width="128" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">test</tspan>
   </text>
-  <rect x="690" y="674" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-001</tspan>
+  <rect x="708" y="674" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-001</tspan>
   </text>
-  <rect x="800" y="674" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">NaN and +/-Inf samples emit no</tspan>
-    <tspan x="812" dy="20">VelocityReport while neighboring finite</tspan>
-    <tspan x="812" dy="20">samples arrive.</tspan>
+  <rect x="818" y="674" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">NaN and +/-Inf samples emit no</tspan>
+    <tspan x="830" dy="20">VelocityReport while neighboring finite</tspan>
+    <tspan x="830" dy="20">samples arrive.</tspan>
   </text>
-  <rect x="1160" y="674" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Not started (GAP-MW-044)</tspan>
+  <rect x="1178" y="674" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Not started (GAP-MW-044)</tspan>
   </text>
   <rect x="0" y="754" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -342,22 +342,22 @@
   <text x="482" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-012</tspan>
   </text>
-  <rect x="580" y="754" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="754" width="128" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">test</tspan>
   </text>
-  <rect x="690" y="754" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-003</tspan>
+  <rect x="708" y="754" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-003</tspan>
   </text>
-  <rect x="800" y="754" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">STALE appears within 6 s of provider stop</tspan>
-    <tspan x="812" dy="20">and OK within 2 s of resume.</tspan>
+  <rect x="818" y="754" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">STALE appears within 6 s of provider stop</tspan>
+    <tspan x="830" dy="20">and OK within 2 s of resume.</tspan>
   </text>
-  <rect x="1160" y="754" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Not started (GAP-MW-044)</tspan>
+  <rect x="1178" y="754" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Not started (GAP-MW-044)</tspan>
   </text>
   <rect x="0" y="814" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -371,22 +371,22 @@
   <text x="482" y="838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-013</tspan>
   </text>
-  <rect x="580" y="814" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="814" width="128" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">test</tspan>
   </text>
-  <rect x="690" y="814" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-003</tspan>
+  <rect x="708" y="814" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-003</tspan>
   </text>
-  <rect x="800" y="814" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">No repeated sample arrives after provider</tspan>
-    <tspan x="812" dy="20">stop or adapter restart.</tspan>
+  <rect x="818" y="814" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">No repeated sample arrives after provider</tspan>
+    <tspan x="830" dy="20">stop or adapter restart.</tspan>
   </text>
-  <rect x="1160" y="814" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Not started (GAP-MW-039, GAP-MW-044)</tspan>
+  <rect x="1178" y="814" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Not started (GAP-MW-039, GAP-MW-044)</tspan>
   </text>
   <rect x="0" y="874" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -400,23 +400,23 @@
   <text x="482" y="898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-014</tspan>
   </text>
-  <rect x="580" y="874" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="874" width="128" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">test</tspan>
   </text>
-  <rect x="690" y="874" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-002</tspan>
+  <rect x="708" y="874" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-002</tspan>
   </text>
-  <rect x="800" y="874" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Subscribed HMI receives every AEBS frame</tspan>
-    <tspan x="812" dy="20">in order with gaps under 500 ms.</tspan>
+  <rect x="818" y="874" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Subscribed HMI receives every AEBS frame</tspan>
+    <tspan x="830" dy="20">in order with gaps under 500 ms.</tspan>
   </text>
-  <rect x="1160" y="874" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Bounded HMI frame-path retained (BL-</tspan>
-    <tspan x="1172" dy="20">MW-011-P12; GAP-MW-038)</tspan>
+  <rect x="1178" y="874" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Not started (BL-MW-011-P12 bounded demo</tspan>
+    <tspan x="1190" dy="20">retained; GAP-MW-038)</tspan>
   </text>
   <rect x="0" y="934" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -430,23 +430,23 @@
   <text x="482" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-015</tspan>
   </text>
-  <rect x="580" y="934" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="934" width="128" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">test</tspan>
   </text>
-  <rect x="690" y="934" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-002</tspan>
+  <rect x="708" y="934" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-002</tspan>
   </text>
-  <rect x="800" y="934" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Guest HMI receives each frame field-by-</tspan>
-    <tspan x="812" dy="20">field identical with source kinds intact.</tspan>
+  <rect x="818" y="934" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Guest HMI receives each frame field-by-</tspan>
+    <tspan x="830" dy="20">field identical with source kinds intact.</tspan>
   </text>
-  <rect x="1160" y="934" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Bounded HMI frame-path retained (BL-</tspan>
-    <tspan x="1172" dy="20">MW-011-P12; GAP-MW-038)</tspan>
+  <rect x="1178" y="934" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Not started (BL-MW-011-P12 bounded demo</tspan>
+    <tspan x="1190" dy="20">retained; GAP-MW-038)</tspan>
   </text>
   <rect x="0" y="994" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -460,22 +460,22 @@
   <text x="482" y="1018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-016</tspan>
   </text>
-  <rect x="580" y="994" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="994" width="128" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="1018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="592" dy="0">inspect</tspan>
+    <tspan x="592" dy="0">inspect, test</tspan>
   </text>
-  <rect x="690" y="994" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="1018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-004</tspan>
+  <rect x="708" y="994" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="1018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-004</tspan>
   </text>
-  <rect x="800" y="994" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="1018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">No inbound guest endpoint exists and host</tspan>
-    <tspan x="812" dy="20">DDS ports stay unreachable from guests.</tspan>
+  <rect x="818" y="994" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="1018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">No inbound guest endpoint exists and host</tspan>
+    <tspan x="830" dy="20">DDS ports stay unreachable from guests.</tspan>
   </text>
-  <rect x="1160" y="994" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="1018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Not started (GAP-MW-044, GAP-MW-046)</tspan>
+  <rect x="1178" y="994" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="1018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Not started (GAP-MW-044, GAP-MW-046)</tspan>
   </text>
   <rect x="0" y="1054" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -489,22 +489,22 @@
   <text x="482" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-017</tspan>
   </text>
-  <rect x="580" y="1054" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="1054" width="128" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">inspect</tspan>
   </text>
-  <rect x="690" y="1054" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-002</tspan>
+  <rect x="708" y="1054" width="110" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-002</tspan>
   </text>
-  <rect x="800" y="1054" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Inspection confirms no S-CORE, gateway, or</tspan>
-    <tspan x="812" dy="20">guest interface carries brake commands.</tspan>
+  <rect x="818" y="1054" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Inspection confirms no S-CORE, gateway, or</tspan>
+    <tspan x="830" dy="20">guest interface carries brake commands.</tspan>
   </text>
-  <rect x="1160" y="1054" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Not started (GAP-MW-044)</tspan>
+  <rect x="1178" y="1054" width="360" height="60" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Not started (GAP-MW-044)</tspan>
   </text>
   <rect x="0" y="1114" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -518,23 +518,23 @@
   <text x="482" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-018</tspan>
   </text>
-  <rect x="580" y="1114" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="1114" width="128" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">test</tspan>
   </text>
-  <rect x="690" y="1114" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-005</tspan>
+  <rect x="708" y="1114" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-005</tspan>
   </text>
-  <rect x="800" y="1114" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">Exceptions thrown in adapter, rclcpp, or</tspan>
-    <tspan x="812" dy="20">libstdc++ abort the adapter process.</tspan>
+  <rect x="818" y="1114" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">Exceptions thrown in adapter, rclcpp, or</tspan>
+    <tspan x="830" dy="20">libstdc++ abort the adapter process.</tspan>
   </text>
-  <rect x="1160" y="1114" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Not started (bench rehearsal only; GAP-</tspan>
-    <tspan x="1172" dy="20">MW-044)</tspan>
+  <rect x="1178" y="1114" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Not started (bench rehearsal only; GAP-</tspan>
+    <tspan x="1190" dy="20">MW-044)</tspan>
   </text>
   <rect x="0" y="1174" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -548,23 +548,23 @@
   <text x="482" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-019</tspan>
   </text>
-  <rect x="580" y="1174" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="1174" width="128" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">test</tspan>
   </text>
-  <rect x="690" y="1174" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-004</tspan>
+  <rect x="708" y="1174" width="110" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-004</tspan>
   </text>
-  <rect x="800" y="1174" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">HMI receives no frame stamped before</tspan>
-    <tspan x="812" dy="20">subscription start minus ASM-MW-030</tspan>
-    <tspan x="812" dy="20">margin.</tspan>
+  <rect x="818" y="1174" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">HMI receives no frame stamped before</tspan>
+    <tspan x="830" dy="20">subscription start minus ASM-MW-030</tspan>
+    <tspan x="830" dy="20">margin.</tspan>
   </text>
-  <rect x="1160" y="1174" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Not started (GAP-MW-044, GAP-MW-045)</tspan>
+  <rect x="1178" y="1174" width="360" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Not started (GAP-MW-044, GAP-MW-045)</tspan>
   </text>
   <rect x="0" y="1254" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -579,21 +579,21 @@
   <text x="482" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">REQ-MW-020</tspan>
   </text>
-  <rect x="580" y="1254" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="580" y="1254" width="128" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="592" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="592" dy="0">inspect</tspan>
   </text>
-  <rect x="690" y="1254" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="702" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="702" dy="0">SC-MW-002</tspan>
+  <rect x="708" y="1254" width="110" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="720" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="720" dy="0">SC-MW-002</tspan>
   </text>
-  <rect x="800" y="1254" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="812" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="812" dy="0">No element of the middleware integration</tspan>
-    <tspan x="812" dy="20">layer publishes the AEB velocity input.</tspan>
+  <rect x="818" y="1254" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="830" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="830" dy="0">No element of the middleware integration</tspan>
+    <tspan x="830" dy="20">layer publishes the AEB velocity input.</tspan>
   </text>
-  <rect x="1160" y="1254" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1172" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1172" dy="0">Not started (GAP-MW-033, GAP-MW-044)</tspan>
+  <rect x="1178" y="1254" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1190" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1190" dy="0">Not started (GAP-MW-033, GAP-MW-044)</tspan>
   </text>
 </svg>
