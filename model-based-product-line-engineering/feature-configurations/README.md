@@ -43,14 +43,16 @@ application-middleware adapter, is never selected here. Its doc is the
 description, and it owns its projection name, the name of the part definition
 its product-model projection declares.
 
-The fixtures under `fixtures/` (the invalid configuration and the parity
-probes) are never configurations of the product line. The authority job
-validates and serializes them into the receipts, and no production selector
-reads them. The export, the API baseline, the served model and its drift gate,
-and the licensed validation leave them out. The repository and naming checks
-and the viewer also leave them out, and the configurator never projects them.
+The PLE authority job validates and serializes all files under `fixtures/`.
+No production selector reads them. Only the invalid configuration and the
+parity probes enter the receipts. The configurator projects no fixture.
 
 ## Fixtures and evidence records
+
+**Compute probe.** The [central and zonal compute probe](../../docs/product-line-engineering/pleml-feature-models.md#central-and-zonal-compute-probe)
+combines the S-CORE reference and the NXP/Zephyr candidate in a separate
+evaluation. The runner checks both operating system choices and the reason
+the governed scope does not admit the combination.
 
 **Parity probes.** `fixtures/parity-probes/` holds the 17 probe
 configurations of step S4. Ten restate probe selections of the retired PLE-S

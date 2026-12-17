@@ -87,12 +87,12 @@ def test_every_governed_path_matches_a_tracked_file():
 
 
 def test_the_drift_gate_governs_no_fixture_and_every_member_configuration():
-    """The synthetic fixtures (the invalid configuration and the parity probes) are
+    """The synthetic fixtures (invalid configuration, parity probes and compute probe) are
     never exported, so they are no governed model input; the member configurations are."""
     governed = _git(ROOT, "ls-files", "--", *entrypoint._GOVERNED_MODEL_PATHS).splitlines()
     configurations = "model-based-product-line-engineering/feature-configurations/"
     fixtures = _git(ROOT, "ls-files", "--", configurations + "fixtures").splitlines()
-    assert len([path for path in fixtures if path.endswith(".sysml")]) == 18
+    assert len([path for path in fixtures if path.endswith(".sysml")]) == 20
     assert not set(fixtures) & set(governed)
     assert not [path for path in governed if "/fixtures/" in path]
     members = [path for path in governed if path.startswith(configurations) and path.endswith(".sysml")]

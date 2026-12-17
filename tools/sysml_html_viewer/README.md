@@ -30,7 +30,7 @@ roots `scripts/validate_sysml.py` validates:
   `model-based-product-line-engineering/feature-configurations` (ADR 0022).
 
 Like validation and export, it skips every `fixtures` directory of a root.
-The invalid configuration and the parity probes under
+The invalid configuration, parity probes and compute probe under
 `feature-configurations/fixtures/` are not viewer model files. The generated
 site is self-contained except that it *references* the committed diagram SVGs
 in the model tree. No SVG copies are made, so it can never drift from the

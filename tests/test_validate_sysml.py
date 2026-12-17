@@ -35,16 +35,15 @@ class TestValidateSysML(unittest.TestCase):
         )
 
     def test_lists_the_model_files_without_the_fixtures(self):
-        """The invalid configuration and the parity probes are no production model
-        files; the privileged PLE authority workflow validates them."""
+        """Only the PLE authority workflow validates the fixtures, including both compute probe files."""
         root = Path(validate_sysml.__file__).resolve().parents[1]
         configurations = Path("model-based-product-line-engineering/feature-configurations")
-        listed = [path.relative_to(root).as_posix()
-                  for path in validate_sysml.model_files(root, configurations)]
-        fixtures = sorted((root / configurations / "fixtures").rglob("*.sysml"))
-        self.assertEqual(len(fixtures), 18)
+        listed = validate_sysml.model_files(root, configurations)
+        directory = root / configurations
+        fixtures = set((directory / "fixtures").rglob("*.sysml"))
+        self.assertTrue(fixtures)
         self.assertEqual(len(listed), 9)
-        self.assertFalse([path for path in listed if "/fixtures/" in path])
+        self.assertCountEqual(listed, set(directory.rglob("*.sysml")) - fixtures)
 
     def test_propagates_syside_failure(self):
         completed = mock.Mock(returncode=7)

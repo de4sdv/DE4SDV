@@ -57,7 +57,7 @@ PLE = Path("model-based-product-line-engineering")
 FEATURE_MODELS_DIR = PLE / "feature-models"
 CONFIGURATIONS_DIR = PLE / "feature-configurations"
 SCOPE = PLE / "scoping/de4sdv_aebs_product_line_scope.sysml"
-PLEML_FILES = (*runner.AUTHORITY_SOURCES, *runner.FIXTURES)
+PLEML_FILES = (*runner.AUTHORITY_SOURCES, *runner.SERIALIZED_FIXTURES)
 PRODUCTION_WORKFLOWS = (
     ".github/workflows/privileged-syside-validation.yml",
     ".github/workflows/method-check.yml",
@@ -484,10 +484,10 @@ def test_every_authority_source_is_a_model_file_of_every_production_selector(
     assert not check_naming._is_exempt_sysml(ROOT / model)
 
 
-@pytest.mark.parametrize("path", runner.FIXTURES)
+@pytest.mark.parametrize("path", runner.SERIALIZED_FIXTURES)
 def test_no_fixture_is_a_model_file_of_a_production_selector(
         path: str, production_selection: dict[str, frozenset[str]]) -> None:
-    """The invalid configuration and the parity probes are fixtures: the PLE
+    """The invalid configuration and the probes are fixtures: the PLE
     authority job validates, serializes and evaluates them, and no production
     selector reads them; the export (#405 R14), the licensed validation, the
     repository and naming checks, the viewer and the drift gate leave them out
@@ -550,7 +550,7 @@ def test_the_runner_lists_every_pleml_file_and_only_those() -> None:
     assert len(PLEML_FILES) == len(set(PLEML_FILES))
     assert set(runner.RECEIPT_FEATURE_MODELS) == {family.model.as_posix() for family in FAMILIES.values()}
     assert set(runner.FEATURE_MODELS) == {path.as_posix() for family in FAMILIES.values() for path in family.all_models}
-    assert all("/fixtures/" in path for path in runner.FIXTURES)
+    assert all("/fixtures/" in path for path in runner.SERIALIZED_FIXTURES)
     assert not any("/fixtures/" in path for path in runner.AUTHORITY_SOURCES)
 
 
@@ -1494,7 +1494,50 @@ def test_each_configuration_redefines_features_of_its_tree_only(path: str) -> No
             assert redefinitions.get((*key[:-1], operand)) == ("1", ()), (path, operand)
 
 
-def test_the_fixture_and_the_probes_are_the_only_configurations_outside_the_authority_roots() -> None:
+def test_compute_probe_composes_existing_system1_choices_without_allocating_a_node() -> None:
+    """The two OS groups have the same local name. Compare complete paths, never leaf names."""
+    model = CONFIGURATIONS_DIR / "fixtures/vehicle_compute_probe_model.sysml"
+    config = CONFIGURATIONS_DIR / "fixtures/central_linux_zonal_zephyr_probe.sysml"
+    assert {model.as_posix(), config.as_posix()} <= set(PLEML_FILES)
+    assert (model.as_posix(), config.as_posix()) == runner.COMPUTE_PROBE
+    code = _code(model)
+    expected = {
+        "centralCompute": "PlatformStackFeatureTree",
+        "zonalCompute": FAMILIES["vehicle"].tree,
+        "sensingBoundary": "VehicleSensingFeatureTree",
+        "capabilities": "VehicleCapabilitiesFeatureTree",
+    }
+    roots = list(_FEATURE.finditer(code))
+    assert len(roots) == len(expected)
+    assert {m["name"]: m["sub_tree"] for m in roots} == expected
+    assert all(m["kw"] == "featureTree" and m["mult"] == "1" for m in roots)
+    [feature_model] = re.finditer(r"#featureModel occurrence def VehicleComputeProbeModel\s*\{", code)
+    body, _ = _braced(code, feature_model.end() - 1)
+    assert _owned_metadata(body, "ProductModelProjection") == [
+        {"packageName": package, "ownerName": owner, "label": label}
+        for package, owner, label in (PROJECTIONS["sdv"], PROJECTIONS["vehicle"])]
+    assert "ProductModelProjectionName" not in _code(config)
+    assert not re.search(r"\b(?:dependency|allocate|allocation|part|bind)\b", code + _code(config))
+    [declaration] = _CONFIGURATION.finditer(_code(config))
+    assert declaration.groups() == ("centralLinuxZonalZephyrProbe", "VehicleComputeProbeTree")
+    combined = _configuration_body(config)
+    actual = _redefinitions(combined)
+    assert len(actual) == combined.count(":>>")
+    expected_settings = {}
+    for path, setting in _redefinitions(_configuration_body(
+            CONFIGURATIONS_DIR / "middleware_autoware_score_reference.sysml")).items():
+        key = ("centralCompute", *path[1:]) if path[0] == "platformStack" else path
+        expected_settings[key] = setting
+    expected_settings[("zonalCompute",)] = ("1", ())
+    for path, setting in _redefinitions(_configuration_body(
+            CONFIGURATIONS_DIR / "nxp_zephyr_vehicle_target_candidate.sysml")).items():
+        expected_settings[("zonalCompute", *path)] = setting
+    assert actual == expected_settings
+    assert actual["centralCompute", "operatingSystem"] == ("1", ("linux",))
+    assert actual["zonalCompute", "environment", "operatingSystem"] == ("1", ("zephyr",))
+
+
+def test_only_the_invalid_configuration_and_parity_probes_are_receipt_fixtures() -> None:
     assert runner.FIXTURES == (f"{CONFIGURATIONS_DIR.as_posix()}/fixtures/invalid_score_android.sysml",
                                *runner.PARITY_PROBES)
     assert len(runner.PARITY_PROBES) == len(set(runner.PARITY_PROBES)) == 17

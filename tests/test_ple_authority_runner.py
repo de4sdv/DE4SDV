@@ -11,6 +11,7 @@ ones: the comparison of their elements and their offline replay.
 
 from __future__ import annotations
 
+import argparse
 import json
 import platform
 import subprocess
@@ -145,19 +146,20 @@ def _manifest(monkeypatch, paths: list[str]) -> BaselineManifest:
 
 
 PLEML = [*runner.AUTHORITY_SOURCES, *runner.FIXTURES]
+SERIALIZED = [*PLEML, *runner.COMPUTE_PROBE]
 
 
 def test_serialize_loads_everything_together_and_serializes_once_with_the_production_options(monkeypatch, tmp_path) -> None:
     library = tmp_path / "PLEML.sysml"
     production = [*runner.REFERENCED_SOURCES, "textual-notation-of-model/packages/other.sysml"]
-    urls = [f"file://{ROOT / path}" for path in production + PLEML] + [f"file://{library}"]
+    urls = [f"file://{ROOT / path}" for path in production + SERIALIZED] + [f"file://{library}"]
     loaded: list = []
     calls = _fake_serializer(monkeypatch, urls, loaded=loaded)
     manifest = _manifest(monkeypatch, production)
     documents, returned, version = runner.serialize(tmp_path, library)
     assert returned is manifest and version == runner.SERIALIZER_VERSION
-    assert set(documents) == set(production) | set(PLEML) | {runner.LIBRARY["label"]}
-    assert loaded == [ROOT / p for p in production] + [library] + [ROOT / p for p in PLEML]
+    assert set(documents) == set(production) | set(SERIALIZED) | {runner.LIBRARY["label"]}
+    assert loaded == [ROOT / p for p in production] + [library] + [ROOT / p for p in SERIALIZED]
     assert {name for _node, name in calls} == {"minimal+include_implied"}
     assert len(calls) == len(urls), "every document is serialized exactly once"
     assert (tmp_path / "serializer-diagnostics.txt").read_text() == "diagnostics\n"
@@ -169,21 +171,21 @@ def test_serialize_loads_each_document_once_when_the_export_reads_the_library_an
     sources (PINNED_DEPENDENCIES, REVIEWED_ROOTS): the runner loads each document once and adds
     what the export leaves out, the fixtures."""
     production = [*runner.REFERENCED_SOURCES, *runner.AUTHORITY_SOURCES, runner.LIBRARY["label"]]
-    urls = [f"file://{ROOT / path}" for path in production + list(runner.FIXTURES)]
+    urls = [f"file://{ROOT / path}" for path in production + list(runner.SERIALIZED_FIXTURES)]
     loaded: list = []
     calls = _fake_serializer(monkeypatch, urls, loaded=loaded)
     _manifest(monkeypatch, production)
     documents, _manifest_returned, _version = runner.serialize(tmp_path)
-    assert loaded == [ROOT / path for path in production] + [ROOT / path for path in runner.FIXTURES]
+    assert loaded == [ROOT / path for path in production] + [ROOT / path for path in runner.SERIALIZED_FIXTURES]
     assert len(loaded) == len(set(loaded)), "no document is loaded twice"
-    assert set(documents) == set(production) | set(runner.FIXTURES)
+    assert set(documents) == set(production) | set(runner.SERIALIZED_FIXTURES)
     assert len(calls) == len(urls)
 
 
 def test_serialize_refuses_errors_a_missing_document_and_a_repeated_one(monkeypatch, tmp_path) -> None:
     library = tmp_path / "PLEML.sysml"
     production = list(runner.REFERENCED_SOURCES)
-    every = [f"file://{ROOT / path}" for path in production + PLEML] + [f"file://{library}"]
+    every = [f"file://{ROOT / path}" for path in production + SERIALIZED] + [f"file://{library}"]
     _manifest(monkeypatch, production)
     _fake_serializer(monkeypatch, every, errors=True)
     with pytest.raises(ValueError, match="rejected"):
@@ -247,6 +249,24 @@ def test_authority_bundle_excludes_unreferenced_shared_assets(monkeypatch) -> No
     bundle = runner.authority_bundle(documents, "a" * 40, b"library", read=lambda label: read.append(label) or b"source")
     assert unreferenced not in read
     assert unreferenced not in set(bundle.element_sources.values())
+
+
+def test_compute_probe_is_serialized_but_connects_only_the_trial_bundle() -> None:
+    probe = {f"{runner.PLE}/feature-configurations/fixtures/{stem}.sysml" for stem in (
+        "vehicle_compute_probe_model", "central_linux_zonal_zephyr_probe")}
+    assert probe <= set(runner.EXECUTOR_INPUTS)
+    assert probe.isdisjoint(PLEML)
+    docs = _documents()
+    docs.update({path: [{"@id": path, "@type": "Package"}] for path in probe})
+    normal = runner.authority_bundle(docs, "a" * 40, b"library", read=lambda _: b"source")
+    trial = runner.authority_bundle(docs, "a" * 40, b"library", read=lambda _: b"source", compute_probe=True)
+    assert probe.isdisjoint(normal.element_sources.values())
+    assert set(trial.element_sources.values()) == set(normal.element_sources.values()) | probe
+    assert {row["path"] for row in trial.source_manifest if row["authority"] == "pleml-fixture"} == (
+        set(runner.FIXTURES) | probe)
+    docs.pop(runner.COMPUTE_PROBE[1])
+    with pytest.raises(ValueError, match="missing from the serialization"):
+        runner.authority_bundle(docs, "a" * 40, b"library", read=lambda _: b"source", compute_probe=True)
 
 
 def test_authority_bundle_includes_referenced_shared_assets_and_verifiers(monkeypatch) -> None:
@@ -470,7 +490,43 @@ def test_an_existing_output_directory_is_refused(tmp_path) -> None:
     assert result.returncode == 2 and "existing output directory" in result.stderr
 
 
-def _stub_run(monkeypatch, tmp_path, executor: str = "b" * 40) -> tuple[dict, object]:
+def _trial_models() -> list[dict]:
+    """Minimal evaluator double: the target has no projection path until composition."""
+    host = {"package": "Platform", "owner": "Stack"}
+    target = {"package": "Vehicle", "owner": "Runtime"}
+    central = {"source": f"{runner.PLE}/feature-configurations/middleware_autoware_score_reference.sysml",
+               "valid": True, "admission": {"admitted": True, "alternative": "scoreIntegrated"},
+               "selected": ["platformStack", "platformStack.linux", "sensingBoundary"],
+               "derived_variants": [{"variant_id": "adapter", "variant": "autowareToSCORE", "rule": "derive",
+                                     "derivation": "adapterDerivation",
+                                     "variation": "applicationMiddlewareAdapter", "projection_owner": "Platform::Stack"}]}
+    zone = {"source": f"{runner.PLE}/feature-configurations/nxp_zephyr_vehicle_target_candidate.sysml",
+            "valid": True, "selected": ["environment", "environment.zephyr"],
+            "admission": {"admitted": False,
+                          "reasons": ["selects content the governed scope does not admit: "
+                                      "the feature family: deferred vehicleRuntimeVariability | "
+                                      "environment.zephyr: not in the governed scope",
+                                      "realizes no admitted alternative"]},
+            "derived_variants": [{"variant_id": "os", "variation": "operatingSystem", "variant": "zephyr",
+                                  "binding": "bindOS"}]}
+    probe = {"source": runner.COMPUTE_PROBE[1], "configuration": "centralLinuxZonalZephyrProbe", "valid": True,
+             "projection_name": None, "selected": ["centralCompute", "centralCompute.linux", "sensingBoundary",
+                                                  "zonalCompute", "zonalCompute.environment", "zonalCompute.environment.zephyr"],
+             "admission": {"evaluated": True, "admitted": False, "alternative": "scoreIntegrated",
+                           "reasons": ["selects content the governed scope does not admit: "
+                                       "zonalCompute family: deferred vehicleRuntimeVariability | "
+                                       "zonalCompute.environment.zephyr: not in the governed scope"]},
+             "derived_variants": [dict(central["derived_variants"][0]),
+                                  dict(zone["derived_variants"][0], projection_owner="Vehicle::Runtime")]}
+    return [{"tree": {"source": runner.FEATURE_MODELS[0]}, "projection": host, "configurations": [central]},
+            {"tree": {"source": runner.FEATURE_MODELS[2], "element_id": "family"}, "projection": target,
+             "configurations": [zone]},
+            {"tree": {"source": runner.COMPUTE_PROBE[0]}, "integrity_errors": [], "configurations": [probe],
+             "correspondences": [{"family_path": "zonalCompute", "family_id": "family", "classification": "deferred",
+                                  "governed": "vehicleRuntimeVariability"}]}]
+
+
+def _stub_run(monkeypatch, tmp_path, executor: str = "b" * 40, *, models=None) -> tuple[dict, argparse.Namespace]:
     monkeypatch.setattr(runner, "verify_library", lambda root=None: b"library")
     monkeypatch.setattr(runner, "git", lambda root, *args: executor if args[0] == "rev-parse" else "")
     monkeypatch.setattr(runner, "verified_file", lambda root, revision, relative: "0" * 64)
@@ -481,9 +537,14 @@ def _stub_run(monkeypatch, tmp_path, executor: str = "b" * 40) -> tuple[dict, ob
     scoped = {}
     monkeypatch.setattr(runner, "validate_scope_elements",
                         lambda elements, sources: scoped.update(sources=set(sources.values())) or {"schema": "scope"})
-    monkeypatch.setattr(runner, "authority_bundle", lambda docs, revision, data: __import__(
-        "de4sdv.sysml_api.baseline", fromlist=["build_export_bundle"]).build_export_bundle(
-            git_commit=revision, source_documents={runner.FEATURE_MODELS[0]: documents[runner.FEATURE_MODELS[0]]}))
+    documents.update({path: [{"@id": path, "@type": "Package"}] for path in runner.COMPUTE_PROBE})
+
+    def payload(bundle, *, serializer):
+        assert set(runner.COMPUTE_PROBE) <= set(bundle.element_sources.values())
+        return {"models": _trial_models() if models is None else models}
+
+    monkeypatch.setattr(runner.pleml_receipts, "payload_from_bundle", payload)
+    monkeypatch.setattr(runner.pleml_receipts, "evaluate_payload", lambda data: {"feature_models": data["models"]})
     monkeypatch.setattr(runner, "round_trip", lambda bundle, url: {"verified": True})
     args = runner.build_parser().parse_args(["--licensed", "--expected-executor", executor,
                                              "--api-url", "http://127.0.0.1:9000", "--out", str(tmp_path / "out")])
@@ -492,6 +553,7 @@ def _stub_run(monkeypatch, tmp_path, executor: str = "b" * 40) -> tuple[dict, ob
 
 def _stub_evaluator(monkeypatch, calls: dict, failures: list[str], comparison: list[str], replay: list[str]) -> None:
     def write_receipts(bundle, out, *, serializer, name, source_root=None):
+        assert set(runner.COMPUTE_PROBE).isdisjoint(bundle.element_sources.values())
         calls["write"] = {"serializer": serializer, "name": name, "out": out, "source_root": source_root}
         out.mkdir(parents=True)
         (out / f"{name}.elements.json.xz").write_bytes(b"elements")
@@ -542,6 +604,55 @@ def test_a_run_writes_the_receipts_and_runs_both_checks_of_the_committed_ones(
     # The governed scope is validated on the production documents only.
     assert scoped["sources"] == {*runner.REFERENCED_SOURCES, "textual-notation-of-model/x.sysml"}
     assert json.loads((tmp_path / "out/authority-run.json").read_text()) == record
+
+
+@pytest.mark.parametrize("change", [
+    None, "invalid", "admitted", "reason", "wrong_path", "central_blocked", "family", "selection", "owner",
+    "adapter", "derivation", "missing_variant", "product_name", "integrity", "not_evaluated", "alternative",
+])
+def test_compute_probe_checks_the_combined_decision_even_when_receipts_pass(monkeypatch, tmp_path, change):
+    models = _trial_models()
+    model = models[-1]
+    decision = model["configurations"][0]
+    if change == "invalid":
+        decision["valid"] = False
+    elif change == "admitted":
+        decision["admission"]["admitted"] = True
+    elif change == "reason":
+        decision["admission"]["reasons"] = ["other: not in the governed scope"]
+    elif change == "wrong_path":
+        reasons = decision["admission"]["reasons"]
+        reasons[0] = reasons[0].replace("zonalCompute family", "network.zonalCompute family")
+    elif change == "central_blocked":
+        decision["admission"]["reasons"][0] += " | centralCompute.linux: not in the governed scope"
+    elif change == "family":
+        model["correspondences"][0]["family_id"] = "wrong"
+    elif change == "selection":
+        decision["selected"][-1] = "centralCompute.zephyr"
+    elif change == "owner":
+        decision["derived_variants"][1]["projection_owner"] = "Platform::Stack"
+    elif change == "adapter":
+        decision["derived_variants"][0]["variant_id"] = "wrong"
+    elif change == "derivation":
+        decision["derived_variants"][0]["derivation"] = "anotherDerivation"
+    elif change == "missing_variant":
+        decision["derived_variants"].pop()
+    elif change == "product_name":
+        decision["projection_name"] = "NotAProbe"
+    elif change == "integrity":
+        model["integrity_errors"] = ["unexpected error"]
+    elif change == "not_evaluated":
+        decision["admission"]["evaluated"] = False
+    elif change == "alternative":
+        decision["admission"]["alternative"] = None
+    _stub_evaluator(monkeypatch, {}, [], [], [])
+    _scope, args = _stub_run(monkeypatch, tmp_path, models=models)
+    record, code = runner.run(args)
+    assert record["evaluation"]["failures"] == []
+    assert code == (0 if change is None else 1)
+    assert "compute_probe" in record
+    assert bool(record["compute_probe"]["failures"]) == (change is not None)
+    assert record["compute_probe"]["decision"] == decision
 
 
 def test_the_authority_is_effective_exactly_from_the_switch(monkeypatch) -> None:
