@@ -949,8 +949,10 @@ class _FeatureModel:
         self.constraints: list[_Constraint] = []
         self.errors: list[str] = []
         self.consumed: set[str] = set()  # the dependencies this tree reads; evaluate() refuses any other
-        self.composed_trees: dict[str, str] = {}  # sub-tree usage -> sub-tree definition
-        self.composed_tree_defs: set[str] = set()
+        # A definition has at most one usage in this tree, including nested compositions.
+        self.family_usages: dict[str, str] = {}  # sub-tree definition -> local usage
+        self.composed_tree_defs = self.family_usages.keys()
+        self.declaring_tree: dict[str, str] = {}  # feature -> tree before composition
         self.sub_tree_sources: set[str] = set()
         self.connected_sources: set[str] = set()
         self.cross_tree_targets: set[str] = set()
@@ -983,15 +985,20 @@ class _FeatureModel:
         self.agreement = self._agreement()
         self._binding_integrity()
         self.correspondences = self._correspondences() if scope is not None else {}
+        self.is_system2 = self._classify_system()
 
-    @property
-    def is_system2(self) -> bool:
-        """Whether any governed-scope correspondence classifies this tree as excluded System 2."""
-        return any(
-            item["classification"] == "excluded"
-            for items in self.correspondences.values()
-            for item in items
-        )
+    def _classify_system(self) -> bool:
+        """An excluded correspondence marks its declaring tree as System 2, not the whole composition."""
+        engineering = {
+            self.declaring_tree.get(client, client)
+            for client, items in self.correspondences.items()
+            if any(item["classification"] == "excluded" for item in items)
+        }
+        is_system2 = self.tree in engineering
+        for definition, usage in self.family_usages.items():
+            if (definition in engineering) != is_system2:
+                raise PlemlShapeError(f"composed sub-tree {self.path(usage)} crosses the System 1 / System 2 boundary")
+        return is_system2
 
     def path(self, feature: str | None) -> str | None:
         if feature in self.features:
@@ -1072,6 +1079,8 @@ class _FeatureModel:
             if any(item.path == path for item in self.features.values()):
                 raise PlemlShapeError(f"duplicate feature path {path}")
             member_order = (*order_prefix, *graph.order[member])
+            # The effective owner is a usage when we walk the body of a typed sub-tree.
+            self.declaring_tree[member] = self.declaring_tree.get(owner, owner)
             if is_composed_subtree:
                 allowed_lib = {identity.lib["Feature"], identity.lib["FeatureTree"]}
                 non_lib = [typing for typing in identity.typings(member) if typing not in allowed_lib]
@@ -1080,13 +1089,14 @@ class _FeatureModel:
                 if len(non_lib) != 1 or len(sub_defs) != 1:
                     raise PlemlShapeError(f"composed sub-tree {path} must be typed by one #featureTree definition")
                 sub_def = sub_defs[0]
+                if graph.sources[sub_def] not in self.model_sources:
+                    raise PlemlShapeError(f"composed sub-tree {path} is outside the evaluated model documents")
                 if sub_def == self.tree or sub_def in active_defs:
                     raise PlemlShapeError(f"composed sub-tree {path} forms a cycle with {graph.label(sub_def)}")
                 if sub_def in self.composed_tree_defs:
                     raise PlemlShapeError(f"sub-tree definition {graph.label(sub_def)} is composed more than once "
                                           f"in {graph.label(self.tree)}")
-                self.composed_trees[member] = sub_def
-                self.composed_tree_defs.add(sub_def)
+                self.family_usages[sub_def] = member
                 self.sub_tree_sources.add(graph.sources[sub_def])
                 self.has_extended_features = True
                 self.features[member] = _Feature(member, name, graph.short_name(member), effective_owner, path,
@@ -2039,7 +2049,8 @@ class _FeatureModel:
             if set(self._ROLES) & set(self.identity.metadata_kinds(dependency)):
                 continue
             clients = self._endpoints(dependency, "client", "source")
-            if not any(item == self.tree or item in self.features for item in clients):
+            if not any(item == self.tree or item in self.features or item in self.composed_tree_defs
+                       for item in clients):
                 continue
             label = graph.label(dependency)
             if len(clients) != 1:
@@ -2079,7 +2090,8 @@ class _FeatureModel:
         classifies its variation point and never blocks. Each selected choice
         or leaf blocks unless one of its correspondences is admissible, and
         one without a correspondence is not in the governed scope; a family
-        correspondence applies to every configuration of the tree.
+        correspondence applies to every configuration of the tree and to
+        each parent configuration that selects the tree.
 
         Shared realizations are read by intersection (ADR 0023, decision 4):
         each considered item with an admitted-alternative correspondence
@@ -2105,7 +2117,14 @@ class _FeatureModel:
             considered.append(("the feature family", self.correspondences[self.tree]))
         notes: list[str] = []
         for feature in sorted(self.features.values(), key=lambda item: item.order):
-            if feature.identifier not in selected or self.role(feature) == "grouping":
+            if feature.identifier not in selected:
+                continue
+            # Keep the definition's scope separate from the usage's own choices.
+            # Combining the two lists would let an admitted usage mask a deferred family.
+            family = feature.sub_tree_definition
+            if family is not None and family in self.correspondences:
+                considered.append((f"{feature.path} family", self.correspondences[family]))
+            if self.role(feature) == "grouping":
                 continue
             if feature.identifier in self.proxy_links:
                 continue
@@ -2607,7 +2626,9 @@ class _FeatureModel:
             ],
             "agreement": self.agreement,
             "correspondences": [
-                {"feature": self.path(client), **item}
+                {"feature": self.path(client), **item,
+                 **({"family_id": client, "family_path": self.path(self.family_usages[client])}
+                    if client in self.family_usages else {})}
                 for client in sorted(self.correspondences, key=graph.order.__getitem__)
                 for item in self.correspondences[client]
             ],
