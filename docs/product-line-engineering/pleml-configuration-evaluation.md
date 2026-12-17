@@ -125,6 +125,28 @@ On the feature models this admits three member configurations: standalone
 (`middlewareAutowareSCOREReference`). It admits neither the reference examples
 nor the two execution environment families.
 
+### Scope of a composed feature tree
+
+Selecting a sub-tree also selects its family's scope, even when the usage
+only groups features. Admission checks the definition and the usage
+separately. For example, a vehicle can select a central Linux host and a
+zonal controller with its own operating system. If the controller's family
+is deferred, the combination can be valid but cannot be admitted. An
+admitted choice on the controller does not override that decision.
+
+An unselected sub-tree contributes no family correspondence to admission.
+The rules for common content and derived realizations still apply.
+The report keeps `feature` null for a family correspondence. For a composed
+family, `family_id` identifies the definition and `family_path` names its
+usage in the parent tree.
+
+Include each composed definition in the evaluated model documents.
+The evaluator rejects composition across the System 1 and System 2 boundary,
+even for an optional sub-tree. An exclusion marks the tree that declares
+the corresponding feature, not every tree that uses it.
+
+### Identity
+
 Identity follows ADR 0011:
 
 - A library definition is recognised by its metatype, its declared name and the

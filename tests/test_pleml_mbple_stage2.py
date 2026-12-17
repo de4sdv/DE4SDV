@@ -369,6 +369,122 @@ def test_system1_and_system2_cross_tree_isolation_is_strictly_enforced():
             graph.evaluate()
 
 
+def _compute_families(*, standalone=True, optional=False, nested=False):
+    """Two independent OS groups. Make both leaves admissible to isolate the family decision."""
+    graph = PlemlGraph(library=evaluator.LIBRARY_SOURCE)
+    scope = graph.governed_scope({**GOVERNED_SETS, "deferred": ("vehicleRuntimeVariability",)})
+    vehicle = graph.tree_definition("VehicleTree")
+    model = graph.feature_model("VehicleModel", tree_definition=vehicle)
+    central = graph.feature(vehicle, "centralCompute", (1, 1))
+    host_os = graph.feature(central, "operatingSystem", (1, 1))
+    linux = graph.feature(central, "linux", (0, 1), subsets=host_os)
+    graph.correspondence(linux, scope["standalone"])
+    if optional:
+        # A distinct alternative has no zonal realization to select.
+        other = graph.feature(central, "otherHost", (0, 1), subsets=host_os)
+        graph.correspondence(other, scope["aaosIntegrated"])
+
+    parent = vehicle
+    if nested:
+        parent = graph.tree_definition("NetworkTree")
+        network = graph.composed_subtree(vehicle, "network", parent)
+    graph.model_document("model-based-product-line-engineering/feature-models/synthetic_zone.sysml", "Zone")
+    zone = graph.tree_definition("ZoneTree")
+    zone_os = graph.feature(zone, "operatingSystem", (1, 1))
+    rtos = graph.feature(zone, "rtos", (0, 1), subsets=zone_os)
+    graph.correspondence(rtos, scope["standalone"])
+    if standalone:
+        target = graph.feature_model("TargetModel", tree_definition=zone)
+        graph.select(graph.configuration(target, "targetOnly", zone), rtos)
+    slot = graph.composed_subtree(parent, "zonalCompute", zone, (0 if optional else 1, 1))
+    if optional:
+        # A correspondence on the optional usage cannot override one on its definition.
+        graph.correspondence(slot, scope["standalone"])
+        alone = graph.configuration(model, "centralOnly", vehicle)
+        graph.select(graph.setting(alone, central, (1, 1)), other)
+    both = graph.configuration(model, "combined", vehicle)
+    graph.select(graph.setting(both, central, (1, 1)), linux)
+    owner = graph.setting(both, network, (1, 1)) if nested else both
+    graph.select(graph.setting(owner, slot, (1, 1)), rtos)
+    return graph, scope, vehicle, zone
+
+
+@pytest.mark.parametrize("standalone", [True, False])
+def test_composed_compute_family_keeps_its_deferred_scope(standalone):
+    graph, scope, _, zone = _compute_families(standalone=standalone, nested=True)
+    link = graph.correspondence(zone, scope["vehicleRuntimeVariability"])
+    models = {m["feature_model"]: m for m in graph.evaluate()["feature_models"]}
+    vehicle = models["VehicleModel"]
+    (combined,) = vehicle["configurations"]
+    assert combined["valid"] is True
+    assert {"centralCompute.linux", "network.zonalCompute.rtos"} <= set(combined["selected"])
+    assert combined["admission"]["admitted"] is False
+    assert combined["admission"]["reasons"] == [
+        "selects content the governed scope does not admit: network.zonalCompute family: deferred vehicleRuntimeVariability"
+    ]
+    (row,) = [item for item in vehicle["correspondences"] if item["element_id"] == link]
+    assert row["feature"] is None  # The definition's scope is not another alternative on the usage.
+    assert (row["family_path"], row["family_id"]) == ("network.zonalCompute", zone)
+    if standalone:
+        (target,) = models["TargetModel"]["configurations"]
+        assert target["valid"] and not target["admission"]["admitted"]
+        assert "the feature family: deferred vehicleRuntimeVariability" in target["admission"]["reasons"][0]
+    else:
+        assert set(models) == {"VehicleModel"}
+
+
+@pytest.mark.parametrize("classification, admitted", [
+    ("standalone", True), ("aaosIntegrated", False), ("vehicleRuntimeVariability", False), ("apollo", False),
+])
+def test_only_selected_compute_families_participate_in_admission(classification, admitted):
+    graph, scope, _, zone = _compute_families(optional=True)
+    graph.correspondence(zone, scope[classification])
+    decisions = {c["configuration"]: c for m in graph.evaluate()["feature_models"] for c in m["configurations"]}
+    central, combined = decisions["centralOnly"], decisions["combined"]
+    assert central["valid"] and central["admission"]["admitted"]
+    assert central["admission"]["alternatives_realized"] == {"aaosIntegrated": ["centralCompute.otherHost"]}
+    assert combined["valid"]
+    assert combined["admission"]["admitted"] is admitted
+    if classification == "aaosIntegrated":
+        assert combined["admission"]["alternative"] is None
+        assert combined["admission"]["alternatives_realized"][classification] == ["zonalCompute family"]
+
+
+@pytest.mark.parametrize("standalone", [True, False])
+@pytest.mark.parametrize("engineering_parent", [True, False])
+def test_compute_tree_composition_cannot_cross_the_system_boundary(standalone, engineering_parent):
+    graph, scope, vehicle, zone = _compute_families(standalone=standalone, optional=True)
+    graph.correspondence(vehicle if engineering_parent else zone, scope["engineeringExecutionEnvironments"])
+    with pytest.raises(evaluator.PlemlShapeError, match="zonalCompute.*System 1 / System 2 boundary"):
+        graph.evaluate()
+
+
+def test_nested_compute_tree_exclusion_stays_with_its_declaring_tree():
+    graph, scope, _, zone = _compute_families(standalone=False, nested=True)
+    tools = graph.feature(zone, "tools", (1, 1))
+    probe = graph.feature(tools, "probe", (0, 1))
+    graph.correspondence(probe, scope["engineeringExecutionEnvironments"])
+    with pytest.raises(evaluator.PlemlShapeError, match=r"network\.zonalCompute.*System 1 / System 2 boundary"):
+        graph.evaluate()
+
+
+def test_composed_engineering_families_remain_valid_but_excluded():
+    graph, scope, vehicle, zone = _compute_families(standalone=False)
+    for tree in (vehicle, zone):
+        graph.correspondence(tree, scope["engineeringExecutionEnvironments"])
+    (model,) = graph.evaluate()["feature_models"]
+    (combined,) = model["configurations"]
+    assert combined["valid"] and not combined["admission"]["admitted"]
+    assert "zonalCompute family: excluded engineeringExecutionEnvironments" in combined["admission"]["reasons"][0]
+
+
+def test_compute_tree_cannot_lose_scope_by_omitting_its_model_document():
+    graph, scope, _, zone = _compute_families(standalone=False)
+    graph.correspondence(zone, scope["vehicleRuntimeVariability"])
+    with pytest.raises(evaluator.PlemlShapeError, match="zonalCompute.*outside the evaluated model documents"):
+        graph.evaluate(model_sources=sorted(graph.model_documents - {graph.sources[zone]}))
+
+
 # -- connected-component receipts and variability-bearing digest churn guard ----------------------
 
 
