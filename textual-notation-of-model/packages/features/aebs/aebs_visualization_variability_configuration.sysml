@@ -19,7 +19,7 @@ package DE4SDV_AEBSVisualizationVariabilityConfiguration {
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_MiddlewareVariabilityConfiguration::*;
+  private import DE4SDV_MiddlewareAutowareAAOSSDVConfiguredMember::*;
   private import DE4SDV_AEBSVisualizationFraming::*;
   private import DE4SDV_AEBSVisualizationPhysicalSoftwareRealization::*;
   private import Views::*;
@@ -118,7 +118,7 @@ package DE4SDV_AEBSVisualizationVariabilityConfiguration {
 
   dependency testArticleInheritsReferenceMember
     from testArticle
-    to DE4SDV_MiddlewareVariabilityConfiguration::configuredMember;
+    to DE4SDV_MiddlewareAutowareAAOSSDVConfiguredMember::configuredMember;
   dependency testArticleDeploysVisualizationChain
     from testArticle
     to DE4SDV_AEBSVisualizationPhysicalSoftwareRealization::physicalSystem;

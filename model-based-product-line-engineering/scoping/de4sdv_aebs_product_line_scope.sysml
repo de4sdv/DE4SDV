@@ -22,7 +22,7 @@ package DE4SDV_AEBSProductLineScope {
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_AEBSNeedsRequirements::Features::AEBS::NeedsRequirements::System1Product::*;
-  private import DE4SDV_MiddlewareRequirements::Features::Middleware::Requirements::System1Product::*;
+  private import DE4SDV_PlatformSoftwareNeedsRequirements::*;
 
   part def ProductLineScopeDecisionRecord :> ProductLineCharacteristic {
     doc /* Reviewed governance decision that controls one bounded product-line scope. */
@@ -300,8 +300,8 @@ package DE4SDV_AEBSProductLineScope {
     to DE4SDV_AEBSAutowareReferenceProduct::AEBSAutowareReferenceProduct;
   dependency aaosIntegratedMemberEvidenceTrace
     from InitialPlannedReferenceMemberPortfolio::aaosIntegratedAutowareAEBSReferenceMember
-    to DE4SDV_MiddlewareVariabilityConfiguration::MiddlewareAutowareAAOSSDVConfiguredMember;
+    to DE4SDV_MiddlewareAutowareAAOSSDVConfiguredMember::MiddlewareAutowareAAOSSDVConfiguredMember;
   dependency scoreIntegratedMemberEvidenceTrace
     from InitialPlannedReferenceMemberPortfolio::scoreIntegratedAutowareAEBSReferenceMember
-    to DE4SDV_MiddlewareSCOREVariabilityConfiguration::MiddlewareAutowareSCOREConfiguredProduct;
+    to DE4SDV_MiddlewareAutowareSCOREConfiguredProduct::MiddlewareAutowareSCOREConfiguredProduct;
 }

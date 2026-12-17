@@ -70,7 +70,7 @@ def test_aaos_sdv_is_a_context_role_and_reuses_the_existing_guest():
     context = braced_body(code, f"part {CONTEXT} : SystemContext")
     guest = braced_body(context, "part aaosSDVGuest : AAOSSDVGuestExecutionDomain")
     assert re.search(r"\bpart\s+stateObserver\s*:\s*DrivingStateObserverApplication\s*;", guest)
-    assert "private import DE4SDV_MiddlewareSCOREOperationalContext::AAOSSDVGuestExecutionDomain;" in code
+    assert "private import DE4SDV_PlatformSoftwareOperationalContext::AAOSSDVGuestExecutionDomain;" in code
     assert not re.search(r"\bpart\s+def\s+AAOSSDVGuestExecutionDomain\b", code), "reuse the guest, never redeclare it"
     assert not re.search(r"\bpart\s+drivingSystem\s*:[^;{]*\{", context), "the system of interest declares no parts here"
     assert "dependency" in code and re.search(

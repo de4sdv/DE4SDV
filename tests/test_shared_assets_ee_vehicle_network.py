@@ -225,7 +225,7 @@ def test_ee_and_verification_view_folders_indexes_and_svgs_are_complete() -> Non
 
     for folder, expected_heading, expected_count in (
         (EE_DIR, "# E/E Vehicle Network Views", 19),
-        (VERIF_DIR, "# Verification Views", 2),
+        (VERIF_DIR, "# Verification Views", 3),
     ):
         collected = generate_view_index.collect_views(folder)
         specs = [spec for _path, view_specs in collected for spec in view_specs]

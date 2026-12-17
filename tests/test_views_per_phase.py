@@ -44,7 +44,6 @@ CHARTERS = {
     "INC-DRIVING-002": ("features/driving/driver_assistance_framing.sysml", "driverAssistanceCharter"),
     "INC-HMI-001": ("features/hmi/hmi_display_framing.sysml", "hmiDisplayCharter"),
     "INC-AEBS-010": ("features/aebs/aebs_visualization_framing.sysml", "visualizationTraceObligations"),
-    "INC-MW-011": ("features/middleware/middleware_score_framing.sysml", "scoreMiddlewareCharter"),
     "INC-ODD-001": ("features/odd/odd_monitoring_framing.sysml", "oddMonitoringCharter"),
 }
 
@@ -79,9 +78,6 @@ KNOWN_DEVIATIONS = {
     ("INC-AEBS-010", "aebsVisualizationFunctionStructureView"): ((6,), "SystemStructureDefinitionViewpoint"),
     ("INC-AEBS-010", "aebsVisualizationFunctionInternalExchangeView"): ((6,), "SystemInternalExchangeViewpoint"),
     ("INC-AEBS-010", "aebsVisualizationFunctionRequirementMappingView"): ((6,), "SystemFunctionMappingViewpoint"),
-    ("INC-MW-011", "scoreMiddlewareStakeholderConcernView"): ((2,), "StakeholderIdentificationViewpoint"),
-    ("INC-MW-011", "scoreMiddlewareRequirementTraceView"): ((4, 5), "SystemRequirementTraceabilityViewpoint"),
-    ("INC-MW-011", "scoreMiddlewareVerificationCaseView"): ((10,), "SystemRequirementTraceabilityViewpoint"),
 }
 
 SECTION = "### Views per phase\n"

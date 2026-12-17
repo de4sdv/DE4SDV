@@ -24,7 +24,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
   private import DE4SDV_ODDMonitoringFraming::*;
   private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;
   private import DE4SDV_DriverAssistanceOperationalContext::SCORECommandAndWarningPath;
-  private import DE4SDV_MiddlewareSCOREOperationalContext::AAOSSDVGuestExecutionDomain;
+  private import DE4SDV_PlatformSoftwareOperationalContext::AAOSSDVGuestExecutionDomain;
   private import SAF_Viewpoints::*;
   private import StandardViewDefinitions::*;
   private import SysideViews::**;

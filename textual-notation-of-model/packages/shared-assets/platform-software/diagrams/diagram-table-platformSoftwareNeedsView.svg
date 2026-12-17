@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1144" height="1534" viewBox="0 0 1144 1534" role="img" aria-labelledby="title description">
+  <title id="title">Platform software stakeholder needs</title>
+  <desc id="description">Lists all nine living platform-software stakeholder needs (NEED-MW-001 to NEED-MW-009) with authoritative statements and sources.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="1144" height="54" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Platform software stakeholder needs</text>
+  <rect x="0" y="54" width="112" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">ID</tspan>
+  </text>
+  <rect x="112" y="54" width="312" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">Need</tspan>
+  </text>
+  <rect x="424" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="436" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="436" dy="0">Statement</tspan>
+  </text>
+  <rect x="784" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="796" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="796" dy="0">Source</tspan>
+  </text>
+  <rect x="0" y="94" width="112" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">NEED-MW-001</tspan>
+  </text>
+  <rect x="112" y="94" width="312" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">needReferenceVehicleSpeedForAutoware</tspan>
+  </text>
+  <rect x="424" y="94" width="360" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="436" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="436" dy="0">Software developers, system architects and</tspan>
+    <tspan x="436" dy="20">product-line engineers need the middleware</tspan>
+    <tspan x="436" dy="20">integration layer to give the non-braking</tspan>
+    <tspan x="436" dy="20">velocity consumers of Autoware the</tspan>
+    <tspan x="436" dy="20">reference vehicle speed (VSS</tspan>
+    <tspan x="436" dy="20">Vehicle.Speed) over Eclipse S-CORE</tspan>
+    <tspan x="436" dy="20">communication, with its meaning and unit</tspan>
+    <tspan x="436" dy="20">intact and with its loss visible, like for</tspan>
+    <tspan x="436" dy="20">like with the AAOS SDV realization of the</tspan>
+    <tspan x="436" dy="20">same signal.</tspan>
+  </text>
+  <rect x="784" y="94" width="360" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="796" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="796" dy="0">BL-MW-011-P12 realization coverage, SC-</tspan>
+    <tspan x="796" dy="20">MW-001 and SC-MW-003; refines NEED-MW-005</tspan>
+    <tspan x="796" dy="20">for the S-CORE member</tspan>
+  </text>
+  <rect x="0" y="314" width="112" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="338" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">NEED-MW-002</tspan>
+  </text>
+  <rect x="112" y="314" width="312" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="338" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">needOneWayAEBSSignalPathToHMI</tspan>
+  </text>
+  <rect x="424" y="314" width="360" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="436" y="338" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="436" dy="0">Vehicle occupants, system architects and</tspan>
+    <tspan x="436" dy="20">safety experts need the middleware</tspan>
+    <tspan x="436" dy="20">integration layer to carry the AEBS</tspan>
+    <tspan x="436" dy="20">signals of the Autoware-based AEBS stack</tspan>
+    <tspan x="436" dy="20">one way, from the Linux host to the HMI in</tspan>
+    <tspan x="436" dy="20">the AAOS SDV guest, in source order and</tspan>
+    <tspan x="436" dy="20">with the provenance of each field</tspan>
+    <tspan x="436" dy="20">preserved, so that the HMI shows what the</tspan>
+    <tspan x="436" dy="20">AEBS stack produced.</tspan>
+  </text>
+  <rect x="784" y="314" width="360" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="796" y="338" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="796" dy="0">BL-MW-011-P12 HMI boundary concern, SC-</tspan>
+    <tspan x="796" dy="20">MW-002, SC-MW-004, ASM-MW-024</tspan>
+  </text>
+  <rect x="0" y="514" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">NEED-MW-003</tspan>
+  </text>
+  <rect x="112" y="514" width="312" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">needEmergencyPathWithoutMiddleware</tspan>
+  </text>
+  <rect x="424" y="514" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="436" y="538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="436" dy="0">Safety experts and system architects need</tspan>
+    <tspan x="436" dy="20">the middleware integration layer to stay</tspan>
+    <tspan x="436" dy="20">out of the AEBS emergency intervention</tspan>
+    <tspan x="436" dy="20">path on the Linux host, from the velocity</tspan>
+    <tspan x="436" dy="20">input of the AEB node to its command to</tspan>
+    <tspan x="436" dy="20">the vehicle command gate.</tspan>
+  </text>
+  <rect x="784" y="514" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="796" y="538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="796" dy="0">BL-MW-011-P12 emergency path concern, ASM-</tspan>
+    <tspan x="796" dy="20">MW-028, SC-MW-002; refines NEED-MW-008 for</tspan>
+    <tspan x="796" dy="20">the direct command path</tspan>
+  </text>
+  <rect x="0" y="654" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">NEED-MW-004</tspan>
+  </text>
+  <rect x="112" y="654" width="312" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">needWithinSCOREAssumptionsOfUse</tspan>
+  </text>
+  <rect x="424" y="654" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="436" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="436" dy="0">Software developers, system architects and</tspan>
+    <tspan x="436" dy="20">product-line engineers need the middleware</tspan>
+    <tspan x="436" dy="20">integration layer to use Eclipse S-CORE</tspan>
+    <tspan x="436" dy="20">v0.9.0 within the assumptions of use that</tspan>
+    <tspan x="436" dy="20">S-CORE v0.9.0 states for the applications</tspan>
+    <tspan x="436" dy="20">using S-CORE.</tspan>
+  </text>
+  <rect x="784" y="654" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="796" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="796" dy="0">ASM-MW-021; Eclipse S-CORE SW-platform</tspan>
+    <tspan x="796" dy="20">assumptions (eclipse-score/score v0.7.2,</tspan>
+    <tspan x="796" dy="20">commit 6d65a262)</tspan>
+  </text>
+  <rect x="0" y="794" width="112" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">NEED-MW-005</tspan>
+  </text>
+  <rect x="112" y="794" width="312" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">needMiddlewareIntegration</tspan>
+  </text>
+  <rect x="424" y="794" width="360" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="436" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="436" dy="0">Platform engineers need the SDV product</tspan>
+    <tspan x="436" dy="20">line to provide middleware integration</tspan>
+    <tspan x="436" dy="20">connecting the ADAS application with a</tspan>
+    <tspan x="436" dy="20">vehicle-level platform middleware for</tspan>
+    <tspan x="436" dy="20">signal access, diagnostic access,</tspan>
+    <tspan x="436" dy="20">lifecycle coordination, health monitoring,</tspan>
+    <tspan x="436" dy="20">and update coordination.</tspan>
+  </text>
+  <rect x="784" y="794" width="360" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="796" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="796" dy="0">BL-MW-010-P12 (N-MW-001); SC-MW-001 and</tspan>
+    <tspan x="796" dy="20">SC-MW-005</tspan>
+  </text>
+  <rect x="0" y="954" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">NEED-MW-006</tspan>
+  </text>
+  <rect x="112" y="954" width="312" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">needPlatformDecoupling</tspan>
+  </text>
+  <rect x="424" y="954" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="436" y="978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="436" dy="0">Platform engineers need the SDV product</tspan>
+    <tspan x="436" dy="20">line to ensure the ADAS application is not</tspan>
+    <tspan x="436" dy="20">coupled to a specific middleware</tspan>
+    <tspan x="436" dy="20">implementation so that middleware</tspan>
+    <tspan x="436" dy="20">selection remains a product-line feature</tspan>
+    <tspan x="436" dy="20">choice.</tspan>
+  </text>
+  <rect x="784" y="954" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="796" y="978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="796" dy="0">BL-MW-010-P12 (N-MW-002); ASM-MW-005 and</tspan>
+    <tspan x="796" dy="20">SC-MW-005</tspan>
+  </text>
+  <rect x="0" y="1094" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">NEED-MW-007</tspan>
+  </text>
+  <rect x="112" y="1094" width="312" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">needMiddlewareAsFeature</tspan>
+  </text>
+  <rect x="424" y="1094" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="436" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="436" dy="0">Product-line engineers need the SDV</tspan>
+    <tspan x="436" dy="20">product line to treat middleware platform</tspan>
+    <tspan x="436" dy="20">selection as a feature that distinguishes</tspan>
+    <tspan x="436" dy="20">member products, with the adapter layer as</tspan>
+    <tspan x="436" dy="20">a common capability derived from the</tspan>
+    <tspan x="436" dy="20">application-middleware feature pair.</tspan>
+  </text>
+  <rect x="784" y="1094" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="796" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="796" dy="0">BL-MW-010-P12 (N-MW-003); ADR 0022 and ADR</tspan>
+    <tspan x="796" dy="20">0027</tspan>
+  </text>
+  <rect x="0" y="1234" width="112" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">NEED-MW-008</tspan>
+  </text>
+  <rect x="112" y="1234" width="312" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="1258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">needSafetyPathIsolation</tspan>
+  </text>
+  <rect x="424" y="1234" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="436" y="1258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="436" dy="0">Safety experts need each SDV product-line</tspan>
+    <tspan x="436" dy="20">member product to ensure that the</tspan>
+    <tspan x="436" dy="20">emergency intervention path is isolated</tspan>
+    <tspan x="436" dy="20">from middleware failures, whether routed</tspan>
+    <tspan x="436" dy="20">through a safety-certified middleware</tspan>
+    <tspan x="436" dy="20">partition or via a direct vehicle-command</tspan>
+    <tspan x="436" dy="20">path.</tspan>
+  </text>
+  <rect x="784" y="1234" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="796" y="1258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="796" dy="0">BL-MW-010-P12 (N-MW-004); SC-MW-002 and</tspan>
+    <tspan x="796" dy="20">GAP-MW-029</tspan>
+  </text>
+  <rect x="0" y="1394" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">NEED-MW-009</tspan>
+  </text>
+  <rect x="112" y="1394" width="312" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">needSecurityTrustBoundary</tspan>
+  </text>
+  <rect x="424" y="1394" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="436" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="436" dy="0">Security experts need the DE4SDV platform-</tspan>
+    <tspan x="436" dy="20">software subsystem to define the trust</tspan>
+    <tspan x="436" dy="20">boundary that middleware service bindings</tspan>
+    <tspan x="436" dy="20">must authenticate across before the ADAS</tspan>
+    <tspan x="436" dy="20">application accepts service data or</tspan>
+    <tspan x="436" dy="20">commands.</tspan>
+  </text>
+  <rect x="784" y="1394" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="796" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="796" dy="0">BL-MW-010-P12 (N-MW-009); SC-MW-005 and</tspan>
+    <tspan x="796" dy="20">GAP-MW-012</tspan>
+  </text>
+</svg>

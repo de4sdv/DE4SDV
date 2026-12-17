@@ -36,7 +36,7 @@ def test_test_article_specializes_accepted_configured_member() -> None:
     assert (
         "dependency testArticleInheritsReferenceMember" in config
     )
-    assert "to DE4SDV_MiddlewareVariabilityConfiguration::configuredMember;" in config
+    assert "to DE4SDV_MiddlewareAutowareAAOSSDVConfiguredMember::configuredMember;" in config
 
 
 def test_no_new_product_feature_in_the_product_line_feature_model() -> None:

@@ -226,27 +226,18 @@ jobs:
             --min-flow-count 21 \
             --max-flow-count 21
           python scripts/check_svg_view_materialization.py \
-            diagrams/diagram-middlewareAAOSVehicleSpeedServiceBundleInternalExchangeView.svg \
-            --view-name middlewareAAOSVehicleSpeedServiceBundleInternalExchangeView \
-            --require-label "provider : AAOSVehicleSpeedProvider" \
-            --require-label "observer : AAOSVehicleSpeedObserver" \
-            --require-exact-label vehicleSpeedOut \
-            --require-exact-label vehicleSpeedIn \
-            --require-exact-label providerToObserver \
-            --require-exact-label "providerToObserverPayload of VehicleSpeedProviderMessage" \
-            --forbid-label "hostForwarder : AAOSHostLogcatForwarder" \
-            --forbid-label "privateTcpBoundary : VehicleSpeedPrivateTcpTransport" \
-            --forbid-label "ros2Ingress : ROS2VehicleSpeedTcpIngress" \
-            --min-flow-count 1 \
-            --max-flow-count 1
+            diagrams/diagram-platformAAOSSDVAdapterExchangeView.svg \
+            --view-name platformAAOSSDVAdapterExchangeView \
+            --require-label "adapter : AutowareToAAOSSDVAdapterPhysical" \
+            --require-label "aaosSdvBoundary : SDVCoreBoundary" \
+            --require-label "autowareRos2Boundary : AutowareRos2TopicBoundary" \
+            --require-exact-label "adapterToAutowareVelocityReportPayload of VelocityReportMessage" \
+            --require-exact-label aaosVehicleSpeedToAdapterPayload \
+            --min-flow-count 2 \
+            --max-flow-count 2
           python scripts/check_svg_view_materialization.py \
-            diagrams/diagram-middlewareFunctionalInterfaceView.svg \
-            --view-name middlewareFunctionalInterfaceView \
-            --require-label VehicleSignalAccessInbound \
-            --require-label VehicleSignalAccessRequest
-          python scripts/check_svg_view_materialization.py \
-            diagrams/diagram-middlewarePhysicalStructureView.svg \
-            --view-name middlewarePhysicalStructureView \
+            diagrams/diagram-platformAAOSSDVStructureView.svg \
+            --view-name platformAAOSSDVStructureView \
             --require-label "adapter : AutowareToAAOSSDVAdapterPhysical" \
             --require-label "aaosSdvBoundary : SDVCoreBoundary" \
             --require-label "serviceDiscoveryClient : ServiceDiscoveryClient" \

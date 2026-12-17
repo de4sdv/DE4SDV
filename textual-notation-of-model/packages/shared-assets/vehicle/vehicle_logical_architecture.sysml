@@ -10,6 +10,7 @@
 package DE4SDV_VehicleLogicalArchitecture {
   private import DE4SDV_VehicleSystem::VehicleSystem;
   private import DE4SDV_VehicleNetworkLogicalArchitecture::VehicleNetworkLogicalSystem;
+  private import DE4SDV_PlatformSoftwareLogicalArchitecture::VehicleBaseServicesLogicalSystem;
   private import DE4SDV_Stakeholders::SystemsEngineer;
   private import DE4SDV_Stakeholders::OpenSourceReviewer;
   private import SAF_Viewpoints::ConceptualStructureConcern;
@@ -24,6 +25,7 @@ package DE4SDV_VehicleLogicalArchitecture {
      * shared-assets/.
      */
     part vehicleNetwork : VehicleNetworkLogicalSystem;
+    part vehicleBaseServices : VehicleBaseServicesLogicalSystem;
   }
 
   part vehicleLogicalSystem : VehicleLogicalSystem {
@@ -49,6 +51,7 @@ package DE4SDV_VehicleLogicalArchitecture {
 
     expose vehicleLogicalSystem;
     expose vehicleLogicalSystem::vehicleNetwork;
+    expose vehicleLogicalSystem::vehicleBaseServices;
     render asTreeDiagram;
   }
 }

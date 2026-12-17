@@ -19,7 +19,7 @@ Reviewers need to inspect the hardware-agnostic Level 1 logical vehicle root and
 - **Source:** `vehicle_logical_architecture.sysml`
 - **Viewpoint:** `selectedLogicalStructureViewpoint` (`SystemStructureDefinitionViewpoint`)
 - **Concern:** `vehicleLogicalStructureConcern`
-- **Exposes:** `vehicleLogicalSystem`, `vehicleLogicalSystem::vehicleNetwork`
+- **Exposes:** `vehicleLogicalSystem`, `vehicleLogicalSystem::vehicleNetwork`, `vehicleLogicalSystem::vehicleBaseServices`
 - **Render:** `asTreeDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.

@@ -87,6 +87,7 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "package DE4SDV_VehicleLogicalArchitecture" in log_code
     assert "private import DE4SDV_VehicleSystem::VehicleSystem;" in log_code
     assert "private import DE4SDV_VehicleNetworkLogicalArchitecture::VehicleNetworkLogicalSystem;" in log_code
+    assert "private import DE4SDV_PlatformSoftwareLogicalArchitecture::VehicleBaseServicesLogicalSystem;" in log_code
     logical_body = braced_body(log_code, "part def VehicleLogicalSystem :> VehicleSystem")
     assert "SDVPlatformStack" not in logical_body
     assert "VehicleTargetExecutionEnvironment" not in logical_body
@@ -95,6 +96,7 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "Physical" not in logical_body
     assert "Software" not in logical_body
     assert "part vehicleNetwork : VehicleNetworkLogicalSystem;" in logical_body
+    assert "part vehicleBaseServices : VehicleBaseServicesLogicalSystem;" in logical_body
     assert "part vehicleLogicalSystem : VehicleLogicalSystem" in log_code
 
     logical_concern = braced_body(log_code, "concern vehicleLogicalStructureConcern : ConceptualStructureConcern")
@@ -105,6 +107,7 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "frame vehicleLogicalStructureConcern;" in logical_view
     assert "expose vehicleLogicalSystem;" in logical_view
     assert "expose vehicleLogicalSystem::vehicleNetwork;" in logical_view
+    assert "expose vehicleLogicalSystem::vehicleBaseServices;" in logical_view
     assert "render asTreeDiagram;" in logical_view
 
     # Sensing remains transitional. Neither mixed platform catalogue belongs to the vehicle.
@@ -149,6 +152,7 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "package DE4SDV_VehicleRequirements" in req_code
     assert "private import DE4SDV_VehicleSystem::VehicleSystem;" in req_code
     assert "private import DE4SDV_VehicleNetworkNeedsRequirements::VehicleNetworkRequirements;" in req_code
+    assert "private import DE4SDV_PlatformSoftwareNeedsRequirements::PlatformSoftwareRequirements;" in req_code
     req_body = braced_body(req_code, "requirement def VehicleRequirements")
     assert "subject vehicle : VehicleSystem;" in req_body
     assert "vehicleNetworkRequirements" not in req_body
@@ -156,6 +160,8 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "subject vehicle : VehicleLogicalSystem;" in integration
     network = braced_body(integration, "requirement vehicleNetworkRequirements : VehicleNetworkRequirements")
     assert "subject vehicleNetwork = vehicle.vehicleNetwork;" in network
+    platform_reqs = braced_body(integration, "requirement platformSoftwareRequirements : PlatformSoftwareRequirements")
+    assert "subject platformSoftware = vehicle.vehicleBaseServices;" in platform_reqs
 
 
 def test_vehicle_owns_the_central_computer_and_binds_the_network_role() -> None:

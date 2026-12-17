@@ -159,7 +159,7 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
      * instrument observes System 1 read-only and issues no vehicle command.
      */
     /* System 1 subject: uninstrumented configured member (scope member). */
-    part system1MemberProduct : DE4SDV_MiddlewareVariabilityConfiguration::MiddlewareAutowareAAOSSDVConfiguredMember;
+    part system1MemberProduct : DE4SDV_MiddlewareAutowareAAOSSDVConfiguredMember::MiddlewareAutowareAAOSSDVConfiguredMember;
     /* Configuration role: the configured test article AEBS-CONFIG-010-001. */
     part system2TestArticle :> testArticle;
     /* Subject role: the visualization test system as realized in that article; the verified design-input requirements bind to it. */

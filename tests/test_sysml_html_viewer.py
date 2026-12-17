@@ -2763,11 +2763,10 @@ def test_requirements_browser_page(tmp_path):
     out2 = tmp_path / "site-real"
     generate(REPO_ROOT, out2, ["textual-notation-of-model/packages"])
     real = (out2 / "requirements.html").read_text(encoding="utf-8")
-    for rid in ("N-MW-001", "REQ-MW-001", "N-AEBS-001", "AC-MW-010-01",
-                "EC-AEBS-009B-01"):
+    for rid in ("NEED-MW-005", "REQ-MW-001", "N-AEBS-001", "EC-AEBS-009B-01"):
         assert f'id="req-{rid}"' in real, f"missing card {rid}"
     # kind filter chips for the kinds present in the model
-    for kind in ("need", "requirement", "acceptance criterion", "evidence contract"):
+    for kind in ("need", "requirement", "evidence contract"):
         assert f'data-kind="{kind}"' in real
     # trace links between records resolve to existing card anchors
     m = re.search(
@@ -2794,17 +2793,16 @@ def test_requirements_records_extraction():
     assert len(records) > 80  # the model carries 100+ requirement-usage records
     by_id = {r.rid: r for r in records if r.rid}
     # the middleware and AEBS slices are present with their controlled IDs
-    for rid in ("N-MW-001", "REQ-MW-001", "N-AEBS-001", "REQ-AEBS-001",
-                "AC-MW-010-01", "EC-AEBS-009B-01"):
+    for rid in ("NEED-MW-005", "REQ-MW-001", "N-AEBS-001", "REQ-AEBS-001",
+                "EC-AEBS-009B-01"):
         assert rid in by_id, f"missing record {rid}"
     # needs vs requirements classified by ID prefix
-    assert by_id["N-MW-001"].kind == "need"
+    assert by_id["NEED-MW-005"].kind == "need"
     assert by_id["REQ-MW-001"].kind == "requirement"
-    assert by_id["AC-MW-010-01"].kind == "acceptance criterion"
     # statements and subjects come from the model text
     assert by_id["REQ-MW-001"].statement.startswith("Each SDV product-line member product")
-    assert by_id["N-MW-001"].subject == "productLine : SDVProductLine"
-    assert "platformEngineer" in by_id["N-MW-001"].stakeholders
+    assert "platformSoftware" in by_id["NEED-MW-005"].subject
+    assert "platformEngineer" in by_id["NEED-MW-005"].stakeholders
     # trace network is bidirectional and resolvable
     links = build_trace_links(records)
     assert "N-AEBS-008" in links.get("REQ-AEBS-005", [])
@@ -2854,3 +2852,40 @@ def test_line_offset_matches_linear_line_start() -> None:
         starts = _build_line_starts(sample)
         for line in range(0, sample.count("\n") + 5):
             assert _line_offset(starts, len(sample), line) == _line_start(sample, line)
+
+
+def test_requirements_data_handles_short_names_subset_subjects_and_ask_model(tmp_path: Path) -> None:
+    from tools.sysml_html_viewer.ask_model import build_method_context, resolve_element
+    from tools.sysml_html_viewer.model_parse import build_member_index, parse_file
+    from tools.sysml_html_viewer.requirements_data import collect_requirement_records
+
+    pkg = tmp_path / "sample_reqs.sysml"
+    pkg.write_text(
+        "package SampleReqs {\n"
+        "  part def SampleSystem {}\n"
+        "  part sampleSystem : SampleSystem {}\n"
+        "  requirement <'NEED-SMP-001'> needOne : StakeholderNeedCandidate {\n"
+        "    doc /* See GAP-SMP-001 draft note. */\n"
+        "    subject platformAlias :> SampleReqs::sampleSystem;\n"
+        "    require constraint statement { language \"English\" /* Need statement. */ }\n"
+        "  }\n"
+        "  requirement <'EC-009D-01'>evidenceContractNoSpace : EvidenceContract {\n"
+        "    subject sampleSystem : SampleSystem;\n"
+        "    require constraint statement { language \"English\" /* Contract statement. */ }\n"
+        "  }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    files = [parse_file(pkg, tmp_path)]
+    records = {r.rid: r for r in collect_requirement_records(files)}
+    assert set(records) == {"NEED-SMP-001", "EC-009D-01"}
+    assert records["NEED-SMP-001"].kind == "need"
+    assert records["NEED-SMP-001"].status == ""
+    assert records["NEED-SMP-001"].subject_type == "sampleSystem"
+    assert records["EC-009D-01"].name == "evidenceContractNoSpace"
+
+    ref, _ = resolve_element(build_member_index(files), "sampleSystem")
+    assert ref is not None
+    ctx = build_method_context(ref, files)
+    rids = {entry["id"] for entry in ctx.get("requirement_subject_of", [])}
+    assert {"NEED-SMP-001", "EC-009D-01"} <= rids

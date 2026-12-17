@@ -24,9 +24,14 @@ Every increment produces one or more **packages** (files) that live under
   uses.
 - `architecture/` — platform-stack and execution-environment definitions
   shared across features.
-- `features/` — the feature slices (`aebs/`, `driving/`, `ee/`, `hmi/`,
-  `middleware/`, and `odd/`); one file per increment slice
-  (`middleware_requirements.sysml`, `aebs_logical_architecture.sysml`, ...).
+- `shared-assets/` — the living shared-asset domains (`adas-ad/`,
+  `ee-vehicle-network/`, `platform-software/`, `vehicle/`, and `verification/`),
+  one file per architectural level or concern (`platform_software_needs_requirements.sysml`,
+  `platform_software_verification.sysml`, ...).
+- `features/` — the remaining increment slices (`aebs/`, `driving/`, `hmi/`,
+  and `odd/`; historical middleware slices are archived at
+  `baseline/pre-mbple-consolidation-2026-12`), one file per increment slice
+  (`aebs_logical_architecture.sysml`, ...).
 
 Packages import only what they need (`private import`) and define their own
 element names. **Why:** a contributor can review one slice (one engineering
@@ -128,8 +133,9 @@ requirement reqMonitorMiddlewareHealth : MiddlewareHealthMonitoringRequirement {
   product-line-constraint, traceability-constraint, and
   evidence-contract-traceability requirements, so reviewers can see the
   *kind* of obligation at a glance.
-- Stakeholder **needs** stay in their own slice (`middleware_stakeholder_needs.sysml`,
-  `aebs-needs-requirements` docs) — needs are not requirements.
+- Stakeholder **needs** stay distinct from design-input requirements
+  (`platform_software_needs_requirements.sysml`, `aebs-needs-requirements` docs)
+  — needs are not requirements.
 
 **Why:** separating needs from requirements and typing the requirement kind
 make the trace chain reviewable. A safety-constraint candidate cannot be
@@ -178,7 +184,7 @@ Product-line slices assemble **configured members** from shared assets:
 ```sysml
 part def MiddlewareAutowareAAOSSDVConfiguredMember :> DE4SDV_AEBSProductLineScope::AAOSIntegratedAutowareAEBSReferenceMember {
   part platformStack : MiddlewareAutowareAAOSSDVReference;
-  part middlewareBoundary : MiddlewarePhysicalSoftwareBoundary;
+  part middlewareBoundary : AAOSSDVIntegrationSoftwareRealization;
   binding adapterBoundToDerivedAdapter
     bind middlewareBoundary.adapter = platformStack.applicationMiddlewareAdapter;
   binding aaosSdvBoundaryBoundToGuestMiddleware
@@ -200,7 +206,7 @@ part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember {
   and `model-based-product-line-engineering/`.
 - A configured member should have **one instance and one owner per platform
   layer**. The platform stack owns its layers. Another asset that needs a
-  layer declares it as a `ref part`. `MiddlewarePhysicalSoftwareBoundary`
+  layer declares it as a `ref part`. `AAOSSDVIntegrationSoftwareRealization`
   does so for the adapter and the AAOS SDV boundary, and `SDVCoreBoundary`
   for its platform software. A `binding` in the configured member then makes
   each reference the same thing as the layer of the stack. A binding end can
@@ -208,23 +214,15 @@ part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember {
   Declare `ref` in the definition that does not own the part. A `ref` on a
   redefinition (`ref part :>> x`) does not remove the composite semantics of
   `x`.
-- Two test modules guard this rule. They read the model lexically.
-  `tests/test_middleware_variability_configuration.py` covers `MW-CONFIG-001`,
-  its supertypes and its specializations. It scans the files of the five
-  validated model roots (`scripts/validate_sysml.py`), without their fixtures.
-  In those files, a part usage typed by an SDV Core boundary definition, or by
-  a specialization of one, must be a reference. So must a part usage that
-  redefines or subsets `aaosSdvBoundary` or `platformSoftware` by name; the
-  guard does not read feature chains. In typed part usages, the member must
-  compose these definitions only through `platformStack`, at any depth:
-  `AndroidHLOS`, `AndroidSDVMiddleware`, `AutowareToAAOSSDVAdapter`,
-  `SDVCoreBoundary`, `SDVPlatformSoftwareBoundary`, `SdvIviCfGuestTarget` and
-  their specializations. The same holds for its supertypes and its
-  specializations. One named exception remains: the display guest of the
-  INC-AEBS-010 test article, an open owner decision.
-  `tests/test_middleware_score_variability_configuration.py` covers
-  `MW-CONFIG-002`: its S-CORE services and its adapter, in the configured
-  product and in the phase-8 physical context.
+- `tests/test_platform_software_score_invariants.py` guards single-owner
+  platform-layer composition across the five validated model roots (excluding
+  fixtures). Every `SDVCoreBoundary` or `SDVPlatformSoftwareBoundary` usage
+  stays a `ref`, specializations included. Redefinitions and subsets of
+  `aaosSdvBoundary` or `platformSoftware` stay `ref` too. The guard also walks
+  `MiddlewareAutowareAAOSSDVConfiguredMember`,
+  `MiddlewareAutowareSCOREConfiguredProduct`, and their specializations.
+  Shared layers stay composed only inside `platformStack`, outside one named
+  `SdvIviCfGuestTarget` test-article exception.
 - A characteristic is a **feature** only when it distinguishes one member
   product from another; otherwise it is common. Phase 3 records only the
   feature candidates (`ProductLineFeatureCandidate`) an increment adds, the
@@ -240,7 +238,7 @@ part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember {
 
 ## Verification, evidence, and verdicts
 
-The verification/evidence slices (`middleware_verification_evidence.sysml`,
+The verification/evidence slices (`platform_software_verification.sysml`,
 `aebs_*_verification.sysml`, `aebs_evidence.sysml`) contain the
 richest element set. The pattern, in order:
 
@@ -302,8 +300,10 @@ On top of the verdict chain, assurance slices add an argumentation layer
 - **`MiddlewareCounterClaim`** — explicit bounds on the claim where
   evidence is missing (`CCM-MW-010-…`), each traced to its gap.
 
-Two views publish the two sides: the positive slice (`middlewareVerificationAssuranceView`)
-and the challenge slice (`middlewareOpenCounterclaimAssuranceView`). **Why:**
+At `baseline/pre-mbple-consolidation-2026-12`, two assurance views published
+the positive and challenge slices; the living verification table view now
+lives in `platform_software_verification.sysml`
+(`platformSoftwareVerificationCasesView`). **Why:**
 DE4SDV does not hide weaknesses. Counter-claims and gaps are first-class
 model elements precisely so an assurance argument shows what is *not* yet
 established, not just what is.
@@ -329,19 +329,16 @@ requirements:
   `AssuranceClaim`, `AssuranceArgument`, and `AssuranceCounterClaim`
   (`DE4SDV_AssuranceVocabulary`). They stay outside the requirement lineage.
 
-The middleware slice described above is the immutable closure record of
-INC-MW-010 and keeps its original typing.
-
-INC-MW-011 follows the current convention in
-`middleware_score_verification_evidence.sysml`. Each requirement has one
-verification case, and the case ID is its short name
-(`verification <'VC-MW-011'> referenceVehicleSpeedDeliveryVerification`).
-Each case binds the requirement's subject to the integration layer of the
-configured product `MW-CONFIG-002` (`verifiedBench.integrationLayer`). Its
-evidence record, `ReceiptBoundMiddlewareEvidence`, specializes the closed
-`RetainedMiddlewareEvidence` and adds `receiptSha256`: the digest of the
-receipt that a run ran against. The record of INC-MW-010 stays unchanged.
-`tests/test_middleware_score_verification_evidence.py` guards the slice.
+The pre-consolidation closure records of INC-MW-010 and INC-MW-011 stay
+archived at `baseline/pre-mbple-consolidation-2026-12`. The consolidated living
+verification slice in `shared-assets/verification/platform_software_verification.sysml`
+follows the current convention for all nineteen cases (`VC-MW-001..008`,
+`VC-MW-011..021`). Each requirement has one verification case with a short-name
+ID (`verification <'VC-MW-011'> referenceVehicleSpeedDeliveryVerification`).
+Each case binds the requirement's subject to its configured bench realization,
+and `ReceiptBoundMiddlewareEvidence` specializes `RetainedMiddlewareEvidence`
+with `receiptSha256`. `tests/test_shared_assets_platform_software.py` guards
+the consolidated slices.
 
 ## Trace links
 
@@ -366,15 +363,15 @@ what" in a PR instead of trusting prose claims.
 
 | Kind | Used for | Example |
 |---|---|---|
-| `package` | one reviewable slice | `DE4SDV_MiddlewareRequirements` |
+| `package` | one reviewable slice | `DE4SDV_PlatformSoftwareNeedsRequirements` |
 | `part def` / `part` | structure, types and usages | `MiddlewareIntegrationVandVBench` |
 | `port def` | typed interface with `in`/`out` items | `SignalAccessApplicationPort` |
 | `item def` | exchanged or observed information | `VehicleSpeedTranslationObservation` |
 | `enum def` | closed vocabularies | `MiddlewareEvidenceOutcome` |
 | `requirement def` / `requirement` | needs and verifiable obligations | `reqMonitorMiddlewareHealth` |
-| `verification` (def/usage) | verification/validation cases | `signalTranslationVerification010` |
+| `verification` (def/usage) | verification/validation cases | `platformSignalAccessVerification` |
 | `calc def` | deterministic mappings (outcome → verdict) | `MapEvidenceOutcomeToVerdict` |
-| `concern` / `viewpoint` / `view` | scoped stakeholder-facing expressions | `middlewareVerificationAssuranceView` |
+| `concern` / `viewpoint` / `view` | scoped stakeholder-facing expressions | `platformSoftwareVerificationCasesView` |
 | `dependency` | trace links across the chain | `startupValidationToDiscoveryRequirement` |
 | `doc /* */` | rationale, IDs, and explicit limits | `GAP-MW-025`, `MW-CONFIG-001` |
 

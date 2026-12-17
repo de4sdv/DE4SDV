@@ -105,7 +105,7 @@ SVG:
 - [AEBS](../../textual-notation-of-model/packages/features/aebs/VIEWS.md)
 - [driving](../../textual-notation-of-model/packages/features/driving/VIEWS.md)
 - [HMI](../../textual-notation-of-model/packages/features/hmi/VIEWS.md)
-- [middleware](../../textual-notation-of-model/packages/features/middleware/VIEWS.md)
+- [platform-software](../../textual-notation-of-model/packages/shared-assets/platform-software/VIEWS.md)
 - [ODD](../../textual-notation-of-model/packages/features/odd/VIEWS.md)
 - [DE4SDV method](../../textual-notation-of-model/packages/methods/de4sdv/VIEWS.md)
 - [product models](../../model-based-product-line-engineering/product-models/VIEWS.md)

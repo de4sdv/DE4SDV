@@ -10,6 +10,7 @@ package DE4SDV_VehicleRequirements {
   private import DE4SDV_VehicleSystem::VehicleSystem;
   private import DE4SDV_VehicleLogicalArchitecture::VehicleLogicalSystem;
   private import DE4SDV_VehicleNetworkNeedsRequirements::VehicleNetworkRequirements;
+  private import DE4SDV_PlatformSoftwareNeedsRequirements::PlatformSoftwareRequirements;
 
   requirement def VehicleRequirements {
     doc /* Whole-vehicle obligations do not prescribe a decomposition. */
@@ -22,6 +23,9 @@ package DE4SDV_VehicleRequirements {
     subject vehicle : VehicleLogicalSystem;
     requirement vehicleNetworkRequirements : VehicleNetworkRequirements {
       subject vehicleNetwork = vehicle.vehicleNetwork;
+    }
+    requirement platformSoftwareRequirements : PlatformSoftwareRequirements {
+      subject platformSoftware = vehicle.vehicleBaseServices;
     }
   }
 }

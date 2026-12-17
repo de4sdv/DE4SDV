@@ -15,7 +15,7 @@ form). Decision authority: Project Owner.
 | Input | Identity |
 |---|---|
 | DE4SDV main | `4bcfe628` (phase 8 broker path, ADR 0025, and the phase-10 verification cases) |
-| Phase 8 realization | `middleware_score_physical_software_realization.sysml` @ main, with the relay, GAP-MW-045 to GAP-MW-048 and the next action (steps 1 to 11) |
+| Phase 8 realization | `platform_score_software_realization.sysml` @ main (consolidated from `middleware_score_physical_software_realization.sysml` at `baseline/pre-mbple-consolidation-2026-12`), with the relay and GAP-MW-045 to GAP-MW-048 |
 | Requirements | REQ-MW-014, REQ-MW-015, REQ-MW-016 (two findings), REQ-MW-019 @ main |
 | Verification cases | `middleware_score_verification_evidence.sysml` at main `4bcfe628` (VC-MW-015 to VC-MW-020 on the broker path). The evaluators follow this commit; rebind when the file changes on main |
 | Host half | the S-CORE reference interop bench (`../score-reference-interop-bench`): the adapter, gatewayd, someipd, ASM-MW-021 pins |

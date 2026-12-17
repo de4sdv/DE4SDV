@@ -143,8 +143,9 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
    (`actor a = <part>;`). INC-AEBS-002's vehicle-target story
    (`aebs_operational_context.sysml`) shows the complete binding form,
    although two of its actors are System 2 roles. INC-MW-011's two-domain
-   story (`middleware_score_operational_context.sysml`) binds every use case
-   to the parts of its `SystemContext`.
+   story (consolidated into `shared-assets/platform-software/platform_software_operational_context.sysml`;
+   historical slice at `baseline/pre-mbple-consolidation-2026-12`) binds every
+   use case to the parts of its `SystemContext`.
    - **Checks (blocking).** A domain or increment has a `SystemContext`
      usage whose part redefines `systemOfInterest`. In living domains, that
      redefinition establishes the system of interest; in legacy increments, it

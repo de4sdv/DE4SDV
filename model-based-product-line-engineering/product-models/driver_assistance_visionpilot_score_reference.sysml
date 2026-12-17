@@ -6,8 +6,8 @@
  * Shared-assets model: textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml
  * Shared-assets model SHA-256: a4a16a7b446117334295e3bf7da3f72591c1d04320109dcb3cf68a53224770ea
  * Receipt: model-based-product-line-engineering/feature-models/receipts/sdv_product_line.receipt.json
- * Receipt SHA-256: f1d102dcc9a0682d1b7eb284a9046f5f979105db8e01ef86633122ecd6cfe774
- * Elements SHA-256: 673791e90f6bba05834faf5164d458909bfeadff4555f00e9f774725f381cc02
+ * Receipt SHA-256: 7c0851daac03082c55c91e6358f2488b499125500a94530e3418d5fdf6a29526
+ * Elements SHA-256: e603ca786d18740b80f16443198792ba9de9094a5a7568e476a96d6b4e150479
  * Feature configuration: model-based-product-line-engineering/feature-configurations/driver_assistance_visionpilot_score_reference.sysml (driverAssistanceVisionPilotSCOREReference)
  * Feature configuration SHA-256: 4886836d4f9fe06f6f7e41070355630f914a23ff4d96ad22ecb85024029d0023
  * PLEML feature model: model-based-product-line-engineering/feature-models/sdv_product_line.sysml

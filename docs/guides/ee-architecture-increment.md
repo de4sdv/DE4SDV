@@ -64,7 +64,7 @@ such. It takes the driving command as that increment fixes it and changes none
 of its criteria or verdicts. The stop response on lost commands comes from the
 [closed-loop driving increment](closed-loop-driving-increment.md), and the
 safety path from the [middleware
-requirements](../../textual-notation-of-model/packages/features/middleware/middleware_requirements.sysml).
+requirements](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_needs_requirements.sysml).
 None of them asks these properties of a vehicle network; Phase 5 of this
 increment derives its own requirements from them.
 

@@ -28,9 +28,10 @@ VIS_F = FEATURES / "aebs/aebs_visualization_functional_architecture.sysml"
 VIS_L = FEATURES / "aebs/aebs_visualization_logical_architecture.sysml"
 VIS_P = FEATURES / "aebs/aebs_visualization_physical_software_realization.sysml"
 VIS_N = FEATURES / "aebs/aebs_visualization_needs_requirements.sysml"
-MW_F = FEATURES / "middleware/middleware_functional_architecture.sysml"
-MW_L = FEATURES / "middleware/middleware_logical_architecture.sysml"
-MW_P = FEATURES / "middleware/middleware_physical_software_realization.sysml"
+MW_N = SHARED_ASSETS / "platform-software/platform_software_needs_requirements.sysml"
+MW_F = SHARED_ASSETS / "platform-software/platform_software_functional_architecture.sysml"
+MW_L = SHARED_ASSETS / "platform-software/platform_software_logical_architecture.sysml"
+MW_P = SHARED_ASSETS / "platform-software/platform_aaos_sdv_software_realization.sysml"
 AEBS_P = FEATURES / "aebs/aebs_physical_software_realization.sysml"
 AEBS_F = FEATURES / "aebs/aebs_functional_architecture.sysml"
 AEBS_L = FEATURES / "aebs/aebs_logical_architecture.sysml"
@@ -38,10 +39,7 @@ AEBS_SIM = FEATURES / "aebs/aebs_simulation_deployment.sysml"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 AEBS_NEEDS = FEATURES / "aebs/aebs_needs_requirements.sysml"
 AEBS_YAML = ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
-SCORE_N = FEATURES / "middleware/middleware_score_needs_requirements.sysml"
-SCORE_F = FEATURES / "middleware/middleware_score_functional_architecture.sysml"
-SCORE_L = FEATURES / "middleware/middleware_score_logical_architecture.sysml"
-SCORE_P = FEATURES / "middleware/middleware_score_physical_software_realization.sysml"
+SCORE_P = SHARED_ASSETS / "platform-software/platform_score_software_realization.sysml"
 DRIVING_N = FEATURES / "driving/closed_loop_driving_needs_requirements.sysml"
 DRIVING_F = FEATURES / "driving/closed_loop_driving_functional_architecture.sysml"
 DRIVING_L = FEATURES / "driving/closed_loop_driving_logical_architecture.sysml"
@@ -84,13 +82,12 @@ REQUIREMENT = "RequirementCandidate"
 LAYER_ANCHORS = {
     VIS_L: ("LogicalArchitecture", {"AEBSVisualizationLogicalSystem"}),
     VIS_P: ("PhysicalSoftwareRealization", {"AEBSVisualizationPhysicalSystem"}),
-    MW_L: ("LogicalArchitecture", {"MiddlewareSystem"}),
-    MW_P: ("PhysicalSoftwareRealization", {"MiddlewarePhysicalSoftwareBoundary"}),
+    MW_L: ("LogicalArchitecture", {"VehicleBaseServicesLogicalSystem"}),
+    MW_P: ("PhysicalSoftwareRealization", {"AAOSSDVIntegrationSoftwareRealization"}),
     AEBS_L: ("LogicalArchitecture", {"VehicleTargetAEBSSystem"}),
     AEBS_P: ("PhysicalSoftwareRealization", {"VehicleTargetAEBSPhysicalSoftwareBoundary"}),
     AEBS_SIM: ("PhysicalSoftwareRealization", {"AEBSystem1CandidateDeployment"}),
-    SCORE_L: ("LogicalArchitecture", {"hmiFrameRelay"}),
-    SCORE_P: ("PhysicalSoftwareRealization", {"SCOREMiddlewareIntegrationLayerRealization", "adapter", "scoreServices"}),
+    SCORE_P: ("PhysicalSoftwareRealization", {"SCOREIntegrationSoftwareRealization", "adapter", "scoreServices"}),
     DRIVING_L: ("LogicalArchitecture", {"ClosedLoopDrivingLogicalSystem"}),
     DRIVING_P: ("PhysicalSoftwareRealization", {"ClosedLoopDrivingSoftwareRealization"}),
     ASSIST_L: ("LogicalArchitecture", {"DriverAssistanceLogicalSystem"}),
@@ -120,9 +117,9 @@ GOVERNED = {
             "VisualizationEvidenceRecorder"},
     MW_F: {"TranslateVehicleSignal", "ProxyDiagnosticAccess", "CoordinateLifecycle",
            "ForwardServiceHealth", "CoordinateIntegrationUpdate", "DiscoverAndBindService",
-           "ProtectEmergencyInterventionPath"},
+           "ProtectEmergencyInterventionPath", "CarryAEBSSignalFramesToHMI"},
     MW_L: {"SignalTranslator", "DiagnosticProxy", "LifecycleBridge", "HealthProxy",
-           "UpdateCoordinator", "ServiceBindingManager"},
+           "UpdateCoordinator", "ServiceBindingManager", "HMIFrameRelay"},
     MW_P: {"SignalAccessClient", "DiagnosticAccessClient", "LifecycleClient", "HealthClient",
            "UpdateClient", "ServiceDiscoveryClient"},
     DRIVING_F: {"IdentifyRun", "AssembleCheckpointInputs", "PlanTrajectory", "SuperviseDrivingLoop",
@@ -196,15 +193,14 @@ ALLOCATION_FILES = {
     VIS_F: ((VIS_F, VIS_N), {(REQUIREMENT, FUNCTION): 10}, {}, None),
     VIS_L: ((VIS_L, VIS_F), {(FUNCTION, LOGICAL): 8}, {}, None),
     VIS_P: ((VIS_P, VIS_L), {(LOGICAL, PHYSICAL): 9}, {}, None),
-    MW_L: ((MW_L, MW_F), {(FUNCTION, LOGICAL): 7}, {}, None),
-    MW_P: ((MW_P, MW_L), {(LOGICAL, PHYSICAL): 6}, {"SystemToSoftwareSignalMappingCandidate": 1}, None),
+    MW_F: ((MW_F, MW_N), {(REQUIREMENT, FUNCTION): 17}, {}, (REQUIREMENT, FUNCTION)),
+    MW_L: ((MW_L, MW_F), {(FUNCTION, LOGICAL): 8}, {}, (FUNCTION, LOGICAL)),
+    MW_P: ((MW_P, MW_L), {(LOGICAL, PHYSICAL): 6}, {"SystemToSoftwareSignalMappingCandidate": 6}, None),
     AEBS_NEEDS: ((AEBS_NEEDS, AEBS_L, AEBS_F), {(REQUIREMENT, FUNCTION): 7}, {}, (REQUIREMENT, FUNCTION)),
     AEBS_L: ((AEBS_L, AEBS_F), {(FUNCTION, LOGICAL): 10}, {}, None),
     AEBS_P: ((AEBS_P, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {}, None),
     AEBS_SIM: ((AEBS_SIM, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {"LogicalToPhysicalItemRealization": 4}, None),
-    SCORE_F: ((SCORE_F, SCORE_N, MW_F), {(REQUIREMENT, FUNCTION): 9}, {}, (REQUIREMENT, FUNCTION)),
-    SCORE_L: ((SCORE_L, SCORE_F, MW_L), {(FUNCTION, LOGICAL): 2}, {}, (FUNCTION, LOGICAL)),
-    SCORE_P: ((SCORE_P, SCORE_L, MW_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 3},
+    SCORE_P: ((SCORE_P, MW_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 3},
               (LOGICAL, PHYSICAL)),
     DRIVING_F: ((DRIVING_F, DRIVING_N), {(REQUIREMENT, FUNCTION): 35}, {}, (REQUIREMENT, FUNCTION)),
     DRIVING_L: ((DRIVING_L, DRIVING_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
@@ -569,7 +565,14 @@ def test_recorded_composite_deviations_are_never_allocation_endpoints():
 
 def test_signal_mapping_allocation_stays_outside_the_allocated_to_pairs():
     rows = [row for row in allocations(code_of(MW_P)) if row[1] in EXCLUDED_ALLOCATION_DEFS]
-    assert [row[0] for row in rows] == ["vehicleSpeedSystemToSoftwareSignalCandidate"]
+    assert [row[0] for row in rows] == [
+        "vehicleSpeedSystemToSoftwareSignalCandidate",
+        "diagnosticAccessSystemToSoftwareSignalCandidate",
+        "lifecycleSystemToSoftwareSignalCandidate",
+        "updateSystemToSoftwareSignalCandidate",
+        "serviceDiscoverySystemToSoftwareSignalCandidate",
+        "healthSystemToSoftwareSignalCandidate",
+    ]
     assert rows[0][3].endswith("aaosSignal::vehicleSpeed")
 
 
@@ -736,8 +739,7 @@ def test_relationship_and_trace_redesign_elements_stay_in_place():
     workflow = (KERNEL / "de4sdv_increment_workflow.sysml").read_text(encoding="utf-8")
     assert re.search(r"\bitem\s+def\s+IncrementTraceObligations\b", workflow)
     assert re.search(r"\bitem\s+def\s+IncrementCharter\s*:>\s*IncrementTraceObligations\b", workflow)
-    for usage, framing in (("visualizationTraceObligations", "aebs/aebs_visualization_framing.sysml"),
-                           ("traceObligationsMW002", "middleware/middleware_increment_framing.sysml")):
+    for usage, framing in (("visualizationTraceObligations", "aebs/aebs_visualization_framing.sysml"),):
         assert re.search(rf"\bitem\s+{usage}\s*:\s*(?:IncrementTraceObligations|IncrementCharter)\b",
                          (FEATURES / framing).read_text())
 

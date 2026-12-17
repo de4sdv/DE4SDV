@@ -123,7 +123,7 @@ The framing was started from repository commit
 `954c80da4cfc95f849eaaa8db8847acf34e4629f`.
 
 - [S-CORE/AAOS bench](../../../../implementation/score-broker-path-bench/README.md).
-- [S-CORE framing boundary](../middleware/middleware_score_framing.sysml).
+- [Platform-software living root](../../shared-assets/platform-software/platform_software_system.sysml).
 - [Existing product-line scope decision](../../../../docs/architecture-decisions/0014-ratify-initial-aebs-product-line-scope.md).
 
 These are reuse/boundary references. Existing AEBS observations do not prove

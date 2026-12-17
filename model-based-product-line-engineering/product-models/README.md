@@ -65,9 +65,9 @@ for example `MW-CONFIG-001` or `MW-CONFIG-002`, and verification evidence
 binds that identity. `MW-CONFIG-002` also records the SHA-256 of its
 receipt. A **configured member** is the configured product of an admitted
 member. The examples are the configured members
-[`MW-CONFIG-001`](../../textual-notation-of-model/packages/features/middleware/middleware_variability_configuration.sysml)
+[`MW-CONFIG-001`](middleware_autoware_aaos_sdv_configured_member.sysml)
 of INC-MW-009 and
-[`MW-CONFIG-002`](../../textual-notation-of-model/packages/features/middleware/middleware_score_variability_configuration.sysml)
+[`MW-CONFIG-002`](middleware_autoware_score_configured_product.sysml)
 of INC-MW-011, a member since the scope revision of ADR 0023.
 
 `MW-CONFIG-002`, `DRIVING-CONFIG-001` and `DRIVING-CONFIG-002` bind the

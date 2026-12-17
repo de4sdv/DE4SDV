@@ -577,7 +577,7 @@ SCORE_INTEGRATED_RELATIONSHIPS = (
      "DerivedArchitectureAndTechnicalRealization::adapterRealization"),
     ("scoreIntegratedMemberEvidenceTrace",
      "InitialPlannedReferenceMemberPortfolio::scoreIntegratedAutowareAEBSReferenceMember",
-     "DE4SDV_MiddlewareSCOREVariabilityConfiguration::MiddlewareAutowareSCOREConfiguredProduct"),
+     "DE4SDV_MiddlewareAutowareSCOREConfiguredProduct::MiddlewareAutowareSCOREConfiguredProduct"),
 )
 
 

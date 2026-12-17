@@ -91,8 +91,8 @@ If you prefer the source, start here:
   packages (context, stakeholders, product line, viewpoints)
 - `textual-notation-of-model/packages/features/aebs/` — the AEBS pilot
   model slices, one per increment phase
-- `textual-notation-of-model/packages/features/middleware/` — the
-  middleware pilot slices
+- `textual-notation-of-model/packages/shared-assets/platform-software/` — the
+  living platform-software shared-asset model slices
 
 Read the [model element guide](../guides/sysml-elements.md) to understand the
 element kinds in these files and why DE4SDV uses them. It covers packages,

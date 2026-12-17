@@ -258,10 +258,12 @@ library and exported by the privileged workflow as both CSV and review SVG.
 SysML remains authoritative when a renderer omits or simplifies a valid
 relationship.
 
-## Current middleware publication exceptions
+## Historical middleware publication exceptions
 
-The middleware increment intentionally withholds four expected views rather
-than publish diagrams that do not answer their framed concerns:
+At `baseline/pre-mbple-consolidation-2026-12`, the pre-consolidation middleware
+increment withheld four views that did not answer their framed concerns. The
+living view inventory now lives in
+`textual-notation-of-model/packages/shared-assets/platform-software/VIEWS.md`:
 
 - **System Internal Exchange:** the conceptual source currently has boundary
   delegations but no cross-component connections or item flows.

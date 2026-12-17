@@ -313,8 +313,8 @@ FRAMING = DRIVING / "driver_assistance_framing.sysml"
 NEEDS = DRIVING / "driver_assistance_needs_requirements.sysml"
 VIEWS_INDEX = DRIVING / "VIEWS.md"
 DRIVING_001_SLICE = DRIVING / "closed_loop_driving_variability_configuration.sysml"
-MW_SLICE = ROOT / "textual-notation-of-model" / "packages" / "features" / "middleware" / (
-    "middleware_score_variability_configuration.sysml")
+MW_SLICE = ROOT / "model-based-product-line-engineering" / "product-models" / (
+    "middleware_autoware_score_configured_product.sysml")
 RECEIPT = PLE / "feature-models" / "receipts" / "sdv_product_line.receipt.json"
 PRODUCT_MODEL = PLE / "product-models" / "driver_assistance_visionpilot_score_reference.sysml"
 GUIDE = ROOT / "docs" / "guides" / "driver-assistance-increment.md"

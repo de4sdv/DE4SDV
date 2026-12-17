@@ -12,7 +12,7 @@ from model_contract_fixtures import (model_contract,
 ROOT = Path(__file__).resolve().parents[1]
 KERNEL = "textual-notation-of-model/packages/methods/de4sdv/"
 REQUIREMENTS_KERNEL = KERNEL + "de4sdv_requirements_kernel.sysml"
-MIDDLEWARE = "textual-notation-of-model/packages/features/middleware/middleware_verification_evidence.sysml"
+MIDDLEWARE = "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml"
 AEBS = "textual-notation-of-model/packages/features/aebs/"
 # D4 population (owner decision 2026-10-06): exactly these eight AEBS definitions.
 AEBS_EVIDENCE_CONTRACTS = {
@@ -236,7 +236,7 @@ def test_no_model_usage_is_typed_as_both_common_capability_and_feature_candidate
     # through specialization chains declared in other files.
     common = _usages_typed_by("CommonProductLineCapability", *texts)
     features = _usages_typed_by("ProductLineFeatureCandidate", *texts)
-    assert len(common) >= 10 and len(features) >= 2, (common, features)
+    assert len(common) >= 9 and len(features) >= 2, (common, features)
     assert _disjoint_typing_violations(*texts) == []
     # A dual-typed usage in another file, reached through specializations
     # declared in yet another file, is still reported.

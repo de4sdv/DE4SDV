@@ -1,0 +1,47 @@
+// Transitional governed-member composite for SCOREIntegratedAutowareAEBSReferenceMember (ADR 0022, ADR 0023, ADR 0029).
+// Ties the receipt-generated platform-stack projection (MiddlewareAutowareSCOREReference)
+// to the living Eclipse S-CORE integration software realization until unified PLEML FCFGB
+// product models replace legacy composites. No deployment, safety, or compliance claim.
+
+package DE4SDV_MiddlewareAutowareSCOREConfiguredProduct {
+  private import DE4SDV_ProductLine::ProductLineConfiguredProduct;
+  private import DE4SDV_VehicleBaseServicesSystem::gapSOMEIPStackOnAAOSGuestUntested;
+  private import DE4SDV_PlatformSCOREPhysicalSoftwareRealization::SCOREIntegrationSoftwareRealization;
+  private import DE4SDV_PlatformSCOREPhysicalSoftwareRealization::scoreTwoDomainPhysicalSystem;
+
+  part def MiddlewareAutowareSCOREConfiguredProduct
+      :> DE4SDV_AEBSProductLineScope::SCOREIntegratedAutowareAEBSReferenceMember, ProductLineConfiguredProduct {
+    doc /*
+     * Transitional composite product for the governed S-CORE-integrated AEBS
+     * reference member (MW-CONFIG-002). The platform stack owns S-CORE, the
+     * derived adapter, the guest middleware, and the guest OS. Bindings link
+     * the integration-layer references to those owned layers.
+     */
+    part platformStack : MiddlewareAutowareSCOREReference;
+    part integrationLayer : SCOREIntegrationSoftwareRealization;
+    binding scoreServicesBoundToSelectedMiddleware
+      bind integrationLayer.scoreServices = platformStack.middleware;
+    binding adapterBoundToDerivedAdapter
+      bind integrationLayer.adapter = platformStack.applicationMiddlewareAdapter;
+    binding sdvCoreBoundToGuestMiddleware
+      bind integrationLayer.sdvCore = platformStack.guestMiddleware;
+    binding platformSoftwareBoundToGuestOperatingSystem
+      bind integrationLayer.sdvCore.platformSoftware = platformStack.guestOSPlatform;
+  }
+
+  part <'MW-CONFIG-002'> configuredProduct : MiddlewareAutowareSCOREConfiguredProduct {
+    doc /*
+     * Reference usage for MW-CONFIG-002 bound to the receipt-generated
+     * projection MiddlewareAutowareSCOREReference and receipt SHA-256 below.
+     * Configuration evidence only; no runtime or compliance claim.
+     */
+    attribute receiptSha256 : ScalarValues::String = "7c0851daac03082c55c91e6358f2488b499125500a94530e3418d5fdf6a29526";
+  }
+
+  dependency configuredIntegrationLayerTrace
+    from configuredProduct::integrationLayer
+    to scoreTwoDomainPhysicalSystem::integrationLayer;
+  dependency configuredProductGuestImageGap
+    from configuredProduct
+    to gapSOMEIPStackOnAAOSGuestUntested;
+}

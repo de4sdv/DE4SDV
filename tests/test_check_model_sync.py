@@ -491,6 +491,28 @@ def test_r003_semicolon_form_requirement_stays_governed(tmp_path: Path):
     assert _sp6_flagged(errors, "reqDesignInput"), errors
 
 
+def test_r003_short_named_requirement_stays_governed_and_derives_from_short_named_need(tmp_path: Path):
+    """Short-named SysML v2 requirements (requirement <'ID'> name : Type) must be
+    checked by SP6, failing when un-derived and passing when linked to a short-named need."""
+    unlinked = """package S {
+  private import K::*;
+  requirement <'REQ-SHORT-01'> reqShortNamed : FunctionalRequirementCandidate { doc /* missing link */ }
+}
+"""
+    errors = _sp6_scenario(unlinked, _SP6_KERNEL_TWO_SCOPES, tmp_path)
+    assert _sp6_flagged(errors, "reqShortNamed"), errors
+
+    linked = """package S {
+  private import K::*;
+  requirement <'NEED-SHORT-01'> needShortNamed : StakeholderNeedCandidate { doc /* origin need */ }
+  requirement <'REQ-SHORT-01'> reqShortNamed : FunctionalRequirementCandidate { doc /* derived */ }
+  connection reqShortNamedDerived : DerivesFromNeed
+    connect needShortNamed to reqShortNamed;
+}
+"""
+    assert _sp6_scenario(linked, _SP6_KERNEL_TWO_SCOPES, tmp_path) == []
+
+
 def test_r003_unrelated_problem_statement_suffix_not_excluded(tmp_path: Path):
     """FakeProblemStatement specializes a design-input requirement, not the
     kernel ProblemStatement; the suffix alone must NOT exclude it."""

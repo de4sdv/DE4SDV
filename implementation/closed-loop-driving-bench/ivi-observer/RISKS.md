@@ -223,7 +223,8 @@ both host-built and packaged-loader, only after stop was requested. Run
 publications finish first (the wire capture closes in its own process). This note
 prevents misreading the `gatewayd.log` line as a run failure.
 The middleware model records the cause as `GAP-MW-041` in
-`textual-notation-of-model/packages/features/middleware/middleware_score_physical_software_realization.sysml`.
+`textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml`
+and `platform_score_software_realization.sysml`.
 `gatewayd` destroys its subscribed proxies on stop, and the communication library
 aborts the process. The gap names SIGTERM; gatewayd takes SIGINT through the
 same handler (`score/gatewayd/main.cpp` at the pinned commit d9eac670). DE4SDV
