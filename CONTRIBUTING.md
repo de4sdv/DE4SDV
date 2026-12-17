@@ -158,8 +158,8 @@ tables and matrices. Do not commit `.sysand/`; commit changes to `.project.json`
 and `sysand-lock.toml` when intentionally changing a dependency.
 
 The wrapper validates the five model roots together and excludes their
-fixtures (`feature-configurations/fixtures/`: the invalid configuration and
-the parity probes). The fixtures are not production model files. The
+fixtures under `feature-configurations/fixtures/`.
+The fixtures are not production model files. The
 privileged PLE authority workflow validates them with the model roots.
 
 2. **Licensed validation in CI.** If local Syside validation is not available,

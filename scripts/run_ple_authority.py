@@ -16,7 +16,8 @@ and verifies the full-payload readback. It then hands the bundle to the entry
 point of the DE4SDV evaluator (ADR 0022, step S2), which writes the
 compressed elements and one receipt per feature model, and runs both checks
 of the committed receipts: their elements must equal the fresh ones, and
-their evaluations must reproduce offline.
+their evaluations must reproduce offline. A separate evaluation adds the
+compute probe to the same inputs without joining the receipt components.
 
 Since the authority switch (step S6) the feature models and configurations
 are model roots of the export, and the receipts are the configuration
@@ -33,6 +34,7 @@ import json
 import platform
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 from urllib.parse import unquote, urlparse
@@ -106,9 +108,15 @@ PARITY_PROBES = tuple(f"{PLE}/feature-configurations/fixtures/parity-probes/{nam
     "openpilot_eclipse_score_pair_probe",
     "apollo_no_middleware_pair_probe",
 ))
-#: The fixtures: the invalid fixture and the probes, validated and
-#: serialized, never an authority root.
+#: The invalid configuration and parity probes included in the receipts.
 FIXTURES = (f"{PLE}/feature-configurations/fixtures/invalid_score_android.sysml", *PARITY_PROBES)
+#: This composition connects two otherwise independent receipt components.
+#: Serialize it with the same definitions, but evaluate it outside the receipts.
+COMPUTE_PROBE = (
+    f"{PLE}/feature-configurations/fixtures/vehicle_compute_probe_model.sysml",
+    f"{PLE}/feature-configurations/fixtures/central_linux_zonal_zephyr_probe.sysml",
+)
+SERIALIZED_FIXTURES = (*FIXTURES, *COMPUTE_PROBE)
 #: Reviewed documents the PLEML models reference: the shared-asset supersets
 #: their bindings and derivations target, the governed scope their
 #: correspondences target, and the kernel definitions of their derivation
@@ -194,7 +202,7 @@ EXECUTOR_INPUTS = tuple(dict.fromkeys((
     "sysand-lock.toml",
     *PLEML_INPUTS,
     *AUTHORITY_SOURCES,
-    *FIXTURES,
+    *SERIALIZED_FIXTURES,
 )))
 #: The shared modules the evaluator imports directly for the kernel binding of ADR 0011 (contract,
 #: model contract, binding validation, revision identity). The evaluator's own record of the code it
@@ -272,7 +280,7 @@ def serialize(out: Path, library_path: Path = LIBRARY_PATH) -> tuple[Documents, 
     from scripts.export_sysml_api_baseline import _serialization_options as production_options
 
     manifest = BaselineManifest.discover(ROOT)
-    pleml = (*AUTHORITY_SOURCES, *FIXTURES)
+    pleml = (*AUTHORITY_SOURCES, *SERIALIZED_FIXTURES)
     # Since the switch the export reads the library and the authority sources
     # itself (PINNED_DEPENDENCIES, REVIEWED_ROOTS): each document is loaded
     # once, and the runner adds what the export leaves out, the fixtures.
@@ -327,7 +335,7 @@ def _authority_role(path: str) -> str:
         return "pleml-feature-model"
     if path in CONFIGURATIONS:
         return "pleml-feature-configuration"
-    if path in FIXTURES:
+    if path in SERIALIZED_FIXTURES:
         return "pleml-fixture"
     return "reviewed"
 
@@ -633,15 +641,17 @@ def referenced_shared_asset_sources(
 
 
 def authority_bundle(documents: Documents, executor: str, library_bytes: bytes,
-                     read=_repository_bytes) -> BaselineExportBundle:
+                     read=_repository_bytes, *, compute_probe: bool = False) -> BaselineExportBundle:
     """The authority documents as one export bundle, with their source manifest.
 
     References that leave the bundle (the kernel and standard library) are
     pruned and recorded by the production bundle builder; nothing is
     reconstructed from text.
     """
-    dynamic_shared = referenced_shared_asset_sources(documents)
-    labels = tuple(dict.fromkeys((LIBRARY["label"], *AUTHORITY_SOURCES, *FIXTURES, *REFERENCED_SOURCES, *dynamic_shared)))
+    fixtures = SERIALIZED_FIXTURES if compute_probe else FIXTURES
+    seeds = (LIBRARY["label"], *AUTHORITY_SOURCES, *fixtures, *REFERENCED_SOURCES)
+    dynamic_shared = referenced_shared_asset_sources(documents, seed_labels=seeds)
+    labels = tuple(dict.fromkeys((*seeds, *dynamic_shared)))
     missing = [label for label in labels if label not in documents]
     if missing:
         raise ValueError(f"authority documents missing from the serialization: {missing}")
@@ -716,6 +726,78 @@ def evaluate(bundle: BaselineExportBundle, executor: str, out: Path) -> dict[str
     }
 
 
+def check_compute_probe(evaluation: dict[str, Any]) -> dict[str, Any]:
+    """Check the trial against both standalone decisions from the same serialization."""
+    models = evaluation["feature_models"]
+
+    def control(stem: str) -> tuple[dict, dict]:
+        source = f"{PLE}/feature-configurations/{stem}.sysml"
+        matches = [(m, c) for m in models for c in m["configurations"] if c["source"] == source]
+        if len(matches) != 1:
+            raise ValueError(f"compute probe needs exactly one control from {source}")
+        return matches[0]
+
+    stack, central = control("middleware_autoware_score_reference")
+    target, zone = control("nxp_zephyr_vehicle_target_candidate")
+    trials = [model for model in models if model["tree"]["source"] == COMPUTE_PROBE[0]]
+    if len(trials) != 1 or len(trials[0]["configurations"]) != 1:
+        raise ValueError("compute probe needs exactly one trial model with one configuration")
+    trial = trials[0]
+    decision = trial["configurations"][0]
+    failures = list(trial["integrity_errors"])
+    if (decision["source"] != COMPUTE_PROBE[1] or decision["configuration"] != "centralLinuxZonalZephyrProbe"
+            or decision["projection_name"] is not None):
+        failures.append("expected the test configuration without a product name")
+    if (not central["valid"] or not central["admission"]["admitted"] or not zone["valid"]
+            or zone["admission"]["admitted"] is not False):
+        failures.append("expected an admitted central reference and a valid, non-admitted target")
+
+    expected = ["zonalCompute"]
+    for path in central["selected"]:
+        root, dot, rest = path.partition(".")
+        expected.append(f"centralCompute{dot}{rest}" if root == "platformStack" else path)
+    expected.extend(f"zonalCompute.{path}" for path in zone["selected"])
+    if sorted(decision["selected"]) != sorted(expected):
+        failures.append("the combined selections differ from the two controls")
+
+    # A standalone target has no projection_owner field. In the combined tree
+    # each variant must resolve to the owner declared by its own model.
+    def variant(row: dict, owner: str | None) -> tuple:
+        return (owner, row["variation"], row["variant"], row["variant_id"],
+                row.get("binding"), row.get("derivation"), row.get("rule"))
+
+    variants = Counter()
+    for model, config in ((stack, central), (target, zone)):
+        projection = model["projection"]
+        owner = f"{projection['package']}::{projection['owner']}"
+        variants.update(variant(row, owner) for row in config["derived_variants"])
+    if Counter(variant(row, row.get("projection_owner")) for row in decision["derived_variants"]) != variants:
+        failures.append("the combined variants, owners or derivation rules differ from the two controls")
+
+    admission = decision["admission"]
+    if (decision["valid"] is not True or admission["evaluated"] is not True or admission["admitted"] is not False
+            or admission["alternative"] != "scoreIntegrated" or central["admission"]["alternative"] != "scoreIntegrated"):
+        failures.append("expected a valid but non-admitted combination with the S-CORE alternative")
+    family = [row for row in trial["correspondences"] if row.get("family_path") == "zonalCompute"]
+    # A correspondence alone does not prove that the evaluator applied it.
+    # Only the target's scope blockers should survive the combination: the
+    # central stack supplies the alternative that the target lacks on its own.
+    prefix = "selects content the governed scope does not admit: "
+    blockers = [item for reason in zone["admission"]["reasons"] if reason.startswith(prefix)
+                for item in reason.removeprefix(prefix).split(" | ")]
+    expected_blockers = Counter(
+        item.replace("the feature family:", "zonalCompute family:", 1)
+        if item.startswith("the feature family:") else f"zonalCompute.{item}" for item in blockers)
+    reasons = admission["reasons"]
+    if ([(r["family_id"], r["classification"], r["governed"]) for r in family]
+            != [(target["tree"]["element_id"], "deferred", "vehicleRuntimeVariability")]
+            or expected_blockers["zonalCompute family: deferred vehicleRuntimeVariability"] != 1
+            or len(reasons) != 1 or not reasons[0].startswith(prefix)
+            or Counter(reasons[0].removeprefix(prefix).split(" | ")) != expected_blockers):
+        failures.append("expected only the deferred vehicle runtime family and its target scope blockers")
+    return {"sources": list(COMPUTE_PROBE), "decision": decision, "family": family, "failures": failures}
+
+
 def _write_elements(bundle: BaselineExportBundle, out: Path) -> dict[str, str]:
     """The export bundle, the input of the evaluator's entry point; it compresses the elements itself."""
     text = json.dumps(bundle.to_dict(), indent=2, sort_keys=True) + "\n"
@@ -771,7 +853,11 @@ def run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     record["api_round_trip"] = round_trip(bundle, args.api_url)
 
     record["evaluation"] = evaluate(bundle, executor, out)
-    code = 1 if record["evaluation"]["failures"] else 0
+    trial = authority_bundle(documents, executor, library_bytes, compute_probe=True)
+    payload = pleml_receipts.payload_from_bundle(trial, serializer={
+        "name": "syside", "version": version, "options": "production export"})
+    record["compute_probe"] = check_compute_probe(pleml_receipts.evaluate_payload(payload))
+    code = 1 if record["evaluation"]["failures"] or record["compute_probe"]["failures"] else 0
 
     # The executor checkout, its inputs and the library did not move mid-run.
     if git(ROOT, "rev-parse", "HEAD") != executor or git(ROOT, "status", "--porcelain"):
@@ -798,11 +884,14 @@ def main() -> int:
         "elements": record["element_count"],
         "api_round_trip_verified": record["api_round_trip"]["verified"],
         "evaluation": evaluation["status"],
+        "compute_probe": "failed" if record["compute_probe"]["failures"] else "passed",
         "receipts": evaluation["receipts"],
         "qualified": False,
     }))
     for failure in evaluation["failures"]:
         print(f"failed: {failure}", file=sys.stderr)
+    for failure in record["compute_probe"]["failures"]:
+        print(f"failed: compute probe: {failure}", file=sys.stderr)
     return code
 
 

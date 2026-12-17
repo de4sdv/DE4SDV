@@ -252,12 +252,31 @@ viewer roots, and roots of the served model's drift gate. Both the method check
 and the licensed validation run on them. The PLEML library is a pinned
 dependency of the API baseline ([provisioning](pleml-provisioning.md)).
 
-No production selector reads the fixtures under
-`feature-configurations/fixtures/` (the invalid configuration and the parity
-probes). The export, the served model and its drift gate, the licensed
-validation, the repository and naming checks, and the viewer leave them out.
-The authority job validates and serializes them. Only the feature models, their
-configurations, the fixture, and the parity probes import PLEML.
+No production selector reads `feature-configurations/fixtures/`.
+Only the feature models, their configurations and the fixtures import PLEML.
+The PLE authority job validates and serializes all of them.
+
+## Central and zonal compute probe
+
+Can one vehicle select Linux and Zephyr without putting both in the same
+exclusive group? The [probe model](../../model-based-product-line-engineering/feature-configurations/fixtures/vehicle_compute_probe_model.sysml)
+uses separate groups, as [ADR 0030](../architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md) requires.
+The [test configuration](../../model-based-product-line-engineering/feature-configurations/fixtures/central_linux_zonal_zephyr_probe.sysml)
+selects Linux for `centralCompute.operatingSystem` and Zephyr for
+`zonalCompute.environment.operatingSystem`. The Android guest stays on the
+central stack. The probe reuses the vehicle sensing and capability choices.
+
+The combination must be **valid but not admitted**. The central stack matches
+the S-CORE alternative. The deferred vehicle runtime family must still block
+admission, even if individual choices also block it. The model names the two
+owners of the variants. It assigns no software to a board or controller.
+
+The runner evaluates the probe separately because it connects two families
+that have independent receipts. It adds neither file to the API round trip,
+the committed receipts or the configurator. It generates no product model.
+Inspect `compute_probe` in `authority/authority-run.json` for the decision,
+family correspondence and failures. Offline receipt replay alone does not
+exercise this probe.
 
 ## The authority job
 
@@ -275,9 +294,9 @@ document the receipts bind. On the exact head, the job performs these steps:
    the licensed `syside check`.
 4. Serialize them once with the production export options
    ([`run_ple_authority.py`](../../scripts/run_ple_authority.py)) and validate
-   the governed scope as production does. Build the authority bundle: the PLEML
-   files, shared-asset supersets, governed scope, derivation kernel, and
-   library.
+   the governed scope as production does. Build the authority bundle without
+   the compute probe. Include the other PLEML files, shared-asset supersets,
+   governed scope, derivation kernel and library.
 5. Import the bundle into an ephemeral SysML v2 API and verify the full-payload
    readback (the API round trip).
 6. Hand the bundle to the evaluator entry point, `write_receipts` of
@@ -290,7 +309,10 @@ document the receipts bind. On the exact head, the job performs these steps:
    elements and requires the evaluation to reproduce byte for byte. This
    catches an edited verdict over genuine elements. A code-identity difference
    is recorded as an advisory, not a failure.
-8. Run the receipt test on the exact head after the runner, never before
+8. Add the compute probe to a separate bundle from the same serialization.
+   Compare its selections, variants, owners and rules with the S-CORE reference
+   and NXP/Zephyr candidate. Fail on any difference or unexpected admission decision.
+9. Run the receipt test on the exact head after the runner, never before
    serialization. A document change leaves committed receipts stale until fresh
    receipts from a run are committed. The test must not stop the run that
    writes them.
