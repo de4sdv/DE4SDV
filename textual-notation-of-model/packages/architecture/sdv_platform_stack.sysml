@@ -7,7 +7,7 @@
  * select between open-source realizations.
  *
  * Scope of this slice:
- *   - Stack layer definitions (vehicle applications, middleware, OS, hypervisor, hardware)
+ *   - Software layers and their reference to the central compute hardware
  *   - Boundary interface definitions between adjacent layers
  *   - Variation points with candidate variant realizations, inlined
  *     as structural variation points on the stack's layer parts, for the
@@ -131,7 +131,8 @@ package DE4SDV_SDVPlatformStack {
       variant part none[0]; /* no guest middleware */
     }
 
-    part hardware : HardwareLayer;
+    // The vehicle supplies the host. A projection does not own another computer.
+    ref part hardware : CentralComputeHardware;
 
     /*
      * Inter-layer boundary interfaces.
@@ -269,18 +270,8 @@ package DE4SDV_SDVPlatformStack {
     port hypervisorPort : HardwareHypervisorPort;
   }
 
-  part def HardwareLayer {
-    doc /*
-     * Physical compute hardware: SoC, MCU, sensors, actuators.
-     * DE4SDV does not model physics, thermodynamics, or mechanics
-     * at this layer — only the compute platform boundary that
-     * the software stack executes on.
-     *
-     * Candidate realizations: Qualcomm, NVIDIA, Renesas, NXP, etc.
-     * This layer is deliberately abstract; concrete hardware modeling
-     * is out of scope for the SDV platform stack slice.
-     */
-
+  // The host provides the resource port. It need not run a hypervisor.
+  part def CentralComputeHardware {
     port hypervisorPort : HardwareHypervisorPort;
   }
 

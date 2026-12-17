@@ -13,6 +13,7 @@ package DE4SDV_VehiclePhysicalArchitecture {
   private import DE4SDV_IncrementGovernance::LifecycleDisposition;
   private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;
   private import DE4SDV_ExecutionEnvironments::ComputeNode;
+  private import DE4SDV_SDVPlatformStack::CentralComputeHardware;
   private import DE4SDV_TraceVocabulary::PhysicalEERealization;
   private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
   private import DE4SDV_VehicleNetworkPhysicalEERealization::CentralComputerNetworkEERealization;
@@ -25,8 +26,8 @@ package DE4SDV_VehiclePhysicalArchitecture {
   private import SAF_Viewpoints::PhysicalStructureDefinitionViewpoint;
   private import Views::asTreeDiagram;
 
-  // The shared computer provides the network ports. No board or runtime is selected.
-  part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;
+  // One computer supplies both the network ports and the stack's hardware boundary.
+  part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization, CentralComputeHardware;
 
   #PhysicalEERealization part def VehicleEERealization {
     part centralComputer : VehicleCentralComputer;

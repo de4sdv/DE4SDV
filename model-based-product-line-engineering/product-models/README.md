@@ -1,12 +1,10 @@
 # Product Models
 
-These files are generated SysML v2 projections. Do not edit them directly.
-Since the switch of
-[ADR 0022](../../docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md)
-the configurator generates each one from the committed receipt of its PLEML
-configuration. One file in this directory is hand-authored (see the table
-below). It is reviewed like any other model asset through the normal PR and
-privileged validation path.
+This directory contains generated SysML v2 projections and three hand-authored
+composites. Do not edit the projections directly. The configurator generates
+them from committed PLEML receipts under
+[ADR 0022](../../docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md).
+Review the composites through the normal pull request and privileged validation path.
 
 | File | Source configuration (receipt) | Scope |
 |---|---|---|
@@ -20,6 +18,8 @@ privileged validation path.
 | `apple_silicon_macos_candidate.sysml` | `appleSiliconMacOSCandidate` (`engineering_execution_environments.receipt.json`) | Planned System 2 candidate projection |
 | `nxp_zephyr_vehicle_target_candidate.sysml` | `nxpZephyrVehicleTargetCandidate` (`vehicle_execution_environments.receipt.json`) | Planned System 1 candidate projection |
 | `aebs_autoware_reference_product.sysml` | hand-authored composite | Composite AEBS reference member. Specializes the governed `StandaloneAutowareAEBSReferenceMember` decision and types its `platformStack` by the generated `AEBSAutowareLinuxLidarCamera` projection. Records model-native reference dependencies from its `aebsLogicalSystem`/`aebsSoftware` instances to the canonical `DE4SDV_AEBSLogicalArchitecture::system` and `DE4SDV_AEBSPhysicalSoftwareRealization::physicalSoftware` usages. These are reference traces only — no executable semantic query maps them yet. The canonical binding itself does not resolve platform-stack variants (the projection does) or sensing selections (the feature configuration). It also does not make the composite a resolved configured product. |
+| `middleware_autoware_aaos_sdv_configured_member.sysml` | hand-authored composite | `MW-CONFIG-001` binds the AAOS integration layer to the selected stack. |
+| `middleware_autoware_score_configured_product.sysml` | hand-authored composite | `MW-CONFIG-002` binds the S-CORE integration layer to the selected stack and its hardware reference to the vehicle's central computer. |
 
 Each generated file records the digests of its receipt, of the receipt's
 elements, of its configuration, of its feature model and of its shared asset.
@@ -55,8 +55,9 @@ model, change its feature configuration or the shared asset, and generate
 it again.
 
 A **configured product** completes one derived product model for one
-product. Its increment models it in its own slice, not in this directory.
-It adds the engineering content that the product line does not manage as
+product. The middleware composites live here. Other configured products
+can reside in their domain models.
+A configured product adds engineering content that the product line does not manage as
 variants. An example is a middleware integration layer with its processes
 and connections. That content refers to the platform-stack parts that it
 uses. A binding makes each reference the same thing as its part, so each
@@ -69,6 +70,11 @@ member. The examples are the configured members
 of INC-MW-009 and
 [`MW-CONFIG-002`](middleware_autoware_score_configured_product.sysml)
 of INC-MW-011, a member since the scope revision of ADR 0023.
+
+Only the `MW-CONFIG-002` usage binds the stack's hardware reference to
+`vehiclePhysicalSystem.vehicleEERealization.centralComputer`. The vehicle
+owns that computer. The generated stack does not select a network topology,
+a board or a zonal runtime. See [central computer ownership](../../docs/architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md#central-computer-ownership).
 
 `MW-CONFIG-002`, `DRIVING-CONFIG-001` and `DRIVING-CONFIG-002` bind the
 SHA-256 of the receipt as `receiptSha256`. A receipt re-cut keeps their
