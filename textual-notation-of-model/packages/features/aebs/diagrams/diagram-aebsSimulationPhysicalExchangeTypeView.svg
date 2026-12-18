@@ -1413,7 +1413,7 @@
   <text x="4902" y="839" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">SimplePlanningSimulatorTestDouble</tspan></text>
   <text x="4902" y="857.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="4738" y="873" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">autoware_simple_planning_simulator. It is a vehicle-dynamics test double,</tspan></text>
-  <text x="4738" y="885" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">not a brake ECU, actuator, vehicle interface, or HardwareLayer member. It</tspan></text>
+  <text x="4738" y="885" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">not a brake ECU, actuator, vehicle interface, or vehicle computer. It</tspan></text>
   <text x="4738" y="897" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">provides odometry, control-mode, velocity, acceleration, steering, and</tspan></text>
   <text x="4738" y="909" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">IMU, but does not publish /autoware/state, /api/operation_mode/state, or</tspan></text>
   <text x="4738" y="921" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">/system/operation_mode/state.</tspan></text>

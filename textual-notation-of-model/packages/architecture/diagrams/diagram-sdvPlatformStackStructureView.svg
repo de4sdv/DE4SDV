@@ -14,19 +14,19 @@
   <path d="M 18,52 H 204 V 66 A 6,6 0 0 1 198,72 H 12 V 58 A 6,6 0 0 1 18,52 Z" fill="#BDDCFF" fill-opacity="1.000" stroke="#1045A0" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 3365,2955 H 3543 V 2969 A 6,6 0 0 1 3537,2975 H 3359 V 2961 A 6,6 0 0 1 3365,2955 Z" fill="#BDDCFF" fill-opacity="1.000" stroke="#1045A0" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 18,52 H 3537 A 6,6 0 0 1 3543,58 V 2969 A 6,6 0 0 1 3537,2975 H 18 A 6,6 0 0 1 12,2969 V 58 A 6,6 0 0 1 18,52 Z" fill="none" stroke="#1045A0" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1834,88 H 2127 L 2139,100 V 208 H 1834 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
-  <path d="M 2127,88 L 2127,100 L 2139,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
+  <path d="M 2052,88 H 2345 L 2357,100 V 208 H 2052 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
+  <path d="M 2345,88 L 2345,100 L 2357,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
   <path d="M 1648,807 H 1986 V 1376 H 1648 V 807 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1485,88 H 1803 L 1815,100 V 192 H 1485 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
-  <path d="M 1803,88 L 1803,100 L 1815,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
+  <path d="M 1702,88 H 2020 L 2032,100 V 192 H 1702 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
+  <path d="M 2020,88 L 2020,100 L 2032,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
   <path d="M 3154,1234 H 3526 V 1434 H 3154 V 1234 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 405,2393 H 844 V 2557 H 405 V 2393 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2441,1123 H 2774 V 1347 H 2441 V 1123 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 328,961 H 628 V 1149 H 328 V 961 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 990,955 H 1294 V 1191 H 990 V 955 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 2477,88 H 2782 V 264 H 2477 V 88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 2159,88 H 2446 L 2458,100 V 224 H 2159 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
-  <path d="M 2446,88 L 2446,100 L 2458,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
+  <path d="M 28,88 H 226 V 158 H 28 V 88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 2376,88 H 2663 L 2675,100 V 224 H 2376 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
+  <path d="M 2663,88 L 2663,100 L 2675,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
   <path d="M 29,623 H 308 V 787 H 29 V 623 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 329,546 H 621 V 722 H 329 V 546 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 641,593 H 990 V 721 H 641 V 593 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -39,13 +39,13 @@
   <path d="M 2459,285 H 2713 V 449 H 2459 V 285 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1631,356 H 1877 V 496 H 1631 V 356 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1898,285 H 2151 V 449 H 1898 V 285 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1104,88 H 1454 L 1466,100 V 160 H 1104 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
-  <path d="M 1454,88 L 1454,100 L 1466,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
+  <path d="M 1321,88 H 1671 L 1683,100 V 160 H 1321 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
+  <path d="M 1671,88 L 1671,100 L 1683,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
   <path d="M 2858,1612 H 3124 V 1776 H 2858 V 1612 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2876,1429 H 3125 V 1593 H 2876 V 1429 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2865,1258 H 3125 V 1410 H 2865 V 1258 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 768,88 H 1073 L 1085,100 V 160 H 768 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
-  <path d="M 1073,88 L 1073,100 L 1085,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
+  <path d="M 985,88 H 1290 L 1302,100 V 160 H 985 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
+  <path d="M 1290,88 L 1290,100 L 1302,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
   <path d="M 2802,1039 H 3125 V 1239 H 2802 V 1039 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2794,807 H 3125 V 1019 H 2794 V 807 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 49,2823 H 365 V 2939 H 49 V 2823 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -55,18 +55,18 @@
   <path d="M 28,2417 H 366 V 2533 H 28 V 2417 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 49,2552 H 365 V 2668 H 49 V 2552 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 63,2687 H 365 V 2803 H 63 V 2687 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 271,88 H 487 L 499,100 V 160 H 271 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
-  <path d="M 487,88 L 487,100 L 499,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
+  <path d="M 489,88 H 705 L 717,100 V 160 H 489 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
+  <path d="M 705,88 L 705,100 L 717,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
   <path d="M 2125,807 H 2422 V 1031 H 2125 V 807 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2006,1051 H 2422 V 1419 H 2006 V 1051 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2164,1438 H 2422 V 1614 H 2164 V 1438 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 518,88 H 736 L 748,100 V 160 H 518 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
-  <path d="M 736,88 L 736,100 L 748,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
+  <path d="M 736,88 H 954 L 966,100 V 160 H 736 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
+  <path d="M 954,88 L 954,100 L 966,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
   <path d="M 41,807 H 309 V 959 H 41 V 807 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 99,979 H 308 V 1131 H 99 V 979 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 28,1150 H 309 V 1314 H 28 V 1150 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 28,88 H 240 L 252,100 V 160 H 28 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
-  <path d="M 240,88 L 240,100 L 252,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
+  <path d="M 245,88 H 457 L 469,100 V 160 H 245 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
+  <path d="M 457,88 L 457,100 L 469,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
   <path d="M 704,807 H 970 V 959 H 704 V 807 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 648,979 H 970 V 1167 H 648 V 979 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 658,1186 H 971 V 1362 H 658 V 1186 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -74,18 +74,18 @@
   <path d="M 777,285 L 777,297 L 789,297 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
   <path d="M 1221,285 H 1611 V 523 H 1221 V 285 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 28,285 H 380 V 487 H 28 V 285 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 2802,88 H 3135 V 266 H 2802 V 88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 2695,88 H 3028 V 266 H 2695 V 88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 809,285 H 1190 L 1202,297 V 485 H 809 V 285 Z" fill="#FFFDE7" fill-opacity="1.000"/>
   <path d="M 1190,285 L 1190,297 L 1202,297 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
   <path d="M 1313,1027 H 1628 V 1157 H 1313 V 1027 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 3160,88 H 3499 A 6,6 0 0 1 3505,94 V 255 A 6,6 0 0 1 3499,261 H 3160 A 6,6 0 0 1 3154,255 V 94 A 6,6 0 0 1 3160,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 3053,88 H 3392 A 6,6 0 0 1 3398,94 V 255 A 6,6 0 0 1 3392,261 H 3053 A 6,6 0 0 1 3047,255 V 94 A 6,6 0 0 1 3053,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1648,807 H 1986 V 843 H 1648 V 807 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 3154,1234 H 3526 V 1270 H 3154 V 1234 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 405,2393 H 844 V 2429 H 405 V 2393 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2441,1123 H 2774 V 1159 H 2441 V 1123 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 328,961 H 628 V 997 H 328 V 961 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 990,955 H 1294 V 991 H 990 V 955 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 2477,88 H 2782 V 124 H 2477 V 88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 28,88 H 226 V 124 H 28 V 88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 29,623 H 308 V 659 H 29 V 623 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 329,546 H 621 V 582 H 329 V 546 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 641,593 H 990 V 629 H 641 V 593 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -121,19 +121,19 @@
   <path d="M 658,1186 H 971 V 1222 H 658 V 1186 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1221,285 H 1611 V 321 H 1221 V 285 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 28,285 H 380 V 321 H 28 V 285 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 2802,88 H 3135 V 124 H 2802 V 88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 2695,88 H 3028 V 124 H 2695 V 88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1313,1027 H 1628 V 1063 H 1313 V 1027 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 3160,88 H 3499 A 6,6 0 0 1 3505,94 V 124 H 3154 V 94 A 6,6 0 0 1 3160,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1834,88 H 2127 L 2139,100 V 208 H 1834 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2127,88 L 2127,100 L 2139,100 Z" fill="none" stroke="none"/>
-  <path d="M 2127,88 L 2127,100 L 2139,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 3053,88 H 3392 A 6,6 0 0 1 3398,94 V 124 H 3047 V 94 A 6,6 0 0 1 3053,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 2052,88 H 2345 L 2357,100 V 208 H 2052 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2345,88 L 2345,100 L 2357,100 Z" fill="none" stroke="none"/>
+  <path d="M 2345,88 L 2345,100 L 2357,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1648,843 1986,843" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1648,1081 1986,1081" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1648,1199 1986,1199" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1648,807 H 1986 V 1376 H 1648 V 807 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1485,88 H 1803 L 1815,100 V 192 H 1485 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1803,88 L 1803,100 L 1815,100 Z" fill="none" stroke="none"/>
-  <path d="M 1803,88 L 1803,100 L 1815,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1702,88 H 2020 L 2032,100 V 192 H 1702 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2020,88 L 2020,100 L 2032,100 Z" fill="none" stroke="none"/>
+  <path d="M 2020,88 L 2020,100 L 2032,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="3154,1270 3526,1270" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="3154,1400 3526,1400" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 3154,1234 H 3526 V 1434 H 3154 V 1234 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -149,12 +149,11 @@
   <polyline points="990,991 1294,991" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="990,1145 1294,1145" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 990,955 H 1294 V 1191 H 990 V 955 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2477,124 2782,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2477,230 2782,230" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2477,88 H 2782 V 264 H 2477 V 88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2159,88 H 2446 L 2458,100 V 224 H 2159 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2446,88 L 2446,100 L 2458,100 Z" fill="none" stroke="none"/>
-  <path d="M 2446,88 L 2446,100 L 2458,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="28,124 226,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 28,88 H 226 V 158 H 28 V 88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2376,88 H 2663 L 2675,100 V 224 H 2376 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2663,88 L 2663,100 L 2675,100 Z" fill="none" stroke="none"/>
+  <path d="M 2663,88 L 2663,100 L 2675,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="29,659 308,659" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="29,717 308,717" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 29,623 H 308 V 787 H 29 V 623 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -191,9 +190,9 @@
   <polyline points="1898,321 2151,321" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1898,403 2151,403" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1898,285 H 2151 V 449 H 1898 V 285 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1104,88 H 1454 L 1466,100 V 160 H 1104 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1454,88 L 1454,100 L 1466,100 Z" fill="none" stroke="none"/>
-  <path d="M 1454,88 L 1454,100 L 1466,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1321,88 H 1671 L 1683,100 V 160 H 1321 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1671,88 L 1671,100 L 1683,100 Z" fill="none" stroke="none"/>
+  <path d="M 1671,88 L 1671,100 L 1683,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2858,1648 3124,1648" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2858,1742 3124,1742" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2858,1612 H 3124 V 1776 H 2858 V 1612 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -203,9 +202,9 @@
   <polyline points="2865,1294 3125,1294" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2865,1376 3125,1376" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2865,1258 H 3125 V 1410 H 2865 V 1258 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 768,88 H 1073 L 1085,100 V 160 H 768 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1073,88 L 1073,100 L 1085,100 Z" fill="none" stroke="none"/>
-  <path d="M 1073,88 L 1073,100 L 1085,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 985,88 H 1290 L 1302,100 V 160 H 985 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1290,88 L 1290,100 L 1302,100 Z" fill="none" stroke="none"/>
+  <path d="M 1290,88 L 1290,100 L 1302,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2802,1075 3125,1075" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2802,1205 3125,1205" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2802,1039 H 3125 V 1239 H 2802 V 1039 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -233,9 +232,9 @@
   <polyline points="63,2723 365,2723" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="63,2757 365,2757" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 63,2687 H 365 V 2803 H 63 V 2687 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 271,88 H 487 L 499,100 V 160 H 271 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 487,88 L 487,100 L 499,100 Z" fill="none" stroke="none"/>
-  <path d="M 487,88 L 487,100 L 499,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 489,88 H 705 L 717,100 V 160 H 489 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 705,88 L 705,100 L 717,100 Z" fill="none" stroke="none"/>
+  <path d="M 705,88 L 705,100 L 717,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2125,843 2422,843" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2125,985 2422,985" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2125,807 H 2422 V 1031 H 2125 V 807 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -245,9 +244,9 @@
   <polyline points="2164,1474 2422,1474" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2164,1568 2422,1568" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2164,1438 H 2422 V 1614 H 2164 V 1438 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 518,88 H 736 L 748,100 V 160 H 518 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 736,88 L 736,100 L 748,100 Z" fill="none" stroke="none"/>
-  <path d="M 736,88 L 736,100 L 748,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 736,88 H 954 L 966,100 V 160 H 736 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 954,88 L 954,100 L 966,100 Z" fill="none" stroke="none"/>
+  <path d="M 954,88 L 954,100 L 966,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="41,843 309,843" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="41,913 309,913" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 41,807 H 309 V 959 H 41 V 807 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -257,9 +256,9 @@
   <polyline points="28,1186 309,1186" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="28,1268 309,1268" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 28,1150 H 309 V 1314 H 28 V 1150 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 28,88 H 240 L 252,100 V 160 H 28 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 240,88 L 240,100 L 252,100 Z" fill="none" stroke="none"/>
-  <path d="M 240,88 L 240,100 L 252,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 245,88 H 457 L 469,100 V 160 H 245 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 457,88 L 457,100 L 469,100 Z" fill="none" stroke="none"/>
+  <path d="M 457,88 L 457,100 L 469,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="704,843 970,843" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="704,913 970,913" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 704,807 H 970 V 959 H 704 V 807 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -276,17 +275,17 @@
   <path d="M 1221,285 H 1611 V 523 H 1221 V 285 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="28,321 380,321" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 28,285 H 380 V 487 H 28 V 285 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2802,124 3135,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2802,88 H 3135 V 266 H 2802 V 88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2695,124 3028,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2695,88 H 3028 V 266 H 2695 V 88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 809,285 H 1190 L 1202,297 V 485 H 809 V 285 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1190,285 L 1190,297 L 1202,297 Z" fill="none" stroke="none"/>
   <path d="M 1190,285 L 1190,297 L 1202,297" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1313,1063 1628,1063" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1313,1027 H 1628 V 1157 H 1313 V 1027 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="3154,124 3505,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="3154,158 3505,158" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="3154,204 3505,204" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 3160,88 H 3499 A 6,6 0 0 1 3505,94 V 255 A 6,6 0 0 1 3499,261 H 3160 A 6,6 0 0 1 3154,255 V 94 A 6,6 0 0 1 3160,88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="3047,124 3398,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="3047,158 3398,158" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="3047,204 3398,204" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 3053,88 H 3392 A 6,6 0 0 1 3398,94 V 255 A 6,6 0 0 1 3392,261 H 3053 A 6,6 0 0 1 3047,255 V 94 A 6,6 0 0 1 3053,88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1651,366 H 1651 V 366 H 1651 V 366 Z" fill="none"/>
   <polyline points="1877,377.5 1641,377.5 1641,366 1651,366" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1651,366 1661.875,366 1661.875,357 1632.312,357" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -419,13 +418,13 @@
   </g>
   <text x="20" y="64" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«view»</tspan><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700"> sdvPlatformStackStructureView</tspan></text>
   <text x="3367" y="2967" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">expose DE4SDV_SDVPlatformStack::*</tspan></text>
-  <text x="1986.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
-  <text x="1842" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="1842" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Stack layer definitions</tspan></text>
-  <text x="1842" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="1842" y="168" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each layer is an abstract part def. Concrete realizations</tspan></text>
-  <text x="1842" y="184" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">specialize these defs and appear as variants in the variation</tspan></text>
-  <text x="1842" y="200" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">section below.</tspan></text>
+  <text x="2204.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
+  <text x="2060" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="2060" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Stack layer definitions</tspan></text>
+  <text x="2060" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="2060" y="168" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each layer is an abstract part def. Concrete realizations</tspan></text>
+  <text x="2060" y="184" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">specialize these defs and appear as variants in the variation</tspan></text>
+  <text x="2060" y="200" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">section below.</tspan></text>
   <text x="1817" y="819" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
   <text x="1817" y="835" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">SDVPlatformStack</tspan></text>
   <text x="1817" y="853.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -455,7 +454,7 @@
   <text x="1656" y="1155" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hypervisor : HypervisorLayer</tspan></text>
   <text x="1656" y="1167" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">guestOSPlatform : OSPlatformLayer</tspan></text>
   <text x="1656" y="1179" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">guestMiddleware : MiddlewareLayer</tspan></text>
-  <text x="1656" y="1191" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hardware : HardwareLayer</tspan></text>
+  <text x="1656" y="1191" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hardware : CentralComputeHardware</tspan></text>
   <text x="1817" y="1209.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">features</tspan></text>
   <text x="1656" y="1225" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Inter-layer boundary interfaces.</tspan></text>
   <text x="1656" y="1237" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each boundary is a bidirectional interface between adjacent layers.</tspan></text>
@@ -470,12 +469,12 @@
   <text x="1656" y="1345" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(ACRNHypervisor), and with QVM its relation is left to the</tspan></text>
   <text x="1656" y="1357" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">realization. The stack does not model these main-side relations as</tspan></text>
   <text x="1656" y="1369" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">connections.</tspan></text>
-  <text x="1650" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
-  <text x="1493" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="1493" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Layer abstractions</tspan></text>
-  <text x="1493" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="1493" y="168" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each layer def declares the boundary ports it exposes to adjacent</tspan></text>
-  <text x="1493" y="184" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">layers. Internal structure is deliberately not modeled.</tspan></text>
+  <text x="1867" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
+  <text x="1710" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="1710" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Layer abstractions</tspan></text>
+  <text x="1710" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="1710" y="168" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each layer def declares the boundary ports it exposes to adjacent</tspan></text>
+  <text x="1710" y="184" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">layers. Internal structure is deliberately not modeled.</tspan></text>
   <text x="3340" y="1246" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
   <text x="3340" y="1262" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">VehicleApplicationLayer</tspan></text>
   <text x="3340" y="1280.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -547,26 +546,18 @@
   <text x="1142" y="1155.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
   <text x="998" y="1171" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">guestPort : OSHypervisorPort</tspan></text>
   <text x="998" y="1183" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hypervisorPort : HardwareHypervisorPort</tspan></text>
-  <text x="2629.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="2629.5" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">HardwareLayer</tspan></text>
-  <text x="2629.5" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="2485" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Physical compute hardware: SoC, MCU, sensors, actuators.</tspan></text>
-  <text x="2485" y="162" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">DE4SDV does not model physics, thermodynamics, or mechanics</tspan></text>
-  <text x="2485" y="174" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">at this layer — only the compute platform boundary that</tspan></text>
-  <text x="2485" y="186" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the software stack executes on.</tspan></text>
-  <text x="2485" y="198" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations: Qualcomm, NVIDIA, Renesas, NXP, etc.</tspan></text>
-  <text x="2485" y="210" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">This layer is deliberately abstract; concrete hardware modeling</tspan></text>
-  <text x="2485" y="222" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">is out of scope for the SDV platform stack slice.</tspan></text>
-  <text x="2629.5" y="240.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="2485" y="256" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hypervisorPort : HardwareHypervisorPort</tspan></text>
-  <text x="2308.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
-  <text x="2167" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="2167" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Boundary interface definitions</tspan></text>
-  <text x="2167" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="2167" y="168" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each interface def declares the contract surface between</tspan></text>
-  <text x="2167" y="184" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">two adjacent layers. These are abstract contracts; specific</tspan></text>
-  <text x="2167" y="200" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">timing, safety, and security properties will be added in</tspan></text>
-  <text x="2167" y="216" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the reference-contract-packages increment.</tspan></text>
+  <text x="127" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="127" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">CentralComputeHardware</tspan></text>
+  <text x="127" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="36" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hypervisorPort : HardwareHypervisorPort</tspan></text>
+  <text x="2525.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
+  <text x="2384" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="2384" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Boundary interface definitions</tspan></text>
+  <text x="2384" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="2384" y="168" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each interface def declares the contract surface between</tspan></text>
+  <text x="2384" y="184" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">two adjacent layers. These are abstract contracts; specific</tspan></text>
+  <text x="2384" y="200" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">timing, safety, and security properties will be added in</tspan></text>
+  <text x="2384" y="216" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the reference-contract-packages increment.</tspan></text>
   <text x="168.5" y="635" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«port def»</tspan></text>
   <text x="168.5" y="651" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">ApplicationMiddlewarePort</tspan></text>
   <text x="168.5" y="669.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -684,10 +675,10 @@
   <text x="2024.5" y="413.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ends</tspan></text>
   <text x="1906" y="429" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hypervisorSide : HardwareHypervisorPort</tspan></text>
   <text x="1906" y="441" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hardwareSide : HardwareHypervisorPort</tspan></text>
-  <text x="1285" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
-  <text x="1112" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="1112" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — vehicle application layer (ADAS domain shown)</tspan></text>
-  <text x="1112" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="1502" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
+  <text x="1329" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="1329" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — vehicle application layer (ADAS domain shown)</tspan></text>
+  <text x="1329" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
   <text x="2991" y="1624" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
   <text x="2991" y="1640" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutowareStack :&gt; VehicleApplicationLayer</tspan></text>
   <text x="2991" y="1658.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -720,10 +711,10 @@
   <text x="2873" y="1368" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Status: candidate realization.</tspan></text>
   <text x="2995" y="1386.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
   <text x="2873" y="1402" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : ApplicationAdapterPort</tspan></text>
-  <text x="926.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
-  <text x="776" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="776" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — application-middleware adapter layer</tspan></text>
-  <text x="776" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="1143.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
+  <text x="993" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="993" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — application-middleware adapter layer</tspan></text>
+  <text x="993" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
   <text x="2963.5" y="1051" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
   <text x="2963.5" y="1067" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutoE2EStack :&gt; VehicleApplicationLayer</tspan></text>
   <text x="2963.5" y="1085.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -820,10 +811,10 @@
   <text x="214" y="2767.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
   <text x="71" y="2783" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
   <text x="71" y="2795" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
-  <text x="385" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
-  <text x="279" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="279" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — Middleware layer</tspan></text>
-  <text x="279" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="603" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
+  <text x="497" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="497" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — Middleware layer</tspan></text>
+  <text x="497" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
   <text x="2273.5" y="819" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
   <text x="2273.5" y="835" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">EclipseSCORE :&gt; MiddlewareLayer</tspan></text>
   <text x="2273.5" y="853.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -880,10 +871,10 @@
   <text x="2293" y="1578.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
   <text x="2172" y="1594" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : MiddlewareAdapterPort</tspan></text>
   <text x="2172" y="1606" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^osPort : MiddlewareOSPort</tspan></text>
-  <text x="633" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
-  <text x="526" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="526" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — OS platform layer</tspan></text>
-  <text x="526" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="851" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
+  <text x="744" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="744" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — OS platform layer</tspan></text>
+  <text x="744" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
   <text x="175" y="819" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
   <text x="175" y="835" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">LinuxPlatform :&gt; OSPlatformLayer</tspan></text>
   <text x="175" y="853.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -915,10 +906,10 @@
   <text x="168.5" y="1278.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
   <text x="36" y="1294" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareOSPort</tspan></text>
   <text x="36" y="1306" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^hypervisorPort : OSHypervisorPort</tspan></text>
-  <text x="140" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
-  <text x="36" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="36" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — Hypervisor layer</tspan></text>
-  <text x="36" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="357" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
+  <text x="253" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
+  <text x="253" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — Hypervisor layer</tspan></text>
+  <text x="253" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
   <text x="837" y="819" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
   <text x="837" y="835" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">QNXQVM :&gt; HypervisorLayer</tspan></text>
   <text x="837" y="853.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -998,19 +989,19 @@
   <text x="36" y="455" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">  Autoware ↔ AutowareToAUTOSARAdapter ↔ AUTOSARAdaptive</tspan></text>
   <text x="36" y="467" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">  Openpilot ↔ OpenpilotToSCOREAdapter ↔ EclipseSCORE</tspan></text>
   <text x="36" y="479" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">  Apollo ↔ ApolloToSCOREAdapter ↔ EclipseSCORE</tspan></text>
-  <text x="2968.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«constraint def»</tspan></text>
-  <text x="2968.5" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AGLPlatformScope</tspan></text>
-  <text x="2968.5" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="2810" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">AGL (Automotive Grade Linux) scope note.</tspan></text>
-  <text x="2810" y="162" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">AGL is a full platform (OS + IVI framework + app framework +</tspan></text>
-  <text x="2810" y="174" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">compositor), not just an OS kernel. When AGL is selected as</tspan></text>
-  <text x="2810" y="186" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the OS platform variant, it includes its own application</tspan></text>
-  <text x="2810" y="198" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">framework and does not simultaneously run S-CORE or</tspan></text>
-  <text x="2810" y="210" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Android SDV middleware — AGL is an alternative to that</tspan></text>
-  <text x="2810" y="222" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">combination, not a layer beside it.</tspan></text>
-  <text x="2810" y="234" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">This is a modeling note, not a hard constraint. AGL could</tspan></text>
-  <text x="2810" y="246" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">coexist with a domain application stack on a separate compute domain</tspan></text>
-  <text x="2810" y="258" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">via a hypervisor, but not on the same domain as S-CORE.</tspan></text>
+  <text x="2861.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«constraint def»</tspan></text>
+  <text x="2861.5" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AGLPlatformScope</tspan></text>
+  <text x="2861.5" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="2703" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">AGL (Automotive Grade Linux) scope note.</tspan></text>
+  <text x="2703" y="162" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">AGL is a full platform (OS + IVI framework + app framework +</tspan></text>
+  <text x="2703" y="174" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">compositor), not just an OS kernel. When AGL is selected as</tspan></text>
+  <text x="2703" y="186" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the OS platform variant, it includes its own application</tspan></text>
+  <text x="2703" y="198" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">framework and does not simultaneously run S-CORE or</tspan></text>
+  <text x="2703" y="210" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Android SDV middleware — AGL is an alternative to that</tspan></text>
+  <text x="2703" y="222" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">combination, not a layer beside it.</tspan></text>
+  <text x="2703" y="234" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">This is a modeling note, not a hard constraint. AGL could</tspan></text>
+  <text x="2703" y="246" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">coexist with a domain application stack on a separate compute domain</tspan></text>
+  <text x="2703" y="258" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">via a hypervisor, but not on the same domain as S-CORE.</tspan></text>
   <text x="1005.5" y="297" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
   <text x="817" y="317" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
   <text x="817" y="333" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Configured member product base</tspan></text>
@@ -1032,15 +1023,15 @@
   <text x="1321" y="1125" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Concrete configured variants are generated by the PLE configurator</tspan></text>
   <text x="1321" y="1137" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(tools/configure_variant.py) from the receipts of the PLEML feature</tspan></text>
   <text x="1321" y="1149" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">configurations.</tspan></text>
-  <text x="3329.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«concern»</tspan></text>
-  <text x="3329.5" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">physicalStructureConcern : PhysicalStructureConcern</tspan></text>
-  <text x="3329.5" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
-  <text x="3162" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">ref</tspan></text>
-  <text x="3329.5" y="168.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">stakeholders</tspan></text>
-  <text x="3162" y="184" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">systemsEngineer : SystemsEngineer</tspan></text>
-  <text x="3162" y="196" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">reviewer : OpenSourceReviewer</tspan></text>
-  <text x="3329.5" y="214.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
-  <text x="3162" y="230" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">Reviewer question: What physical hardware, software, and mechanical</tspan></text>
-  <text x="3162" y="242" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">elements make up the candidate system, and in which internal roles</tspan></text>
-  <text x="3162" y="254" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">are they used?</tspan></text>
+  <text x="3222.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«concern»</tspan></text>
+  <text x="3222.5" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">physicalStructureConcern : PhysicalStructureConcern</tspan></text>
+  <text x="3222.5" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
+  <text x="3055" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">ref</tspan></text>
+  <text x="3222.5" y="168.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">stakeholders</tspan></text>
+  <text x="3055" y="184" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">systemsEngineer : SystemsEngineer</tspan></text>
+  <text x="3055" y="196" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">reviewer : OpenSourceReviewer</tspan></text>
+  <text x="3222.5" y="214.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
+  <text x="3055" y="230" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">Reviewer question: What physical hardware, software, and mechanical</tspan></text>
+  <text x="3055" y="242" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">elements make up the candidate system, and in which internal roles</tspan></text>
+  <text x="3055" y="254" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">are they used?</tspan></text>
 </svg>
