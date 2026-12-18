@@ -76,6 +76,20 @@ Only the `MW-CONFIG-002` usage binds the stack's hardware reference to
 owns that computer. The generated stack does not select a network topology,
 a board or a zonal runtime. See [central computer ownership](../../docs/architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md#central-computer-ownership).
 
+To trace the main software in `MW-CONFIG-002`, start with the
+[generated stack](middleware_autoware_score_reference.sysml). Follow the
+two connections on the [configured usage](middleware_autoware_score_configured_product.sysml)
+to the roles in `vehiclePhysicalSystem.platformSoftware`.
+
+| Selected layer | Connection | Platform role |
+| --- | --- | --- |
+| `osPlatform` (Linux) | `mapMainOS` | `centralOS` |
+| `middleware` (Eclipse S-CORE) | `mapMainMiddleware` | `centralMiddleware` |
+
+The [vehicle](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml)
+assigns both roles to the same central computer. The connections do not
+select variants, place the Android guest or prove deployment.
+
 `MW-CONFIG-002`, `DRIVING-CONFIG-001` and `DRIVING-CONFIG-002` bind the
 SHA-256 of the receipt as `receiptSha256`. A receipt re-cut keeps their
 identities and rebinds that digest, and the pull request that rebinds it

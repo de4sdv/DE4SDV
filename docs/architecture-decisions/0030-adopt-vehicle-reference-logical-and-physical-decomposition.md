@@ -118,6 +118,21 @@ AAOS members do not inherit this binding. It identifies the host, not
 the deployed software. The mapping from selected software to platform
 roles remains open. No board or zonal runtime follows from this binding.
 
+### Main software roles for the S-CORE reference
+
+**Update on 2026-12-18.** The host binding alone does not identify which
+software selections correspond to the roles that the vehicle network uses.
+The [configured usage](../../model-based-product-line-engineering/product-models/middleware_autoware_score_configured_product.sysml)
+now maps its main OS to `centralOS` and its main middleware to
+`centralMiddleware`. The [generated stack](../../model-based-product-line-engineering/product-models/middleware_autoware_score_reference.sysml)
+supplies the selections: Linux and Eclipse S-CORE.
+
+These are typed connections, not bindings. A binding would give the same
+part two different composite owners. The stack owns the selected layers.
+The vehicle platform owns the roles. The vehicle already assigns both
+roles to the central computer. No guest or zonal software follows from
+these mappings. Other members still need their own mappings.
+
 ## Context
 
 ADR 0029 established `textual-notation-of-model/packages/shared-assets/` as the
