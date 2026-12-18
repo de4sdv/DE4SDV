@@ -67,14 +67,12 @@ inline std::string CurrentUtcIso8601() {
   const std::time_t tt = std::chrono::system_clock::to_time_t(now);
   std::tm utc_tm{};
 #if defined(_WIN32)
-  gmtime_s(&utc_tm, &tt);
+  if (gmtime_s(&utc_tm, &tt) != 0) return {};
 #else
-  gmtime_r(&tt, &utc_tm);
+  if (gmtime_r(&tt, &utc_tm) == nullptr) return {};
 #endif
-  char buf[32];
-  std::snprintf(buf, sizeof(buf), "%04d-%02d-%02dT%02d:%02d:%02dZ",
-                utc_tm.tm_year + 1900, utc_tm.tm_mon + 1, utc_tm.tm_mday,
-                utc_tm.tm_hour, utc_tm.tm_min, utc_tm.tm_sec);
+  char buf[sizeof("YYYY-MM-DDTHH:MM:SSZ")];
+  if (std::strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%SZ", &utc_tm) != sizeof(buf) - 1) return {};
   return std::string(buf);
 }
 
@@ -156,6 +154,11 @@ class ODDRulesetAndIdentityServiceCore {
       }
     }
 
+    const auto written_wall_utc = detail::CurrentUtcIso8601();
+    if (written_wall_utc.empty()) {
+      err = "failed to format the identity timestamp in UTC";
+      return false;
+    }
     std::ostringstream js;
     js << "{\n";
     js << "  \"schema\": \"de4sdv.odd_run_identity.v1\",\n";
@@ -173,7 +176,7 @@ class ODDRulesetAndIdentityServiceCore {
     js << "  \"openodd_sha256\": \"" << artifact_.openodd_sha256 << "\",\n";
     js << "  \"openodd_module_name\": \"" << detail::EscapeJsonString(artifact_.module_name) << "\",\n";
     js << "  \"recorded_before_first_cod_sample\": true,\n";
-    js << "  \"written_wall_utc\": \"" << detail::CurrentUtcIso8601() << "\",\n";
+    js << "  \"written_wall_utc\": \"" << written_wall_utc << "\",\n";
     js << "  \"runtime_settings\": {\n";
     std::size_t idx = 0;
     for (const auto& [k, v] : ctx.runtime_settings) {

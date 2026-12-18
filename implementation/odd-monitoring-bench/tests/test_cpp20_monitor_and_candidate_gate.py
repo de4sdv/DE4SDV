@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -183,6 +184,8 @@ def test_all_five_score_mains_compile_under_cpp17_and_cpp20_and_loopback_end_to_
     )
     assert res_rs.returncode == 0, res_rs.stdout + res_rs.stderr
     assert (rdir / ".ready_7420").read_text(encoding="utf-8").startswith("READY sha256=")
+    stamp = json.loads((rdir / "odd_run_identity.json").read_text(encoding="utf-8"))["written_wall_utc"]
+    assert datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").isoformat() + "Z" == stamp
 
     # 2. Launch monitor with --end-marker-file, plus candidate gate consumer and passive bus observer.
     end_marker = rdir / ".stream_done"
