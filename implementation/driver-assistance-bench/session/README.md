@@ -479,6 +479,9 @@ Rules the script enforces (from the brief and the INC-DRIVING-001 bench):
   image records have been stale since 2026-11-17. The trap checks that no `crosvm` remains, retries once, and only then
   stops the guest host. Guests that do not stop keep their host running: the session says `GUEST HOST LEFT RUNNING` and
   exits 11. It waits for `TERMINATED` and lists the VMs of both projects at the end. Nothing is created or deleted.
+- Only the main session shell runs the exit cleanup. A signal to the process group must not let a child
+  stop the hosts or overwrite `session.json` while the main shell collects the records.
+  In a hand fetch, only the shell that starts the host can stop it. A range worker cannot.
 - The exit trap ignores INT, TERM, and HUP while it runs. A second Ctrl-C, a hangup, or the watchdog's TERM never cuts
   it before the guest host stop and `session.json`. A failed status read of the guest host is read again; only a
   stopped host (`TERMINATED`, `STOPPING`, `SUSPENDED`) counts as "no guests". Any other status, one still unknown

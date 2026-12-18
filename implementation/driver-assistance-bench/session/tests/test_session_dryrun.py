@@ -404,6 +404,44 @@ def test_the_cost_cap_ends_the_session_and_stops_the_vm(tmp_path: Path) -> None:
     assert_invariants(r)
 
 
+def range_child_exit(tmp: Path) -> dict[str, str]:
+    """Replay the fetch shell's EXIT trap in one worker after it saves a complete range."""
+    shim = tmp / "range_child.bash"
+    shim.write_text("""\
+mv() {
+  command mv "$@" || return
+  if [[ $BASHPID != $$ && $1 == */p000000.part ]] && mkdir "$FAKE_DIR/range_child" 2>/dev/null; then
+    trap stop_vm EXIT
+  fi
+}
+""")
+    return {"BASH_ENV": str(shim)}
+
+
+def test_a_poll_child_cannot_run_the_sessions_exit_cleanup(tmp_path: Path) -> None:
+    # A group TERM can reach a fork before Bash resets the parent's EXIT trap. Replay that inherited
+    # handler in one poll child instead of racing the fork. The real session must keep both hosts.
+    shim = tmp_path / "poll_child.bash"
+    shim.write_text("""\
+unset BASH_ENV
+sleep() {
+  if [[ ${CUR_STEP:-} == 'score p10_1' && $BASHPID != $$ ]] && mkdir "$FAKE_DIR/poll_child" 2>/dev/null; then
+    trap cleanup EXIT
+    exit 1
+  fi
+  command sleep "$@"
+}
+""")
+    r = run(tmp_path, "p10-1", FAKE_HANG_STEP="p10_1:2", BASH_ENV=str(shim))
+    assert (tmp_path / "fake" / "poll_child").is_dir(), r.log
+    assert r.log.count("pre-stop phase,") == 1 and r.log.count("SESSION_END T ") == 1, r.log
+    assert r.rc == 0, r.log
+    assert r.incoming is not None
+    rec = json.loads((r.incoming / "session.json").read_text())
+    assert set(rec["fetched"]) == {"sim", "score"} and rec["not_fetched"] == []
+    assert_invariants(r)
+
+
 def test_sigterm_mid_session_stops_the_started_vms(tmp_path: Path) -> None:
     p = subprocess.Popen(args_for(tmp_path, "p10-3", "--owner-ok-guest-host"),
                          env=env_for(tmp_path, FAKE_HANG_STEP="inject:30"), stdout=subprocess.PIPE,
@@ -1916,6 +1954,7 @@ def test_p1_with_the_capture_and_score_stops_at_their_bounds_the_guest_host_is_s
         (t_cap, t_score, t_pack)
     assert r.ssh(GH, "host_step.sh pack")[0] < r.guest_stops()[0]
     rec = json.loads((r.incoming / "session.json").read_text())
+    assert r.log.count("SESSION_END T ") == 1, r.log
     assert set(rec["fetched"]) == {"sim", "score", "guest"} and rec["not_fetched"] == [], (
         f"fetched={rec.get('fetched')} not_fetched={rec.get('not_fetched')} "
         f"fetch={rec.get('fetch')} hosts_lost={rec.get('hosts_lost')}\n"

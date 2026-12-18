@@ -184,8 +184,10 @@ json.dump({"session_id": sid, "vm": vm, "result": result, "files": files, "bound
 PY
 }
 kill_tree() { local c; for c in $(pgrep -P "$1" 2>/dev/null); do kill_tree "$c"; done; kill "$1" 2>/dev/null; }
+FETCH_PID=$BASHPID   # only this round, never a range worker, stops the VM and writes the record
 stop_vm() {
   trap '' INT TERM HUP
+  [ "$BASHPID" = "$FETCH_PID" ] || return 0
   local i
   # a signal during the ranges: every tunnel's tree first (timeout and gcloud sit in timeout's own process group)
   [ -n "${PIDS:-}" ] && for i in $PIDS; do kill_tree "$i"; done

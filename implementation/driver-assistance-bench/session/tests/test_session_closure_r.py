@@ -22,7 +22,7 @@ import pytest
 
 from fake_gcloud_daemon import get_fake_gcloud
 from test_session_dryrun import (G4, HERE, L4, MIB, OWED, RANGED, DD, Run, _dd, _ranges_tsv, _watch_lists,  # noqa: F401
-                                 _vp_env, assert_invariants, finish, popen, run, vp_clone, wait_for_call)
+                                 _vp_env, assert_invariants, finish, popen, range_child_exit, run, vp_clone, wait_for_call)
 
 FLIP = str(HERE / "flip_gcloud.sh")
 BENCH = HERE.parent.parent
@@ -186,23 +186,27 @@ def test_r2_a_signal_during_the_hand_fetch_ends_every_tunnel_and_stops_the_host(
     assert Run(tmp_path).state[G4] == "TERMINATED"
 
 
-def test_r2_the_hand_fetch_reads_an_owed_pack_on_a_started_simulator_host_and_stops_it(tmp_path: Path) -> None:
+@pytest.mark.parametrize("child_exit", [False, True])
+def test_r2_the_hand_fetch_reads_an_owed_pack_on_a_started_simulator_host_and_stops_it(
+        tmp_path: Path, child_exit: bool) -> None:
     r = run(tmp_path, "p10-1", DA_T_TRAP_PACK_S="2", DA_T_TRAP_SCP_S="3", **RANGED)
     assert r.rc == 5, r.log
     n0 = len(r.calls)
-    p = _fetch_owed(tmp_path, r)
-    assert p.returncode == 0, p.stdout + p.stderr
+    p = _fetch_owed(tmp_path, r, **(range_child_exit(tmp_path) if child_exit else {}))
+    if child_exit:
+        assert (tmp_path / "fake" / "range_child").is_dir(), p.stdout + p.stderr
     after = Run(tmp_path)
     new = after.calls[n0:]
+    starts = [i for i, c in enumerate(new) if c[2:5] == ["compute", "instances", "start"] and c[5] == G4]
+    stops = [i for i, c in enumerate(new) if c[2:5] == ["compute", "instances", "stop"] and c[5] == G4]
+    assert len(starts) == len(stops) == 1 and stops[0] > max(i for i, c in enumerate(new) if "--command" in c)
+    assert p.returncode == 0, p.stdout + p.stderr
     sha, size = _pack(tmp_path)
     assert (r.incoming / "sim" / "out.tgz").read_bytes() == (tmp_path / "fake" / f"{G4}_out.tgz").read_bytes()
     assert (r.incoming / "sim" / "out" / "session_id").read_text().strip() == "T"
     reads = sorted(int(DD.match(c[c.index("--command") + 1]).group(1)) for c in new if "--command" in c
                    and DD.match(c[c.index("--command") + 1]))
     assert reads == [0, 1, 2, 3], reads
-    starts = [i for i, c in enumerate(new) if c[2:5] == ["compute", "instances", "start"] and c[5] == G4]
-    stops = [i for i, c in enumerate(new) if c[2:5] == ["compute", "instances", "stop"] and c[5] == G4]
-    assert len(starts) == 1 and stops and stops[-1] > max(i for i, c in enumerate(new) if "--command" in c)
     assert after.state[G4] == "TERMINATED" and after.state[L4] == "TERMINATED"
     assert "SHA OK" in p.stdout and "after: TERMINATED" in p.stdout, p.stdout
     got = json.loads((r.incoming / "sim" / "fetch_owed.json").read_text())
@@ -369,14 +373,16 @@ def test_r4_re_the_watch_never_drops_the_row_of_a_loss_main_is_naming(tmp_path: 
 def test_r5_rd_a_loss_found_in_the_trap_after_an_operator_term_keeps_the_signal_and_names_the_loss(
         tmp_path: Path) -> None:
     # RD (a guard: this held at 1bfbd6b4): the README now says to read hosts_lost and not_fetched first
-    p = popen(tmp_path, "p10-1", DA_GCLOUD=FLIP, FLIP_VM=L4, FAKE_HANG_STEP="p10_1:60", DA_T_HOST_WATCH_S="600")
+    # Lose the host only when cleanup signals its running step. A timed flip before TERM lets a normal
+    # status poll discover the loss first, which correctly ends the session with exit 3 instead.
+    p = popen(tmp_path, "p10-1", DA_GCLOUD=FLIP, FLIP_VM=L4, FLIP_ON="host_step.sh signal p10_1 TERM",
+              FAKE_HANG_STEP="p10_1:60", DA_T_HOST_WATCH_S="600")
     wait_for_call(tmp_path, lambda c: c[2:4] == ["compute", "ssh"] and any("status p10_1" in a for a in c))
-    (tmp_path / "fake" / "flip").write_text("")
-    time.sleep(0.3)
     os.kill(p.pid, signal.SIGTERM)
     r = finish(tmp_path, p)
     rec = _rec(r)
     assert r.rc == 143 and rec["ended_by"] == "signal TERM", (r.rc, rec["ended_by"])
+    assert r.log.index("signal TERM") < r.log.index(f"HOST LOST: {L4}")
     assert "score" in rec["hosts_lost"] and f"score: {OWED}" in rec["not_fetched"], rec
     assert_invariants(r)
 
