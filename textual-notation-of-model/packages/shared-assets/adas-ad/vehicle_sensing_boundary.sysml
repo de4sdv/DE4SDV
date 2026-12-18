@@ -25,9 +25,9 @@
  *   - Physical wiring harness or ECU topology
  *   - Sensor-to-OS driver binding
  *
- * Relationship to SDV platform stack:
- *   Sensors reside in the HardwareLayer of the SDV platform stack. This slice
- *   specializes that boundary without coupling to any specific hardware vendor.
+ * Relationship to the vehicle:
+ *   The vehicle composes the sensing assembly separately from the central
+ *   computer. This model does not place the perception pipeline on a node.
  *   Sensor suite composition is a product-line variation point: concrete member
  *   products select sensor variants per the PLE feature model.
  *
@@ -46,7 +46,6 @@
  */
 
 package DE4SDV_VehicleSensingBoundary {
-  private import DE4SDV_SDVPlatformStack::*;
   private import DE4SDV_AEBSFunctionalArchitecture::Features::AEBS::FunctionalBehavior::*;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::*;
   private import SAF_Viewpoints::*;
@@ -266,13 +265,6 @@ package DE4SDV_VehicleSensingBoundary {
     part perceptionPipeline : PerceptionPipelineBoundary;
   }
 
-  /*
-   * The sensing assembly resides in the hardware layer of the SDV platform
-   * stack. This dependency makes the stack relationship explicit without
-   * modeling internal hardware topology.
-   */
-  dependency sensingAssemblyResidesInHardwareLayer from VehicleSensingAssembly to HardwareLayer;
-
   /* ──────────────────────────────────────────
    * SAF physical-domain concern and view
    * ──────────────────────────────────────────
@@ -329,7 +321,6 @@ package DE4SDV_VehicleSensingBoundary {
     expose perceptionPipelineProducesPerceivedObjectObservation;
     expose perceptionPipelineProducesPredictedObjectsMessage;
     expose perceptionPipelineRelaysPointCloud2Message;
-    expose sensingAssemblyResidesInHardwareLayer;
     render asTreeDiagram;
   }
 }

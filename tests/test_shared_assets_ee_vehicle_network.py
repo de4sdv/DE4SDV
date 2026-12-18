@@ -336,6 +336,7 @@ def test_bench_uses_the_composed_network_not_the_standalone_views() -> None:
 
 
 VEHICLE_PHYSICAL = SHARED_ASSETS / "vehicle" / "vehicle_physical_architecture.sysml"
+CENTRAL_DEF = "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization, CentralComputeHardware"
 BIND_CENTRAL = "bind vehicleNetworkEERealization.eeCentralComputer = centralComputer;"
 TOPOLOGY_USAGE = "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {"
 
@@ -402,11 +403,11 @@ TOPOLOGY_USAGE = "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {"
     (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
      "part spare : VehiclePhysicalSystem; bind spare = vehiclePhysicalSystem; "
      "part vehiclePhysicalSystem : VehiclePhysicalSystem {", "DE4SDV_VehiclePhysicalArchitecture"),
-    (VEHICLE_PHYSICAL, "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;",
-     "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;\n  part def VehicleCentralComputer :> ComputeNode;",
+    (VEHICLE_PHYSICAL, CENTRAL_DEF + ";",
+     CENTRAL_DEF + ";\n  part def VehicleCentralComputer :> ComputeNode;",
      "VehicleCentralComputer"),
-    (VEHICLE_PHYSICAL, "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;",
-     "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization {\n    ref part :>> eeNetworkSide : EECentralComputerNetworkSide;\n  }",
+    (VEHICLE_PHYSICAL, CENTRAL_DEF + ";",
+     CENTRAL_DEF + " {\n    ref part :>> eeNetworkSide : EECentralComputerNetworkSide;\n  }",
      "VehicleCentralComputer"),
     # Nested package or usage blocks and verification-file bindings cannot silently rebind deployed nodes.
     (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
@@ -601,8 +602,9 @@ def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, origina
 
 
 @pytest.mark.parametrize("file, original, replacement", [
-    (VEHICLE_PHYSICAL, "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;",
-     "part def VehicleCentralComputer :> CentralComputerNetworkEERealization, DE4SDV_ExecutionEnvironments::ComputeNode { doc /* central */ }"),
+    (VEHICLE_PHYSICAL, CENTRAL_DEF + ";",
+     "part def VehicleCentralComputer :> CentralComputerNetworkEERealization, CentralComputeHardware, "
+     "DE4SDV_ExecutionEnvironments::ComputeNode { doc /* central */ }"),
     (VEHICLE_PHYSICAL, BIND_CENTRAL,
      "binding bindCentral bind centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
     (VEHICLE_PHYSICAL, BIND_CENTRAL,

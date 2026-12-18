@@ -169,7 +169,9 @@ def test_vehicle_owns_the_central_computer_and_binds_the_network_role() -> None:
     assert "#PhysicalEERealization part def VehicleEERealization" in code
     assert "private import DE4SDV_ExecutionEnvironments::ComputeNode;" in code
     assert "private import DE4SDV_VehicleNetworkPhysicalEERealization::CentralComputerNetworkEERealization;" in code
-    assert re.search(r"part def VehicleCentralComputer\s*:>\s*ComputeNode,\s*CentralComputerNetworkEERealization;", code)
+    assert "private import DE4SDV_SDVPlatformStack::CentralComputeHardware;" in code
+    assert re.search(r"part def VehicleCentralComputer\s*:>\s*ComputeNode,\s*CentralComputerNetworkEERealization,"
+                     r"\s*CentralComputeHardware;", code)
     ee = braced_body(code, "part def VehicleEERealization")
     ee_norm = " ".join(ee.split())
     for required in (
@@ -182,6 +184,22 @@ def test_vehicle_owns_the_central_computer_and_binds_the_network_role() -> None:
     assert "SoftwareToNodeAssignment" not in braced_body(code, "part def VehiclePhysicalSystem")
 
 
+def test_stack_uses_the_central_hardware_contract_without_owning_a_computer_or_sensors() -> None:
+    stack = strip_comments((ARCHITECTURE_DIR / "sdv_platform_stack.sysml").read_text(encoding="utf-8"))
+    body = braced_body(stack, "part def SDVPlatformStack")
+    assert re.findall(r"\b(?:ref\s+)?part\s+hardware\b[^;{}]*;", " ".join(body.split())) == [
+        "ref part hardware : CentralComputeHardware;"
+    ]
+    assert stack.count("CentralComputeHardware") == 2  # Definition and reference, no second host.
+    assert "connect hypervisor.hypervisorPort to hardware.hypervisorPort;" in " ".join(body.split())
+    contract = braced_body(stack, "part def CentralComputeHardware")
+    assert " ".join(contract.split()) == "port hypervisorPort : HardwareHypervisorPort;"
+    sensing = strip_comments(SENSING_FILE.read_text(encoding="utf-8"))
+    assert "HardwareLayer" not in stack + sensing
+    assert "CentralComputeHardware" not in sensing
+    assert "DE4SDV_SDVPlatformStack" not in sensing
+
+
 def test_platform_owns_node_services_and_exposes_each_role() -> None:
     assert PLATFORM_FILE.is_file(), "missing platform software realization"
     code = strip_comments(PLATFORM_FILE.read_text(encoding="utf-8"))
@@ -190,7 +208,8 @@ def test_platform_owns_node_services_and_exposes_each_role() -> None:
     assert "private import DE4SDV_SDVPlatformStack::MiddlewareLayer;" in code
     assert "private import DE4SDV_SDVPlatformStack::MiddlewareOSInterface;" in code
     assert "private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;" in code
-    assert not re.search(r"\b(?:ComputeNode|HardwareLayer|VehicleTargetExecutionEnvironment|SDVPlatformStack|FeatureBinding)\b", code)
+    assert not re.search(r"\b(?:ComputeNode|HardwareLayer|CentralComputeHardware|VehicleTargetExecutionEnvironment|"
+                         r"SDVPlatformStack|FeatureBinding)\b", code)
     assert not re.search(r"\bDE4SDV_(?:Vehicle|ADAS|DriverAssistance|HMI|ODD)\w*", code)
     assert re.search(r"part def EmbeddedExecutionRuntime\s*:>\s*ExecutionRuntime\b", code)
     body = braced_body(code, "#PhysicalSoftwareRealization part def PlatformSoftwareRealization")

@@ -386,7 +386,14 @@ def test_configured_members_keep_exact_single_owner_bindings_and_receipt_pin() -
         ("", "integrationLayer", ["SCOREIntegrationSoftwareRealization"]),
     ]
     score_flat = " ".join(score_body.split())
-    assert len(re.findall(r"\bbinding\s+\w+\s+bind\b", score_flat)) == 4
+    assert sorted(re.findall(r"\bbinding\s+(\w+)\s+bind\s+([\w.]+)\s*=\s*([\w.]+);", score_flat)) == [
+        ("adapterBoundToDerivedAdapter", "integrationLayer.adapter", "platformStack.applicationMiddlewareAdapter"),
+        ("platformSoftwareBoundToGuestOperatingSystem", "integrationLayer.sdvCore.platformSoftware",
+         "platformStack.guestOSPlatform"),
+        ("scoreServicesBoundToSelectedMiddleware", "integrationLayer.scoreServices", "platformStack.middleware"),
+        ("sdvCoreBoundToGuestMiddleware", "integrationLayer.sdvCore", "platformStack.guestMiddleware"),
+    ]
+    assert len(re.findall(r"\bbind\b", score_flat)) == 4
     assert "integrationLayer.sdvGateway" not in score_flat
     assert ":>>" not in score_body
 
@@ -397,6 +404,23 @@ def test_configured_members_keep_exact_single_owner_bindings_and_receipt_pin() -
     assert committed_sha in proj_text
     assert re.search(r"\bref\s+#PhysicalSoftwareRealization\s+part\s+adapter\s*:\s*AutowareToSCOREAdapter\s*\{",
                      SCORE_REALIZATION.read_text(encoding="utf-8"))
+
+
+def test_only_the_score_reference_usage_binds_the_vehicle_host() -> None:
+    code = reader._active(SCORE_PRODUCT_FILE.read_text(encoding="utf-8"))
+    usage = braced_body(" ".join(code.split()), "part <'MW-CONFIG-002'> configuredProduct : MiddlewareAutowareSCOREConfiguredProduct")
+    assert re.findall(r"\bbinding\s+(\w+)\s+bind\s+([\w.]+)\s*=\s*([\w.]+);", usage) == [
+        ("hardwareBoundToCentralComputer", "platformStack.hardware",
+         "vehiclePhysicalSystem.vehicleEERealization.centralComputer"),
+    ]
+    assert "private import DE4SDV_VehiclePhysicalArchitecture::vehiclePhysicalSystem;" in code
+    assert "{" not in usage and not _declarations(usage)
+    assert len(re.findall(r"\bbind\b", code)) == 5
+    for path in (AAOS_MEMBER_FILE, PRODUCT_MODELS / "aebs_autoware_reference_product.sysml"):
+        product = reader._active(path.read_text(encoding="utf-8"))
+        assert not re.search(r"\b(?:DE4SDV_VehiclePhysicalArchitecture|vehiclePhysicalSystem|VehicleEERealization|"
+                             r"VehiclePhysicalSystem|EclipseSCORE|eeSwCentralSCORE)\b|\bplatformStack\s*\.\s*hardware\b",
+                             product)
 
 
 def test_no_feature_model_or_configuration_names_a_platform_requirement() -> None:

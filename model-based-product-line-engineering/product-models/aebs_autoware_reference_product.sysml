@@ -87,8 +87,8 @@ package DE4SDV_AEBSAutowareReferenceProduct {
     part aebsLogicalSystem : VehicleTargetAEBSSystem;
 
     /*
-     * Product-level traceability: sensing assembly resides in the hardware
-     * layer of the platform stack.
+     * The sensing assembly supplies inputs to the application. This trace
+     * does not place sensors or perception software on the central computer.
      */
     dependency productSensingToPlatformStack from sensingAssembly to platformStack;
 

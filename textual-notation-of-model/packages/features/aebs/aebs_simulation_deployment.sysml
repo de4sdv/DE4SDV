@@ -10,7 +10,7 @@
  * separate build, launch, and endpoint-readiness evidence. It makes no requirement
  * satisfaction, compliance, certification, production, real-vehicle, brake ECU,
  * actuator, or accepted-performance claim. S-CORE, a real vehicle interface,
- * autoware_raw_vehicle_cmd_converter, and HardwareLayer realization are absent.
+ * autoware_raw_vehicle_cmd_converter, and vehicle hardware are absent.
  */
 package DE4SDV_AEBSSimulationDeployment {
   // The conceptual baseline supplies VehicleTargetAEBSSystem and the conceptual
@@ -412,7 +412,7 @@ package DE4SDV_AEBSSimulationDeployment {
   part def SimplePlanningSimulatorTestDouble {
     doc /*
      * autoware_simple_planning_simulator. It is a vehicle-dynamics test double,
-     * not a brake ECU, actuator, vehicle interface, or HardwareLayer member. It
+     * not a brake ECU, actuator, vehicle interface, or vehicle computer. It
      * provides odometry, control-mode, velocity, acceleration, steering, and
      * IMU, but does not publish /autoware/state, /api/operation_mode/state, or
      * /system/operation_mode/state.

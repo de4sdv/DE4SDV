@@ -49,9 +49,10 @@ package DE4SDV_VehicleSystem {
     doc /*
      * The vehicle assigns the central OS and middleware, three embedded
      * runtimes and ten platform services to compute nodes. S-CORE binds
-     * the ingress of the reference network only. The platform team must
-     * still derive middleware, hypervisor, guest OS and driver choices
-     * for each product. The legacy projections do not configure these roles.
+     * the ingress of the reference network only. MW-CONFIG-002 binds its
+     * stack to the central computer. The platform team must still map the
+     * selected software to the platform roles for each product and resolve
+     * the board, driver and zonal runtime choices.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
@@ -60,7 +61,7 @@ package DE4SDV_VehicleSystem {
     doc /*
      * VehicleSensingAssembly still combines sensors and perception software.
      * Separate these in the ADAS/AD decomposition. The vehicle no longer
-     * composes the mixed SDVPlatformStack or VehicleTargetExecutionEnvironment.
+     * composes SDVPlatformStack or VehicleTargetExecutionEnvironment.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }

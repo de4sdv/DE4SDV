@@ -103,6 +103,21 @@ ports and clock provider on the target. Verify startup, loss and recovery,
 the error budget and the watchdog independently of command timestamps.
 The replay epoch provides none of that evidence.
 
+### Central computer ownership
+
+**Update on 2026-12-18.** The vehicle owns one `centralComputer` in its
+[E/E assembly](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml).
+It supplies both the network ports and the `hypervisorPort` that
+`CentralComputeHardware` defines.
+The platform stack references its host. It does not own another computer
+or the vehicle's sensors.
+
+The [S-CORE reference usage](../../model-based-product-line-engineering/product-models/middleware_autoware_score_configured_product.sysml)
+binds `platformStack.hardware` to that computer. The standalone AEBS and
+AAOS members do not inherit this binding. It identifies the host, not
+the deployed software. The mapping from selected software to platform
+roles remains open. No board or zonal runtime follows from this binding.
+
 ## Context
 
 ADR 0029 established `textual-notation-of-model/packages/shared-assets/` as the

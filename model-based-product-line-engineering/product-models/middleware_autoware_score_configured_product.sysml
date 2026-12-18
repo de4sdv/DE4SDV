@@ -5,6 +5,7 @@
 
 package DE4SDV_MiddlewareAutowareSCOREConfiguredProduct {
   private import DE4SDV_ProductLine::ProductLineConfiguredProduct;
+  private import DE4SDV_VehiclePhysicalArchitecture::vehiclePhysicalSystem;
   private import DE4SDV_VehicleBaseServicesSystem::gapSOMEIPStackOnAAOSGuestUntested;
   private import DE4SDV_PlatformSCOREPhysicalSoftwareRealization::SCOREIntegrationSoftwareRealization;
   private import DE4SDV_PlatformSCOREPhysicalSoftwareRealization::scoreTwoDomainPhysicalSystem;
@@ -33,9 +34,13 @@ package DE4SDV_MiddlewareAutowareSCOREConfiguredProduct {
     doc /*
      * Reference usage for MW-CONFIG-002 bound to the receipt-generated
      * projection MiddlewareAutowareSCOREReference and receipt SHA-256 below.
+     * Only this usage binds the stack to the reference vehicle's central
+     * computer. It selects neither a board nor software for the zone controllers.
      * Configuration evidence only; no runtime or compliance claim.
      */
-    attribute receiptSha256 : ScalarValues::String = "7c0851daac03082c55c91e6358f2488b499125500a94530e3418d5fdf6a29526";
+    binding hardwareBoundToCentralComputer
+      bind platformStack.hardware = vehiclePhysicalSystem.vehicleEERealization.centralComputer;
+    attribute receiptSha256 : ScalarValues::String = "45f1cccb800e18a7c9e6495bf6dbfc07b2987776fc8a91abee4ce7f039f7b6fe";
   }
 
   dependency configuredIntegrationLayerTrace

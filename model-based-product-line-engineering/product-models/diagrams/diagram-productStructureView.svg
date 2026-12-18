@@ -104,8 +104,8 @@
   <text x="1505" y="674" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Sensing boundary — common motion sensors + selected perception sensors.</tspan></text>
   <text x="1505" y="686" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">AEBS physical software — the Autoware AEB node and its required boundaries.</tspan></text>
   <text x="1505" y="698" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">AEBS logical system — the technology-neutral logical architecture.</tspan></text>
-  <text x="1505" y="710" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Product-level traceability: sensing assembly resides in the hardware</tspan></text>
-  <text x="1505" y="722" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">layer of the platform stack.</tspan></text>
+  <text x="1505" y="710" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The sensing assembly supplies inputs to the application. This trace</tspan></text>
+  <text x="1505" y="722" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">does not place sensors or perception software on the central computer.</tspan></text>
   <text x="1505" y="734" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Product-level traceability: the AEB node's ROS 2 topic inputs trace</tspan></text>
   <text x="1505" y="746" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">back to sensors and the perception pipeline. Key links (declared in</tspan></text>
   <text x="1505" y="758" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">DE4SDV_VehicleSensingBoundary, visible through import):</tspan></text>
@@ -146,7 +146,7 @@
   <text x="1147" y="436" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hypervisor : HypervisorLayer</tspan></text>
   <text x="1147" y="448" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">guestOSPlatform : OSPlatformLayer</tspan></text>
   <text x="1147" y="460" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">guestMiddleware : MiddlewareLayer</tspan></text>
-  <text x="1147" y="472" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hardware : HardwareLayer</tspan></text>
+  <text x="1147" y="472" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hardware : CentralComputeHardware</tspan></text>
   <text x="1308" y="490.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">features</tspan></text>
   <text x="1147" y="506" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Inter-layer boundary interfaces.</tspan></text>
   <text x="1147" y="518" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each boundary is a bidirectional interface between adjacent layers.</tspan></text>
