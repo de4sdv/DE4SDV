@@ -406,21 +406,58 @@ def test_configured_members_keep_exact_single_owner_bindings_and_receipt_pin() -
                      SCORE_REALIZATION.read_text(encoding="utf-8"))
 
 
+def _score_reference_usage(code: str) -> str:
+    flat = " ".join(code.split())
+    header = "part <'MW-CONFIG-002'> configuredProduct : MiddlewareAutowareSCOREConfiguredProduct"
+    assert flat.count(header + " {") == 1
+    prefix = flat[:flat.index(header + " {")]
+    assert prefix.count("{") - prefix.count("}") == 1, "expected a package-level reference usage"
+    usage = braced_body(flat, header)
+    assert "{" not in usage and not _declarations(usage)
+    return usage
+
+
 def test_only_the_score_reference_usage_binds_the_vehicle_host() -> None:
     code = reader._active(SCORE_PRODUCT_FILE.read_text(encoding="utf-8"))
-    usage = braced_body(" ".join(code.split()), "part <'MW-CONFIG-002'> configuredProduct : MiddlewareAutowareSCOREConfiguredProduct")
+    usage = _score_reference_usage(code)
     assert re.findall(r"\bbinding\s+(\w+)\s+bind\s+([\w.]+)\s*=\s*([\w.]+);", usage) == [
         ("hardwareBoundToCentralComputer", "platformStack.hardware",
          "vehiclePhysicalSystem.vehicleEERealization.centralComputer"),
     ]
     assert "private import DE4SDV_VehiclePhysicalArchitecture::vehiclePhysicalSystem;" in code
-    assert "{" not in usage and not _declarations(usage)
     assert len(re.findall(r"\bbind\b", code)) == 5
     for path in (AAOS_MEMBER_FILE, PRODUCT_MODELS / "aebs_autoware_reference_product.sysml"):
         product = reader._active(path.read_text(encoding="utf-8"))
         assert not re.search(r"\b(?:DE4SDV_VehiclePhysicalArchitecture|vehiclePhysicalSystem|VehicleEERealization|"
-                             r"VehiclePhysicalSystem|EclipseSCORE|eeSwCentralSCORE)\b|\bplatformStack\s*\.\s*hardware\b",
+                             r"VehiclePhysicalSystem|EclipseSCORE|eeSwCentralSCORE|centralOS|centralMiddleware|"
+                             r"CentralOSMapping|CentralMiddlewareMapping)\b|\bplatformStack\s*\.\s*hardware\b",
                              product)
+
+
+def test_score_reference_maps_only_the_selected_main_layers_to_vehicle_roles() -> None:
+    """The two owners remain distinct. Neither a guest nor a standalone platform is the target."""
+    code = reader._active(SCORE_PRODUCT_FILE.read_text(encoding="utf-8"))
+    usage = _score_reference_usage(code)
+    rows = re.findall(r"\bconnection\s+(\w+)\s*:\s*(\w+)\s+connect\s+([\w.]+)\s+to\s+([\w.]+)\s*;", usage)
+    assert sorted(rows) == [
+        ("mapMainMiddleware", "CentralMiddlewareMapping", "platformStack.middleware",
+         "vehiclePhysicalSystem.platformSoftware.centralMiddleware"),
+        ("mapMainOS", "CentralOSMapping", "platformStack.osPlatform",
+         "vehiclePhysicalSystem.platformSoftware.centralOS"),
+    ]
+    assert len(re.findall(r"\bconnect\b", code)) == len(rows)
+    assert len(re.findall(r"\bconnection\b(?!\s+def\b)", code)) == len(rows)
+    assert not re.search(r"\b(?:allocate|allocation|redefines)\b|:>>", code)
+    for mapping, layer in (("CentralOSMapping", "OSPlatformLayer"), ("CentralMiddlewareMapping", "MiddlewareLayer")):
+        assert f"private import DE4SDV_SDVPlatformStack::{layer};" in code
+        ends = braced_body(code, f"connection def {mapping}")
+        assert re.findall(r"\bend\s+(\w+)\s*:\s*(\w+)\s*;", ends) == [("selectedLayer", layer), ("executionRole", layer)]
+        assert len(re.findall(r"\bend\b", ends)) == 2
+
+    projection = reader._active(SCORE_PROJECTION_FILE.read_text(encoding="utf-8"))
+    stack = braced_body(projection, "part def MiddlewareAutowareSCOREReference")
+    for slot, variant in (("osPlatform", "linux"), ("middleware", "eclipseSCORE")):
+        assert re.findall(rf"\bpart\s+:>>\s*{slot}\s*=\s*([^;]+);", stack) == [f"{slot}::{variant}"]
 
 
 def test_no_feature_model_or_configuration_names_a_platform_requirement() -> None:

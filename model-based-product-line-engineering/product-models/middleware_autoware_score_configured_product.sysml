@@ -5,6 +5,8 @@
 
 package DE4SDV_MiddlewareAutowareSCOREConfiguredProduct {
   private import DE4SDV_ProductLine::ProductLineConfiguredProduct;
+  private import DE4SDV_SDVPlatformStack::OSPlatformLayer;
+  private import DE4SDV_SDVPlatformStack::MiddlewareLayer;
   private import DE4SDV_VehiclePhysicalArchitecture::vehiclePhysicalSystem;
   private import DE4SDV_VehicleBaseServicesSystem::gapSOMEIPStackOnAAOSGuestUntested;
   private import DE4SDV_PlatformSCOREPhysicalSoftwareRealization::SCOREIntegrationSoftwareRealization;
@@ -30,16 +32,34 @@ package DE4SDV_MiddlewareAutowareSCOREConfiguredProduct {
       bind integrationLayer.sdvCore.platformSoftware = platformStack.guestOSPlatform;
   }
 
+  // The stack owns the selected layers. The vehicle platform owns the roles.
+  // A mapping relates these parts without equating their values.
+  connection def CentralOSMapping {
+    end selectedLayer : OSPlatformLayer;
+    end executionRole : OSPlatformLayer;
+  }
+
+  connection def CentralMiddlewareMapping {
+    end selectedLayer : MiddlewareLayer;
+    end executionRole : MiddlewareLayer;
+  }
+
   part <'MW-CONFIG-002'> configuredProduct : MiddlewareAutowareSCOREConfiguredProduct {
     doc /*
      * Reference usage for MW-CONFIG-002 bound to the receipt-generated
      * projection MiddlewareAutowareSCOREReference and receipt SHA-256 below.
      * Only this usage binds the stack to the reference vehicle's central
-     * computer. It selects neither a board nor software for the zone controllers.
+     * computer. It maps the selected main OS and middleware to the roles
+     * that the vehicle assigns to that computer. The guest stays separate.
+     * It selects neither a board nor software for the zone controllers.
      * Configuration evidence only; no runtime or compliance claim.
      */
     binding hardwareBoundToCentralComputer
       bind platformStack.hardware = vehiclePhysicalSystem.vehicleEERealization.centralComputer;
+    connection mapMainOS : CentralOSMapping
+      connect platformStack.osPlatform to vehiclePhysicalSystem.platformSoftware.centralOS;
+    connection mapMainMiddleware : CentralMiddlewareMapping
+      connect platformStack.middleware to vehiclePhysicalSystem.platformSoftware.centralMiddleware;
     attribute receiptSha256 : ScalarValues::String = "45f1cccb800e18a7c9e6495bf6dbfc07b2987776fc8a91abee4ce7f039f7b6fe";
   }
 
