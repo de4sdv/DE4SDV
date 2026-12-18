@@ -50,10 +50,9 @@ package DE4SDV_VehicleSystem {
      * The vehicle assigns the central OS and middleware, three embedded
      * runtimes and ten platform services to compute nodes. S-CORE binds
      * the ingress of the reference network only. MW-CONFIG-002 binds its
-     * stack to the central computer and maps its main OS and middleware
-     * to the corresponding platform roles. The platform team must still
-     * map the remaining software for each product and resolve the board,
-     * driver and zonal runtime choices.
+     * stack to the central computer. The platform team must still map the
+     * selected software to the platform roles for each product and resolve
+     * the board, driver and zonal runtime choices.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }

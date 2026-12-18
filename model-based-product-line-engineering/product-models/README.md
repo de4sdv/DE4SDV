@@ -89,6 +89,9 @@ to the roles in `vehiclePhysicalSystem.platformSoftware`.
 The [vehicle](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml)
 assigns both roles to the same central computer. The connections do not
 select variants, place the Android guest or prove deployment.
+They cover only these two roles for this member. The shared
+[platform consolidation gap](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml#L48)
+remains open for the rest of the product line.
 
 `MW-CONFIG-002`, `DRIVING-CONFIG-001` and `DRIVING-CONFIG-002` bind the
 SHA-256 of the receipt as `receiptSha256`. A receipt re-cut keeps their
