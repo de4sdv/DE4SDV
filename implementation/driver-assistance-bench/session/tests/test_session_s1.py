@@ -22,7 +22,7 @@ import pytest
 
 from fake_gcloud_daemon import get_fake_gcloud
 from test_session_dryrun import (FAKE, G4, GH, GUEST_UP_SEQ, HERE, L4, STUBS, assert_invariants, env_for, run,  # noqa: F401
-                                 vp_clone, _vp_env, _cap_sums, _session_defaults)
+                                 range_child_exit, vp_clone, _vp_env, _cap_sums, _session_defaults)
 
 SESSION_DIR = HERE.parent
 BENCH = SESSION_DIR.parent
@@ -562,17 +562,21 @@ VIDEOS = {"out/rec_012_20_r1/chase_view.mp4": os.urandom(2 * 1048576 + 1234),
           "out/rec_stop/chase_view.mp4": os.urandom(700000)}
 
 
-def test_fetch_chase_fetches_each_video_by_ranges_checks_its_sha256_and_stops_the_host(tmp_path: Path) -> None:
+@pytest.mark.parametrize("child_exit", [False, True])
+def test_fetch_chase_fetches_each_video_by_ranges_checks_its_sha256_and_stops_the_host(
+        tmp_path: Path, child_exit: bool) -> None:
     inc = _incoming(tmp_path, VIDEOS)
-    p = _fetch(tmp_path, inc)
-    assert p.returncode == 0, p.stdout + p.stderr
-    for rel, data in VIDEOS.items():
-        assert (inc / "sim" / rel).read_bytes() == data
+    p = _fetch(tmp_path, inc, **(range_child_exit(tmp_path) if child_exit else {}))
+    if child_exit:
+        assert (tmp_path / "fake" / "range_child").is_dir(), p.stdout + p.stderr
     calls = _calls(tmp_path)
     start = [i for i, c in enumerate(calls) if c[2:5] == ["compute", "instances", "start"]]
     stop = [i for i, c in enumerate(calls) if c[2:5] == ["compute", "instances", "stop"]]
     dd = [i for i, c in enumerate(calls) if c[2:4] == ["compute", "ssh"] and any(a.startswith("dd if=") for a in c)]
-    assert len(start) == 1 and stop and dd and start[0] < dd[0] and dd[-1] < stop[-1]
+    assert len(start) == len(stop) == 1 and dd and start[0] < dd[0] and dd[-1] < stop[0]
+    assert p.returncode == 0, p.stdout + p.stderr
+    for rel, data in VIDEOS.items():
+        assert (inc / "sim" / rel).read_bytes() == data
     assert all("--tunnel-through-iap" in calls[i] and "--ssh-flag=-T" in calls[i] for i in dd)
     assert len(dd) == 3 + 1   # 1 MiB ranges: 3 of the first video, 1 of the second
     assert _vm_status(tmp_path) == "TERMINATED"

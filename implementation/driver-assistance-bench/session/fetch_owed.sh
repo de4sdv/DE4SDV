@@ -61,8 +61,10 @@ units=$(systemctl --user list-units 'da-session-*' --no-legend 2>/dev/null) \
   || { echo "refused: the user units cannot be listed (systemctl --user)"; exit 2; }
 [ -z "$units" ] || { echo "refused: a da-session unit is loaded: $units"; exit 2; }
 
+FETCH_PID=$BASHPID   # only the fetch shell, never a range worker, stops the VM
 stop_vm() {   # the EXIT trap: no second signal cuts the stop
   trap '' INT TERM HUP
+  [ "$BASHPID" = "$FETCH_PID" ] || return 0
   g compute instances stop "$SIM_VM" --zone "$SIM_ZONE" --quiet > /dev/null 2>&1
   echo "after: $(status) $(date -u +%FT%TZ)"
 }

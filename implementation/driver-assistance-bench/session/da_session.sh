@@ -317,7 +317,7 @@ exec 3>&1   # a dry run prints every command here, outside the command substitut
 # a broken stdout (the reader of `... | tee` gone with its terminal) must neither end the session nor lose a line of
 # session.log (R3): SIGPIPE is ignored, every line goes to the file first, and a failed write to stdout is dropped
 trap '' PIPE
-MAIN_PID=$$; WD_PID=""; HW_PID=""; CHILD=""; STARTED=(); STEP_FAIL=""; FINAL_RC=""; ENDED_BY=""; UPLOADED=""; SCORE_UP=""
+MAIN_PID=$BASHPID; WD_PID=""; HW_PID=""; CHILD=""; STARTED=(); STEP_FAIL=""; FINAL_RC=""; ENDED_BY=""; UPLOADED=""; SCORE_UP=""
 FETCHED=""; FETCH_OK=""; FETCH_BAD=""
 GUEST_STEP_SENT=0   # 1 from the first step sent to the guest host on: from then on guests may run there (S1)
 SCORE_RUN=""; STOPS=""; STOP_KILLED_LAST=""   # the run of the S-CORE side up; each of its stops: run:step:rc (S7)
@@ -768,6 +768,9 @@ cleanup() {
   # no signal ends the trap before its stops (R1): a second Ctrl-C, HUP or TERM, or the watchdog's TERM, is ignored
   # here, and the trap runs on to the guests' stop, their host's stop and session.json
   trap '' INT TERM HUP
+  # A group signal can reach a fork before Bash resets EXIT. Only the session shell may stop hosts
+  # or write the record. A subshell shares $$ with its parent, but has its own BASHPID.
+  [ "$BASHPID" = "$MAIN_PID" ] || return "$rc"
   trap - EXIT
   # first: the host watch reads no VM from here on, so the trap's own stops are never a lost host (R12b)
   : > "$IN/.trap_stopping"
