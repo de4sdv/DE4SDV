@@ -238,7 +238,7 @@ def _views() -> list[tuple[str, str, tuple[int, ...], str, str]]:
     for path in sorted(root.rglob("*.sysml")):
         domain = path.relative_to(root).parts[0]
         for package, view, viewpoint in _file_views(path):
-            # Integration roots and the transitional sensing asset are not
+            # The vehicle integration and cross-discipline sensing views are not
             # additional physical realization disciplines.
             if package in {"DE4SDV_VehiclePhysicalArchitecture", "DE4SDV_VehicleSensingBoundary"}:
                 phases = (8,)

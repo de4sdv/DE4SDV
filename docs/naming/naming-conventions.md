@@ -493,9 +493,10 @@ exempt until consolidated):
 - **Physical integration root composition:** Composed part names and types
   inside physical integration roots (such as `VehiclePhysicalSystem`) must not
   end with bare `Physical` or `PhysicalSystem`. Anchored discipline parts use
-  explicit `*EERealization` and `*SoftwareRealization` names. Transitional
-  mixed-layer assets (`SDVPlatformStack`, `VehicleSensingAssembly`,
-  `VehicleTargetExecutionEnvironment`) remain valid until split.
+  explicit `*EERealization` and `*SoftwareRealization` names. For example,
+  `PerceptionSensorsEERealization` describes hardware and
+  `PerceptionSoftwareRealization` describes software. Neither the platform
+  stack nor the target environment catalogue is a vehicle discipline.
 
 ## 9. Canonical engineering-concern vocabulary
 

@@ -284,7 +284,11 @@ exercise this probe.
 runs on maintainer dispatch and on same-repository pull requests from
 allowlisted authors. Pull requests trigger it when they touch these models,
 their runner, their tests, the PLEML pin, the committed receipts, or any
-document the receipts bind. On the exact head, the job performs these steps:
+document the receipts bind. This includes SysML files under
+`textual-notation-of-model/packages/shared-assets/`. A change there triggers
+the check even if no feature selection changes. The structural digest
+determines whether the shared asset needs a new receipt. On the exact head,
+the job performs these steps:
 
 1. Install PLEML 1.1.1 with the production Sysand lock
    ([provisioning](pleml-provisioning.md)). Byte-check it against the committed
