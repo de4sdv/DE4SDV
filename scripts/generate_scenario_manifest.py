@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_DIR = ROOT / "textual-notation-of-model/packages/features/aebs"
+MODEL_DIR = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
 MANIFEST_PATH = MODEL_DIR / "scenario-manifest.json"
 SCHEMA = "de4sdv.scenario-manifest.v1"
 
@@ -220,7 +220,7 @@ def generate_manifest() -> dict:
         increments[increment] = _build_increment_entry(increment, sysml_file)
     return {
         "schema": SCHEMA,
-        "generated_from": "textual-notation-of-model/packages/features/aebs/",
+        "generated_from": "textual-notation-of-model/packages/shared-assets/verification/",
         "increments": increments,
     }
 
@@ -257,7 +257,7 @@ def run_check_errors() -> list[str]:
         return [
             "Scenario manifest not found: regenerate with "
             "`python3 scripts/generate_scenario_manifest.py --output "
-            "textual-notation-of-model/packages/features/aebs/scenario-manifest.json`"
+            "textual-notation-of-model/packages/shared-assets/verification/scenario-manifest.json`"
         ]
     regenerated = _serialize(generate_manifest())
     tracked = MANIFEST_PATH.read_text(encoding="utf-8")
@@ -265,7 +265,7 @@ def run_check_errors() -> list[str]:
         return [
             "Scenario manifest has drifted from the SysML models: regenerate with "
             "`python3 scripts/generate_scenario_manifest.py --output "
-            "textual-notation-of-model/packages/features/aebs/scenario-manifest.json`"
+            "textual-notation-of-model/packages/shared-assets/verification/scenario-manifest.json`"
         ]
     return []
 

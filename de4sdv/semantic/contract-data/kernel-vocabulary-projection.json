@@ -1941,35 +1941,35 @@
             },
             "closure": [
               {
-                "source_file": "textual-notation-of-model/packages/features/aebs/aebs_bicycle_verification.sysml",
+                "source_file": "textual-notation-of-model/packages/shared-assets/verification/aebs_bicycle_verification.sysml",
                 "declaration": "requirement def BicycleEvidenceContract"
               },
               {
-                "source_file": "textual-notation-of-model/packages/features/aebs/aebs_degraded_input_verification.sysml",
+                "source_file": "textual-notation-of-model/packages/shared-assets/verification/aebs_degraded_input_verification.sysml",
                 "declaration": "requirement def DegradedInputEvidenceContract"
               },
               {
-                "source_file": "textual-notation-of-model/packages/features/aebs/aebs_evidence.sysml",
+                "source_file": "textual-notation-of-model/packages/shared-assets/verification/aebs_evidence.sysml",
                 "declaration": "requirement def NominalEvidenceContractRequirement"
               },
               {
-                "source_file": "textual-notation-of-model/packages/features/aebs/aebs_non_activation_verification.sysml",
+                "source_file": "textual-notation-of-model/packages/shared-assets/verification/aebs_non_activation_verification.sysml",
                 "declaration": "requirement def NonActivationEvidenceContract"
               },
               {
-                "source_file": "textual-notation-of-model/packages/features/aebs/aebs_override_verification.sysml",
+                "source_file": "textual-notation-of-model/packages/shared-assets/verification/aebs_override_verification.sysml",
                 "declaration": "requirement def OverrideEvidenceContract"
               },
               {
-                "source_file": "textual-notation-of-model/packages/features/aebs/aebs_partial_intervention_verification.sysml",
+                "source_file": "textual-notation-of-model/packages/shared-assets/verification/aebs_partial_intervention_verification.sysml",
                 "declaration": "requirement def PartialInterventionEvidenceContract"
               },
               {
-                "source_file": "textual-notation-of-model/packages/features/aebs/aebs_pedestrian_verification.sysml",
+                "source_file": "textual-notation-of-model/packages/shared-assets/verification/aebs_pedestrian_verification.sysml",
                 "declaration": "requirement def PedestrianEvidenceContract"
               },
               {
-                "source_file": "textual-notation-of-model/packages/features/aebs/aebs_regulatory_criterion_verification.sysml",
+                "source_file": "textual-notation-of-model/packages/shared-assets/verification/aebs_regulatory_criterion_verification.sysml",
                 "declaration": "requirement def RegulatoryCriterionEvidenceContract"
               }
             ],

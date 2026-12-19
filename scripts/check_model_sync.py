@@ -38,7 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-MODEL_DIR = ROOT / "textual-notation-of-model/packages/features/aebs"
+VERIFICATION_DIR = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
 BENCH_SRC = (
     ROOT
     / "implementation/aebs-autoware-nominal-vehicle-target-bench"
@@ -48,7 +48,7 @@ CONFIG_DIR = (
     ROOT
     / "implementation/aebs-autoware-nominal-vehicle-target-bench/config"
 )
-NEEDS_FILE = MODEL_DIR / "aebs_needs_requirements.sysml"
+NEEDS_FILE = ROOT / "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml"
 
 # Verification .sysml files to scan (all increments).
 VERIFICATION_SYSML_FILES = [
@@ -238,7 +238,7 @@ def _check_member_correspondence(
 def check_scenario_identities(errors: list[str]) -> None:
     """Sync point 1: SysML ScenarioIdentity members ↔ Python enum values."""
     for sysml_name, py_name, enum_class in SCENARIO_IDENTITY_MAP:
-        sysml_path = MODEL_DIR / sysml_name
+        sysml_path = VERIFICATION_DIR / sysml_name
         py_path = BENCH_SRC / py_name
 
         members = _extract_scenario_identity_members(_read(sysml_path))
@@ -333,7 +333,7 @@ def check_dependency_targets(errors: list[str]) -> None:
     req_names = _extract_requirement_names(_read(NEEDS_FILE))
 
     for sysml_name in VERIFICATION_SYSML_FILES:
-        sysml_path = MODEL_DIR / sysml_name
+        sysml_path = VERIFICATION_DIR / sysml_name
         if not sysml_path.exists():
             continue
         targets = _extract_dependency_targets(_read(sysml_path))
@@ -365,7 +365,7 @@ def check_verification_usages(errors: list[str]) -> None:
     so no hand-maintained expected-usages dict is needed here.
     """
     for sysml_name in VERIFICATION_SYSML_FILES:
-        sysml_path = MODEL_DIR / sysml_name
+        sysml_path = VERIFICATION_DIR / sysml_name
         if not sysml_path.exists():
             errors.append(f"[SP4] {sysml_name}: file not found")
             continue

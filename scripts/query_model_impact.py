@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 AEBS_DIR = ROOT / "textual-notation-of-model" / "packages" / "features" / "aebs"
+VERIFICATION_DIR = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
 REQUIREMENTS_FILE = AEBS_DIR / "aebs_needs_requirements.sysml"
 
 # --- Regexes ---------------------------------------------------------------
@@ -249,8 +250,8 @@ def list_requirements() -> List[str]:
 
 def _verification_and_evidence_files() -> List[Path]:
     """Return sorted verification + nominal-evidence ``.sysml`` files."""
-    files = sorted(AEBS_DIR.glob("*_verification.sysml"))
-    nominal = AEBS_DIR / "aebs_evidence.sysml"
+    files = sorted(VERIFICATION_DIR.glob("aebs_*_verification.sysml"))
+    nominal = VERIFICATION_DIR / "aebs_evidence.sysml"
     if nominal.exists() and nominal not in files:
         files.append(nominal)
     return files

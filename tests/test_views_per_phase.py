@@ -62,6 +62,7 @@ PACKAGE_PHASES = {
     "PhysicalEERealization": (8,),
     "VariabilityConfiguration": (9,),
     "VerificationEvidence": (10,),
+    "NominalEvidence": (10,),  # The retained AEBS scenario uses its original package name.
     "Verification": (10,),
 
 }

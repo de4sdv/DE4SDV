@@ -169,16 +169,16 @@ SCENARIO_IDENTITY_ENUMS = {
     "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml": (
         "MiddlewareScenarioIdentity"
     ),
-    "textual-notation-of-model/packages/features/aebs/aebs_override_verification.sysml": (
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_override_verification.sysml": (
         "OverrideScenarioIdentity"
     ),
-    "textual-notation-of-model/packages/features/aebs/aebs_non_activation_verification.sysml": (
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_non_activation_verification.sysml": (
         "NonActivationScenarioIdentity"
     ),
-    "textual-notation-of-model/packages/features/aebs/aebs_degraded_input_verification.sysml": (
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_degraded_input_verification.sysml": (
         "DegradedInputScenarioIdentity"
     ),
-    "textual-notation-of-model/packages/features/aebs/aebs_regulatory_criterion_verification.sysml": (
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_regulatory_criterion_verification.sysml": (
         "RegulatoryCriterionScenarioIdentity"
     ),
 }

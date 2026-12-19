@@ -812,7 +812,7 @@ class TestMethodConformanceStructuralFit:
         declared."""
         pilot = (
             REPO_ROOT
-            / "textual-notation-of-model/packages/features/aebs/aebs_override_verification.sysml"
+            / "textual-notation-of-model/packages/shared-assets/verification/aebs_override_verification.sysml"
         ).read_text(encoding="utf-8")
         assert ':>> contributes = false' in pilot
         assert pilot.count(':>> contributes = false') >= 6

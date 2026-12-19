@@ -1,6 +1,6 @@
 {
   "schema": "de4sdv.scenario-manifest.v1",
-  "generated_from": "textual-notation-of-model/packages/features/aebs/",
+  "generated_from": "textual-notation-of-model/packages/shared-assets/verification/",
   "increments": {
     "009B": {
       "sysml_file": "aebs_evidence.sysml",

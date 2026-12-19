@@ -238,9 +238,12 @@ part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember {
 
 ## Verification, evidence, and verdicts
 
-The verification/evidence slices (`platform_software_verification.sysml`,
-`aebs_*_verification.sysml`, `aebs_evidence.sysml`) contain the
-richest element set. The pattern, in order:
+The [shared verification models](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md)
+keep the bench and its evidence contracts separate from the vehicle. The
+[AEBS scenario manifest](../../textual-notation-of-model/packages/shared-assets/verification/scenario-manifest.json)
+identifies the cases in `aebs_evidence.sysml` and `aebs_*_verification.sysml`.
+The model records the test design. Only the recorded run supports its verdict.
+The pattern, in order:
 
 1. **Observation items** — `item def` types that capture what was observed
    (`VehicleSpeedTranslationObservation` with input/expected/observed

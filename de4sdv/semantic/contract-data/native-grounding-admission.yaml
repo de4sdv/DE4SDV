@@ -132,7 +132,7 @@ admitted:
     exact_fit: "retained: native SysML VerificationMethod metadata; the ODE4HERA verificationMethod attribute (NRM A8, ADR 0009 amendment) is the application mapping carrier populated with the standard VerificationMethodKind values."
     standard_construct: "SysML VerificationMethod metadata + normative VerificationMethodKind vocabulary"
     witness:
-      file: textual-notation-of-model/packages/features/aebs/aebs_degraded_input_verification.sysml
+      file: textual-notation-of-model/packages/shared-assets/verification/aebs_degraded_input_verification.sysml
       contains: "@VerificationMethod{ kind = test; }"
     projection_required: false
     api_profile_required: false
@@ -148,7 +148,7 @@ admitted:
     exact_fit: "retained: the relationship is a projection of native VerificationMethod metadata (annotated verification usages) — not an attribute redefinition."
     standard_construct: "VerificationMethod metadata annotation on verification usages"
     witness:
-      file: textual-notation-of-model/packages/features/aebs/aebs_degraded_input_verification.sysml
+      file: textual-notation-of-model/packages/shared-assets/verification/aebs_degraded_input_verification.sysml
       contains: "@VerificationMethod{ kind = (test, analyze); }"
     projection_required: false
     api_profile_required: false

@@ -1,3 +1,6 @@
+// Source: baseline/pre-mbple-consolidation-2026-12, packages/features/aebs/.
+// Record: configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
+// System 2 only. The cases retain their identities. No new run or verdict follows from this move.
 /* INC-AEBS-009G pedestrian-target evidence contract; no product verification claim. */
 package DE4SDV_AEBSPedestrianVerification {
   private import VerificationCases::*;

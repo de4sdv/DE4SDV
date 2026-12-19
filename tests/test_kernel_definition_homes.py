@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KERNEL = "textual-notation-of-model/packages/methods/de4sdv/"
 REQUIREMENTS_KERNEL = KERNEL + "de4sdv_requirements_kernel.sysml"
 MIDDLEWARE = "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml"
-AEBS = "textual-notation-of-model/packages/features/aebs/"
+AEBS = "textual-notation-of-model/packages/shared-assets/verification/"
 # D4 population (owner decision 2026-10-06): exactly these eight AEBS definitions.
 AEBS_EVIDENCE_CONTRACTS = {
     AEBS + "aebs_override_verification.sysml": "OverrideEvidenceContract",

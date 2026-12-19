@@ -1494,21 +1494,21 @@ admitted:
       file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
       declaration: requirement def EvidenceContract
     closure:
-    - file: textual-notation-of-model/packages/features/aebs/aebs_bicycle_verification.sysml
+    - file: textual-notation-of-model/packages/shared-assets/verification/aebs_bicycle_verification.sysml
       declaration: requirement def BicycleEvidenceContract
-    - file: textual-notation-of-model/packages/features/aebs/aebs_degraded_input_verification.sysml
+    - file: textual-notation-of-model/packages/shared-assets/verification/aebs_degraded_input_verification.sysml
       declaration: requirement def DegradedInputEvidenceContract
-    - file: textual-notation-of-model/packages/features/aebs/aebs_evidence.sysml
+    - file: textual-notation-of-model/packages/shared-assets/verification/aebs_evidence.sysml
       declaration: requirement def NominalEvidenceContractRequirement
-    - file: textual-notation-of-model/packages/features/aebs/aebs_non_activation_verification.sysml
+    - file: textual-notation-of-model/packages/shared-assets/verification/aebs_non_activation_verification.sysml
       declaration: requirement def NonActivationEvidenceContract
-    - file: textual-notation-of-model/packages/features/aebs/aebs_override_verification.sysml
+    - file: textual-notation-of-model/packages/shared-assets/verification/aebs_override_verification.sysml
       declaration: requirement def OverrideEvidenceContract
-    - file: textual-notation-of-model/packages/features/aebs/aebs_partial_intervention_verification.sysml
+    - file: textual-notation-of-model/packages/shared-assets/verification/aebs_partial_intervention_verification.sysml
       declaration: requirement def PartialInterventionEvidenceContract
-    - file: textual-notation-of-model/packages/features/aebs/aebs_pedestrian_verification.sysml
+    - file: textual-notation-of-model/packages/shared-assets/verification/aebs_pedestrian_verification.sysml
       declaration: requirement def PedestrianEvidenceContract
-    - file: textual-notation-of-model/packages/features/aebs/aebs_regulatory_criterion_verification.sysml
+    - file: textual-notation-of-model/packages/shared-assets/verification/aebs_regulatory_criterion_verification.sysml
       declaration: requirement def RegulatoryCriterionEvidenceContract
   gates:
   - gate: row-blocker

@@ -11,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/check_model_sync.py"
-MODEL_DIR = ROOT / "textual-notation-of-model/packages/features/aebs"
+MODEL_DIR = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
 
 # Make scripts importable for unit-level checks.
 sys.path.insert(0, str(ROOT))

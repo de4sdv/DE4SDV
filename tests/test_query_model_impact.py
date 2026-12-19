@@ -22,6 +22,14 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "query_model_impact.py"
 
 
+def test_impact_discovery_includes_only_the_shared_aebs_scenarios():
+    folder = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
+    files = qmi._verification_and_evidence_files()
+    assert len(files) == 8 and all(path.parent == folder for path in files)
+    manifest = json.loads((folder / "scenario-manifest.json").read_text(encoding="utf-8"))
+    assert {path.name for path in files} == {row["sysml_file"] for row in manifest["increments"].values()}
+
+
 # --- Requirement listing ---------------------------------------------------
 
 
