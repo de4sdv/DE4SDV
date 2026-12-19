@@ -16,7 +16,10 @@ import yaml
 ROOT = Path = __import__("pathlib").Path(__file__).parents[1]
 YAML_PATH = ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
 MARKDOWN_PATH = ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md"
-MODEL_PATH = ROOT / "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml"
+MODEL_PATHS = (
+    ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml",
+    ROOT / "textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_needs_requirements.sysml",
+)
 
 EXPECTED_SYSTEM1_MEMBER_NEEDS = {"N-AEBS-008", "N-AEBS-014"}
 EXPECTED_SYSTEM1_REQUIREMENTS = {
@@ -38,8 +41,8 @@ EXPECTED_SYSTEM1_REQUIREMENTS = {
 _FORBIDDEN_CLAIM = re.compile(
     r"\b(?:compliant|certified|homologated|type[- ]approved)\b", re.IGNORECASE
 )
-_DEP_RE = re.compile(
-    r"dependency\s+(?P<dep>\S+)\s+from\s+(?P<from>\S+)\s+to\s+(?P<to>\S+);"
+_DERIVATION_RE = re.compile(
+    r"connection\s+(?P<dep>\w+)\s*:\s*DerivesFromNeed\s+connect\s+(?P<to>need\w+)\s+to\s+(?P<from>req\w+);"
 )
 
 
@@ -48,13 +51,13 @@ def _load_yaml():
 
 
 def _load_model():
-    return MODEL_PATH.read_text(encoding="utf-8")
+    return "\n".join(path.read_text(encoding="utf-8") for path in MODEL_PATHS)
 
 
-def _model_dependencies(model):
+def _model_derivations(model):
     return {
         m.group("dep"): (m.group("from"), m.group("to"))
-        for m in _DEP_RE.finditer(model)
+        for m in _DERIVATION_RE.finditer(model)
     }
 
 
@@ -85,8 +88,8 @@ class TestControlArtifactsAlign(unittest.TestCase):
 
     def test_model_keeps_system_partition_packages(self):
         model = _load_model()
-        self.assertIn("package System1Product", model)
-        self.assertIn("package System2EngineeringAssurance", model)
+        self.assertIn("package DE4SDV_AEBSNeedsRequirements {", model)
+        self.assertIn("package DE4SDV_AEBSAssuranceNeedsRequirements {", model)
 
     def test_new_member_need_is_registered_as_member_set_member(self):
         data = _load_yaml()
@@ -95,7 +98,7 @@ class TestControlArtifactsAlign(unittest.TestCase):
 
 class TestRequirementParentage(unittest.TestCase):
     def test_false_reaction_candidates_reparented_to_trustworthy_need(self):
-        deps = _model_dependencies(_load_model())
+        deps = _model_derivations(_load_model())
         self.assertIn("reqResistFalseReactionDerivedFromTrustworthyInterventionDecisions", deps)
         self.assertIn("reqResistFalseBrakingCommandDerivedFromTrustworthyInterventionDecisions", deps)
         self.assertNotIn("req008DerivedFromNeed001", deps)
@@ -123,7 +126,7 @@ class TestRequirementParentage(unittest.TestCase):
         self.assertIn("REQ-AEBS-012", row_014)
 
     def test_degraded_candidates_keep_member_need_parent(self):
-        deps = _model_dependencies(_load_model())
+        deps = _model_derivations(_load_model())
         self.assertEqual(deps["reqDerivedFromNeedBoundedDegradation"][1],
                          "needBoundedDegradationAndAvailability")
         self.assertEqual(deps["reqIndicateDegradedUnavailableStatusDerivedFromBoundedDegradationAndAvailability"][1],
@@ -145,19 +148,19 @@ class TestStatementQualityGate(unittest.TestCase):
         model = _load_model()
         for record_id, fragment in self.STATEMENTS.items():
             block = re.search(
-                re.escape(record_id) + r".*?constraint[^{]*\{.*?\*/", model, re.S
+                rf"requirement <'{re.escape(record_id)}'> [^{{]+\{{[^}}]*require constraint statement [^}}]+\}}", model, re.S
             )
             assert block is not None, record_id
             self.assertIn(fragment, block.group(0), record_id)
 
     def test_no_compliance_claim_in_any_normative_statement(self):
         model = _load_model()
-        for m in re.finditer(
-            r"require constraint[^{]*\{\s*doc\s*/\*(.*?)\*/", model, re.S
-        ):
+        statements = re.findall(r'require constraint statement\s*\{\s*language "English"\s*/\*(.*?)\*/', model, re.S)
+        self.assertEqual(len(statements), 25)
+        for statement in statements:
             self.assertIsNone(
-                _FORBIDDEN_CLAIM.search(m.group(1)),
-                f"compliance wording in: {m.group(1)[:80]}",
+                _FORBIDDEN_CLAIM.search(statement),
+                f"compliance wording in: {statement[:80]}",
             )
 
     def test_operating_condition_terminology_is_controlled(self):
@@ -166,13 +169,10 @@ class TestStatementQualityGate(unittest.TestCase):
         self.assertNotIn("controlled applicable operating conditions", model)
 
     def test_every_requirement_records_its_need_parent(self):
-        deps = _model_dependencies(_load_model())
-        for dep, (_, target) in deps.items():
-            if dep.startswith("req") and "DerivedFromNeed" in dep:
-                self.assertTrue(
-                    target.startswith("need"),
-                    f"{dep} points at non-need target {target}",
-                )
+        deps = _model_derivations(_load_model())
+        self.assertEqual(len(deps), 17)
+        self.assertEqual(len({source for source, _ in deps.values()}), 16)
+        self.assertEqual(len({target for _, target in deps.values()}), 9)
 
 
 if __name__ == "__main__":

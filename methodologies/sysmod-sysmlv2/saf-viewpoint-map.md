@@ -197,6 +197,9 @@ and left as they are. Whether a view shows the right content stays with review.
 
 ## SysML cross-references
 
+The [AEBS snapshot](../../configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md) preserves the original framing and trace views.
+The product and assurance tables now separate the two subjects. The assurance needs view also frames the classification and regulatory concerns.
+
 The `DE4SDV_MethodViewpoints` SysML package
 (`textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml`)
 defines reusable concern and viewpoint definitions that implement this mapping.
@@ -207,9 +210,8 @@ Each engineering-domain viewpoint def carries a `doc` comment naming its SAF sou
 | `SAF_Viewpoints` | `OperationalContextDefinitionViewpoint` | SAF Operational Domain | `aebs_operational_context.sysml` → `aebsOperationalContextView` |
 | `SAF_Viewpoints` | `OperationalStoryViewpoint` | SAF Operational Domain | `aebs_operational_context.sysml` → `aebsOperationalStoryView` |
 | `SAF_Viewpoints` | `SystemContextDefinitionViewpoint` | SAF Conceptual Domain | `ee_vehicle_network_operational_context.sysml` → `eeVehicleNetworkOperationalContextView` |
-| `SAF_Viewpoints` | `StakeholderRequirementDefinitionViewpoint` | SAF Operational Domain | `aebs_needs_requirements.sysml` → `aebsStakeholderNeedsView` |
-| `SAF_Viewpoints` | `SystemRequirementDefinitionViewpoint` | SAF Conceptual Domain | `aebs_needs_requirements.sysml` → `aebsRequirementTraceView` |
-| `SAF_Viewpoints` | `SystemRequirementTraceabilityViewpoint` | SAF Conceptual Domain | `aebs_needs_requirements.sysml` → `aebsRequirementTraceView` |
+| `SAF_Viewpoints` | `StakeholderRequirementDefinitionViewpoint` | SAF Operational Domain | `aebsStakeholderNeedsView` and `aebsAssuranceStakeholderNeedsView` |
+| `SAF_Viewpoints` | `SystemRequirementDefinitionViewpoint` | SAF Conceptual Domain | `aebsRequirementsView` and `aebsAssuranceRequirementsView` |
 | `SAF_Viewpoints` | `SystemFunctionalBreakdownStructureViewpoint` | SAF Conceptual Domain | `aebs_functional_architecture.sysml` → `aebsFunctionalArchitectureView` |
 | `SAF_Viewpoints` | `SystemInterfaceDefinitionViewpoint` | SAF Conceptual Domain | `aebs_functional_architecture.sysml` → `aebsFunctionalInterfaceView` |
 | `SAF_Viewpoints` | `PhysicalStructureDefinitionViewpoint` | SAF Physical Domain (`P2_PSTD`) | `aebs_physical_software_realization.sysml` → `aebsPhysicalSoftwareStructureView` |
@@ -223,9 +225,6 @@ Each engineering-domain viewpoint def carries a `doc` comment naming its SAF sou
 | `SAF_Viewpoints` | `PhysicalInterfaceDefinitionViewpoint` | SAF Physical Domain (`P5_PIFD`) | `aebs_simulation_deployment.sysml` → `aebsSimulationPhysicalInterfaceView` |
 | `SAF_Viewpoints` | `PhysicalLogicalMappingViewpoint` | SAF Physical Domain (`P8_PLOM`) | `aebs_simulation_deployment.sysml` → `aebsSimulationPhysicalLogicalMappingView` |
 | `SAF_Viewpoints` | `PhysicalLogicalMappingViewpoint` | SAF Physical Domain (`P8_PLOM`), item mapping | `aebs_simulation_deployment.sysml` → `aebsSimulationPhysicalLogicalItemMappingView` |
-| `DE4SDV_MethodViewpoints` | `IncrementFramingViewpoint` | DE4SDV method-governance | `aebs_increment_framing.sysml` → `aebsIncrementFramingView` |
-| `DE4SDV_MethodViewpoints` | `ProductLineClassificationViewpoint` | DE4SDV method-governance | `aebs_increment_framing.sysml` → `aebsProductLineClassificationView` |
-| `DE4SDV_MethodViewpoints` | `RegulatoryScopeViewpoint` | DE4SDV method-governance | `aebs_increment_framing.sysml` → `aebsRegulatoryScopeView` |
 
 SAF viewpoints are in `textual-notation-of-model/packages/methods/saf/SAF_Viewpoints.sysml`.
 DE4SDV method-governance viewpoints are in `textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml`.

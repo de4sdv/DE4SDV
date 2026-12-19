@@ -129,8 +129,8 @@ PRODUCT_LINE_USAGES = {
     "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml": [
         "part def GovernedDE4SDVAEBSReferenceProductLineScope :> SDVProductLine {",
     ],
-    "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml": [
-        "part memberProduct : ProductLineMemberProduct;",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml": [
+        "subject memberProduct : ProductLineMemberProduct;",
     ],
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml": [
         "part safetyPathDecision : DeferredProductLineScope {",

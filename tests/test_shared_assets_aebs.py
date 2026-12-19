@@ -64,7 +64,7 @@ def test_vehicle_story_binds_only_the_subject_and_its_operational_partners():
 
 def test_vehicle_performs_the_flow_used_at_both_allocation_ends():
     functional = _code("aebs_functional_architecture.sysml")
-    needs = _code("aebs_needs_requirements.sysml")
+    needs = _code("aebs_needs_requirements.sysml") + " " + _code("aebs_assurance_needs_requirements.sysml")
     logical = _code("aebs_logical_architecture.sysml")
     vehicle = _body(functional, "part def AEBSSubjectVehicleFunctionalBoundary :> AEBSSubjectVehicle")
     assert vehicle == "part vehicleTargetAEBSFunctionalChain : VehicleTargetAEBSFunctionalChain;"
@@ -483,7 +483,7 @@ def test_shared_aebs_packages_have_one_metadata_entry_per_source():
     for source in expected.values():
         assert metadata["checksum"].get(source) == {"algorithm": "NONE", "value": ""}, source
     for source in [*metadata["index"].values(), *metadata["checksum"]]:
-        assert "/features/aebs/aebs_visualization_" not in source, source
+        assert "/features/aebs/" not in source, source
 
 
 def test_010_instrument_belongs_to_verification_not_the_vehicle_or_its_catalogue():
@@ -575,3 +575,99 @@ def test_010_observation_paths_never_issue_a_vehicle_command():
     exchange = _body(logical, "view aebsVisualizationLogicalInternalExchangeView")
     assert "expose logicalSystem::**;" in exchange
     assert "filter not (@ SysML::AllocationUsage);" in exchange
+
+
+def test_aebs_partitions_keep_one_authority_per_controlled_statement():
+    product = ADAS / "aebs_needs_requirements.sysml"
+    assurance = PACKAGES / "shared-assets/verification/aebs_assurance_needs_requirements.sysml"
+    assert {product, assurance} == set(PACKAGES.rglob("aebs_*needs_requirements.sysml")) - {
+        assurance.with_name("aebs_visualization_needs_requirements.sysml")
+    }
+    assert not (PACKAGES / "features/aebs").exists()
+    pilot = REPO_ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
+    index = yaml.safe_load(pilot.read_text(encoding="utf-8"))
+    assurance_ids = {"N-AEBS-002", "N-AEBS-003", "N-AEBS-004", "N-AEBS-005",
+                     "REQ-AEBS-006", "REQ-AEBS-007", "REQ-AEBS-S2-001"}
+    population = set(index["need_ids"] + index["requirement_ids"])
+    assert len(population) == 25
+    for path, expected, stem in ((product, population - assurance_ids, "aebs"),
+                                 (assurance, assurance_ids, "aebsAssurance")):
+        code = _code(path.name)
+        assert not re.search(r"\b(?:IncrementCharter|CommonProductLineCapability|OutOfScopeItem|"
+                             r"incAEBS\w+|IncrementBaselineDecision|variation|variant)\b", code)
+        records = re.findall(r"\brequirement <'([^']+)'> (\w+) : (\w+) \{", code)
+        assert Counter(identity for identity, _, _ in records) == Counter(expected)
+        assert len(records) == len(re.findall(r"\brequirement (?!def )", code))
+        for identity, name, kind in records:
+            record = _body(code, f"requirement <'{identity}'> {name} : {kind}")
+            assert record.count('require constraint statement { language ""') == 1, identity
+            assert record.count("subject ") == 1, identity
+            if path == assurance:
+                assert record.startswith("subject increment : EngineeringIncrement;"), identity
+            elif identity in {"N-AEBS-001", "N-AEBS-006", "N-AEBS-007"}:
+                assert record.startswith("subject productLine : SDVProductLine;"), identity
+            else:
+                assert record.startswith("subject memberProduct : ProductLineMemberProduct;"), identity
+            if identity.startswith("REQ-"):
+                assert "attribute :>> verificationStatus = VVStatus::NotStarted;" in record
+        for prefix, suffix in (("N-", "StakeholderNeedsView"), ("REQ-", "RequirementsView")):
+            table = _body(code, f"view {stem}{suffix} : TVD::TableView")
+            assert Counter(re.findall(r"\bexpose (\w+);", table)) == Counter(
+                name for identity, name, _ in records if identity.startswith(prefix)
+            )
+            assert "CT::reqId" in table and "CT::constraintLanguage" in table
+    assert "EngineeringIncrement" not in _code(product.name)
+    assert "DE4SDV_AEBSAssuranceNeedsRequirements" not in _code(product.name)
+    assert "import DE4SDV_AEBSAssuranceNeedsRequirements::needVisibleRegulatoryAssumptions;" in _code(
+        "aebs_regulatory_criterion_verification.sysml"
+    )
+    assert "from evidenceContractSourceIdentity to needVisibleRegulatoryAssumptions;" in _code(
+        "aebs_regulatory_criterion_verification.sysml"
+    )
+    assert "import DE4SDV_AEBSNeedsRequirements::needCommonAEBSCapability;" in (
+        REPO_ROOT / "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml"
+    ).read_text(encoding="utf-8")
+
+
+def test_aebs_native_derivations_match_the_controlled_trace_matrix_by_owner():
+    matrix = (REPO_ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `(N-AEBS-\d+)` \| System ([12]) \| ([^|]+) \| `VAL-AEBS-\d+` \|$", matrix, re.M)
+    assert len(rows) == 9
+    for system, filename, count in (("1", "aebs_needs_requirements.sysml", 13),
+                                    ("2", "aebs_assurance_needs_requirements.sysml", 4)):
+        code = _code(filename)
+        names = re.findall(r"\brequirement <'([^']+)'> (\w+) :", code)
+        ids = {name: identity for identity, name in names}
+        assert len(names) == len(ids)
+        parents = Counter((need, req) for need, owner, reqs in rows if owner == system
+                          for req in re.findall(r"`(REQ-AEBS-(?:S2-)?\d+)`", reqs))
+        links = re.findall(r"\bconnection \w+ : DerivesFromNeed connect (\w+) to (\w+);", code)
+        assert len(links) == code.count(": DerivesFromNeed") == count
+        assert Counter((ids[need], ids[req]) for need, req in links) == parents
+        assert {req for _, req in parents} == {item for item in ids.values() if item.startswith("REQ-")}
+        assert not re.search(r"\b(?:verify|satisfy)\b", code)
+
+
+def test_aebs_open_criteria_and_scope_stay_visible_after_charter_retirement():
+    filename = "aebs_needs_requirements.sysml"
+    code = _code(filename)
+    assert (ADAS / filename).is_file()
+    raw = (ADAS / filename).read_text(encoding="utf-8")
+    gaps = re.findall(r"\bitem (\w+) : IncrementGap \{", code)
+    assert len(gaps) == len(set(gaps)) == 16
+    identities = []
+    for name in gaps:
+        head = f"item {name} : IncrementGap"
+        assert _body(code, head) == "attribute :>> disposition = LifecycleDisposition::deferred;"
+        identities.extend(re.findall(r"doc\s*/\*\s*(GAP-AEBS-REQ-\d+):", braced_body(raw, head)))
+    pilot = REPO_ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
+    assert Counter(identities) == Counter(yaml.safe_load(pilot.read_text(encoding="utf-8"))["gap_ids"])
+    for target in ("pedestrian", "bicycle"):
+        assert (f"connection {target}ResponseSourceProvenance : RegulatorySourceAssociation "
+                f"connect req{target.title()}TargetResponse to controlledR152Revision2Source;") in code
+    assurance = _code("aebs_assurance_needs_requirements.sysml")
+    scope = _body(assurance, "view aebsAssuranceStakeholderNeedsView : TVD::TableView")
+    for name in ("productLineCapabilityClassificationConcern", "regulatoryScopeWithoutComplianceClaimConcern"):
+        assert f"frame {name};" in scope and f"concern {name} :" in assurance
+    assert "allocate reqTraceRequirementVVAndGaps to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.recordEvidence;" in assurance
+    assert "reqTraceRequirementVVAndGaps" not in code

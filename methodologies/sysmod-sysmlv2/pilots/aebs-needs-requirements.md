@@ -205,17 +205,23 @@ Per the ADR 0009 amendment, each requirement usage in the SysML slice carries na
 | `QF-AEBS-REQ-007` | correction | `REQ-AEBS-008` and `REQ-AEBS-012` re-parented from `N-AEBS-001` to the new `N-AEBS-014` (trustworthy intervention decisions): a non-activation silence constraint does not preserve a collision-risk-reduction parent intent. |
 | `QF-AEBS-REQ-008` | correction | Operating-condition qualifiers unified to one controlled phrase across `N-AEBS-006`/`007`, `REQ-AEBS-001`/`002`/`003`, and `REQ-AEBS-010`/`011`/`014`/`015`; all point at `GAP-AEBS-REQ-001`. |
 
-## SysML v2 model artifact
+## SysML v2 model sources
 
-```text
-textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml
-```
+The [product requirements source](../../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml) owns five needs and thirteen draft requirements.
+The [assurance source](../../../textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_needs_requirements.sysml) owns four needs and three draft requirements.
+The latter govern engineering work. They impose no additional behavior on the vehicle.
 
-The SysML v2 slice models the adapted DE4SDV method context, problem statement, stakeholder needs, and draft requirements with native SysML v2 constructs. Stakeholder needs are specified only as requirement-like usages typed by `StakeholderNeedCandidate` specializations; they are not duplicated as concerns. Stakeholder parameters use shared DE4SDV stakeholder role definitions, and draft requirements carry required constraint bodies. Satisfaction links are intentionally deferred until a later functional/logical realization model contains concrete satisfying features. V&V planning, evidence status, gaps, and quality findings remain in the Markdown/YAML reviewer artifacts for this PR. The needs/requirements slice does not model them as generic SysML part taxonomies. It also intentionally omits functional decomposition and VSS signal references.
+Each `DerivesFromNeed` connection starts at the need and ends at a candidate requirement.
+The validation plans describe future checks. The functional allocations assign responsibility.
+For example, `REQ-AEBS-007` assigns evidence recording to `recordEvidence`.
+The bench cases check evidence contracts. They do not establish that the product meets these requirements.
 
-## Acceptance criteria
+The [snapshot](../../../configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md) identifies the original framing and problem statement.
+The division of the sources does not change the controlled statements or their verification status.
 
-This increment is acceptable if:
+## Acceptance criteria for the original pilot
+
+The original pilot used these criteria:
 
 - a DE4SDV method-context problem statement anchors the needs/requirements slice;
 - needs remain separate from design-input requirements;

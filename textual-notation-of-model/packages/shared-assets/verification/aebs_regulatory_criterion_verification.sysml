@@ -7,7 +7,11 @@ package DE4SDV_AEBSRegulatoryCriterionVerification {
   private import VerificationMethodKind::*;
   private import DE4SDV_RequirementsKernel::EvidenceContract;
   private import ScalarValues::*;
-  private import DE4SDV_AEBSNeedsRequirements::Features::AEBS::NeedsRequirements::*;
+  private import DE4SDV_AEBSAssuranceNeedsRequirements::needVisibleRegulatoryAssumptions;
+  private import DE4SDV_AEBSNeedsRequirements::reqBicycleTargetControlledResponse;
+  private import DE4SDV_AEBSNeedsRequirements::reqBicycleTargetResponse;
+  private import DE4SDV_AEBSNeedsRequirements::reqPedestrianTargetControlledResponse;
+  private import DE4SDV_AEBSNeedsRequirements::reqPedestrianTargetResponse;
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import Views::*;

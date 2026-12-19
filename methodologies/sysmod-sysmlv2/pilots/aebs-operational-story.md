@@ -147,10 +147,10 @@ Imminent forward collision risk emerges between the subject vehicle and the vehi
 
 ## SysML v2 model artifacts
 
-This operational increment is represented both as structured YAML and as initial SysML v2 model slices:
+The snapshot identifies the original framing. The operational source describes the current vehicle story:
 
 ```text
-textual-notation-of-model/packages/features/aebs/aebs_increment_framing.sysml
+configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md
 textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml
 ```
 
@@ -181,7 +181,8 @@ Artifacts:
 ```text
 methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml
 methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md
-textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml
+textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml
+textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_needs_requirements.sysml
 ```
 
 Entry condition: this operational context is reviewed and accepted as a sufficient basis for deriving draft requirements.

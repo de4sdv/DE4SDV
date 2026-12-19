@@ -232,10 +232,13 @@ quality_findings:
     ... operating conditions') across N-AEBS-006/007, REQ-AEBS-001/002/003, and REQ-AEBS-010/011/014/015; all point at GAP-AEBS-REQ-001.
 model_artifacts:
 - id: MODEL-AEBS-NEEDS-REQ-SYSML
-  path: textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml
+  path: textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml
   status: draft
-  purpose: SysML v2 needs/requirements model slice using an adapted DE4SDV method context, native requirement definitions/usages
-    for stakeholder needs and candidate requirements, and deferred satisfaction until realization elements exist.
+  purpose: Product-line and member needs, product requirements and open criteria.
+- id: MODEL-AEBS-ASSURANCE-NEEDS-REQ-SYSML
+  path: textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_needs_requirements.sysml
+  status: draft
+  purpose: Engineering needs, requirements and validation planning for the assurance work.
 - id: MODEL-DE4SDV-METHOD-CONTEXT-SYSML
   path: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
   status: draft

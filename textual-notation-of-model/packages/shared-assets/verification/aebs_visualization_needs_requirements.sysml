@@ -8,8 +8,8 @@
  * needs, and System 2 requirement candidates for the AEBS visualization test
  * system. Needs continue the existing N-AEBS series (N-AEBS-009..013);
  * requirements continue the dedicated System 2 series
- * (REQ-AEBS-S2-002..021) to avoid collision with System 1
- * REQ-AEBS-001..015 and REQ-AEBS-S2-001 in aebs_needs_requirements.sysml.
+ * (REQ-AEBS-S2-002..021). The product and assurance sources retain the earlier
+ * identifiers. REQ-AEBS-006, REQ-AEBS-007 and REQ-AEBS-S2-001 govern engineering work.
  *
  * All requirements are System 2 engineering-instrumentation candidates.
  * None is a System 1 product obligation, and none prescribes TCP, protobuf,

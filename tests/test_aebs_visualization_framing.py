@@ -10,7 +10,8 @@ from sysml_shapes import braced_body, strip_comments
 
 MODEL_DIR = Path("textual-notation-of-model/packages/shared-assets/verification")
 PILOT_YAML = Path("methodologies/sysmod-sysmlv2/pilots/aebs-010-visualization.yaml")
-VEHICLE_NEEDS = Path("textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml")
+ENGINEERING_NEEDS = MODEL_DIR / "aebs_assurance_needs_requirements.sysml"
+VEHICLE_NEEDS = Path("textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml")
 ASSURANCE = MODEL_DIR / "aebs_visualization_assurance.sysml"
 OPERATIONAL = MODEL_DIR / "aebs_visualization_operational_context.sysml"
 NEEDS = MODEL_DIR / "aebs_visualization_needs_requirements.sysml"
@@ -35,12 +36,12 @@ def _read(path: Path) -> str:
 
 
 def _existing_aebs_requirement_ids() -> set[str]:
-    text = _read(VEHICLE_NEEDS)
+    text = _read(VEHICLE_NEEDS) + "\n" + _read(ENGINEERING_NEEDS)
     return set(re.findall(r"REQ-AEBS-(?:S2-)?\d+", text))
 
 
 def _existing_aebs_need_ids() -> set[str]:
-    text = _read(VEHICLE_NEEDS)
+    text = _read(VEHICLE_NEEDS) + "\n" + _read(ENGINEERING_NEEDS)
     return set(re.findall(r"N-AEBS-\d+", text))
 
 

@@ -290,6 +290,6 @@ This ADR does not:
 - [Standalone member configuration](../../model-based-product-line-engineering/feature-configurations/aebs_autoware_linux_lidar_camera.sysml)
 - [AAOS-integrated member configuration](../../model-based-product-line-engineering/feature-configurations/middleware_autoware_aaos_sdv_reference.sysml)
 - [PLEML feature models: admission](../product-line-engineering/pleml-feature-models.md#admission)
-- [AEBS needs and requirements (REQ-AEBS-002)](../../textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml)
+- [AEBS needs and requirements (REQ-AEBS-002)](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml)
 - [INC-AEBS-010 framing](../../textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_assurance.sysml)
 - [Platform-software living root (ASM-MW-024)](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml)

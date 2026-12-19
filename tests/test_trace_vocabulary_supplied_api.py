@@ -111,7 +111,7 @@ def test_mcp_surface_uses_same_read_only_service():
 
 
 def test_authored_slice_wires_existing_occurrence_not_duplicate_model():
-    base = ROOT / 'textual-notation-of-model/packages/features/aebs'
+    base = ROOT / 'textual-notation-of-model/packages/shared-assets/adas-ad'
     functional = (ROOT / 'textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml').read_text()
     logical = (ROOT / 'textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml').read_text()
     needs = (base / 'aebs_needs_requirements.sysml').read_text()

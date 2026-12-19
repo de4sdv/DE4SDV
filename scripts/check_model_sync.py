@@ -7,7 +7,7 @@ Checks repository contracts using text extraction from SysML textual notation:
    (camelCase → snake_case) must match Python evaluator enum values.
 2. YAML profile names must match Python enum values.
 3. Dependency traces in verification files must target real requirements
-   defined in ``aebs_needs_requirements.sysml``.
+   defined in the AEBS product or assurance requirements.
 4. Verification usages in each verification file must resolve to a
    ``verification def`` declared in the same file and must be performed.
 5. Model-contract -> kernel mapping direction: every class of the
@@ -48,7 +48,10 @@ CONFIG_DIR = (
     ROOT
     / "implementation/aebs-autoware-nominal-vehicle-target-bench/config"
 )
-NEEDS_FILE = ROOT / "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml"
+AEBS_REQUIREMENT_FILES = (
+    VERIFICATION_DIR.parent / "adas-ad/aebs_needs_requirements.sysml",
+    VERIFICATION_DIR / "aebs_assurance_needs_requirements.sysml",
+)
 
 # Verification .sysml files to scan (all increments).
 VERIFICATION_SYSML_FILES = [
@@ -312,7 +315,7 @@ _DEP_TARGET_RE = re.compile(
     re.DOTALL,
 )
 _REQ_DEF_RE = re.compile(
-    r"\brequirement\s+(req\w+|need\w+)\s*[:{]"
+    r"\brequirement\s+(?:<[^>]+>\s*)?(req\w+|need\w+)\s*[:{]"
 )
 
 
@@ -329,8 +332,8 @@ def _extract_dependency_targets(sysml_text: str) -> list[str]:
 
 
 def check_dependency_targets(errors: list[str]) -> None:
-    """Sync point 3: dependency targets must exist in aebs_needs_requirements."""
-    req_names = _extract_requirement_names(_read(NEEDS_FILE))
+    """Sync point 3: dependency targets must exist in either AEBS source."""
+    req_names = set().union(*(_extract_requirement_names(_read(path)) for path in AEBS_REQUIREMENT_FILES))
 
     for sysml_name in VERIFICATION_SYSML_FILES:
         sysml_path = VERIFICATION_DIR / sysml_name
@@ -341,8 +344,7 @@ def check_dependency_targets(errors: list[str]) -> None:
             if target not in req_names:
                 errors.append(
                     f"[SP3] {sysml_name}: dependency target '{target}' "
-                    f"is not defined as a requirement in "
-                    f"aebs_needs_requirements.sysml"
+                    "is not defined in the AEBS product or assurance requirements"
                 )
 
 
@@ -453,9 +455,7 @@ def _is_within(relative_file: str, relative_directory: str) -> bool:
 # controlled operational boundary), per REQ-AEBS-S2-001 and the ontology
 # EvidenceContract mapping.
 _REQUIREMENT_SLICES = (
-    ROOT
-    / "textual-notation-of-model/packages/features/aebs"
-    / "aebs_needs_requirements.sysml",
+    *AEBS_REQUIREMENT_FILES,
     ROOT
     / "textual-notation-of-model/packages/shared-assets/verification"
     / "aebs_visualization_needs_requirements.sysml",

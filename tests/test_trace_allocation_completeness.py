@@ -38,7 +38,8 @@ AEBS_L = SHARED_ASSETS / "adas-ad/aebs_logical_architecture.sysml"
 AEBS_NOMINAL = SHARED_ASSETS / "adas-ad/aebs_nominal_physical_software_realization.sysml"
 AEBS_SIM = SHARED_ASSETS / "verification/aebs_simulation_deployment.sysml"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
-AEBS_NEEDS = FEATURES / "aebs/aebs_needs_requirements.sysml"
+AEBS_NEEDS = SHARED_ASSETS / "adas-ad/aebs_needs_requirements.sysml"
+AEBS_ASSURANCE = SHARED_ASSETS / "verification/aebs_assurance_needs_requirements.sysml"
 AEBS_YAML = ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
 SCORE_P = SHARED_ASSETS / "platform-software/platform_score_software_realization.sysml"
 DRIVING_N = FEATURES / "driving/closed_loop_driving_needs_requirements.sysml"
@@ -199,7 +200,8 @@ ALLOCATION_FILES = {
     MW_F: ((MW_F, MW_N), {(REQUIREMENT, FUNCTION): 17}, {}, (REQUIREMENT, FUNCTION)),
     MW_L: ((MW_L, MW_F), {(FUNCTION, LOGICAL): 8}, {}, (FUNCTION, LOGICAL)),
     MW_P: ((MW_P, MW_L), {(LOGICAL, PHYSICAL): 6}, {"SystemToSoftwareSignalMappingCandidate": 6}, None),
-    AEBS_NEEDS: ((AEBS_NEEDS, AEBS_L, AEBS_F), {(REQUIREMENT, FUNCTION): 7}, {}, (REQUIREMENT, FUNCTION)),
+    AEBS_NEEDS: ((AEBS_NEEDS, AEBS_L, AEBS_F), {(REQUIREMENT, FUNCTION): 6}, {}, (REQUIREMENT, FUNCTION)),
+    AEBS_ASSURANCE: ((AEBS_ASSURANCE, AEBS_F), {(REQUIREMENT, FUNCTION): 1}, {}, (REQUIREMENT, FUNCTION)),
     AEBS_L: ((AEBS_L, AEBS_F), {(FUNCTION, LOGICAL): 10}, {}, None),
     AEBS_P: ((AEBS_P, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 13}, None),
     AEBS_NOMINAL: ((AEBS_NOMINAL, AEBS_L), {(LOGICAL, PHYSICAL): 3},
@@ -232,7 +234,7 @@ ALLOCATION_FILES = {
     ODD_P: ((ODD_P, ODD_L), {(LOGICAL, PHYSICAL): 5}, {"SystemToSoftwareSignalMappingCandidate": 7},
             (LOGICAL, PHYSICAL)),
 }
-LINEAGE_FILES = (VIS_F, VIS_L, VIS_P, VIS_N, MW_F, MW_L, MW_P, AEBS_P, AEBS_F, AEBS_L, AEBS_NOMINAL, AEBS_SIM, AEBS_NEEDS,
+LINEAGE_FILES = (VIS_F, VIS_L, VIS_P, VIS_N, MW_F, MW_L, MW_P, AEBS_P, AEBS_F, AEBS_L, AEBS_NOMINAL, AEBS_SIM, AEBS_NEEDS, AEBS_ASSURANCE,
                  DRIVING_F, DRIVING_L, DRIVING_P, ASSIST_F, ASSIST_L, ASSIST_P, HMI_F, HMI_L, HMI_P, EE_F,
                  EE_L, EE_P, EE_SW, ODD_F, ODD_L, ODD_P,
                  KERNEL / "de4sdv_requirements_kernel.sysml")
@@ -585,21 +587,22 @@ def test_signal_mapping_allocation_stays_outside_the_allocated_to_pairs():
 
 
 def validation_plan_population():
-    raw = AEBS_NEEDS.read_text(encoding="utf-8")
+    raw = "\n".join(path.read_text(encoding="utf-8") for path in (AEBS_NEEDS, AEBS_ASSURANCE))
     code = strip_comments(raw)
     plans = {}
     for match in re.finditer(r"\boccurrence\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", raw):
         body = block(raw, match.end() - 1)
         ids = re.match(r"\s*doc\s*/\*\s*(VAL-AEBS-\d{3}),\s*(N-AEBS-\d{3}):", body)
         assert ids, (match[1], "planning doc must start with the VAL and need identifiers")
+        assert match[1] not in plans
         plans[match[1]] = (ids[1], ids[2])
     links = re.findall(r"\bconnection\s+(\w+)\s*:\s*ValidationPlanningAssociation\s+connect\s+(\w+)\s+to\s+(\w+)\s*;", code)
     assert len(links) == len(re.findall(r"\bValidationPlanningAssociation\b", code))
     needs = {}
-    for match in re.finditer(r"\brequirement\s+(need\w+)\s*:\s*\w+\s*\{", raw):
+    for match in re.finditer(r"\brequirement\s+<'(N-AEBS-\d{3})'>\s*(need\w+)\s*:\s*\w+\s*\{", raw):
         ident = re.match(r"\s*doc\s*/\*\s*(N-AEBS-\d{3})\b", block(raw, match.end() - 1))
-        if ident:
-            needs[match[1]] = ident[1]
+        assert ident and match[1] == ident[1] and match[2] not in needs
+        needs[match[2]] = ident[1]
     return plans, links, needs
 
 
@@ -618,7 +621,7 @@ def test_every_yaml_validation_scenario_has_one_model_planning_association():
 
 
 def test_validation_planning_docs_claim_no_execution_result_or_acceptance():
-    raw = AEBS_NEEDS.read_text(encoding="utf-8")
+    raw = "\n".join(path.read_text(encoding="utf-8") for path in (AEBS_NEEDS, AEBS_ASSURANCE))
     for match in re.finditer(r"\boccurrence\s+\w+\s*:\s*ValidationPlanningScenario\s*\{", raw):
         body = block(raw, match.end() - 1)
         assert "No execution, result or acceptance." in body

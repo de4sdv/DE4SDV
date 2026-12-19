@@ -188,12 +188,13 @@ One concrete example is the emergency-braking request:
 
 Read the [needs and requirements](../../methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md),
 then find `reqCommandEmergencyBraking` in the
-[requirements model](../../textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml).
-Its link to the need is a governed `DerivesFromNeed` connection; its link to
+[requirements model](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml).
+Its link to the need is a governed `DerivesFromNeed` connection; the link to
 `requestBraking` in the
 [functional model](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml)
-is a candidate trace. Both record design intent, not requirement satisfaction
-or verification; the candidate's verification status is `NotStarted`.
+includes an allocation of responsibility. The additional dependency records
+design intent. Neither link proves satisfaction or verification. The
+candidate's verification status is `NotStarted`.
 
 The
 [nominal moving-target bench](../../implementation/aebs-autoware-nominal-vehicle-target-bench/README.md)

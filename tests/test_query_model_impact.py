@@ -34,16 +34,24 @@ def test_impact_discovery_includes_only_the_shared_aebs_scenarios():
 
 
 def test_list_requirements_returns_every_declared_requirement_and_need():
-    """Exactly the ``req``/``need`` usages the requirements file declares, each
-    once: compared by name, not by count. The expected set is read
-    independently of the tool (own comment stripping, declaration lines only)."""
-    names = qmi.list_requirements()
-    text = qmi.REQUIREMENTS_FILE.read_text(encoding="utf-8")
-    code = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
-    declared = set(re.findall(r"^\s*requirement\s+((?:req|need)[A-Za-z_]\w*)\b", code, re.M))
-    assert declared, "the AEBS requirements file declares no requirement or need usage"
-    assert len(names) == len(set(names))
-    assert set(names) == declared
+    """Count both owners independently of the tool and reject duplicate names."""
+    shared = ROOT / "textual-notation-of-model/packages/shared-assets"
+    paths = (shared / "adas-ad/aebs_needs_requirements.sysml",
+             shared / "verification/aebs_assurance_needs_requirements.sysml")
+    declared = []
+    for path, count in zip(paths, (18, 7)):
+        text = path.read_text(encoding="utf-8")
+        code = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
+        names = re.findall(r"^\s*requirement\s+<'[^']+'>\s*((?:req|need)[A-Za-z_]\w*)\b", code, re.M)
+        assert len(names) == count
+        declared.extend(names)
+    assert len(set(declared)) == len(declared)
+    assert sorted(qmi.list_requirements()) == sorted(declared)
+
+
+def test_impact_listing_accepts_attached_short_names_and_plain_declarations():
+    sample = "requirement <'N-X'>needFirst : N {} requirement <'R-X'> reqSecond : R {} requirement reqPlain : R {}"
+    assert qmi.REQUIREMENT_RE.findall(sample) == ["needFirst", "reqSecond", "reqPlain"]
 
 
 def test_list_requirements_contains_expected_names():

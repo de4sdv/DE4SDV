@@ -28,8 +28,13 @@ MATRIX_VIEWS = {
     ),
 }
 TABLE_VIEWS = {
-    "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml": (
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml": (
         "aebsStakeholderNeedsView",
+        "aebsRequirementsView",
+    ),
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_needs_requirements.sysml": (
+        "aebsAssuranceStakeholderNeedsView",
+        "aebsAssuranceRequirementsView",
     ),
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_needs_requirements.sysml": (
         "platformSoftwareNeedsView",

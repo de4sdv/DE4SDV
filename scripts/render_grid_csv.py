@@ -248,8 +248,20 @@ GRID_METADATA = {
         "Lists all nineteen platform-software verification cases (VC-MW-001 to VC-MW-008 and VC-MW-011 to VC-MW-021) with methods, criteria, and status.",
     ),
     "table-aebsStakeholderNeedsView": GridMetadata(
-        "AEBS stakeholder needs",
-        "Lists stakeholder needs with their authoritative statements.",
+        "AEBS product stakeholder needs",
+        "Lists the needs for the product line and its member vehicles.",
+    ),
+    "table-aebsRequirementsView": GridMetadata(
+        "AEBS product draft requirements",
+        "Lists vehicle obligations, sources, methods and verification status. A method is not a verdict.",
+    ),
+    "table-aebsAssuranceStakeholderNeedsView": GridMetadata(
+        "AEBS assurance stakeholder needs",
+        "Lists the engineering needs for scope, classification, source limits and verification planning.",
+    ),
+    "table-aebsAssuranceRequirementsView": GridMetadata(
+        "AEBS assurance draft requirements",
+        "Lists the obligations on engineering work, not the vehicle or the visualization instrument.",
     ),
 }
 

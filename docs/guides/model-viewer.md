@@ -102,7 +102,6 @@ SVG:
 - [shared assets: E/E vehicle network](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/VIEWS.md)
 - [shared assets: vehicle](../../textual-notation-of-model/packages/shared-assets/vehicle/VIEWS.md)
 - [shared assets: verification](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md)
-- [AEBS](../../textual-notation-of-model/packages/features/aebs/VIEWS.md)
 - [driving](../../textual-notation-of-model/packages/features/driving/VIEWS.md)
 - [HMI](../../textual-notation-of-model/packages/features/hmi/VIEWS.md)
 - [platform-software](../../textual-notation-of-model/packages/shared-assets/platform-software/VIEWS.md)

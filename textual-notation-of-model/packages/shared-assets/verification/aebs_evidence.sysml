@@ -18,7 +18,9 @@ package DE4SDV_AEBSNominalEvidence {
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
   private import DE4SDV_RequirementsKernel::EvidenceContract;
-  private import DE4SDV_AEBSNeedsRequirements::Features::AEBS::NeedsRequirements::*;
+  private import DE4SDV_AEBSNeedsRequirements::reqAllowDriverOverride;
+  private import DE4SDV_AEBSNeedsRequirements::reqCommandEmergencyBraking;
+  private import DE4SDV_AEBSNeedsRequirements::reqProvideCollisionWarning;
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import Views::*;

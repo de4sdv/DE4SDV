@@ -209,11 +209,11 @@ Candidate validation scenarios should focus on fitness-for-use: whether the mode
 
 ## First deliverables after this charter
 
-The first concrete deliverable is the machine-readable framing record and its initial SysML v2 model slice:
+The YAML records the initial framing. The snapshot identifies the original SysML v2 source:
 
 ```text
 methodologies/sysmod-sysmlv2/pilots/aebs-increment-framing.yaml
-textual-notation-of-model/packages/features/aebs/aebs_increment_framing.sysml
+configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md
 ```
 
 Before operational modeling starts, it fixes the selected/deferred viewpoint subsets, first-slice scope, feature/common-capability hypotheses, VSS usage policy, and V&V policy. It also fixes assumptions, gaps, next increments, and acceptance criteria.

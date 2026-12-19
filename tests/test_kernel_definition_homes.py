@@ -236,7 +236,16 @@ def test_no_model_usage_is_typed_as_both_common_capability_and_feature_candidate
     # through specialization chains declared in other files.
     common = _usages_typed_by("CommonProductLineCapability", *texts)
     features = _usages_typed_by("ProductLineFeatureCandidate", *texts)
-    assert len(common) >= 9 and len(features) >= 2, (common, features)
+    # The scope owns vehicle-target AEBS once. Retired framing and problem
+    # statements must not supply extra common capabilities to this check.
+    assert sorted(common) == sorted([
+        "vehicleTargetAEBS", "autowareApplication", "linuxROS2AutowareRuntime",
+        "currentSensingBaseline", "protectedEmergencyCommandPathIndependence", "driverHMIDisplay",
+    ])
+    assert sorted(features) == sorted([
+        "autoE2EDrivingStack", "visionPilotDrivingStack", "hmiGuestExecutionDomain",
+        "standalone", "aaosIntegrated", "scoreIntegrated",
+    ])
     assert _disjoint_typing_violations(*texts) == []
     # A dual-typed usage in another file, reached through specializations
     # declared in yet another file, is still reported.

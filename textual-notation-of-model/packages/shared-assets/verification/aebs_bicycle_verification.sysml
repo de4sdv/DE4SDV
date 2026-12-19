@@ -6,7 +6,8 @@ package DE4SDV_AEBSBicycleVerification {
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
   private import DE4SDV_RequirementsKernel::EvidenceContract;
-  private import DE4SDV_AEBSNeedsRequirements::Features::AEBS::NeedsRequirements::*;
+  private import DE4SDV_AEBSNeedsRequirements::reqBicycleTargetControlledResponse;
+  private import DE4SDV_AEBSNeedsRequirements::reqBicycleTargetResponse;
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import Views::*;

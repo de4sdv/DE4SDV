@@ -6,7 +6,7 @@ package DE4SDV_AEBSOverrideVerification {
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
   private import DE4SDV_RequirementsKernel::EvidenceContract;
-  private import DE4SDV_AEBSNeedsRequirements::Features::AEBS::NeedsRequirements::*;
+  private import DE4SDV_AEBSNeedsRequirements::reqAllowDriverOverride;
 
   enum def OverrideScenarioIdentity {
     freshFalseControl;

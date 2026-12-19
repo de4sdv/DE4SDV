@@ -25,9 +25,9 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).parents[1]
-MODEL = (
-    ROOT
-    / "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml"
+MODEL_PATHS = (
+    ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml",
+    ROOT / "textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_needs_requirements.sysml",
 )
 YAML_PATH = (
     ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
@@ -64,7 +64,7 @@ def _requirement_blocks(model: str) -> dict[str, str]:
     blocks = {}
     for req_id, usage in REQ_TO_USAGE.items():
         m = re.search(
-            rf"requirement {re.escape(usage)} : \w+ \{{.*?\n          \}}",
+            rf"requirement <'{re.escape(req_id)}'> {re.escape(usage)} : \w+ \{{.*?\n  \}}",
             model,
             re.S,
         )
@@ -74,7 +74,7 @@ def _requirement_blocks(model: str) -> dict[str, str]:
 
 
 def test_every_aebs_requirement_states_native_verification_attributes():
-    model = MODEL.read_text(encoding="utf-8")
+    model = "\n".join(path.read_text(encoding="utf-8") for path in MODEL_PATHS)
     blocks = _requirement_blocks(model)
     for req_id, block in blocks.items():
         method = re.search(

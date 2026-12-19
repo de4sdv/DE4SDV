@@ -276,11 +276,9 @@ functions:
     known_gaps:
       - GAP-AEBS-FUNC-009
 
-# INC-AEBS-004 follow-up: the draft mappings below are also represented as
-# native relevance dependencies in the needs/requirements SysML slice
-# (aebs_needs_requirements.sysml, "Requirement-to-function candidate trace").
-# The YAML rows remain the review record of the original draft decision;
-# relationship semantics live in SysML per naming-conventions.md section 10.
+# The YAML keeps the original candidate mappings. The two SysML sources
+# aebs_needs_requirements.sysml and aebs_assurance_needs_requirements.sysml
+# distinguish relevance dependencies from allocations of responsibility.
 traceability:
   - from: REQ-AEBS-001
     relation: allocated_to_function_candidate

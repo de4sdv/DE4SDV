@@ -48,6 +48,14 @@ def test_all_saf_mapping_grids_define_human_readable_axes() -> None:
         assert metadata.column_label == columns
 
 
+def test_aebs_table_titles_distinguish_vehicle_and_engineering_obligations() -> None:
+    for owner, subject in (("aebs", "product"), ("aebsAssurance", "assurance")):
+        for suffix, topic in (("StakeholderNeedsView", "stakeholder needs"), ("RequirementsView", "draft requirements")):
+            stem = f"table-{owner}{suffix}"
+            assert stem in GRID_METADATA
+            assert GRID_METADATA[stem].title == f"AEBS {subject} {topic}"
+
+
 def test_middleware_tables_have_human_titles() -> None:
     assert GRID_METADATA["table-platformSoftwareNeedsView"].title == (
         "Platform software stakeholder needs"

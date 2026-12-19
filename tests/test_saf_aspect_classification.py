@@ -11,7 +11,6 @@ SAF_FILE = ROOT / "textual-notation-of-model/packages/methods/saf/SAF_Viewpoints
 DE4SDV_VIEWPOINTS_FILE = (
     ROOT / "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml"
 )
-AEBS_DIR = ROOT / "textual-notation-of-model/packages/features/aebs"
 ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
 ARCH_DIR = ROOT / "textual-notation-of-model/packages/architecture"
 SHARED_ASSETS_DIR = ROOT / "textual-notation-of-model/packages/shared-assets"
@@ -242,8 +241,7 @@ def test_viewpoint_usages_match_file_domain_aspect() -> None:
         re.findall(r"\bviewpoint\s+def\s+(\w+Viewpoint)\b", DE4SDV_VIEWPOINTS_FILE.read_text(encoding="utf-8"))
     )
     files = (
-        sorted(AEBS_DIR.glob("*.sysml"))
-        + sorted(ODD_DIR.glob("*.sysml"))
+        sorted(ODD_DIR.glob("*.sysml"))
         + sorted(ARCH_DIR.glob("*.sysml"))
         + sorted(SHARED_ASSETS_DIR.rglob("*.sysml"))
     )
