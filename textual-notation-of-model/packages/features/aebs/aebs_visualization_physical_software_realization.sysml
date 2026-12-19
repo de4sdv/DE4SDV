@@ -34,6 +34,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
   private import DE4SDV_AEBSVisualizationFunctionalArchitecture::*;
   private import DE4SDV_AEBSVisualizationLogicalArchitecture::*;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::*;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::NominalAEBSCoordinatorRole;
   private import DE4SDV_ROS2Types::*;
   private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import SAF_Viewpoints::*;
@@ -53,15 +54,12 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
      */
   }
 
-  part def De4sdv009bCoordinatorExecution {
+  part def De4sdv009bCoordinatorExecution :> NominalAEBSCoordinatorRole {
     doc /*
      * The existing 009B coordinator run unchanged in its bench. Selected as
      * the DE4SDV-originated source of warning request, braking request, and
      * intervention lifecycle state. Composed, never copied.
      */
-    port warningRequestOut;
-    port brakingRequestOut;
-    port lifecycleStateOut;
   }
 
   part def Ros2VisualizationSourceAdapter {

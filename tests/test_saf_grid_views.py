@@ -4,10 +4,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 MATRIX_VIEWS = {
-    "textual-notation-of-model/packages/features/aebs/aebs_logical_architecture.sysml": (
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml": (
         "aebsSystemFunctionMappingView",
     ),
-    "textual-notation-of-model/packages/features/aebs/aebs_physical_software_realization.sysml": (
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml": (
         "aebsPhysicalLogicalMappingView",
     ),
     "textual-notation-of-model/packages/features/aebs/aebs_simulation_deployment.sysml": (

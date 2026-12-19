@@ -1,10 +1,13 @@
+// Source: baseline/pre-mbple-consolidation-2026-12, packages/features/aebs/.
+// Record: configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
+// Preserve native allocations and gaps. Share the control message with the nominal coordinator.
 /*
- * DE4SDV AEBS physical software realization model slice.
+ * Vehicle-target AEBS: native software boundary.
  *
- * This package implements INC-AEBS-007: a source-backed mapping from the
+ * This package maps responsibilities from the
  * accepted technology-neutral AEBS logical architecture to Autoware software.
  * Runtime deployment, vehicle-platform integration, brake actuation, and
- * executable evidence remain INC-AEBS-008/009 responsibilities.
+ * executable evidence lie outside the native source boundary.
  *
  * Pinned upstream source:
  * - repository: https://github.com/autowarefoundation/autoware_universe
@@ -27,6 +30,9 @@
 package DE4SDV_AEBSPhysicalSoftwareRealization {
   private import DE4SDV_AEBSLogicalArchitecture::*;
   private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
+  private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
+  private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
+  private import DE4SDV_MethodProcess::SignalMappingDisposition;
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_IncrementGovernance::*;
@@ -125,12 +131,18 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
    * Concrete Autoware ROS 2 message definitions
    * ────────────────────────────────────────── */
 
+  item def ControlCommandMessage :> ROS2TopicMessage {
+    doc /* autoware_control_msgs/msg/Control; a physical control message, not DiagnosticArray. */
+  }
+
   item def PointCloud2Message :> ROS2TopicMessage {
     doc /* ROS 2 sensor_msgs/msg/PointCloud2. */
   }
 
   item def VelocityReportMessage :> ROS2TopicMessage {
-    doc /* ROS 2 autoware_vehicle_msgs/msg/VelocityReport. */
+    doc /* ROS 2 autoware_vehicle_msgs/msg/VelocityReport.
+     * The attribute is the candidate semantic projection, not an extra wire field. */
+    attribute vehicleSpeed : COVESA_VSS::SignalDefinitions::Vehicle_Speed;
   }
 
   item def ImuMessage :> ROS2TopicMessage {
@@ -313,7 +325,7 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
     doc /*
      * Required rclcpp, executor, RMW/DDS, TF, diagnostic_updater, message, and
      * process-lifecycle environment. Concrete runtime and deployment choices
-     * are intentionally deferred to INC-AEBS-008.
+     * belong in a deployment model.
      */
   }
 
@@ -362,7 +374,7 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
   }
 
   part def RequiredBrakeECUAndActuatorBoundary {
-    doc /* Required brake-controller and physical actuator boundary; deferred to INC-AEBS-008. */
+    doc /* Required brake-controller and physical actuator boundary. It is not part of the simulator. */
   }
 
   part def RequiredHealthSupervisorBoundary {
@@ -381,9 +393,9 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
      */
   }
 
-  #PhysicalSoftwareRealization part def VehicleTargetAEBSPhysicalSoftwareBoundary {
+  #PhysicalSoftwareRealization part def VehicleTargetAEBSSoftwareRealization {
     doc /*
-     * INC-AEBS-007 physical software boundary. Only the Autoware source artifact
+     * Native software boundary. Only the Autoware source artifact
      * and AEB node are selected realizations. Runtime, HMI, emergency handling,
      * vehicle control, actuation, health, and evidence services remain external
      * required boundaries for later increments.
@@ -427,7 +439,7 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
     bind processingTimeOut = aebNode.processingTimeOut;
   }
 
-  part physicalSoftware : VehicleTargetAEBSPhysicalSoftwareBoundary;
+  part physicalSoftware : VehicleTargetAEBSSoftwareRealization;
   part requiredRuntime : RequiredROS2ApplicationRuntimeBoundary;
   part requiredWarningProvider : RequiredDriverWarningProviderBoundary;
   part requiredDiagnosticBridge : RequiredDiagnosticFailureBridgeBoundary;
@@ -497,6 +509,230 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
     allocate DE4SDV_AEBSLogicalArchitecture::system::evidenceRecording
     to physicalSoftware.aebNode;
 
+  // These mappings relate logical responsibilities to individual message ports.
+  // They do not add component allocations. Private topic names precede launch remapping.
+
+  allocation pointCloudInNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::targetProcessing to physicalSoftware.aebNode.pointCloudIn {
+    item <'MAP-AEBS-NATIVE-CLOUD'> pointCloudInRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Spatial samples before target selection, not a scalar VSS object distance.";
+      attribute :>> softwareContractArtifact = "~/input/pointcloud";
+      attribute :>> softwareContractMessage = "sensor_msgs/msg/PointCloud2";
+      attribute :>> softwareContractField = "fields, data and header";
+      attribute :>> dataTypeAndUnit = "PointCloud2 binary layout and frame metadata";
+      attribute :>> timingQualityAndState = "Only with use_pointcloud_data. Freshness limits remain open.";
+      attribute :>> transformationRule = "Cluster and filter against the path. Do not equate an individual return with a target.";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Check frame transforms, input age and cluster relevance.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
+  allocation velocityInNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::stateAcquisition to physicalSoftware.aebNode.velocityIn {
+    item <'MAP-AEBS-NATIVE-VELOCITY'> velocityInRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Vehicle speed candidate from the signed longitudinal velocity.";
+      attribute :>> softwareContractArtifact = "~/input/velocity";
+      attribute :>> softwareContractMessage = "autoware_vehicle_msgs/msg/VelocityReport";
+      attribute :>> softwareContractField = "longitudinal_velocity";
+      attribute :>> dataTypeAndUnit = "float32 in m/s to Vehicle.Speed in km/h";
+      attribute :>> timingQualityAndState = "Polled velocity. The source field is known, but the unit transform has not run.";
+      attribute :>> transformationRule = "VSS-SIM-AEBS-001: vss_value = ros_value * 3.6. Check reverse travel before applying a speed convention.";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Compare converted samples with simulator velocity and confirm sign handling.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
+  allocation imuInNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::egoPathPrediction to physicalSoftware.aebNode.imuIn {
+    item <'MAP-AEBS-NATIVE-IMU'> imuInRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Inertial observation for path estimation, not a scalar VSS prediction.";
+      attribute :>> softwareContractArtifact = "~/input/imu";
+      attribute :>> softwareContractMessage = "sensor_msgs/msg/Imu";
+      attribute :>> softwareContractField = "angular_velocity and header";
+      attribute :>> dataTypeAndUnit = "angular velocity vector in rad/s with frame metadata";
+      attribute :>> timingQualityAndState = "Only with use_imu_path. Validity and timing are open.";
+      attribute :>> transformationRule = "Use inertial motion with ego velocity to estimate the path.";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Confirm axes, frame and prediction horizon.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
+  allocation predictedTrajectoryInNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::egoPathPrediction to physicalSoftware.aebNode.predictedTrajectoryIn {
+    item <'MAP-AEBS-NATIVE-TRAJECTORY'> predictedTrajectoryInRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Planned trajectory, not measured vehicle motion. No single VSS quantity denotes this sequence.";
+      attribute :>> softwareContractArtifact = "~/input/predicted_trajectory";
+      attribute :>> softwareContractMessage = "autoware_planning_msgs/msg/Trajectory";
+      attribute :>> softwareContractField = "points";
+      attribute :>> dataTypeAndUnit = "sequence of trajectory points with poses";
+      attribute :>> timingQualityAndState = "Keep use_predicted_trajectory false at this pin.";
+      attribute :>> transformationRule = "Do not consume the branch. DEF-AEBS-PHY-001 blocks path creation.";
+      attribute :>> disposition = SignalMappingDisposition::deferred;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Review a corrected upstream revision and test the path before enabling it.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
+  allocation predictedObjectsInNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::targetProcessing to physicalSoftware.aebNode.predictedObjectsIn {
+    item <'MAP-AEBS-NATIVE-OBJECTS'> predictedObjectsInRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Object hypotheses with predicted motion, not one VSS obstacle distance.";
+      attribute :>> softwareContractArtifact = "~/input/objects";
+      attribute :>> softwareContractMessage = "autoware_perception_msgs/msg/PredictedObjects";
+      attribute :>> softwareContractField = "objects";
+      attribute :>> dataTypeAndUnit = "sequence of predicted objects";
+      attribute :>> timingQualityAndState = "Only with use_predicted_object_data. Prediction validity is open.";
+      attribute :>> transformationRule = "Select relevant objects against the ego path.";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Check selection, frame and prediction age.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
+  allocation autowareStateInNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::interventionDecision to physicalSoftware.aebNode.autowareStateIn {
+    item <'MAP-AEBS-NATIVE-STATE'> autowareStateInRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Autoware lifecycle gate, not a VSS vehicle availability state.";
+      attribute :>> softwareContractArtifact = "/autoware/state";
+      attribute :>> softwareContractMessage = "autoware_system_msgs/msg/AutowareState";
+      attribute :>> softwareContractField = "state";
+      attribute :>> dataTypeAndUnit = "Autoware state enumeration";
+      attribute :>> timingQualityAndState = "Conditional on check_autoware_state. No driver override input.";
+      attribute :>> transformationRule = "Gate native collision processing by operating state, not by a complete arbitration policy.";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Verify the configured state gate and resolve missing inhibitors.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
+  allocation diagnosticsOutNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::healthSupervision to physicalSoftware.aebNode.diagnosticsOut {
+    item <'MAP-AEBS-NATIVE-DIAGNOSTIC'> diagnosticsOutRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Node report, not a VSS health verdict or an emergency command.";
+      attribute :>> softwareContractArtifact = "/diagnostics";
+      attribute :>> softwareContractMessage = "diagnostic_msgs/msg/DiagnosticArray";
+      attribute :>> softwareContractField = "status[].name, level and message";
+      attribute :>> dataTypeAndUnit = "diagnostic task, level and string";
+      attribute :>> timingQualityAndState = "The diagnostic updater reports aeb_emergency_stop. No comprehensive health policy.";
+      attribute :>> transformationRule = "Preserve the collision diagnostic. Never infer general availability, display or actuation from it.";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Trace diagnostic coverage and assign a separate health supervisor.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
+  allocation metricsOutNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::collisionRiskEvaluation to physicalSoftware.aebNode.metricsOut {
+    item <'MAP-AEBS-NATIVE-METRICS'> metricsOutRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Collision assessment metrics without a one-to-one VSS signal.";
+      attribute :>> softwareContractArtifact = "~/metrics";
+      attribute :>> softwareContractMessage = "tier4_metric_msgs/msg/MetricArray";
+      attribute :>> softwareContractField = "metric array";
+      attribute :>> dataTypeAndUnit = "metric entries with metric-specific units";
+      attribute :>> timingQualityAndState = "Transient native observations. No publication deadline assigned.";
+      attribute :>> transformationRule = "Keep the native assessment metrics separate from the intervention decision.";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Confirm metric definitions and observation windows.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
+  allocation debugPointCloudOutNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::evidenceRecording to physicalSoftware.aebNode.debugPointCloudOut {
+    item <'MAP-AEBS-NATIVE-DEBUG-CLOUD'> debugPointCloudOutRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Debug points, not a VSS object track.";
+      attribute :>> softwareContractArtifact = "~/debug/obstacle_pointcloud";
+      attribute :>> softwareContractMessage = "sensor_msgs/msg/PointCloud2";
+      attribute :>> softwareContractField = "fields, data and header";
+      attribute :>> dataTypeAndUnit = "PointCloud2 binary layout and frame metadata";
+      attribute :>> timingQualityAndState = "Debug stream only. No retention guarantee.";
+      attribute :>> transformationRule = "Expose obstacle points for investigation without accepting them as targets.";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Verify provenance and alignment with input frames.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
+  allocation debugMarkersOutNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::evidenceRecording to physicalSoftware.aebNode.debugMarkersOut {
+    item <'MAP-AEBS-NATIVE-MARKERS'> debugMarkersOutRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Visualization markers, not VSS vehicle state.";
+      attribute :>> softwareContractArtifact = "~/debug/markers";
+      attribute :>> softwareContractMessage = "visualization_msgs/msg/MarkerArray";
+      attribute :>> softwareContractField = "markers";
+      attribute :>> dataTypeAndUnit = "sequence of markers in the indicated frame";
+      attribute :>> timingQualityAndState = "Debug stream only. No retention guarantee.";
+      attribute :>> transformationRule = "Preserve diagnostic geometry separately from risk values.";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Check marker frames and time alignment.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
+  allocation rssDistanceOutNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::collisionRiskEvaluation to physicalSoftware.aebNode.rssDistanceOut {
+    item <'MAP-AEBS-NATIVE-RSS'> rssDistanceOutRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Calculated RSS threshold, not the measured VSS range to a detected object.";
+      attribute :>> softwareContractArtifact = "~/debug/rss_distance";
+      attribute :>> softwareContractMessage = "tier4_debug_msgs/msg/Float32Stamped";
+      attribute :>> softwareContractField = "data";
+      attribute :>> dataTypeAndUnit = "float32, m";
+      attribute :>> timingQualityAndState = "Debug telemetry. No guaranteed freshness or collision verdict.";
+      attribute :>> transformationRule = "Expose the threshold independently of object geometry.";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Compare threshold values and timestamps with the coordinator input.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
+  allocation processingTimeOutNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::evidenceRecording to physicalSoftware.aebNode.processingTimeOut {
+    item <'MAP-AEBS-NATIVE-PROCESSING'> processingTimeOutRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Execution timing of a software node, not a vehicle signal.";
+      attribute :>> softwareContractArtifact = "~/debug/processing_time_detail_ms";
+      attribute :>> softwareContractMessage = "autoware_utils/ProcessingTimeDetail";
+      attribute :>> softwareContractField = "processing time detail";
+      attribute :>> dataTypeAndUnit = "processing durations in ms";
+      attribute :>> timingQualityAndState = "Debug observation, not an end-to-end deadline.";
+      attribute :>> transformationRule = "Preserve the timing breakdown separately from the scenario clock.";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Check time bases and retention before using these observations.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
+  allocation virtualWallOutNativeMapping : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_AEBSLogicalArchitecture::system::evidenceRecording to physicalSoftware.aebNode.virtualWallOut {
+    item <'MAP-AEBS-NATIVE-WALL'> virtualWallOutRecord : LogicalToSoftwareSignalMappingRecord {
+      attribute :>> semanticSource = "Display geometry, not a VSS warning request.";
+      attribute :>> softwareContractArtifact = "~/virtual_wall";
+      attribute :>> softwareContractMessage = "visualization_msgs/msg/MarkerArray";
+      attribute :>> softwareContractField = "markers";
+      attribute :>> dataTypeAndUnit = "sequence of visualization markers";
+      attribute :>> timingQualityAndState = "Debug stream only. No HMI presentation guarantee.";
+      attribute :>> transformationRule = "Keep the virtual wall separate from the driver warning path.";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "Confirm that no evidence rule treats a marker as driver notification.";
+      attribute :>> evidenceOrGap = "Source contract: methodologies/sysmod-sysmlv2/pilots/aebs-physical-software-realization.yaml. No field-level runtime acceptance.";
+    }
+  }
+
   /*
    * Coverage records are first-class typed model elements. They distinguish an
    * absent realization, a blocked source branch, and an observable source
@@ -507,7 +743,8 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
   item def PhysicalSourceContributionRecord :> SourceContributionRecord;
 
   item driverWarningRealizationGap : MissingPhysicalRealizationRecord {
-    doc /* DriverWarningManagement has no selected physical owner in INC-AEBS-007. */
+    doc /* The native Autoware boundary has no selected owner for DriverWarningManagement.
+     * The nominal coordinator requests a warning in the bench only. It does not provide a vehicle HMI. */
     ref part systemRole = DE4SDV_AEBSLogicalArchitecture::system::warningManagement;
     ref part requiredPhysicalRole = requiredWarningProvider;
   }
@@ -585,12 +822,10 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
     stakeholder reviewer : OpenSourceReviewer;
   }
 
-  concern physicalInterfaceConcern : PhysicalInterfaceConcern {
-    doc /*
-     * Reviewers need the reusable ROS 2 message and port definitions plus the
-     * exact typed topic usages on the pinned Autoware AEB node. Concrete
-     * RMW/DDS protocol selection remains an explicit runtime obligation.
-     */
+  concern nativeExchangeConcern : PhysicalInternalExchangeConcern {
+    doc /* Which public inputs and outputs delegate to the native AEB node?
+     * Each binding identifies one shared endpoint, not another ROS 2 transport.
+     * Review each typed port against the pinned source contract before integration. */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder reviewer : OpenSourceReviewer;
@@ -627,48 +862,15 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
   }
 
   view aebsPhysicalSoftwareInterfaceView {
-    viewpoint selectedPhysicalInterfaceViewpoint : PhysicalInterfaceDefinitionViewpoint {
-      frame physicalInterfaceConcern;
+    viewpoint selectedNativeExchangeViewpoint : PhysicalInternalExchangeViewpoint {
+      frame nativeExchangeConcern;
     }
-
-    /*
-     * P5_PIFD is a definition view, so expose the reusable port and exchanged
-     * item definitions as well as the node's typed port usages. ROS 2 topic
-     * transport is the inspected application-level protocol; the concrete
-     * RMW/DDS protocol and deployment remain requiredRuntime obligations.
-     */
-    expose PointCloud2Message;
-    expose VelocityReportMessage;
-    expose ImuMessage;
-    expose TrajectoryMessage;
-    expose PredictedObjectsMessage;
-    expose AutowareStateMessage;
-    expose DiagnosticArrayMessage;
-    expose MetricArrayMessage;
-    expose DebugPointCloudMessage;
-    expose MarkerArrayMessage;
-    expose Float32StampedMessage;
-    expose ProcessingTimeDetailMessage;
-    expose ROS2TopicEndpoint;
-    expose ROS2TopicSubscription;
-    expose ROS2TopicPublication;
-    expose ROS2PublishSubscribeTopicInterface;
-    expose PointCloud2Subscription;
-    expose VelocityReportSubscription;
-    expose ImuSubscription;
-    expose TrajectorySubscription;
-    expose PredictedObjectsSubscription;
-    expose AutowareStateSubscription;
-    expose DiagnosticPublication;
-    expose MetricPublication;
-    expose DebugPointCloudPublication;
-    expose MarkerPublication;
-    expose DebugDistancePublication;
-    expose ProcessingTimePublication;
-    expose physicalSoftware::*;
-    expose physicalSoftware::aebNode::*;
-    expose requiredRuntime;
-    render asTreeDiagram;
+    expose physicalSoftware;
+    expose physicalSoftware::**;
+    attribute depth = -1;
+    attribute showAnnotationRows = false;
+    attribute maxCompartmentEntries = 0;
+    render asInterconnectionDiagram;
   }
 
   view aebsPhysicalLogicalMappingView : MVD::MatrixView {

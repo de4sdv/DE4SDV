@@ -1,5 +1,6 @@
 """Vehicle-target AEBS: check authored boundaries, not runtime performance."""
 
+import ast
 import re
 from collections import Counter
 
@@ -136,3 +137,232 @@ def test_signal_candidates_trace_to_neutral_fields_without_claiming_port_binding
     )
     assert Counter(traces) == targets
     assert physical.count("AEBSSignalCandidates::") == len(traces)
+
+
+def test_nominal_coordinator_owns_only_bounded_contributions_not_the_native_warning_gap():
+    name = "aebs_nominal_physical_software_realization.sysml"
+    assert (ADAS / name).is_file(), "the nominal coordinator has no shared software home"
+    code = _code(name)
+    assert "#PhysicalSoftwareRealization part nominalCoordinator : NominalAEBSCoordinatorRole;" in code
+    assert "IndependentScenarioEvidenceObserverRole" not in code
+    assert "DE4SDV_AEBSNominalEvidence" not in code
+    role = _body(code, "part def NominalAEBSCoordinatorRole")
+    links = {
+        "riskTelemetryIn": ("RiskTelemetryInput", "warningManagement"),
+        "obstacleCloudIn": ("ObstacleCloudInput", "warningManagement"),
+        "warningRequestOut": ("WarningRequestOutput", "warningManagement"),
+        "overrideSampleIn": ("OverrideSampleInput", "interventionDecision"),
+        "interventionDiagnosticIn": ("InterventionDiagnosticInput", "interventionDecision"),
+        "overrideEvaluationOut": ("OverrideEvaluationOutput", "interventionDecision"),
+        "overrideAuthorizationOut": ("OverrideAuthorizationOutput", "interventionDecision"),
+        "riskAssessmentOut": ("RiskAssessmentOutput", "warningManagement"),
+        "egoMotionIn": ("EgoMotionInput", "emergencyCoordination"),
+        "nominalCommandIn": ("NominalCommandInput", "emergencyCoordination"),
+        "brakingRequestOut": ("BrakingRequestOutput", "emergencyCoordination"),
+        "controlCommandOut": ("NominalCommandOutput", "emergencyCoordination"),
+        "lifecycleStateOut": ("LifecycleStateOutput", "emergencyCoordination"),
+    }
+    assert _statements(role) == Counter(f"port {port} : {kind}" for port, (kind, _) in links.items())
+    source = r"DE4SDV_AEBSLogicalArchitecture::system::(\w+)"
+    partial = re.findall(
+        rf"\ballocation \w+ : PartialLogicalToPhysicalSoftwareRealization allocate {source} to nominalCoordinator;", code,
+    )
+    assert Counter(partial) == Counter({logical for _, logical in links.values()})
+    mappings = re.findall(
+        rf"\ballocation \w+ : SystemToSoftwareSignalMappingCandidate allocate {source} to nominalCoordinator\.(\w+) \{{", code,
+    )
+    assert Counter(mappings) == Counter((logical, port) for port, (_, logical) in links.items())
+    assert code.count(" allocate ") == len(partial) + len(mappings)
+    assert code.count("attribute :>> disposition = SignalMappingDisposition::candidate;") == len(links)
+    assert "attribute requested : DE4SDV_VSS_Extensions::Vehicle_ADAS_AEBS_DriverWarning_IsActive;" in _body(
+        code, "item def DriverWarningRequest",
+    )
+    assert "attribute active : DE4SDV_VSS_Extensions::Vehicle_ADAS_AEBS_DriverOverride_IsActive;" in _body(
+        code, "item def DriverOverrideSample",
+    )
+    native = _code("aebs_physical_software_realization.sysml")
+    gap = _body(native, "item driverWarningRealizationGap : MissingPhysicalRealizationRecord")
+    assert "ref part systemRole = DE4SDV_AEBSLogicalArchitecture::system::warningManagement;" in gap
+    assert "ref part requiredPhysicalRole = requiredWarningProvider;" in gap
+    assert "nominalCoordinator" not in native
+
+
+def test_nominal_observer_and_display_follow_the_shared_role_not_the_gate_input():
+    evidence = _code("aebs_evidence.sysml")
+    bench = _body(evidence, "part def NominalMovingVehicleTargetBench")
+    assert "part coordinator : NominalAEBSCoordinatorRole;" in bench
+    gate = _body(evidence, "part def NominalVehicleCommandGateRole")
+    assert _statements(gate) == Counter(["port controlCommandIn : NominalCommandInput", "port gateCommandOut : GateCommandOutput"])
+    assert "part evidenceObserver : IndependentScenarioEvidenceObserverRole;" in bench
+    assert "bind obstacleCloudIn = coordinator.obstacleCloudIn;" in bench
+    assert "evidenceObserver.overrideSampleIn" not in bench
+    assert "bind nominalCommandIn = coordinator.nominalCommandIn;" in bench
+    flows = re.findall(r"\bflow from coordinator\.(\S+) to ([^;]+);", bench)
+    assert Counter(flows) == Counter([
+        ("warningRequestOut.warningRequest", "evidenceObserver.warningRequestIn.warningRequest"),
+        ("brakingRequestOut.brakingRequest", "evidenceObserver.brakingRequestIn.brakingRequest"),
+        ("lifecycleStateOut.lifecycleState", "evidenceObserver.lifecycleStateIn.lifecycleState"),
+        ("overrideEvaluationOut.evaluation", "evidenceObserver.overrideEvaluationIn.evaluation"),
+        ("overrideAuthorizationOut.authorization", "evidenceObserver.overrideAuthorizationIn.authorization"),
+        ("riskAssessmentOut.assessment", "evidenceObserver.riskAssessmentIn.assessment"),
+        ("controlCommandOut.command", "evidenceObserver.controlCommandIn.command"),
+        ("controlCommandOut.command", "nominalGate.controlCommandIn.command"),
+    ])
+    assert "part def NominalAEBSCoordinatorRole" not in evidence
+    display = _code("aebs_visualization_physical_software_realization.sysml")
+    assert "part def De4sdv009bCoordinatorExecution :> NominalAEBSCoordinatorRole" in display
+    assert "connect coordinator.warningRequestOut to instrument.sourceAdapter.warningIn;" in display
+    assert "connect coordinator.brakingRequestOut to instrument.sourceAdapter.brakingIn;" in display
+    assert "connect coordinator.lifecycleStateOut to instrument.sourceAdapter.lifecycleIn;" in display
+    assert "coordinator.controlCommandOut" not in display
+
+
+def _ros_endpoints(path):
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    messages = {
+        alias.asname or alias.name: f"{node.module.replace('.', '/')}/{alias.name}"
+        for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) and (node.module or "").endswith(".msg")
+        for alias in node.names
+    }
+    endpoints = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+            continue
+        if node.func.attr not in {"create_publisher", "create_subscription"}:
+            continue
+        direction = "Out" if node.func.attr == "create_publisher" else "In"
+        topic = ast.literal_eval(node.args[1])
+        assert (direction, topic) not in endpoints
+        endpoints[direction, topic] = messages[node.args[0].id]
+    return endpoints
+
+
+def test_nominal_mappings_match_the_coordinator_and_the_live_gate_remap():
+    src = REPO_ROOT / "implementation/aebs-autoware-nominal-vehicle-target-bench/src/de4sdv_aebs_009b_bench"
+    nodes = src / "de4sdv_aebs_009b_bench"
+    coordinator = _ros_endpoints(nodes / "aebs_coordinator.py")
+    observer = _ros_endpoints(nodes / "scenario_observer.py")
+    launch = ast.parse((src / "launch/aebs_009b_bench.launch.py").read_text(encoding="utf-8"))
+    remaps = [ast.literal_eval(node.elts[1]) for node in ast.walk(launch) if isinstance(node, ast.Tuple)
+              and len(node.elts) == 2 and isinstance(node.elts[0], ast.Constant)
+              and node.elts[0].value == "input/auto/control_cmd"]
+    assert remaps == ["/control/trajectory_follower/control_cmd"]
+    local = "/de4sdv/aebs_009b/"
+    topics = {
+        "riskTelemetryIn": "/control/autonomous_emergency_braking/debug/rss_distance",
+        "obstacleCloudIn": "/perception/obstacle_segmentation/pointcloud",
+        "interventionDiagnosticIn": "/diagnostics",
+        "overrideSampleIn": local + "driver_override",
+        "egoMotionIn": "/localization/kinematic_state",
+        "nominalCommandIn": local + "nominal_control_cmd",
+        "controlCommandOut": remaps[0],
+        "warningRequestOut": local + "warning_request",
+        "brakingRequestOut": local + "emergency_braking_request",
+        "lifecycleStateOut": local + "coordination_state",
+        "overrideAuthorizationOut": "/de4sdv/aebs_009d/override_authorization",
+        "overrideEvaluationOut": local + "override_evaluated_clear",
+        "riskAssessmentOut": local + "risk_assessment",
+    }
+    path = ADAS / "aebs_nominal_physical_software_realization.sysml"
+    assert path.is_file(), "no nominal mapping owner"
+    source = strip_comments(path.read_text(encoding="utf-8"))
+    assert len(topics) == len(coordinator)
+    for port, topic in topics.items():
+        direction = "Out" if port.endswith("Out") else "In"
+        message = coordinator[direction, topic]
+        if direction == "Out":
+            assert observer["In", topic] == message
+        mapping = _body(" ".join(source.split()), f"to nominalCoordinator.{port}")
+        assert mapping.count(": LogicalToSoftwareSignalMappingRecord {") == 1
+        for key, value in (("softwareContractArtifact", topic), ("softwareContractMessage", message)):
+            assert re.findall(rf'attribute :>> {key} = "([^";]+)";', mapping) == [value], port
+        for key in ("semanticSource", "softwareContractField", "dataTypeAndUnit", "timingQualityAndState",
+                    "transformationRule", "owner", "nextAction", "evidenceOrGap"):
+            values = re.findall(rf'attribute :>> {key} = "([^"]+)";', mapping)
+            assert len(values) == 1 and values[0].strip(), (port, key)
+        assert mapping.count("attribute :>> disposition = SignalMappingDisposition::candidate;") == 1
+
+
+def test_vehicle_architecture_owns_the_canonical_aebs_elements():
+    for name in ("aebs_logical_architecture.sysml", "aebs_physical_software_realization.sysml"):
+        assert list(PACKAGES.rglob(name)) == [ADAS / name]
+
+
+def test_native_software_exposes_the_delegated_ports_and_not_a_second_transport():
+    native = _code("aebs_physical_software_realization.sysml")
+    view = _body(native, "view aebsPhysicalSoftwareInterfaceView")
+    assert "PhysicalInternalExchangeViewpoint { frame nativeExchangeConcern; }" in view
+    assert "expose physicalSoftware; expose physicalSoftware::**;" in view
+    assert "render asInterconnectionDiagram;" in view
+    boundary = _body(native, "#PhysicalSoftwareRealization part def VehicleTargetAEBSSoftwareRealization")
+    ports = re.findall(r"\bport (\w+) : (\w+);", boundary)
+    node = _body(native, "part def AutowareAutonomousEmergencyBrakingNode")
+    assert len(ports) == 13
+    assert Counter(ports) == Counter(re.findall(r"\bport (\w+) : (\w+) \{", node))
+    assert Counter(re.findall(r"\bbind (\w+) = aebNode\.(\w+);", boundary)) == Counter((p, p) for p, _ in ports)
+    assert " flow " not in boundary and " connect " not in boundary
+
+
+def test_native_signal_records_match_the_pinned_contracts_and_keep_the_blocked_branch():
+    path = ADAS / "aebs_physical_software_realization.sysml"
+    assert path.is_file(), "no shared native realization"
+    native = _code(path.name)
+    roles = {
+        "pointCloudIn": ("~/input/pointcloud", "targetProcessing"),
+        "velocityIn": ("~/input/velocity", "stateAcquisition"),
+        "imuIn": ("~/input/imu", "egoPathPrediction"),
+        "predictedTrajectoryIn": ("~/input/predicted_trajectory", "egoPathPrediction"),
+        "predictedObjectsIn": ("~/input/objects", "targetProcessing"),
+        "autowareStateIn": ("/autoware/state", "interventionDecision"),
+        "diagnosticsOut": ("/diagnostics", "healthSupervision"),
+        "metricsOut": ("~/metrics", "collisionRiskEvaluation"),
+        "rssDistanceOut": ("~/debug/rss_distance", "collisionRiskEvaluation"),
+        "debugPointCloudOut": ("~/debug/obstacle_pointcloud", "evidenceRecording"),
+        "debugMarkersOut": ("~/debug/markers", "evidenceRecording"),
+        "virtualWallOut": ("~/virtual_wall", "evidenceRecording"),
+        "processingTimeOut": ("~/debug/processing_time_detail_ms", "evidenceRecording"),
+    }
+    pilots = REPO_ROOT / "methodologies/sysmod-sysmlv2/pilots"
+    source = yaml.safe_load((pilots / "aebs-physical-software-realization.yaml").read_text(encoding="utf-8"))
+    contracts = [(row.get("private_name", row.get("name")), direction, row) for direction in ("input", "output")
+                 for row in source[f"{direction}_contracts"]]
+    assert Counter(topic for topic, _, _ in contracts) == Counter(topic for topic, _ in roles.values())
+    expected = Counter((logical, port) for port, (_, logical) in roles.items())
+    mappings = re.findall(
+        r"\ballocation \w+ : SystemToSoftwareSignalMappingCandidate allocate "
+        r"DE4SDV_AEBSLogicalArchitecture::system::(\w+) to physicalSoftware\.aebNode\.(\w+) \{", native,
+    )
+    assert Counter(mappings) == expected
+    assert {role for role, _ in mappings} == set(re.findall(
+        r"\ballocate DE4SDV_AEBSLogicalArchitecture::system::(\w+) to physicalSoftware\.aebNode;", native,
+    ))
+    raw = " ".join(strip_comments(path.read_text(encoding="utf-8")).split())
+    node = _body(native, "part def AutowareAutonomousEmergencyBrakingNode")
+    assert Counter(re.findall(r"\bport (\w+) :", node)) == Counter(roles.keys())
+    for port, (topic, _) in roles.items():
+        [(direction, row)] = [(d, r) for name, d, r in contracts if name == topic]
+        port_type = re.findall(rf"\bport {port} : (\w+) \{{", node)
+        assert len(port_type) == 1
+        protocol, keyword = ("Subscription", "in") if direction == "input" else ("Publication", "out")
+        payload = _body(native, f"port def {port_type[0]} :> ROS2Topic{protocol}")
+        match = re.fullmatch(rf"{keyword} item \w+ : (\w+) redefines payload;", payload)
+        assert match, port
+        message = row["message_type"]
+        assert message in _body(" ".join(path.read_text(encoding="utf-8").split()),
+                                f"item def {match[1]} :> ROS2TopicMessage")
+        mapping = _body(raw, f"to physicalSoftware.aebNode.{port}")
+        assert mapping.count(": LogicalToSoftwareSignalMappingRecord {") == 1
+        assert f'attribute :>> softwareContractArtifact = "{topic}";' in mapping
+        assert f'attribute :>> softwareContractMessage = "{message}";' in mapping
+        if row.get("status") == "blocked_at_pinned_source":
+            assert port == "predictedTrajectoryIn" and row["blocker"] in mapping
+            assert "attribute :>> disposition = SignalMappingDisposition::deferred;" in mapping
+        else:
+            assert "attribute :>> disposition = SignalMappingDisposition::candidate;" in mapping
+    assert "attribute vehicleSpeed : COVESA_VSS::SignalDefinitions::Vehicle_Speed;" in _body(
+        native, "item def VelocityReportMessage :> ROS2TopicMessage",
+    )
+    speed = _body(raw, "to physicalSoftware.aebNode.velocityIn")
+    vss = yaml.safe_load((pilots / "aebs-simulation-deployment/vss-simulation-realization.yaml").read_text())
+    [record] = [row for row in vss["mappings"] if row["vss_path"] == "Vehicle.Speed"]
+    assert record["ros_field"] in speed and record["transform"] in speed

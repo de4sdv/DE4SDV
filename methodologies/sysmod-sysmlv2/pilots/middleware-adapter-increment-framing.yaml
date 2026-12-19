@@ -100,7 +100,7 @@ source_anchors:
 - id: SRC-DE4SDV-AEBS-PHY
   label: DE4SDV AEBS physical software realization
   role: integration_target
-  repository_artifact: textual-notation-of-model/packages/features/aebs/aebs_physical_software_realization.sysml
+  repository_artifact: textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml
   use_policy: The AEBS physical realization defines required boundaries (ROS 2 runtime, vehicle interface, health supervisor,
     diagnostic bridge, MRM handler) that the adapter and middleware may satisfy. The adapter does not replace these boundaries
     — it connects them to the middleware.

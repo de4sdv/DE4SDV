@@ -2,7 +2,8 @@
  * DE4SDV INC-AEBS-009B nominal moving-vehicle-target evidence slice.
  *
  * This model records the bounded verification composition and evidence obligations
- * exercised by the executable bench. Its native verification case verifies only
+ * of the executable bench. Current diagnostic outputs do not change the retained
+ * run or its verdict. The native verification case verifies only
  * the measurable System 2 evidence contracts defined here. Relevance links to
  * draft System 1 product-requirement candidates are neither verification nor
  * satisfaction claims. The model does not claim complete conceptual realization,
@@ -18,59 +19,26 @@ package DE4SDV_AEBSNominalEvidence {
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import Views::*;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::BrakingRequestInput;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::EgoMotionInput;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::InterventionDiagnosticInput;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::InterventionDiagnosticOutput;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::LifecycleStateInput;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::NominalAEBSCoordinatorRole;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::NominalCommandInput;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::ObstacleCloudInput;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::OverrideAuthorizationInput;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::OverrideEvaluationInput;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::OverrideSampleInput;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::RiskAssessmentInput;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::RiskTelemetryOutput;
+  private import DE4SDV_AEBSNominalPhysicalSoftwareRealization::WarningRequestInput;
 
-
-  item def CoordinatorRiskTelemetry;
-  item def NativeInterventionDiagnostic;
-  item def DriverOverrideSample;
-  item def DriverWarningRequest;
-  item def EmergencyBrakingRequest {
-    doc /*
-     * Direct nominal-path AEBS braking demand. This contract is distinct from
-     * EmergencyInterventionRequest and MinimumRiskManoeuvreRequest. No MRM
-     * request is produced or selected by the bounded 009B composition.
-     */
-  }
-  item def EgoMotionObservation;
-  item def NominalGateCommand;
+  item def NominalGateCommand :> DE4SDV_AEBSPhysicalSoftwareRealization::ControlCommandMessage;
   item def MapPosePair;
-  item def BrakingLifecycleState;
   item def NominalObservationSet;
   item def NominalEvaluation;
 
-  port def RiskTelemetryOutput {
-    out item riskTelemetry : CoordinatorRiskTelemetry;
-  }
-  port def RiskTelemetryInput {
-    in item riskTelemetry : CoordinatorRiskTelemetry;
-  }
-  port def InterventionDiagnosticOutput {
-    out item interventionDiagnostic : NativeInterventionDiagnostic;
-  }
-  port def InterventionDiagnosticInput {
-    in item interventionDiagnostic : NativeInterventionDiagnostic;
-  }
-  port def OverrideSampleInput {
-    in item overrideSample : DriverOverrideSample;
-  }
-  port def WarningRequestOutput {
-    out item warningRequest : DriverWarningRequest;
-  }
-  port def WarningRequestInput {
-    in item warningRequest : DriverWarningRequest;
-  }
-  port def BrakingRequestOutput {
-    out item brakingRequest : EmergencyBrakingRequest;
-  }
-  port def BrakingRequestInput {
-    in item brakingRequest : EmergencyBrakingRequest;
-  }
-  port def EgoMotionInput {
-    in item egoMotion : EgoMotionObservation;
-  }
-  port def EgoMotionOutput {
-    out item egoMotion : EgoMotionObservation;
-  }
   port def GateCommandOutput {
     out item gateCommand : NominalGateCommand;
   }
@@ -83,13 +51,6 @@ package DE4SDV_AEBSNominalEvidence {
   port def MapPosePairInput {
     in item mapPosePair : MapPosePair;
   }
-  port def LifecycleStateOutput {
-    out item lifecycleState : BrakingLifecycleState;
-  }
-  port def LifecycleStateInput {
-    in item lifecycleState : BrakingLifecycleState;
-  }
-
   part def NativeAutowareAEBRole {
     doc /*
      * Uses the pinned Autoware AEB implementation for target processing, RSS
@@ -99,31 +60,12 @@ package DE4SDV_AEBSNominalEvidence {
     port interventionDiagnosticOut : InterventionDiagnosticOutput;
   }
 
-  part def NominalAEBSCoordinatorRole {
-    doc /*
-     * Bounded integration role. It derives warning requests from native RSS
-     * telemetry and requires a fresh source-stamped false override sample. It
-     * recognizes only the exact native intervention tuple and emits the direct
-     * nominal-path braking request. It releases after continuously fresh held
-     * stop evidence. This role is not the complete conceptual
-     * intervention-decision or emergency-intervention-coordination
-     * responsibility.
-     */
-    port riskTelemetryIn : RiskTelemetryInput;
-    port interventionDiagnosticIn : InterventionDiagnosticInput;
-    port overrideSampleIn : OverrideSampleInput;
-    port egoMotionIn : EgoMotionInput;
-    port warningRequestOut : WarningRequestOutput;
-    port brakingRequestOut : BrakingRequestOutput;
-    port lifecycleStateOut : LifecycleStateOutput;
-  }
-
   part def NominalVehicleCommandGateRole {
     doc /*
      * Receives the coordinator-owned nominal control command with emergency
      * handling disabled. The bounded composition does not select an MRM path.
      */
-    port brakingRequestIn : BrakingRequestInput;
+    port controlCommandIn : NominalCommandInput;
     port gateCommandOut : GateCommandOutput;
   }
 
@@ -135,17 +77,22 @@ package DE4SDV_AEBSNominalEvidence {
      * publishers. For the same run, replay checks continuously fresh stop
      * evidence and oriented footprint separation.
      */
-    port warningRequestIn : WarningRequestInput;
     port interventionDiagnosticIn : InterventionDiagnosticInput;
-    port overrideSampleIn : OverrideSampleInput;
-    port brakingRequestIn : BrakingRequestInput;
     port egoMotionIn : EgoMotionInput;
     port gateCommandIn : GateCommandInput;
     port mapPosePairIn : MapPosePairInput;
+    port controlCommandIn : NominalCommandInput;
+    port warningRequestIn : WarningRequestInput;
+    port brakingRequestIn : BrakingRequestInput;
     port lifecycleStateIn : LifecycleStateInput;
+    port overrideAuthorizationIn : OverrideAuthorizationInput;
+    port overrideEvaluationIn : OverrideEvaluationInput;
+    port riskAssessmentIn : RiskAssessmentInput;
   }
 
   part def NominalMovingVehicleTargetBench {
+    port obstacleCloudIn : ObstacleCloudInput;
+    port nominalCommandIn : NominalCommandInput;
     port overrideSampleIn : OverrideSampleInput;
     port egoMotionIn : EgoMotionInput;
     port mapPosePairIn : MapPosePairInput;
@@ -156,7 +103,8 @@ package DE4SDV_AEBSNominalEvidence {
     part evidenceObserver : IndependentScenarioEvidenceObserverRole;
 
     bind overrideSampleIn = coordinator.overrideSampleIn;
-    bind overrideSampleIn = evidenceObserver.overrideSampleIn;
+    bind obstacleCloudIn = coordinator.obstacleCloudIn;
+    bind nominalCommandIn = coordinator.nominalCommandIn;
     bind egoMotionIn = coordinator.egoMotionIn;
     bind egoMotionIn = evidenceObserver.egoMotionIn;
     bind mapPosePairIn = evidenceObserver.mapPosePairIn;
@@ -167,21 +115,30 @@ package DE4SDV_AEBSNominalEvidence {
       to coordinator.interventionDiagnosticIn.interventionDiagnostic;
     flow from nativeAEB.interventionDiagnosticOut.interventionDiagnostic
       to evidenceObserver.interventionDiagnosticIn.interventionDiagnostic;
+    // The gate receives the nominal control stream, not the braking evidence topic.
+    flow from coordinator.controlCommandOut.command
+      to nominalGate.controlCommandIn.command;
+    flow from coordinator.controlCommandOut.command
+      to evidenceObserver.controlCommandIn.command;
     flow from coordinator.warningRequestOut.warningRequest
       to evidenceObserver.warningRequestIn.warningRequest;
-    flow from coordinator.brakingRequestOut.brakingRequest
-      to nominalGate.brakingRequestIn.brakingRequest;
     flow from coordinator.brakingRequestOut.brakingRequest
       to evidenceObserver.brakingRequestIn.brakingRequest;
     flow from coordinator.lifecycleStateOut.lifecycleState
       to evidenceObserver.lifecycleStateIn.lifecycleState;
+    flow from coordinator.overrideAuthorizationOut.authorization
+      to evidenceObserver.overrideAuthorizationIn.authorization;
+    flow from coordinator.overrideEvaluationOut.evaluation
+      to evidenceObserver.overrideEvaluationIn.evaluation;
+    flow from coordinator.riskAssessmentOut.assessment
+      to evidenceObserver.riskAssessmentIn.assessment;
     flow from nominalGate.gateCommandOut.gateCommand
       to evidenceObserver.gateCommandIn.gateCommand;
 
     exhibit state brakingLifecycle {
       doc /*
-       * armed enters brakingLatched only after the exact native diagnostic and a
-       * fresh false override evaluation. brakingLatched enters
+       * The nominal case requires the exact native diagnostic and a fresh false override evaluation.
+       * This case excludes degraded override inputs. brakingLatched enters
        * releasedAfterVerifiedStop only after speed <= 0.1 m/s is continuously
        * observed with gaps <= 0.2 s for >= 0.5 s. The release state is absorbing
        * for this one-shot scenario and does not depend on diagnostic clearing.

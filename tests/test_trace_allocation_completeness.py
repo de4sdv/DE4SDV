@@ -32,9 +32,10 @@ MW_N = SHARED_ASSETS / "platform-software/platform_software_needs_requirements.s
 MW_F = SHARED_ASSETS / "platform-software/platform_software_functional_architecture.sysml"
 MW_L = SHARED_ASSETS / "platform-software/platform_software_logical_architecture.sysml"
 MW_P = SHARED_ASSETS / "platform-software/platform_aaos_sdv_software_realization.sysml"
-AEBS_P = FEATURES / "aebs/aebs_physical_software_realization.sysml"
+AEBS_P = SHARED_ASSETS / "adas-ad/aebs_physical_software_realization.sysml"
 AEBS_F = SHARED_ASSETS / "adas-ad/aebs_functional_architecture.sysml"
-AEBS_L = FEATURES / "aebs/aebs_logical_architecture.sysml"
+AEBS_L = SHARED_ASSETS / "adas-ad/aebs_logical_architecture.sysml"
+AEBS_NOMINAL = SHARED_ASSETS / "adas-ad/aebs_nominal_physical_software_realization.sysml"
 AEBS_SIM = FEATURES / "aebs/aebs_simulation_deployment.sysml"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 AEBS_NEEDS = FEATURES / "aebs/aebs_needs_requirements.sysml"
@@ -84,8 +85,9 @@ LAYER_ANCHORS = {
     VIS_P: ("PhysicalSoftwareRealization", {"AEBSVisualizationPhysicalSystem"}),
     MW_L: ("LogicalArchitecture", {"VehicleBaseServicesLogicalSystem"}),
     MW_P: ("PhysicalSoftwareRealization", {"AAOSSDVIntegrationSoftwareRealization"}),
-    AEBS_L: ("LogicalArchitecture", {"VehicleTargetAEBSSystem"}),
-    AEBS_P: ("PhysicalSoftwareRealization", {"VehicleTargetAEBSPhysicalSoftwareBoundary"}),
+    AEBS_L: ("LogicalArchitecture", {"VehicleTargetAEBSLogicalSystem"}),
+    AEBS_P: ("PhysicalSoftwareRealization", {"VehicleTargetAEBSSoftwareRealization"}),
+    AEBS_NOMINAL: ("PhysicalSoftwareRealization", {"nominalCoordinator"}),
     AEBS_SIM: ("PhysicalSoftwareRealization", {"AEBSystem1CandidateDeployment"}),
     SCORE_P: ("PhysicalSoftwareRealization", {"SCOREIntegrationSoftwareRealization", "adapter", "scoreServices"}),
     DRIVING_L: ("LogicalArchitecture", {"ClosedLoopDrivingLogicalSystem"}),
@@ -104,6 +106,7 @@ LAYER_ANCHORS = {
 }
 # Governed plain SysML v2 definitions per file: zero marker bases on any definition.
 GOVERNED = {
+    AEBS_NOMINAL: {"NominalAEBSCoordinatorRole"},
     VIS_F: {"ObserveAEBSSources", "AssembleVisualizationFrame", "ValidateFrame", "SuperviseHealth",
             "TransportFrame", "PublishToDisplayService", "RenderAEBSState",
             "RecordVisualizationEvidence"},
@@ -198,7 +201,9 @@ ALLOCATION_FILES = {
     MW_P: ((MW_P, MW_L), {(LOGICAL, PHYSICAL): 6}, {"SystemToSoftwareSignalMappingCandidate": 6}, None),
     AEBS_NEEDS: ((AEBS_NEEDS, AEBS_L, AEBS_F), {(REQUIREMENT, FUNCTION): 7}, {}, (REQUIREMENT, FUNCTION)),
     AEBS_L: ((AEBS_L, AEBS_F), {(FUNCTION, LOGICAL): 10}, {}, None),
-    AEBS_P: ((AEBS_P, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {}, None),
+    AEBS_P: ((AEBS_P, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 13}, None),
+    AEBS_NOMINAL: ((AEBS_NOMINAL, AEBS_L), {(LOGICAL, PHYSICAL): 3},
+                   {"SystemToSoftwareSignalMappingCandidate": 13}, None),
     AEBS_SIM: ((AEBS_SIM, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {"LogicalToPhysicalItemRealization": 4}, None),
     SCORE_P: ((SCORE_P, MW_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 3},
               (LOGICAL, PHYSICAL)),
@@ -227,11 +232,11 @@ ALLOCATION_FILES = {
     ODD_P: ((ODD_P, ODD_L), {(LOGICAL, PHYSICAL): 5}, {"SystemToSoftwareSignalMappingCandidate": 7},
             (LOGICAL, PHYSICAL)),
 }
-LINEAGE_FILES = (VIS_F, VIS_L, VIS_P, VIS_N, MW_F, MW_L, MW_P, AEBS_P, AEBS_F, AEBS_L, AEBS_SIM, AEBS_NEEDS,
+LINEAGE_FILES = (VIS_F, VIS_L, VIS_P, VIS_N, MW_F, MW_L, MW_P, AEBS_P, AEBS_F, AEBS_L, AEBS_NOMINAL, AEBS_SIM, AEBS_NEEDS,
                  DRIVING_F, DRIVING_L, DRIVING_P, ASSIST_F, ASSIST_L, ASSIST_P, HMI_F, HMI_L, HMI_P, EE_F,
                  EE_L, EE_P, EE_SW, ODD_F, ODD_L, ODD_P,
                  KERNEL / "de4sdv_requirements_kernel.sysml")
-AEBS_CORE_COMPOSITE_DEVIATIONS = {"VehicleTargetAEBSFunctionalFlow", "VehicleTargetAEBSSystem"}
+AEBS_CORE_COMPOSITE_DEVIATIONS = {"VehicleTargetAEBSFunctionalFlow", "VehicleTargetAEBSLogicalSystem"}
 
 
 def code_of(path: Path) -> str:
@@ -406,7 +411,10 @@ def test_governed_definitions_are_plain_sysml_without_marker_bases(path):
     for name in names:
         header, _ = definition([code], name)
         bases = set(re.findall(r"[A-Za-z_]\w*", header.replace(":>", " ")))
-        assert bases <= allowed_bases, (path.stem, name, header)
+        if path == VIS_P and name == "De4sdv009bCoordinatorExecution":
+            assert header == ":> NominalAEBSCoordinatorRole"
+        else:
+            assert bases <= allowed_bases, (path.stem, name, header)
     for header in re.findall(r"\b(?:item|port)\s+def\s+\w+\b([^{;]*)", code):
         assert not set(re.findall(r"\w+", header)) & set(RETIRED_MARKERS), header
 

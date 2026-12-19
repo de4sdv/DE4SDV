@@ -37,18 +37,19 @@
     "DE4SDV_AEBSVisualizationVariabilityConfiguration": "textual-notation-of-model/packages/features/aebs/aebs_visualization_variability_configuration.sysml",
     "DE4SDV_AEBSBicycleVerification": "textual-notation-of-model/packages/features/aebs/aebs_bicycle_verification.sysml",
     "DE4SDV_AEBSDegradedInputVerification": "textual-notation-of-model/packages/features/aebs/aebs_degraded_input_verification.sysml",
+    "DE4SDV_AEBSNominalPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_nominal_physical_software_realization.sysml",
     "DE4SDV_AEBSNominalEvidence": "textual-notation-of-model/packages/features/aebs/aebs_evidence.sysml",
     "DE4SDV_AEBSExecutionEnvironment": "textual-notation-of-model/packages/features/aebs/aebs_execution_environment.sysml",
     "DE4SDV_AEBSFunctionalArchitecture": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml",
     "DE4SDV_AEBSIncrementFraming": "textual-notation-of-model/packages/features/aebs/aebs_increment_framing.sysml",
-    "DE4SDV_AEBSLogicalArchitecture": "textual-notation-of-model/packages/features/aebs/aebs_logical_architecture.sysml",
+    "DE4SDV_AEBSLogicalArchitecture": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml",
     "DE4SDV_AEBSNeedsRequirements": "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml",
     "DE4SDV_AEBSNonActivationVerification": "textual-notation-of-model/packages/features/aebs/aebs_non_activation_verification.sysml",
     "DE4SDV_AEBSOperationalContext": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml",
     "DE4SDV_AEBSOverrideVerification": "textual-notation-of-model/packages/features/aebs/aebs_override_verification.sysml",
     "DE4SDV_AEBSPartialInterventionVerification": "textual-notation-of-model/packages/features/aebs/aebs_partial_intervention_verification.sysml",
     "DE4SDV_AEBSPedestrianVerification": "textual-notation-of-model/packages/features/aebs/aebs_pedestrian_verification.sysml",
-    "DE4SDV_AEBSPhysicalSoftwareRealization": "textual-notation-of-model/packages/features/aebs/aebs_physical_software_realization.sysml",
+    "DE4SDV_AEBSPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml",
     "DE4SDV_AEBSRegulatoryCriterionVerification": "textual-notation-of-model/packages/features/aebs/aebs_regulatory_criterion_verification.sysml",
     "DE4SDV_AEBSSimulationDeployment": "textual-notation-of-model/packages/features/aebs/aebs_simulation_deployment.sysml",
     "DE4SDV_MethodViewpoints": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml",
@@ -225,6 +226,10 @@
       "value": "",
       "algorithm": "NONE"
     },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_nominal_physical_software_realization.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
     "textual-notation-of-model/packages/features/aebs/aebs_evidence.sysml": {
       "value": "",
       "algorithm": "NONE"
@@ -241,7 +246,7 @@
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_logical_architecture.sysml": {
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
@@ -269,7 +274,7 @@
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_physical_software_realization.sysml": {
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml": {
       "value": "",
       "algorithm": "NONE"
     },

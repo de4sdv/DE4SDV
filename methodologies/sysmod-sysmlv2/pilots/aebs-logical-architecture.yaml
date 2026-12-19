@@ -262,7 +262,7 @@ logical_service_boundaries:
 
 logical_states:
   lifecycle:
-    owner: VehicleTargetAEBSSystem
+    owner: VehicleTargetAEBSLogicalSystem
     states: [standby, monitoring]
   warning:
     owner: DriverWarningManagement
@@ -362,7 +362,7 @@ gaps:
     status: open
   - id: GAP-AEBS-LOG-012
     statement: System lifecycle transition triggers, guards, and source contract remain undefined and are not carried by AEBSOperatingContext.
-    owner: VehicleTargetAEBSSystem
+    owner: VehicleTargetAEBSLogicalSystem
     status: open
   - id: GAP-AEBS-LOG-013
     statement: ObservationHealthStatus lacks observation-specific freshness, consistency, validity, timing, and aggregation semantics; it intentionally does not carry AEBS availability.

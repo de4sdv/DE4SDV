@@ -13,7 +13,7 @@
  * autoware_raw_vehicle_cmd_converter, and vehicle hardware are absent.
  */
 package DE4SDV_AEBSSimulationDeployment {
-  // The conceptual baseline supplies VehicleTargetAEBSSystem and the conceptual
+  // The conceptual baseline supplies VehicleTargetAEBSLogicalSystem and the conceptual
   // responsibility/item usages used as allocation sources below. Functional
   // semantics are reached through that accepted conceptual baseline; no direct
   // functional-package import is needed in this deployment model.
@@ -64,9 +64,6 @@ package DE4SDV_AEBSSimulationDeployment {
   }
   item def EmergencyStopOperatorStatusMessage :> ROS2TopicMessage {
     doc /* /system/mrm/emergency_stop/status availability/operating state returned to the MRM handler. */
-  }
-  item def ControlCommandMessage :> ROS2TopicMessage {
-    doc /* autoware_control_msgs/msg/Control; a physical control message, not DiagnosticArray. */
   }
   item def ScenarioControlMessage :> ROS2TopicMessage;
   item def VectorMapInitializationMessage :> ROS2TopicMessage;

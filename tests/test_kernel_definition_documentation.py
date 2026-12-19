@@ -109,7 +109,7 @@ REALIZATION_RECORD_USAGES = {
     "model-based-product-line-engineering/product-models/middleware_autoware_aaos_sdv_configured_member.sysml": [
         "item directVSIDLToROS2Realization : MissingRealizationRecord {",
     ],
-    "textual-notation-of-model/packages/features/aebs/aebs_physical_software_realization.sysml": [
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml": [
         "item def MissingPhysicalRealizationRecord :> MissingRealizationRecord;",
         "item def BlockedPhysicalRealizationBranchRecord :> BlockedRealizationBranchRecord;",
     ],

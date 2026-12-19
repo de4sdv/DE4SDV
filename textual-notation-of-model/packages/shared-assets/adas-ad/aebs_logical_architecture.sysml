@@ -1,23 +1,6 @@
-/*
- * DE4SDV AEBS logical architecture model slice in the SAF Conceptual Domain.
- *
- * This package mirrors INC-AEBS-006 from
- * methodologies/sysmod-sysmlv2/pilots/aebs-logical-architecture.yaml.
- *
- * Domain boundary: logical architecture only. Autoware, ROS 2/DDS,
- * Eclipse S-CORE, Android SDV/AAOS, middleware adapters, processes, ECUs,
- * sensors, networks, actuators, calibrated thresholds, and compliance claims
- * are intentionally excluded.
- *
- * Semantic basis:
- * - SysML v2 specification section 7.15: allocation assigns responsibility
- *   for realizing features of one element to another element.
- * - Systems-Modeling/SysML-v2-Release commit 3f895b73265276bff92c6f67ac407486e49ffe6d,
- *   validation/12-Dependency Relationships/12b-Allocation-1.sysml.
- * - State decomposition follows the same release's validation/05-State-based
- *   Behavior/5-State-based Behavior-1.sysml.
- */
-
+// Source: baseline/pre-mbple-consolidation-2026-12, packages/features/aebs/.
+// Record: configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
+// Preserve the logical decomposition, exchanges and allocation endpoints of the vehicle-target chain.
 package DE4SDV_AEBSLogicalArchitecture {
   private import DE4SDV_AEBSFunctionalArchitecture::*;
   private import SAF_Viewpoints::*;
@@ -49,7 +32,7 @@ package DE4SDV_AEBSLogicalArchitecture {
      * middleware are deferred to physical realization. System lifecycle and
      * AEBS availability are intentionally excluded; they have separate owners.
      *
-     * This is intentionally a nominal, opaque contract in INC-AEBS-006. The
+     * This logical contract remains opaque. The
      * eligibility and inhibition facts carried by the item are not yet defined
      * as attributes because their source requirements and value domains remain
      * open. The item name establishes an exchange boundary, not a complete
@@ -63,7 +46,7 @@ package DE4SDV_AEBSLogicalArchitecture {
      * relevance and collision-risk evaluation. No trajectory message,
      * geometry representation, or prediction mechanism is selected here.
      *
-     * This is intentionally a nominal, opaque contract in INC-AEBS-006.
+     * This logical contract remains opaque.
      * Horizon, coordinate frame, validity, timing, uncertainty, and path
      * representation remain requirements/interface gaps. The item name
      * establishes the conceptual producer-consumer boundary without inventing
@@ -85,7 +68,7 @@ package DE4SDV_AEBSLogicalArchitecture {
      * Technology-neutral request for emergency intervention after arbitration.
      * It expresses AEBS intent only. Brake-command values, lighting status,
      * vehicle-control arbitration, and actuator engagement are physical-domain
-     * responsibilities deferred to INC-AEBS-007/008.
+     * responsibilities, not functions of this logical element.
      */
     attribute intervention : AEBSInterventionKind;
   }
@@ -106,7 +89,7 @@ package DE4SDV_AEBSLogicalArchitecture {
      * Conceptual freshness, consistency, and validity status produced while
      * acquiring vehicle-motion and target observations.
      *
-     * This is intentionally a nominal, opaque contract in INC-AEBS-006.
+     * This logical contract remains opaque.
      * The observation-specific status dimensions, timing, and aggregation
      * semantics remain requirements/interface gaps. AEBS availability is not
      * carried by this item; it is carried by AEBSDegradationState and solely
@@ -288,7 +271,7 @@ package DE4SDV_AEBSLogicalArchitecture {
     doc /*
      * Issues and retains a conceptual emergency-intervention request only from an
      * affirmative arbitrated decision. Physical emergency supervision, command
-     * gating, vehicle interfacing, and brake actuation are outside INC-AEBS-006.
+     * gating, vehicle interfacing, and brake actuation lie outside this logical role.
      */
     port interventionDecisionIn : InterventionDecisionInput;
     port emergencyInterventionOut : EmergencyInterventionOutput;
@@ -340,7 +323,7 @@ package DE4SDV_AEBSLogicalArchitecture {
    * Conceptual system composition and exchanges
    * ────────────────────────────────────────── */
 
-  #LogicalArchitecture part def VehicleTargetAEBSSystem {
+  #LogicalArchitecture part def VehicleTargetAEBSLogicalSystem {
     doc /*
      * Technology-neutral conceptual realization of the vehicle-target AEBS
      * functional baseline. Conceptual elements own responsibilities and exchange
@@ -434,7 +417,7 @@ package DE4SDV_AEBSLogicalArchitecture {
     bind evidenceEventOut = evidenceRecording.evidenceEventOut;
   }
 
-  part system : VehicleTargetAEBSSystem;
+  part system : VehicleTargetAEBSLogicalSystem;
 
   /*
    * Functional-to-conceptual responsibility allocation. One functional action may
@@ -532,7 +515,7 @@ package DE4SDV_AEBSLogicalArchitecture {
     /*
      * This is a decomposition view. The tree renderer may list ports owned by
      * the exposed parts, but it does not render the bind and flow edges below.
-     * Port connectivity is defined in VehicleTargetAEBSSystem and
+     * Port connectivity is defined in VehicleTargetAEBSLogicalSystem and
      * selected by aebsSystemInternalExchangeView.
      */
     render asTreeDiagram;
