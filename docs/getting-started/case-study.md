@@ -191,7 +191,7 @@ then find `reqCommandEmergencyBraking` in the
 [requirements model](../../textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml).
 Its link to the need is a governed `DerivesFromNeed` connection; its link to
 `requestBraking` in the
-[functional model](../../textual-notation-of-model/packages/features/aebs/aebs_functional_architecture.sysml)
+[functional model](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml)
 is a candidate trace. Both record design intent, not requirement satisfaction
 or verification; the candidate's verification status is `NotStarted`.
 
@@ -420,7 +420,7 @@ the model by the licensed validation run; none is drawn by hand. The
 [viewer guide](../guides/model-viewer.md) explains how to use it. Good next
 views:
 
-- the [AEBS functional architecture](../../textual-notation-of-model/packages/features/aebs/diagrams/diagram-aebsFunctionalArchitectureView.svg),
+- the [AEBS functional architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/diagrams/diagram-aebsFunctionalArchitectureView.svg),
   which lists `assessRisk`, `requestWarning`, and `requestBraking`; it lists
   responsibilities, not their execution order;
 - the [platform stack structure view](../../textual-notation-of-model/packages/architecture/diagrams/diagram-sdvPlatformStackStructureView.svg),

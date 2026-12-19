@@ -19,7 +19,7 @@
  */
 
 package DE4SDV_AEBSLogicalArchitecture {
-  private import DE4SDV_AEBSFunctionalArchitecture::Features::AEBS::FunctionalBehavior::*;
+  private import DE4SDV_AEBSFunctionalArchitecture::*;
   private import SAF_Viewpoints::*;
   private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_Stakeholders::*;
@@ -434,7 +434,6 @@ package DE4SDV_AEBSLogicalArchitecture {
     bind evidenceEventOut = evidenceRecording.evidenceEventOut;
   }
 
-  action functionalFlow : VehicleTargetAEBSFunctionalFlow;
   part system : VehicleTargetAEBSSystem;
 
   /*
@@ -445,40 +444,40 @@ package DE4SDV_AEBSLogicalArchitecture {
   allocation def FunctionalToSystemResponsibility;
 
   allocation acquireStateAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.acquireState
+    allocate vehicleTargetAEBSFunctionalFlow.acquireState
     to system.stateAcquisition;
 
   allocation assessRiskPathAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.assessRisk
+    allocate vehicleTargetAEBSFunctionalFlow.assessRisk
     to system.egoPathPrediction;
   allocation assessRiskTargetAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.assessRisk
+    allocate vehicleTargetAEBSFunctionalFlow.assessRisk
     to system.targetProcessing;
   allocation assessRiskEvaluationAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.assessRisk
+    allocate vehicleTargetAEBSFunctionalFlow.assessRisk
     to system.collisionRiskEvaluation;
 
   allocation requestWarningAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.requestWarning
+    allocate vehicleTargetAEBSFunctionalFlow.requestWarning
     to system.warningManagement;
 
   allocation evaluateOverrideAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.evaluateOverride
+    allocate vehicleTargetAEBSFunctionalFlow.evaluateOverride
     to system.interventionDecision;
 
   allocation requestBrakingDecisionAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.requestBraking
+    allocate vehicleTargetAEBSFunctionalFlow.requestBraking
     to system.interventionDecision;
   allocation requestBrakingCoordinationAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.requestBraking
+    allocate vehicleTargetAEBSFunctionalFlow.requestBraking
     to system.emergencyCoordination;
 
   allocation monitorFailureAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.monitorFailure
+    allocate vehicleTargetAEBSFunctionalFlow.monitorFailure
     to system.healthSupervision;
 
   allocation recordEvidenceAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.recordEvidence
+    allocate vehicleTargetAEBSFunctionalFlow.recordEvidence
     to system.evidenceRecording;
 
   /* ──────────────────────────────────────────
@@ -562,13 +561,13 @@ package DE4SDV_AEBSLogicalArchitecture {
       frame conceptualFunctionMappingConcern;
     }
     view :>> rowView {
-      expose functionalFlow::acquireState;
-      expose functionalFlow::assessRisk;
-      expose functionalFlow::requestWarning;
-      expose functionalFlow::evaluateOverride;
-      expose functionalFlow::requestBraking;
-      expose functionalFlow::monitorFailure;
-      expose functionalFlow::recordEvidence;
+      expose vehicleTargetAEBSFunctionalFlow::acquireState;
+      expose vehicleTargetAEBSFunctionalFlow::assessRisk;
+      expose vehicleTargetAEBSFunctionalFlow::requestWarning;
+      expose vehicleTargetAEBSFunctionalFlow::evaluateOverride;
+      expose vehicleTargetAEBSFunctionalFlow::requestBraking;
+      expose vehicleTargetAEBSFunctionalFlow::monitorFailure;
+      expose vehicleTargetAEBSFunctionalFlow::recordEvidence;
       attribute :>> representation = Rep::name;
     }
     view :>> columnView {

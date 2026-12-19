@@ -34,6 +34,93 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
   private import SysideViews::**;
   private import Views::*;
 
+  // Candidate correspondences from pilots/aebs-functional-interfaces.yaml.
+  // The trace runs from the physical candidate to each conceptual field it could encode.
+  item def AEBSSignalCandidates {
+    doc /* These fields identify signal candidates, not a message or deployed interface.
+     * A shared candidate does not make two values equal.
+     * The catalogue has no dedicated forward-collision warning literal.
+     * Warning encoding and presentation remain open. */
+    attribute vehicleSpeed : COVESA_VSS::SignalDefinitions::Vehicle_Speed;
+    attribute longitudinalAcceleration : COVESA_VSS::SignalDefinitions::Vehicle_Acceleration_Longitudinal;
+    attribute obstacleDistance : COVESA_VSS::SignalDefinitions::Vehicle_ADAS_ObstacleDetection_Distance;
+    attribute obstacleTimeGap : COVESA_VSS::SignalDefinitions::Vehicle_ADAS_ObstacleDetection_TimeGap;
+    attribute obstacleWarning : COVESA_VSS::SignalDefinitions::Vehicle_ADAS_ObstacleDetection_IsWarning;
+    attribute obstacleWarningType : COVESA_VSS::SignalDefinitions::Vehicle_ADAS_ObstacleDetection_WarningType;
+    attribute collisionRiskDetected : DE4SDV_VSS_Extensions::Vehicle_ADAS_AEBS_CollisionRisk_IsDetected;
+    attribute driverWarningActive : DE4SDV_VSS_Extensions::Vehicle_ADAS_AEBS_DriverWarning_IsActive;
+    attribute driverOverrideActive : DE4SDV_VSS_Extensions::Vehicle_ADAS_AEBS_DriverOverride_IsActive;
+    attribute ebaEngaged : COVESA_VSS::SignalDefinitions::Vehicle_ADAS_EBA_IsEngaged;
+    attribute brakeLightActive : COVESA_VSS::SignalDefinitions::Vehicle_Body_Lights_Brake_IsActive;
+    attribute emergencyBrakingCommanded : DE4SDV_VSS_Extensions::Vehicle_ADAS_AEBS_EmergencyBraking_IsCommanded;
+    attribute ebaError : COVESA_VSS::SignalDefinitions::Vehicle_ADAS_EBA_IsError;
+    attribute absError : COVESA_VSS::SignalDefinitions::Vehicle_ADAS_ABS_IsError;
+    attribute aebsError : DE4SDV_VSS_Extensions::Vehicle_ADAS_AEBS_IsError;
+    attribute failureIndicationActive : DE4SDV_VSS_Extensions::Vehicle_ADAS_AEBS_FailureIndication_IsActive;
+    attribute evidenceEventRecorded : DE4SDV_VSS_Extensions::Vehicle_ADAS_AEBS_EvidenceEvent_IsRecorded;
+  }
+
+  dependency vehicleSpeedCandidateForVehicleMotionState
+    from AEBSSignalCandidates::vehicleSpeed
+    to DE4SDV_AEBSFunctionalArchitecture::VehicleMotionState::vehicleSpeed;
+  dependency longitudinalAccelerationCandidateForVehicleMotionState
+    from AEBSSignalCandidates::longitudinalAcceleration
+    to DE4SDV_AEBSFunctionalArchitecture::VehicleMotionState::longitudinalAcceleration;
+  dependency obstacleDistanceCandidateForForwardTargetState
+    from AEBSSignalCandidates::obstacleDistance
+    to DE4SDV_AEBSFunctionalArchitecture::ForwardTargetState::obstacleDistance;
+  dependency obstacleTimeGapCandidateForForwardTargetState
+    from AEBSSignalCandidates::obstacleTimeGap
+    to DE4SDV_AEBSFunctionalArchitecture::ForwardTargetState::obstacleTimeGap;
+  dependency obstacleWarningCandidateForCollisionRiskAssessment
+    from AEBSSignalCandidates::obstacleWarning
+    to DE4SDV_AEBSFunctionalArchitecture::CollisionRiskAssessment::obstacleWarning;
+  dependency obstacleWarningTypeCandidateForCollisionRiskAssessment
+    from AEBSSignalCandidates::obstacleWarningType
+    to DE4SDV_AEBSFunctionalArchitecture::CollisionRiskAssessment::obstacleWarningType;
+  dependency collisionRiskDetectedCandidateForCollisionRiskAssessment
+    from AEBSSignalCandidates::collisionRiskDetected
+    to DE4SDV_AEBSFunctionalArchitecture::CollisionRiskAssessment::collisionRiskDetected;
+  dependency obstacleWarningCandidateForDriverWarningRequest
+    from AEBSSignalCandidates::obstacleWarning
+    to DE4SDV_AEBSFunctionalArchitecture::DriverWarningRequest::obstacleWarning;
+  dependency obstacleWarningTypeCandidateForDriverWarningRequest
+    from AEBSSignalCandidates::obstacleWarningType
+    to DE4SDV_AEBSFunctionalArchitecture::DriverWarningRequest::obstacleWarningType;
+  dependency driverWarningActiveCandidateForDriverWarningRequest
+    from AEBSSignalCandidates::driverWarningActive
+    to DE4SDV_AEBSFunctionalArchitecture::DriverWarningRequest::driverWarningActive;
+  dependency driverOverrideActiveCandidateForDriverOverrideInput
+    from AEBSSignalCandidates::driverOverrideActive
+    to DE4SDV_AEBSFunctionalArchitecture::DriverOverrideInput::driverOverrideActive;
+  dependency driverOverrideActiveCandidateForDriverOverrideDecision
+    from AEBSSignalCandidates::driverOverrideActive
+    to DE4SDV_AEBSFunctionalArchitecture::DriverOverrideDecision::driverOverrideActive;
+  dependency ebaEngagedCandidateForEmergencyBrakingCommand
+    from AEBSSignalCandidates::ebaEngaged
+    to DE4SDV_AEBSFunctionalArchitecture::EmergencyBrakingCommand::ebaEngaged;
+  dependency brakeLightActiveCandidateForEmergencyBrakingCommand
+    from AEBSSignalCandidates::brakeLightActive
+    to DE4SDV_AEBSFunctionalArchitecture::EmergencyBrakingCommand::brakeLightActive;
+  dependency emergencyBrakingCommandedCandidateForEmergencyBrakingCommand
+    from AEBSSignalCandidates::emergencyBrakingCommanded
+    to DE4SDV_AEBSFunctionalArchitecture::EmergencyBrakingCommand::emergencyBrakingCommanded;
+  dependency ebaErrorCandidateForAEBSFailureStatus
+    from AEBSSignalCandidates::ebaError
+    to DE4SDV_AEBSFunctionalArchitecture::AEBSFailureStatus::ebaError;
+  dependency absErrorCandidateForAEBSFailureStatus
+    from AEBSSignalCandidates::absError
+    to DE4SDV_AEBSFunctionalArchitecture::AEBSFailureStatus::absError;
+  dependency aebsErrorCandidateForAEBSFailureStatus
+    from AEBSSignalCandidates::aebsError
+    to DE4SDV_AEBSFunctionalArchitecture::AEBSFailureStatus::aebsError;
+  dependency failureIndicationActiveCandidateForFailureIndicationRequest
+    from AEBSSignalCandidates::failureIndicationActive
+    to DE4SDV_AEBSFunctionalArchitecture::FailureIndicationRequest::failureIndicationActive;
+  dependency evidenceEventRecordedCandidateForAEBSEvidenceEvent
+    from AEBSSignalCandidates::evidenceEventRecorded
+    to DE4SDV_AEBSFunctionalArchitecture::AEBSEvidenceEvent::evidenceEventRecorded;
+
   /* ──────────────────────────────────────────
    * Concrete Autoware ROS 2 message definitions
    * ────────────────────────────────────────── */

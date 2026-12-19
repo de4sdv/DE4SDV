@@ -35,7 +35,7 @@ REQUIREMENTS_KERNEL = (
 )
 AEBS_OPERATIONAL = (
     ROOT
-    / "textual-notation-of-model/packages/features/aebs/aebs_operational_context.sysml"
+    / "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml"
 )
 MW_OPERATIONAL = (
     ROOT

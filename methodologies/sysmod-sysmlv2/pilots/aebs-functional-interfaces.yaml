@@ -12,10 +12,9 @@ purpose: >-
   information item, and record upstreaming posture for each DE4SDV candidate
   VSS extension signal. This increment does not allocate logical components,
   physical/software architecture, or accepted VSS interface mapping.
-  The port definitions and functional chain are added to the existing
-  aebs_functional_architecture.sysml file inside the FunctionalBehavior package,
-  not in a separate file, because SysIDE does not support cross-file sibling
-  package imports within the same DE4SDV namespace.
+  The living functional model owns the chain and the port definitions.
+  The physical software model traces candidate signals to the functional
+  fields. This catalogue does not establish a deployed interface.
 
 scope:
   in_scope:
@@ -40,10 +39,10 @@ scope:
 source_alignment:
   - source_id: INC-AEBS-004
     use: functional_architecture_baseline
-    artifact: textual-notation-of-model/packages/features/aebs/aebs_functional_architecture.sysml
+    artifact: textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml
     notes:
       - Item defs, action defs, and composite flow are imported from INC-AEBS-004.
-      - VSS signal attributes inside item defs are reused as structural catalog references.
+      - AEBSSignalCandidates holds the VSS types and traces them to the conceptual fields.
       - No new VSS extension signals are introduced in this increment.
   - source_id: SRC-COVESA-VSS
     use: generated_signal_catalog

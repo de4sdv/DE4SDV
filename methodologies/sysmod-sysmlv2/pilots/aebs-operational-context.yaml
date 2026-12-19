@@ -289,9 +289,9 @@ model_artifacts:
     status: draft
     purpose: Initial SysML v2 model slice for INC-AEBS-001 framing concepts.
   - id: MODEL-AEBS-OPERATIONAL-SYSML
-    path: textual-notation-of-model/packages/features/aebs/aebs_operational_context.sysml
+    path: textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml
     status: draft
-    purpose: Initial SysML v2 model slice for INC-AEBS-002 operational context concepts.
+    purpose: Living vehicle-target story. Review and baseline handling belong to the test system.
 
 gaps:
   - id: GAP-AEBS-OP-001

@@ -39,12 +39,12 @@
     "DE4SDV_AEBSDegradedInputVerification": "textual-notation-of-model/packages/features/aebs/aebs_degraded_input_verification.sysml",
     "DE4SDV_AEBSNominalEvidence": "textual-notation-of-model/packages/features/aebs/aebs_evidence.sysml",
     "DE4SDV_AEBSExecutionEnvironment": "textual-notation-of-model/packages/features/aebs/aebs_execution_environment.sysml",
-    "DE4SDV_AEBSFunctionalArchitecture": "textual-notation-of-model/packages/features/aebs/aebs_functional_architecture.sysml",
+    "DE4SDV_AEBSFunctionalArchitecture": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml",
     "DE4SDV_AEBSIncrementFraming": "textual-notation-of-model/packages/features/aebs/aebs_increment_framing.sysml",
     "DE4SDV_AEBSLogicalArchitecture": "textual-notation-of-model/packages/features/aebs/aebs_logical_architecture.sysml",
     "DE4SDV_AEBSNeedsRequirements": "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml",
     "DE4SDV_AEBSNonActivationVerification": "textual-notation-of-model/packages/features/aebs/aebs_non_activation_verification.sysml",
-    "DE4SDV_AEBSOperationalContext": "textual-notation-of-model/packages/features/aebs/aebs_operational_context.sysml",
+    "DE4SDV_AEBSOperationalContext": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml",
     "DE4SDV_AEBSOverrideVerification": "textual-notation-of-model/packages/features/aebs/aebs_override_verification.sysml",
     "DE4SDV_AEBSPartialInterventionVerification": "textual-notation-of-model/packages/features/aebs/aebs_partial_intervention_verification.sysml",
     "DE4SDV_AEBSPedestrianVerification": "textual-notation-of-model/packages/features/aebs/aebs_pedestrian_verification.sysml",
@@ -233,7 +233,7 @@
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_functional_architecture.sysml": {
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
@@ -253,7 +253,7 @@
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_operational_context.sysml": {
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml": {
       "value": "",
       "algorithm": "NONE"
     },

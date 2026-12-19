@@ -70,7 +70,15 @@ Outputs:
 
 ## VSS reuse and DE4SDV extensions
 
-The functional SysML slice uses generated COVESA VSS signal definitions as attribute types inside item defs where available (via recursive import). When the generated VSS snapshot lacks an AEBS-specific signal needed by this functional slice, this PR adds a candidate extension signal in `DE4SDV_VSS_Extensions.sysml`. It uses that DE4SDV candidate extension signal as an attribute type in the relevant `item def`.
+The living functional model uses quantities, flags and a warning category.
+It does not select a signal encoding. The physical software model keeps the
+20 field correspondences to 17 signal candidates in `AEBSSignalCandidates`.
+The candidate fields depend on the functional fields, not the reverse.
+
+The obstacle warning type lists undefined, cross traffic and blind spot.
+It has no specific value for a forward collision. Neither that catalogue
+entry nor the emergency-stop diagnostic establishes a driver warning.
+The physical provider remains open.
 
 These signal definitions are still semantic catalog references. They are not architecture topology and not implementation ownership.
 

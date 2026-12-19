@@ -154,13 +154,10 @@ EXTERNAL_BOUNDARY_USAGES = {
     "scripts/check_model_sync.py": [
         "(Need, RegulatoryConstraint, ArchitectureDecisionRecord)",
     ],
-    "textual-notation-of-model/packages/features/aebs/aebs_operational_context.sysml": [
-        "ref item evidenceBaseline : DE4SDVEvidenceBaseline;",
-        "item de4sdvEvidenceBaseline : DE4SDVEvidenceBaseline;",
-    ],
     "textual-notation-of-model/packages/features/aebs/aebs_visualization_operational_context.sysml": [
         "ref item evidenceBaseline : DE4SDVEvidenceBaseline;",
         "item visualizationEvidenceBaseline : DE4SDVEvidenceBaseline;",
+        "ref item :>> evidenceBaseline = aebsVisualizationOperationalContext::visualizationEvidenceBaseline;",
     ],
 }
 

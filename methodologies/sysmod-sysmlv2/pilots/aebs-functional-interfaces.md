@@ -18,10 +18,16 @@ INC-AEBS-005 introduces:
 
 1. **Port definitions** — each boundary-crossing item now has a typed `port def` with explicit `in`/`out` direction.
 2. **Functional chain part** — `VehicleTargetAEBSFunctionalChain` performs the INC-AEBS-004 composite flow and owns the boundary ports.
-3. **Signal classification** — every VSS signal attribute in every functional item is classified.
+3. **Signal classification** — the catalogue classifies each candidate signal for a functional field.
 4. **Upstreaming posture** — every DE4SDV candidate VSS extension signal has a proposed upstreaming stance with rationale and review priority.
 
-The port definitions and functional chain are added to the existing `aebs_functional_architecture.sysml` file inside the `FunctionalBehavior` package, not in a separate file. SysIDE does not support cross-file sibling package imports within the same `DE4SDV` namespace.
+The subject vehicle owns the functional chain. Its `perform` references
+`vehicleTargetAEBSFunctionalFlow`. Requirement and logical allocations use
+that same action. The logical package no longer declares a second flow.
+
+The original signal classifications below remain candidate correspondences.
+The physical software package holds the signal types. The functional items
+remain independent of VSS encoding.
 
 Port-to-action bindings use the `perform` block parameter binding pattern from the SysML v2 Pilot Implementation corpus. Inside a `perform` body, bind performed action parameters to port items using `=` assignment.
 
@@ -63,7 +69,7 @@ This is the correct SysML v2 construct for binding performed action parameters t
 
 ## Signal character classification
 
-Each VSS signal attribute in the functional items is classified as:
+Each candidate for a functional field is classified as:
 
 | Character | Meaning | Count |
 |---|---|---|

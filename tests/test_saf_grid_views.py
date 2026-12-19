@@ -172,7 +172,7 @@ def test_operational_story_and_capability_are_focused_presentations() -> None:
 
 def test_function_and_interface_views_do_not_dump_packages() -> None:
     cases = {
-        "textual-notation-of-model/packages/features/aebs/aebs_functional_architecture.sysml": (
+        "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml": (
             "aebsFunctionalArchitectureView",
             "VehicleTargetAEBSFunctionalFlow",
             "aebsFunctionalInterfaceView",

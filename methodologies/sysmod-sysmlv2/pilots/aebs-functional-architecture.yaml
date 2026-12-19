@@ -64,7 +64,7 @@ source_alignment:
     use: generated_signal_catalog
     artifact: textual-notation-of-model/libraries/covesa-vss-sysmlv2/COVESA_VSS.sysml
     notes:
-      - Generated COVESA VSS attributes are reused by the SysML functional slice where they already exist.
+      - The physical software model traces candidate signal types to the functional fields.
       - VSS hierarchy is not used as architecture topology.
       - VSS mappings do not imply implementation ownership or interface completeness.
   - source_id: DE4SDV-VSS-EXT

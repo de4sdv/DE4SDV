@@ -307,7 +307,7 @@ views — see the
 |---|---|---|---|
 | 0 — Increment framing | `aebs_increment_framing.sysml` (3 views) | `platform_software_system.sysml` (living system, assumptions, gaps; historical framing at `baseline/pre-mbple-consolidation-2026-12`) | `aebs-increment-framing.yaml`, `middleware-adapter-increment-framing.yaml` |
 | 1 — Concern framing | stakeholder/concern parts in `aebs_increment_framing.sysml` | stakeholder/concern parts across the living domain views | increment-framing YAML above |
-| 2 — Operational context | `aebs_operational_context.sysml` | `platform_software_operational_context.sysml` (2 views) | `aebs-operational-context.yaml`, `aebs-operational-story.md`, `middleware-operational-context.yaml` |
+| 2 — Operational context | `aebs_operational_context.sysml` (2 views) | `platform_software_operational_context.sysml` (2 views) | `aebs-operational-context.yaml`, `aebs-operational-story.md`, `middleware-operational-context.yaml` |
 | 3 — Capability/feature semantics | product-line classification view in `aebs_increment_framing.sysml` | PLEML feature model (`model-based-product-line-engineering/feature-models/sdv_product_line.sysml`) | `middleware-feature-classification.yaml` |
 | 4 — Needs | needs slices in `aebs_needs_requirements.sysml` | `platform_software_needs_requirements.sysml` (needs view) | `aebs-needs-requirements.md`/`.yaml`, `middleware-stakeholder-needs.yaml` |
 | 5 — Requirements | `aebs_needs_requirements.sysml` (5 views) | `platform_software_needs_requirements.sysml` (requirements + trace matrix views) | `aebs-needs-requirements.md`/`.yaml`, `middleware-requirements.yaml` |

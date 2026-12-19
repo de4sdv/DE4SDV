@@ -16,8 +16,7 @@ package DE4SDV_AEBSNeedsRequirements {
         private import DE4SDV_OperationalContext::SystemContext;
         private import DE4SDV_TraceVocabulary::*;
         private import DE4SDV_ProductLine::*;
-        private import DE4SDV_AEBSFunctionalArchitecture::Features::AEBS::FunctionalBehavior::*;
-        private import DE4SDV_AEBSLogicalArchitecture::functionalFlow;
+        private import DE4SDV_AEBSFunctionalArchitecture::*;
         private import DE4SDV_MethodViewpoints::*;
         private import SAF_Viewpoints::*;
         private import SysideViews::**;
@@ -363,31 +362,31 @@ package DE4SDV_AEBSNeedsRequirements {
 
         /* Responsibility assignments (allocatedTo) are native AllocationUsage facts.
          * Existing specification dependencies above retain their weaker meaning.
-         * Use the SAME logical architecture functionalFlow occurrence, not a
-         * second copy of its function: this allows witnessed R/F then F/L paths.
+         * Use the performed flow for both allocation steps. Each requirement
+         * and its logical responsibility refer to the same action.
          * No satisfaction, mandatory allocation chain or transitivity is asserted.
          */
         allocation reqDetectRiskAcquireResponsibility
           allocate reqDetectForwardCollisionRisk
-          to DE4SDV_AEBSLogicalArchitecture::functionalFlow.acquireState;
+          to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.acquireState;
         allocation reqDetectRiskAssessResponsibility
           allocate reqDetectForwardCollisionRisk
-          to DE4SDV_AEBSLogicalArchitecture::functionalFlow.assessRisk;
+          to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.assessRisk;
         allocation reqWarningResponsibility
           allocate reqProvideCollisionWarning
-          to DE4SDV_AEBSLogicalArchitecture::functionalFlow.requestWarning;
+          to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.requestWarning;
         allocation reqBrakingResponsibility
           allocate reqCommandEmergencyBraking
-          to DE4SDV_AEBSLogicalArchitecture::functionalFlow.requestBraking;
+          to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.requestBraking;
         allocation reqOverrideResponsibility
           allocate reqAllowDriverOverride
-          to DE4SDV_AEBSLogicalArchitecture::functionalFlow.evaluateOverride;
+          to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.evaluateOverride;
         allocation reqFailureResponsibility
           allocate reqDetectAEBSFailureCondition
-          to DE4SDV_AEBSLogicalArchitecture::functionalFlow.monitorFailure;
+          to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.monitorFailure;
         allocation reqEvidenceResponsibility
           allocate reqTraceRequirementVVAndGaps
-          to DE4SDV_AEBSLogicalArchitecture::functionalFlow.recordEvidence;
+          to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.recordEvidence;
 
         occurrence commonCapabilityValidationPlan : ValidationPlanningScenario {
           doc /* VAL-AEBS-001, N-AEBS-001: planned stakeholder scenario review from aebs-needs-requirements.yaml. Do draft requirements preserve vehicle-target collision-risk mitigation intent within the operational slice? No execution, result or acceptance. */

@@ -151,8 +151,13 @@ This operational increment is represented both as structured YAML and as initial
 
 ```text
 textual-notation-of-model/packages/features/aebs/aebs_increment_framing.sysml
-textual-notation-of-model/packages/features/aebs/aebs_operational_context.sysml
+textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml
 ```
+
+The living vehicle story binds the driver, vehicle target and road environment
+inside one context. The review and evidence roles belong to the separate
+visualization test system. The original slice remains at
+`baseline/pre-mbple-consolidation-2026-12`.
 
 The SysML v2 files intentionally stay structural and operational. They do not derive design-input requirements, select VSS signal mappings, allocate logical components, or claim compliance.
 

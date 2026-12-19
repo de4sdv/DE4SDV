@@ -205,6 +205,7 @@ Each engineering-domain viewpoint def carries a `doc` comment naming its SAF sou
 | SysML package | Viewpoint def | Source | AEBS SysML slice with concrete view |
 |---|---|---|---|
 | `SAF_Viewpoints` | `OperationalContextDefinitionViewpoint` | SAF Operational Domain | `aebs_operational_context.sysml` → `aebsOperationalContextView` |
+| `SAF_Viewpoints` | `OperationalStoryViewpoint` | SAF Operational Domain | `aebs_operational_context.sysml` → `aebsOperationalStoryView` |
 | `SAF_Viewpoints` | `SystemContextDefinitionViewpoint` | SAF Conceptual Domain | `ee_vehicle_network_operational_context.sysml` → `eeVehicleNetworkOperationalContextView` |
 | `SAF_Viewpoints` | `StakeholderRequirementDefinitionViewpoint` | SAF Operational Domain | `aebs_needs_requirements.sysml` → `aebsStakeholderNeedsView` |
 | `SAF_Viewpoints` | `SystemRequirementDefinitionViewpoint` | SAF Conceptual Domain | `aebs_needs_requirements.sysml` → `aebsRequirementTraceView` |

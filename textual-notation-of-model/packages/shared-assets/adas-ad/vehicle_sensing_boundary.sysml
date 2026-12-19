@@ -47,7 +47,7 @@
 package DE4SDV_VehicleSensingBoundary {
   private import DE4SDV_TraceVocabulary::PhysicalEERealization;
   private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
-  private import DE4SDV_AEBSFunctionalArchitecture::Features::AEBS::FunctionalBehavior::*;
+  private import DE4SDV_AEBSFunctionalArchitecture::*;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::*;
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;

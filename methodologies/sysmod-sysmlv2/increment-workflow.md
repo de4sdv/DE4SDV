@@ -140,9 +140,10 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
    context parts around it. Use standard SysML v2 subject and actor binding on
    each use case usage. Bind its subject to the system-of-interest usage
    (`subject s = <usage>;`). Bind each actor to a context part
-   (`actor a = <part>;`). INC-AEBS-002's vehicle-target story
-   (`aebs_operational_context.sysml`) shows the complete binding form,
-   although two of its actors are System 2 roles. INC-MW-011's two-domain
+   (`actor a = <part>;`). The vehicle-target story in
+   `shared-assets/adas-ad/aebs_operational_context.sysml` binds the vehicle
+   and all three actors to one context. The visualization test system has
+   its own reviewer and evidence baseline. INC-MW-011's two-domain
    story (consolidated into `shared-assets/platform-software/platform_software_operational_context.sysml`;
    historical slice at `baseline/pre-mbple-consolidation-2026-12`) binds every
    use case to the parts of its `SystemContext`.
