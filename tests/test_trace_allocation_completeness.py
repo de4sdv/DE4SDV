@@ -36,7 +36,7 @@ AEBS_P = SHARED_ASSETS / "adas-ad/aebs_physical_software_realization.sysml"
 AEBS_F = SHARED_ASSETS / "adas-ad/aebs_functional_architecture.sysml"
 AEBS_L = SHARED_ASSETS / "adas-ad/aebs_logical_architecture.sysml"
 AEBS_NOMINAL = SHARED_ASSETS / "adas-ad/aebs_nominal_physical_software_realization.sysml"
-AEBS_SIM = FEATURES / "aebs/aebs_simulation_deployment.sysml"
+AEBS_SIM = SHARED_ASSETS / "verification/aebs_simulation_deployment.sysml"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 AEBS_NEEDS = FEATURES / "aebs/aebs_needs_requirements.sysml"
 AEBS_YAML = ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
@@ -88,7 +88,7 @@ LAYER_ANCHORS = {
     AEBS_L: ("LogicalArchitecture", {"VehicleTargetAEBSLogicalSystem"}),
     AEBS_P: ("PhysicalSoftwareRealization", {"VehicleTargetAEBSSoftwareRealization"}),
     AEBS_NOMINAL: ("PhysicalSoftwareRealization", {"nominalCoordinator"}),
-    AEBS_SIM: ("PhysicalSoftwareRealization", {"AEBSystem1CandidateDeployment"}),
+    AEBS_SIM: ("PhysicalSoftwareRealization", {"AEBSCandidateSoftwareRealization"}),
     SCORE_P: ("PhysicalSoftwareRealization", {"SCOREIntegrationSoftwareRealization", "adapter", "scoreServices"}),
     DRIVING_L: ("LogicalArchitecture", {"ClosedLoopDrivingLogicalSystem"}),
     DRIVING_P: ("PhysicalSoftwareRealization", {"ClosedLoopDrivingSoftwareRealization"}),

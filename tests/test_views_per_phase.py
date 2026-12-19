@@ -69,6 +69,16 @@ PACKAGE_PHASES = {
 
 #: (increment, view) -> (phases, viewpoint): views published before the decision
 KNOWN_DEVIATIONS = {
+    # The simulation views predate the phase policy. They were outside the charter walk.
+    # Preserve the four exact exceptions, not a general allowance for verification.
+    ("shared-assets/verification", "aebsSimulationPhysicalContextView"): (
+        (8,), "PhysicalContextDefinitionViewpoint"),
+    ("shared-assets/verification", "aebsSimulationPhysicalContextExchangeView"): (
+        (8,), "PhysicalContextExchangeViewpoint"),
+    ("shared-assets/verification", "aebsSimulationPhysicalExchangeTypeView"): (
+        (8,), "PhysicalInterfaceDefinitionViewpoint"),
+    ("shared-assets/verification", "aebsSimulationPhysicalInterfaceView"): (
+        (8,), "PhysicalInterfaceDefinitionViewpoint"),
     ("INC-DRIVING-001", "closedLoopDrivingRequirementsView"): ((4, 5), "SystemRequirementTraceabilityViewpoint"),
     ("INC-DRIVING-001", "closedLoopDrivingRequirementVerificationView"): (
         (4, 5), "SystemRequirementTraceabilityViewpoint"),
@@ -241,8 +251,13 @@ def _views() -> list[tuple[str, str, tuple[int, ...], str, str]]:
         for package, view, viewpoint in _file_views(path):
             # The vehicle integration and cross-discipline sensing views are not
             # additional physical realization disciplines.
-            if package in {"DE4SDV_VehiclePhysicalArchitecture", "DE4SDV_VehicleSensingBoundary"}:
+            if package in {
+                "DE4SDV_VehiclePhysicalArchitecture", "DE4SDV_VehicleSensingBoundary",
+                "DE4SDV_AEBSSimulationDeployment",  # Two-system bench context, not a third discipline.
+            }:
                 phases = (8,)
+            elif package == "DE4SDV_AEBSExecutionEnvironment":
+                phases = (10,)  # Assurance evidence for the maintained host.
             else:
                 phases = _phases_of(package)
             found.append((f"shared-assets/{domain}", package, phases, view, viewpoint))

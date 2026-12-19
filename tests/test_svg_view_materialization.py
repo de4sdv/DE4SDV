@@ -121,7 +121,7 @@ def test_privileged_workflow_gates_aebs_context_exchange_artifact() -> None:
     assert "Check critical view materialization" in workflow
     assert "scripts/check_svg_view_materialization.py" in workflow
     assert "diagram-aebsSimulationPhysicalContextExchangeView.svg" in workflow
-    assert "candidateVehicleSystem1 : AEBSystem1CandidateDeployment" in workflow
+    assert "candidateVehicleSystem1 : AEBSCandidateSoftwareRealization" in workflow
     assert "simulationEvidenceSystem2 : AEBSystem2SimulationAssets" in workflow
     assert "--min-flow-count 21" in workflow
     assert "--max-flow-count 21" in workflow

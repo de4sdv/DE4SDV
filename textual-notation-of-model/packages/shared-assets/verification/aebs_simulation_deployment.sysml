@@ -1,3 +1,6 @@
+// Source: baseline/pre-mbple-consolidation-2026-12, packages/features/aebs/.
+// Record: configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
+// Bench only. Neither the host nor the simulator belongs to the vehicle model.
 /*
  * INC-AEBS-008 simulation-only deployment of the INC-AEBS-007 Autoware
  * physical software realization. Textual bindings and flows are authoritative.
@@ -282,7 +285,7 @@ package DE4SDV_AEBSSimulationDeployment {
     }
   }
 
-  #PhysicalSoftwareRealization part def AEBSystem1CandidateDeployment {
+  #PhysicalSoftwareRealization part def AEBSCandidateSoftwareRealization {
     doc /*
      * Simulation-only Autoware application deployment. ROS 2 is internal to
      * this application realization and is not the DE4SDV MiddlewareLayer.
@@ -509,7 +512,7 @@ package DE4SDV_AEBSSimulationDeployment {
   }
 
   part def AEBTwoSystemSimulationDeployment {
-    part candidateVehicleSystem1 : AEBSystem1CandidateDeployment;
+    part candidateVehicleSystem1 : AEBSCandidateSoftwareRealization;
     part simulationEvidenceSystem2 : AEBSystem2SimulationAssets;
 
     // Selected AEB inputs only: point cloud, velocity, IMU, /autoware/state, and TF/vehicle info.
@@ -638,14 +641,14 @@ package DE4SDV_AEBSSimulationDeployment {
   }
 
   /* SAF concerns and direction-neutral review views. */
-  concern physicalContextConcern : PhysicalContextConcern { subject candidateSystem : AEBSystem1CandidateDeployment; stakeholder systemsEngineer : SystemsEngineer; stakeholder reviewer : OpenSourceReviewer; }
+  concern physicalContextConcern : PhysicalContextConcern { subject candidateSystem : AEBSCandidateSoftwareRealization; stakeholder systemsEngineer : SystemsEngineer; stakeholder reviewer : OpenSourceReviewer; }
   concern physicalContextExchangeConcern : PhysicalContextExchangeConcern {
     doc /*
      * The candidate vehicle deployment is System 1. The simulation and
      * evidence assets are external System 2 context elements across the
      * System 1 physical boundary.
      */
-    subject candidateSystem : AEBSystem1CandidateDeployment;
+    subject candidateSystem : AEBSCandidateSoftwareRealization;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder reviewer : OpenSourceReviewer;
   }
@@ -663,13 +666,13 @@ package DE4SDV_AEBSSimulationDeployment {
      * authoritative internal flows remain in the model; the misleading
      * visual is withheld until the renderer can isolate them honestly.
      */
-    subject candidateSystem : AEBSystem1CandidateDeployment;
+    subject candidateSystem : AEBSCandidateSoftwareRealization;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder reviewer : OpenSourceReviewer;
   }
   concern physicalInterfaceConcern : PhysicalInterfaceConcern { subject twoSystemDeployment : AEBTwoSystemSimulationDeployment; stakeholder systemsEngineer : SystemsEngineer; stakeholder reviewer : OpenSourceReviewer; }
-  concern physicalLogicalMappingConcern : PhysicalLogicalMappingConcern { subject candidateSystem : AEBSystem1CandidateDeployment; stakeholder systemsEngineer : SystemsEngineer; stakeholder reviewer : OpenSourceReviewer; }
-  concern physicalLogicalItemMappingConcern : PhysicalLogicalItemMappingConcern { subject candidateSystem : AEBSystem1CandidateDeployment; stakeholder systemsEngineer : SystemsEngineer; stakeholder reviewer : OpenSourceReviewer; }
+  concern physicalLogicalMappingConcern : PhysicalLogicalMappingConcern { subject candidateSystem : AEBSCandidateSoftwareRealization; stakeholder systemsEngineer : SystemsEngineer; stakeholder reviewer : OpenSourceReviewer; }
+  concern physicalLogicalItemMappingConcern : PhysicalLogicalItemMappingConcern { subject candidateSystem : AEBSCandidateSoftwareRealization; stakeholder systemsEngineer : SystemsEngineer; stakeholder reviewer : OpenSourceReviewer; }
 
   view aebsSimulationPhysicalContextView {
     viewpoint selected : PhysicalContextDefinitionViewpoint { frame physicalContextConcern; }
@@ -700,6 +703,8 @@ package DE4SDV_AEBSSimulationDeployment {
     expose deployment;
     expose deployment::candidateVehicleSystem1::*;
     expose deployment::simulationEvidenceSystem2::*;
+    filter not (@ SysML::BindingConnectorAsUsage);
+    filter not (@ SysML::AllocationUsage);
     render asTreeDiagram;
   }
 

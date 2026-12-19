@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 MODEL = Path(
-    "textual-notation-of-model/packages/features/aebs/"
+    "textual-notation-of-model/packages/shared-assets/verification/"
     "aebs_simulation_deployment.sysml"
 )
 
@@ -27,11 +27,11 @@ def test_physical_context_exchange_frames_system1_against_system2() -> None:
     concern = _block(text, "concern physicalContextExchangeConcern")
     view = _block(text, "view aebsSimulationPhysicalContextExchangeView")
 
-    assert "part candidateVehicleSystem1 : AEBSystem1CandidateDeployment;" in deployment
+    assert "part candidateVehicleSystem1 : AEBSCandidateSoftwareRealization;" in deployment
     assert "part simulationEvidenceSystem2 : AEBSystem2SimulationAssets;" in deployment
     assert "part system1" not in deployment
     assert "part system2" not in deployment
-    assert "subject candidateSystem : AEBSystem1CandidateDeployment;" in concern
+    assert "subject candidateSystem : AEBSCandidateSoftwareRealization;" in concern
     assert "AEBTwoSystemSimulationDeployment" not in concern
     assert "expose deployment::candidateVehicleSystem1;" in view
     assert "expose deployment::simulationEvidenceSystem2;" in view
@@ -45,10 +45,10 @@ def test_physical_context_exchange_frames_system1_against_system2() -> None:
 
 def test_system1_internal_exchange_remains_authoritative_without_misleading_view() -> None:
     text = MODEL.read_text(encoding="utf-8")
-    system1 = _block(text, "part def AEBSystem1CandidateDeployment")
+    system1 = _block(text, "part def AEBSCandidateSoftwareRealization")
     concern = _block(text, "concern physicalInternalExchangeConcern")
 
-    assert "subject candidateSystem : AEBSystem1CandidateDeployment;" in concern
+    assert "subject candidateSystem : AEBSCandidateSoftwareRealization;" in concern
     assert "AEBTwoSystemSimulationDeployment" not in concern
     assert system1.count("flow from ") == 10
     assert "view aebsSimulationPhysicalInternalExchangeView" not in text
@@ -65,7 +65,7 @@ def test_exchange_views_suppress_non_topology_compartment_noise() -> None:
 
 def test_dependent_execution_environment_uses_descriptive_system1_role() -> None:
     execution_model = Path(
-        "textual-notation-of-model/packages/features/aebs/"
+        "textual-notation-of-model/packages/shared-assets/verification/"
         "aebs_execution_environment.sysml"
     ).read_text(encoding="utf-8")
     assert "system1" not in execution_model

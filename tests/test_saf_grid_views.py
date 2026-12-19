@@ -10,7 +10,7 @@ MATRIX_VIEWS = {
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml": (
         "aebsPhysicalLogicalMappingView",
     ),
-    "textual-notation-of-model/packages/features/aebs/aebs_simulation_deployment.sysml": (
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_simulation_deployment.sysml": (
         "aebsSimulationPhysicalLogicalMappingView",
         "aebsSimulationPhysicalLogicalItemMappingView",
     ),
@@ -101,7 +101,7 @@ def test_saf_mapping_views_are_native_allocation_matrices() -> None:
 
     simulation = (
         ROOT
-        / "textual-notation-of-model/packages/features/aebs/"
+        / "textual-notation-of-model/packages/shared-assets/verification/"
         "aebs_simulation_deployment.sysml"
     ).read_text(encoding="utf-8")
     item_mapping = _block(

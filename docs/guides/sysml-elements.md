@@ -30,8 +30,13 @@ Every increment produces one or more **packages** (files) that live under
   `platform_software_verification.sysml`, ...).
 - `features/` — the remaining increment slices (`aebs/`, `driving/`, `hmi/`,
   and `odd/`; historical middleware slices are archived at
-  `baseline/pre-mbple-consolidation-2026-12`), one file per increment slice
-  (`aebs_logical_architecture.sysml`, ...).
+  `baseline/pre-mbple-consolidation-2026-12`).
+
+For AEBS, start with the [vehicle functions and software](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md).
+The [verification views](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md)
+show the simulation deployment, its host and its evidence. The candidate runs
+beside a simulator on the bench. That arrangement does not put the simulator
+or the engineering host in the vehicle.
 
 Packages import only what they need (`private import`) and define their own
 element names. **Why:** a contributor can review one slice (one engineering

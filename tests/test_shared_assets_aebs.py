@@ -366,3 +366,101 @@ def test_native_signal_records_match_the_pinned_contracts_and_keep_the_blocked_b
     vss = yaml.safe_load((pilots / "aebs-simulation-deployment/vss-simulation-realization.yaml").read_text())
     [record] = [row for row in vss["mappings"] if row["vss_path"] == "Vehicle.Speed"]
     assert record["ros_field"] in speed and record["transform"] in speed
+
+
+def test_009a_simulation_and_host_are_only_in_shared_verification():
+    for name in ("aebs_simulation_deployment.sysml", "aebs_execution_environment.sysml"):
+        assert list(PACKAGES.rglob(name)) == [PACKAGES / "shared-assets/verification" / name]
+    for path in ADAS.glob("*.sysml"):
+        code = _code(path.name)
+        assert not re.search(
+            r"\b(?:DE4SDV_AEBS(?:SimulationDeployment|ExecutionEnvironment)|"
+            r"AEBTwoSystemSimulationDeployment|AEBSystem2SimulationAssets|"
+            r"INCAEBS009AJetsonExecutionEnvironment|EngineeringExecutionEnvironment)\b", code,
+        ), path
+
+
+def test_009a_simulation_crossings_and_observation_taps():
+    code = _code("aebs_simulation_deployment.sysml")
+    deployment = _body(code, "part def AEBTwoSystemSimulationDeployment")
+    into_candidate = [
+        ("pointCloudOut.pointCloud", "pointCloudIn.pointCloud"),
+        ("autowareStateDrivingOut.autowareState", "autowareStateIn.autowareState"),
+        ("velocityOut.velocity", "velocityFeedbackIn.velocity"),
+        ("imuOut.imu", "imuFeedbackIn.imu"),
+        ("tfAndVehicleInfoOut.configuration", "tfAndVehicleInfoIn.configuration"),
+        ("apiOperationModeAutonomousOut.operationMode", "operationModeStateIn.operationMode"),
+        ("systemOperationModeAutonomousOut.operationMode", "gateOperationModeStateIn.operationMode"),
+        ("controlModeAutonomousOut.mode", "controlModeIn.mode"),
+        ("kinematicStateOut.odometry", "kinematicStateIn.odometry"),
+        ("kinematicStateOut.odometry", "gateKinematicStateIn.odometry"),
+        ("accelerationOut.acceleration", "gateAccelerationIn.acceleration"),
+        ("steeringOut.steering", "gateSteeringIn.steering"),
+        ("engageOut.engage", "gateEngageIn.engage"),
+    ]
+    # The command goes to both the simulator and a separate, read-only tap.
+    into_bench = [
+        ("controlCommandOut.command", "controlCommandIn.command", "simulator.ackermannControlCommandIn"),
+        ("gearCommandOut.gear", "gearCommandIn.gear", "simulator.gearCommandIn"),
+        ("controlCommandOut.command", "controlCommandObservationIn.command", "evidenceCollector.controlCommandIn"),
+        ("diagnosticsObservedOut.diagnostics", "diagnosticsIn.diagnostics", "evidenceCollector.diagnosticsIn"),
+        ("commandAvailabilityObservedOut.availability", "commandAvailabilityIn.availability",
+         "evidenceCollector.commandAvailabilityIn"),
+        ("operationAvailabilityObservedOut.availability", "operationAvailabilityIn.availability",
+         "evidenceCollector.operationAvailabilityIn"),
+        ("mrmRequestObservedOut.request", "mrmRequestIn.request", "evidenceCollector.mrmRequestIn"),
+        ("mrmStateObservedOut.mrmState", "mrmStateIn.mrmState", "evidenceCollector.mrmStateIn"),
+    ]
+    assert _statements(deployment) == Counter([
+        "part candidateVehicleSystem1 : AEBSCandidateSoftwareRealization",
+        "part simulationEvidenceSystem2 : AEBSystem2SimulationAssets",
+        *(f"flow from simulationEvidenceSystem2.{src} to candidateVehicleSystem1.{dst}"
+          for src, dst in into_candidate),
+        *(f"flow from candidateVehicleSystem1.{src} to simulationEvidenceSystem2.{dst}"
+          for src, dst, _ in into_bench),
+    ])
+    system2 = _body(code, "part def AEBSystem2SimulationAssets")
+    assert not re.search(r"\bflow from evidenceCollector\.", system2)
+    assert "{" not in system2
+    actual = re.findall(r"\bbind (\w+) = ([\w.]+);", system2)
+    assert Counter(actual) == Counter([
+        *((dst.split(".")[0], endpoint) for _, dst, endpoint in into_bench),
+        *((name, f"readinessInputs.{name}") for name in (
+            "pointCloudOut", "autowareStateDrivingOut", "apiOperationModeAutonomousOut",
+            "systemOperationModeAutonomousOut", "tfAndVehicleInfoOut", "engageOut",
+        )),
+        ("kinematicStateOut", "simulator.odometryOut"),
+        *((name, f"simulator.{name}") for name in (
+            "controlModeAutonomousOut", "velocityOut", "accelerationOut", "steeringOut", "imuOut",
+        )),
+    ])
+    assert system2.count("bind ") == len(actual)
+
+
+def test_009a_host_inspection_does_not_reidentify_the_historical_run():
+    code = _code("aebs_execution_environment.sysml")
+    host = _body(code, "part def AEBMaintainedJetsonEnvironmentContext :> AEBTwoSystemSimulationDeployment")
+    assert "part executionEnvironment : INCAEBS009AJetsonExecutionEnvironment;" in host
+    assert "bind candidateVehicleSystem1.host = executionEnvironment;" in host
+    assert Counter(re.findall(r"\bdependency [^;]+;", host)) == Counter([
+        "dependency historicalRuntimeEvidence from runtimeLockEvidence, containerIdentityEvidence, "
+        "readinessEvidence to candidateVehicleSystem1;",
+        "dependency maintainedHostIdentity from environmentIdentityEvidence to executionEnvironment;",
+    ])
+    for name in ("runtimeLockEvidence", "containerIdentityEvidence", "readinessEvidence", "environmentIdentityEvidence"):
+        evidence = _body(host, f"item {name} : ExecutionEnvironmentEvidenceArtifact")
+        method = "inspected" if name == "environmentIdentityEvidence" else "tested"
+        assert _statements(evidence) == Counter([
+            "attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::recorded",
+            f"attribute :>> method = ExecutionEnvironmentEvidenceMethod::{method}",
+        ])
+
+
+def test_009a_views_keep_connector_details_out_of_structure_and_assurance():
+    structure = _body(_code("aebs_simulation_deployment.sysml"), "view aebsSimulationPhysicalStructureView")
+    assurance = _body(_code("aebs_execution_environment.sysml"), "view aebsExecutionEnvironmentAssuranceView")
+    for view in (structure, assurance):
+        assert "filter not (@ SysML::BindingConnectorAsUsage);" in view
+    assert "filter not (@ SysML::AllocationUsage);" in structure
+    assert "expose deployment::candidateVehicleSystem1::*;" in structure
+    assert "expose deployment::simulationEvidenceSystem2::*;" in structure

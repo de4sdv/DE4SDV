@@ -1,3 +1,6 @@
+// Source: baseline/pre-mbple-consolidation-2026-12, packages/features/aebs/.
+// Record: configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
+// The host snapshot supplements, but cannot re-identify, the retained execution.
 package DE4SDV_AEBSExecutionEnvironment {
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
@@ -91,6 +94,7 @@ package DE4SDV_AEBSExecutionEnvironment {
     }
 
     expose DE4SDV_AEBSExecutionEnvironment::*;
+    filter not (@ SysML::BindingConnectorAsUsage);
     render asTreeDiagram;
   }
 }

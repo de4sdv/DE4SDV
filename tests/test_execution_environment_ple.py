@@ -25,8 +25,8 @@ TRACE_MODEL = (
     REPO_ROOT
     / "textual-notation-of-model"
     / "packages"
-    / "features"
-    / "aebs"
+    / "shared-assets"
+    / "verification"
     / "aebs_execution_environment.sysml"
 )
 PLE_ROOT = REPO_ROOT / "model-based-product-line-engineering"

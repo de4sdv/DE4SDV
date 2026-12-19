@@ -303,7 +303,13 @@ these files — parts, ports, requirements, verification cases, evidence,
 views — see the
 [model element guide](../../docs/guides/sysml-elements.md).
 
-| Phase | AEBS slices (`packages/features/aebs/`) | Platform-software living domain (`packages/shared-assets/platform-software/` & `verification/`) | Reviewer-facing docs and YAML (`methodologies/sysmod-sysmlv2/pilots/`) |
+The vehicle-target AEBS architecture lives in `shared-assets/adas-ad/`.
+The [simulation and assurance models](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md)
+keep the candidate software and test assets as siblings on the bench.
+The deployment shows the signal paths, not a production installation.
+The later host inspection does not identify the hardware of the earlier run.
+
+| Phase | AEBS slices | Platform-software living domain (`packages/shared-assets/platform-software/` & `verification/`) | Reviewer-facing docs and YAML (`methodologies/sysmod-sysmlv2/pilots/`) |
 |---|---|---|---|
 | 0 — Increment framing | `aebs_increment_framing.sysml` (3 views) | `platform_software_system.sysml` (living system, assumptions, gaps; historical framing at `baseline/pre-mbple-consolidation-2026-12`) | `aebs-increment-framing.yaml`, `middleware-adapter-increment-framing.yaml` |
 | 1 — Concern framing | stakeholder/concern parts in `aebs_increment_framing.sysml` | stakeholder/concern parts across the living domain views | increment-framing YAML above |
@@ -313,9 +319,9 @@ views — see the
 | 5 — Requirements | `aebs_needs_requirements.sysml` (5 views) | `platform_software_needs_requirements.sysml` (requirements + trace matrix views) | `aebs-needs-requirements.md`/`.yaml`, `middleware-requirements.yaml` |
 | 6 — Functional architecture | `aebs_functional_architecture.sysml` (2 views) | `platform_software_functional_architecture.sysml` (2 views) | `aebs-functional-architecture.md`/`.yaml`, `aebs-functional-interfaces.md`/`.yaml`, `middleware-functional-architecture.yaml` |
 | 7 — Logical architecture | `aebs_logical_architecture.sysml` (3 views) | `platform_software_logical_architecture.sysml` (1 view; composed into `VehicleLogicalSystem`) | `aebs-logical-architecture.md`/`.yaml`, `middleware-logical-architecture.yaml` |
-| 8 — Physical/software realization | `aebs_physical_software_realization.sysml` (3 views), `aebs_nominal_physical_software_realization.sysml` (bench coordinator contracts), `aebs_execution_environment.sysml` (1 view), `aebs_simulation_deployment.sysml` (7 views) | `platform_physical_software_realization.sysml`, `platform_aaos_sdv_software_realization.sysml`, `platform_score_software_realization.sysml` (6 views) | `aebs-physical-software-realization.md`/`.yaml`, `aebs-simulation-deployment.md`/`.yaml`, `middleware-physical-software-realization.yaml` |
+| 8 — Physical/software realization | `aebs_physical_software_realization.sysml` (3 views), `aebs_nominal_physical_software_realization.sysml` (bench coordinator contracts), `verification/aebs_simulation_deployment.sysml` (7 views) | `platform_physical_software_realization.sysml`, `platform_aaos_sdv_software_realization.sysml`, `platform_score_software_realization.sysml` (6 views) | `aebs-physical-software-realization.md`/`.yaml`, `aebs-simulation-deployment.md`/`.yaml`, `middleware-physical-software-realization.yaml` |
 | 9 — Variability and configuration | variation-modeling gaps in needs slices; configurations in `model-based-product-line-engineering/` | configurations and governed member composites in `model-based-product-line-engineering/` | `middleware-variability-configuration.yaml`, `model-based-product-line-engineering/feature-configurations/` |
-| 10 — V&V and evidence | `aebs_evidence.sysml`, `aebs_bicycle_verification.sysml`, `aebs_degraded_input_verification.sysml`, `aebs_non_activation_verification.sysml`, `aebs_partial_intervention_verification.sysml`, `aebs_pedestrian_verification.sysml`, `aebs_regulatory_criterion_verification.sysml` | `verification/platform_software_verification.sysml` (1 table view) | `middleware-v-and-v-evidence.yaml`; implementation evidence under `implementation/` |
+| 10 — V&V and evidence | `verification/aebs_execution_environment.sysml`, `verification/aebs_evidence.sysml` and [the scenario contracts](../../textual-notation-of-model/packages/shared-assets/verification/scenario-manifest.json) | `verification/platform_software_verification.sysml` (1 table view) | `middleware-v-and-v-evidence.yaml`; implementation evidence under `implementation/` |
 | 11 — Baseline | baseline entries and gap docs; generated view index and viewer build | baseline entries (`BL-MW-010-P12`, `BL-MW-011-P12`), `VIEWS.md` (generated) | `configuration-management/baseline-register.md`, increment YAML baselines, PR description with gate evidence |
 
 The AEBS pilot is the richer model, with about 50 declared views across phases.

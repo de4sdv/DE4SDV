@@ -147,6 +147,14 @@ DIAGRAM_PUBLICATION_GAPS = {
 
 
 KNOWN_PRESENTATION_NOTES = {
+    "aebsSimulationPhysicalStructureView": (
+        "The tree omits port bindings and allocation boxes. The context exchange "
+        "shows the two sides of the bench. The two matrices show the mappings."
+    ),
+    "aebsExecutionEnvironmentAssuranceView": (
+        "The tree omits the host binding. The source binds `candidateVehicleSystem1.host` "
+        "to `executionEnvironment`. The later inspection is separate from the historical run."
+    ),
     "aaosSdvBoundaryView": (
         "The parts compartment of `SDVCoreBoundary` lists `platformSoftware` "
         "like the other parts, without the `ref` keyword. In the source it is a "

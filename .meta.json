@@ -39,7 +39,7 @@
     "DE4SDV_AEBSDegradedInputVerification": "textual-notation-of-model/packages/shared-assets/verification/aebs_degraded_input_verification.sysml",
     "DE4SDV_AEBSNominalPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_nominal_physical_software_realization.sysml",
     "DE4SDV_AEBSNominalEvidence": "textual-notation-of-model/packages/shared-assets/verification/aebs_evidence.sysml",
-    "DE4SDV_AEBSExecutionEnvironment": "textual-notation-of-model/packages/features/aebs/aebs_execution_environment.sysml",
+    "DE4SDV_AEBSExecutionEnvironment": "textual-notation-of-model/packages/shared-assets/verification/aebs_execution_environment.sysml",
     "DE4SDV_AEBSFunctionalArchitecture": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml",
     "DE4SDV_AEBSIncrementFraming": "textual-notation-of-model/packages/features/aebs/aebs_increment_framing.sysml",
     "DE4SDV_AEBSLogicalArchitecture": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml",
@@ -51,7 +51,7 @@
     "DE4SDV_AEBSPedestrianVerification": "textual-notation-of-model/packages/shared-assets/verification/aebs_pedestrian_verification.sysml",
     "DE4SDV_AEBSPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml",
     "DE4SDV_AEBSRegulatoryCriterionVerification": "textual-notation-of-model/packages/shared-assets/verification/aebs_regulatory_criterion_verification.sysml",
-    "DE4SDV_AEBSSimulationDeployment": "textual-notation-of-model/packages/features/aebs/aebs_simulation_deployment.sysml",
+    "DE4SDV_AEBSSimulationDeployment": "textual-notation-of-model/packages/shared-assets/verification/aebs_simulation_deployment.sysml",
     "DE4SDV_MethodViewpoints": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml",
     "DE4SDV_MethodProcess": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_process.sysml",
     "DE4SDV_OperationalContext": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
@@ -234,7 +234,7 @@
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_execution_environment.sysml": {
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_execution_environment.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
@@ -282,7 +282,7 @@
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_simulation_deployment.sysml": {
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_simulation_deployment.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
