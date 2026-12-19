@@ -76,7 +76,7 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     for gap_name in (
         "vehicleLogicalDomainsConsolidationGap",
         "vehiclePlatformStackConsolidationGap",
-        "vehicleTransitionalMixedAssetsSplitGap",
+        "vehicleSensingIntegrationGap",
     ):
         gap_body = braced_body(sys_code, f"item {gap_name} : IncrementGap")
         assert "attribute :>> disposition = LifecycleDisposition::deferred;" in gap_body, gap_name
@@ -110,18 +110,17 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "expose vehicleLogicalSystem::vehicleBaseServices;" in logical_view
     assert "render asTreeDiagram;" in logical_view
 
-    # Sensing remains transitional. Neither mixed platform catalogue belongs to the vehicle.
+    # Neither mixed platform catalogue belongs to the vehicle.
     assert "package DE4SDV_VehiclePhysicalArchitecture" in phys_code
     assert "private import DE4SDV_VehicleSystem::VehicleSystem;" in phys_code
     assert "private import DE4SDV_PlatformPhysicalSoftwareRealization::PlatformSoftwareRealization;" in phys_code
-    assert "private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;" in phys_code
     assert not re.search(r"\b(?:SDVPlatformStack|VehicleTargetExecutionEnvironment|platformStack|vehicleComputeTarget)\b", phys_code)
     assert "private import DE4SDV_VehicleNetworkPhysicalEERealization::VehicleNetworkEERealization;" in phys_code
     assert "private import DE4SDV_VehicleNetworkPhysicalSoftwareRealization::VehicleNetworkSoftwareRealization;" in phys_code
     assert "#PhysicalSoftwareRealization" not in phys_code
     physical_body = braced_body(phys_code, "part def VehiclePhysicalSystem :> VehicleSystem")
     assert "part platformSoftware : PlatformSoftwareRealization;" in physical_body
-    assert "part sensingAssembly : VehicleSensingAssembly;" in physical_body
+    assert "part perceptionSoftware : PerceptionSoftwareRealization;" in physical_body
     assert "part vehicleEERealization : VehicleEERealization;" in physical_body
     assert "VehicleNetworkEERealization" not in physical_body
     assert "part vehicleNetworkSoftwareRealization : VehicleNetworkSoftwareRealization;" in physical_body
@@ -138,7 +137,9 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "expose vehiclePhysicalSystem;" in physical_view
     assert "expose vehiclePhysicalSystem::platformSoftware;" in physical_view
     assert "expose vehiclePhysicalSystem::actuationSoftware;" in physical_view
-    assert "expose vehiclePhysicalSystem::sensingAssembly;" in physical_view
+    assert "expose vehiclePhysicalSystem::perceptionSoftware;" in physical_view
+    for group in ("motionSensors", "perceptionSensors"):
+        assert f"expose vehiclePhysicalSystem::vehicleEERealization::{group};" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleEERealization;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleEERealization::centralComputer;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization;" in physical_view
@@ -403,6 +404,79 @@ def test_exported_vehicle_integration_binds_network_requirement_subject_to_vehic
             raise AssertionError(f"defect {defect!r} was not detected")
 
 
+def _sensing_code(path: Path) -> str:
+    code = re.sub(r'/\*.*?\*/|//[^\n]*|"(?:[^"\\]|\\.)*"', ' ', path.read_text(encoding="utf-8"), flags=re.S)
+    return " ".join(re.sub(r"\bdoc\b", "", code).split())
+
+
+def test_sensing_preserves_common_motion_and_independent_perception_choices() -> None:
+    code = _sensing_code(SENSING_FILE)
+    assert "VehicleSensingAssembly" not in code
+    assert "variation part" not in code  # No disconnected second catalogue of present/absent variants.
+    for name, members in {
+        "MotionSensorsEERealization": (
+            "part imuSensor : IMUSensorBoundary;",
+            "part wheelOdometrySensor : WheelOdometrySensorBoundary;",
+        ),
+        "PerceptionSensorsEERealization": (
+            "part lidarSensor : LiDARSensorBoundary[0..1];",
+            "part radarSensor : RadarSensorBoundary[0..1];",
+            "part cameraSensor : CameraSensorBoundary[0..1];",
+        ),
+        "PerceptionSoftwareRealization": ("part perceptionPipeline : PerceptionPipelineBoundary;",),
+    }.items():
+        anchor = "PhysicalSoftwareRealization" if "Software" in name else "PhysicalEERealization"
+        declaration = f"#{anchor} part def {name}"
+        assert code.count(declaration) == 1
+        body = braced_body(code, declaration).strip()
+        assert body.endswith(";") and sorted(body[:-1].split("; ")) == sorted(m[:-1] for m in members)
+    pipeline = braced_body(code, "part def PerceptionPipelineBoundary")
+    assert "port rawSensorIn : ~SensingOutputPort;" in pipeline
+    assert "port perceivedObjectsOut : SensingOutputPort;" in pipeline
+    for source, target in (
+        ("LiDARSensorBoundary", "PointCloud2Message"), ("IMUSensorBoundary", "ImuMessage"),
+        ("WheelOdometrySensorBoundary", "VelocityReportMessage"),
+        ("PerceptionPipelineBoundary", "PredictedObjectsMessage"), ("PerceptionPipelineBoundary", "PointCloud2Message"),
+    ):
+        assert code.count(f"from {source} to {target};") == 1
+
+
+def test_vehicle_owns_sensors_only_in_ee_and_connects_them_to_peer_software() -> None:
+    code = _sensing_code(VEHICLE_PHYSICAL_FILE)
+    ee = braced_body(code, "#PhysicalEERealization part def VehicleEERealization")
+    vehicle = braced_body(code, "part def VehiclePhysicalSystem :> VehicleSystem")
+    assert "VehicleSensingAssembly" not in code
+    assert "vehicleTransitionalMixedAssetsSplitGap" not in _sensing_code(VEHICLE_SYSTEM_FILE)
+    for owner, declaration in (
+        (ee, "motionSensors : MotionSensorsEERealization;"),
+        (ee, "perceptionSensors : PerceptionSensorsEERealization[0..1];"),
+        (vehicle, "perceptionSoftware : PerceptionSoftwareRealization;"),
+    ):
+        name, role = declaration[:-1].split(" : ")
+        kind = role.split("[")[0]
+        assert f"private import DE4SDV_VehicleSensingBoundary::{kind};" in code
+        assert f"part {declaration}" in [stmt.strip() + ";" for stmt in owner.split(";")]
+        assert len(re.findall(rf"\bpart\b[^;{{}}]*:\s*(?:\w+::)*{kind}\b", code)) == 1, name
+        assert not any(name in edge for edge in re.findall(r"\ballocation\b[^;]+;", code))
+    for group, mult in (("motion", ""), ("perception", "[0..1]")):
+        edge = f"connection {group}Access : {group.capitalize()}ObservationAccess{mult} "
+        edge += f"connect vehicleEERealization.{group}Sensors to perceptionSoftware.perceptionPipeline;"
+        assert vehicle.count(edge) == 1
+
+
+def test_standalone_aebs_uses_the_same_sensor_types_without_importing_the_vehicle() -> None:
+    code = _sensing_code(ROOT / "model-based-product-line-engineering/product-models/aebs_autoware_reference_product.sysml")
+    product = braced_body(code, "part def AEBSAutowareReferenceProduct")
+    assert "VehicleSensingAssembly" not in code and "VehiclePhysicalSystem" not in code
+    assert "part platformStack : AEBSAutowareLinuxLidarCamera;" in product
+    for slot, kind in (("motionSensors", "MotionSensorsEERealization"),
+                       ("perceptionSensors", "PerceptionSensorsEERealization"),
+                       ("perceptionSoftware", "PerceptionSoftwareRealization")):
+        assert f"part {slot} : {kind};" in product
+        assert f"from {slot} to platformStack;" in product
+    assert not re.search(r"\b(?:bind|allocate|redefines)\b|:>>", product)
+
+
 def test_sensing_boundary_consolidated_under_adas_ad_without_duplication() -> None:
     """vehicle_sensing_boundary.sysml lives under shared-assets/adas-ad/ with no duplicate file or expose."""
     assert SENSING_FILE.is_file()
@@ -413,7 +487,8 @@ def test_sensing_boundary_consolidated_under_adas_ad_without_duplication() -> No
     code = strip_comments(SENSING_FILE.read_text(encoding="utf-8"))
     assert "package DE4SDV_VehicleSensingBoundary" in code
     view_body = braced_body(code, "view sensingBoundaryView")
-    assert view_body.count("expose SensorSuite;") == 1
+    for role in ("MotionSensorsEERealization", "PerceptionSensorsEERealization", "PerceptionSoftwareRealization"):
+        assert view_body.count(f"expose {role};") == 1
 
 
 def test_shared_assets_system1_isolation_and_no_rollout_jargon() -> None:
@@ -547,9 +622,14 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
 
     # Living domain 1: adas-ad (vehicle sensing boundary)
     adas_pkg = b.package("DE4SDV_VehicleSensingBoundary", source=adas_src)
-    sens_asm_def = b.definition("PartDefinition", "VehicleSensingAssembly", adas_pkg)
+    motion_def = b.definition("PartDefinition", "MotionSensorsEERealization", adas_pkg)
+    sensors_def = b.definition("PartDefinition", "PerceptionSensorsEERealization", adas_pkg)
+    software_def = b.definition("PartDefinition", "PerceptionSoftwareRealization", adas_pkg)
+    for group in (motion_def, sensors_def):
+        b.annotate(group, b.kernel_definition("PhysicalEERealization"))
+    b.annotate(software_def, b.kernel_definition("PhysicalSoftwareRealization"))
     sens_concern = b.usage("ConcernUsage", "sensingBoundaryStructureConcern", adas_pkg, [physical_concern_def])
-    b.subject(sens_concern, sens_asm_def)
+    b.subject(sens_concern, sensors_def)
     b.stakeholder(sens_concern, "systemsEngineer", se_def)
     b.stakeholder(sens_concern, "reviewer", rev_def)
     sens_view = b.usage("ViewUsage", "sensingBoundaryView", adas_pkg)
@@ -561,7 +641,8 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
         membership="FeatureMembership",
     )
     b.frame(sens_vp, sens_concern)
-    b.relationship("MembershipExpose", sens_view, importedMembership=dict(sens_asm_def["owningRelationship"]))
+    for root in (motion_def, sensors_def, software_def):
+        b.relationship("MembershipExpose", sens_view, importedMembership=dict(root["owningRelationship"]))
 
     # Living domain 2: vehicle (4 layer-split packages: system, logical, physical, requirements)
     veh_pkg = b.package("DE4SDV_VehicleSystem", source=veh_sys_src)
@@ -579,7 +660,7 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     for gap_name in (
         "vehicleLogicalDomainsConsolidationGap",
         "vehiclePlatformStackConsolidationGap",
-        "vehicleTransitionalMixedAssetsSplitGap",
+        "vehicleSensingIntegrationGap",
     ):
         gap_usage = b.usage("ItemUsage", gap_name, veh_pkg, [gap_def])
         b.attribute(gap_usage, "disposition", disp_literals["deferred"], redefines=gap_disp)
@@ -605,7 +686,7 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     b.relationship("MembershipExpose", logical_view, importedMembership=dict(logical_usage["owningRelationship"]))
 
     veh_phys_pkg = b.package("DE4SDV_VehiclePhysicalArchitecture", source=veh_phys_src)
-    for imported in (veh_sys_def, platform_def, sens_asm_def):
+    for imported in (veh_sys_def, platform_def, motion_def, sensors_def, software_def):
         b.relationship("MembershipImport", veh_phys_pkg, importedMembership=dict(imported["owningRelationship"]))
     if leak_system2_import:
         b.relationship("MembershipImport", veh_phys_pkg, importedMembership=dict(verif_bench["owningRelationship"]))
@@ -620,7 +701,13 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     b.allocation("assignCentralClockToCentralComputer", veh_phys_pkg, central_clock, central,
                  typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
     b.usage("PartUsage", "platformSoftware", physical_def, [platform_def])
-    b.usage("PartUsage", "sensingAssembly", physical_def, [sens_asm_def])
+    b.usage("PartUsage", "perceptionSoftware", physical_def, [software_def], membership="FeatureMembership", isComposite=True)
+    pipeline = b.usage("PartUsage", "perceptionPipeline", software_def, membership="FeatureMembership", isComposite=True)
+    for group, root, leaf in (("motion", motion_def, "imuSensor"), ("perception", sensors_def, "cameraSensor")):
+        slot = b.usage("PartUsage", group + "Sensors", ee_def, [root], membership="FeatureMembership", isComposite=True)
+        b.usage("PartUsage", leaf, root, membership="FeatureMembership", isComposite=True)
+        access = b.definition("ConnectionDefinition", group.capitalize() + "ObservationAccess", adas_pkg)
+        b.connection(group + "Access", physical_def, access, [("sensors", slot), ("pipeline", pipeline)])
     physical_usage = b.usage("PartUsage", "vehiclePhysicalSystem", veh_phys_pkg, [physical_def])
 
     physical_concern = b.usage("ConcernUsage", "vehiclePhysicalStructureConcern", veh_phys_pkg, [physical_concern_def])
@@ -725,7 +812,12 @@ def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> Non
     notes = evaluate_domain(view, "adas-ad", revision=REVISION).gaps()["advisory"]
     assert {note["gate"] for note in notes} == {"livingConcernAnsweredInDomain"}
     assert adas_status["counts"]["advisory"] == adas_status["counts"]["advisory_indeterminate"] == 1
-    assert set(adas_status["domain"]["active_phases"]) == {"phase1_concernFraming", "phase11_baseline"}
+    assert set(adas_status["domain"]["active_phases"]) == {
+        "phase1_concernFraming", "phase8_physicalRealization", "phase11_baseline",
+    }
+    adas_p8 = next(ph for ph in adas_status["phases"] if ph["phase"] == "phase8_physicalRealization")
+    assert adas_p8["gates"]["physicalDisciplinePurity"] == "PASS"
+    assert adas_p8["gates"]["physicalPartEarnsItsPlace"] == "PASS"
 
     iso = check_system2_isolation(view)
     assert iso.status == "satisfied", iso.diagnostics

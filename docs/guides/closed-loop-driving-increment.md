@@ -627,7 +627,8 @@ REQ-DRIVING-028 constrain. The owner's picks of 2026-11-06, as amended on
   operators are built from the simulated cameras' calibration, with the
   profile's principal-point offset recorded at the pin. The product line's
   sensing boundary types its camera as a detection camera, so it does not type
-  these cameras. The rig stands for the sensing assembly by dependency.
+  these cameras. The rig has separate dependencies on the motion and
+  perception sensor groups. It does not represent the perception pipeline.
 - **The production observation path, typed.** The publisher receives the plan,
   mode and ego-motion sample from the agent, and the actuation state from the
   actuation adapter. Each arrives as an mw::com event, with

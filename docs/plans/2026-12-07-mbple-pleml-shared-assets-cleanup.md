@@ -208,6 +208,35 @@ Stage 4 finishes.
 **Scope:** Migrate every existing domain out of `packages/features/` in
 separate reviewable PRs. Keep every PR focused on one domain.
 
+### Migration checkpoint (2026-12-19)
+
+The E/E network and middleware now have living assets and separate
+verification models. The vehicle owns one central computer. Only the S-CORE
+reference maps the selected main OS and middleware to the vehicle roles.
+The central Linux and zonal Zephyr combination remains a probe, not an
+admitted product. The stack and environment catalogues still serve current
+projections. Do not remove them before their replacements pass replay.
+
+The [sensing split](../architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md#sensor-ownership-and-perception-software)
+addresses physical ownership only. The remaining work is:
+
+1. Move AEBS and its visualization bench first. The sensing traces still
+   use its functional vocabulary and software messages. Separate the bench
+   from the vehicle and preserve the canonical AEBS allocation targets.
+2. Move both driving realizations and ODD. Compose the ADAS/AD logical
+   subsystem and add the vehicle operational and functional views. Keep
+   the original campaign verdicts bound to the executed revisions.
+3. Move HMI and its verification cases. Check the dependencies on the
+   driving configuration before removing the last legacy feature package.
+4. Finish the product bindings, including sensor categories and the other
+   platform roles. Replace each transitional composite before retiring it.
+   Prove the generated products, API and viewer against the final baseline.
+
+At this checkpoint `packages/features/` still contains 24 AEBS, 18 driving,
+9 ODD and 9 HMI SysML files. Five are variability configuration files.
+The nine generated projections and three hand-authored product composites
+are not nine unified product models.
+
 ### Consolidation order
 
 Aligned with the amended [ADR 0030](../architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md):
@@ -284,5 +313,7 @@ After Stage 5 closes cleanly, package and release `de4sdv-method-kernel` `1.0.0`
   package moves.
 - Stage 4b (E/E pilot) proves the workflow, Method Check, diagram render, and
   evidence provenance before the remaining three Stage 4 domain PRs run.
-- Privileged PLE receipt cuts are batched to Stage 5 (and one optional pilot cut
-  after Stage 2) to avoid repeated licensed workflow churn.
+- Batch changes within each domain. All three receipts now include shared
+  assets. A structural change to a bound source needs fresh licensed
+  receipts in that PR, not only at Stage 5. Compare the decisions before
+  rebinding. Run replay and the licensed comparison on the final head.

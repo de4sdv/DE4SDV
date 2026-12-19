@@ -1,10 +1,11 @@
 /*
  * DE4SDV vehicle sensing boundary architecture model slice.
  *
- * Consolidation provenance (ADR 0029, ADR 0030): moved from
- * packages/architecture/vehicle_sensing_boundary.sysml into shared-assets/adas-ad/
- * relative to baseline/pre-mbple-consolidation-2026-12 with no semantic changes
- * (duplicate expose SensorSuite removed).
+ * Source: packages/architecture/vehicle_sensing_boundary.sysml at
+ * baseline/pre-mbple-consolidation-2026-12. See also
+ * configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
+ * The split preserves the observation and message traces. It changes
+ * ownership and the input port direction, not the historical evidence.
  *
  * This package models the platform-level sensing boundary between physical
  * sensors and the ADAS application stack. It defines sensor categories,
@@ -16,7 +17,7 @@
  *   - Abstract and concrete sensor boundary definitions
  *   - Observation item types bridging sensors to functional vocabulary
  *   - Perception pipeline boundary (raw sensor data to object-level output)
- *   - Vehicle sensing assembly with PLE variation points for sensor selection
+ *   - Common motion sensors and optional perception sensors
  *   - Traceability dependencies from sensors to ROS 2 message types
  *
  * Out of scope:
@@ -26,10 +27,8 @@
  *   - Sensor-to-OS driver binding
  *
  * Relationship to the vehicle:
- *   The vehicle composes the sensing assembly separately from the central
- *   computer. This model does not place the perception pipeline on a node.
- *   Sensor suite composition is a product-line variation point: concrete member
- *   products select sensor variants per the PLE feature model.
+ *   Vehicle E/E owns both hardware groups. The vehicle composes perception
+ *   software separately. This model does not place the pipeline on a node.
  *
  * Relationship to AEBS:
  *   The AEBS physical software realization consumes ROS 2 topics published by
@@ -46,6 +45,8 @@
  */
 
 package DE4SDV_VehicleSensingBoundary {
+  private import DE4SDV_TraceVocabulary::PhysicalEERealization;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_AEBSFunctionalArchitecture::Features::AEBS::FunctionalBehavior::*;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::*;
   private import SAF_Viewpoints::*;
@@ -172,53 +173,21 @@ package DE4SDV_VehicleSensingBoundary {
   dependency wheelOdometryProducesVehicleMotionObservation from WheelOdometrySensorBoundary to VehicleMotionObservation;
   dependency wheelOdometryProducesVelocityReportMessage from WheelOdometrySensorBoundary to VelocityReportMessage;
 
-  /* ──────────────────────────────────────────
-   * Sensor suite composition
-   *
-   * Motion sensors (IMU, wheel odometry) are common capabilities required
-   * across all member products. They are NOT variation points — they are
-   * plain parts of the sensing assembly, not features that distinguish
-   * member products (ISO/IEC 26580).
-   *
-   * Perception sensors (LiDAR, radar, camera) are optional features that
-   * distinguish member products. A product may have any combination (LiDAR +
-   * camera, radar-only, all three, etc). SysML v2 variation/variant is
-   * exclusive choice, so multi-select cannot be expressed as a single
-   * variation. Instead, each perception sensor is an independent include/
-   * exclude variation point using the [0]/[1] multiplicity pattern (same
-   * pattern as the SDV platform stack's hypervisor "none" variant).
-   *
-   * The PLEML feature model (sdv_product_line.sysml) groups the perception
-   * sensors as optional features of perceptionSensors[1..*], which expresses
-   * multi-select at the feature level (the retired YAML catalogue used an
-   * or_group). The configurator writes the selected sensors, from the
-   * configuration's receipt, into the doc comment of the generated
-   * product-model projection.
-   * ────────────────────────────────────────── */
-
-  part def SensorSuite {
-    doc /* Abstract composite of one or more physical sensor boundaries selected for a member product. */
+  #PhysicalEERealization part def MotionSensorsEERealization {
+    doc /* All members have both motion sources, even without the optional perception assembly. */
+    part imuSensor : IMUSensorBoundary;
+    part wheelOdometrySensor : WheelOdometrySensorBoundary;
   }
 
-  /*
-   * Perception sensor variation points — independent include/exclude per
-   * sensor. Each variation offers a present [1] or absent [0] variant.
-   * A configured product selects present or absent for each independently,
-   * enabling any combination (LiDAR + camera, radar-only, all three, etc).
-   */
-  variation part lidarSensor : LiDARSensorBoundary {
-    variant part lidarPresent[1] : LiDARSensorBoundary;
-    variant part lidarAbsent[0];
-  }
-
-  variation part radarSensor : RadarSensorBoundary {
-    variant part radarPresent[1] : RadarSensorBoundary;
-    variant part radarAbsent[0];
-  }
-
-  variation part cameraSensor : CameraSensorBoundary {
-    variant part cameraPresent[1] : CameraSensorBoundary;
-    variant part cameraAbsent[0];
+  #PhysicalEERealization part def PerceptionSensorsEERealization {
+    doc /*
+     * Each part represents a sensor category, not a count of devices.
+     * The SDV feature tree requires one or more categories. It permits combinations.
+     * The platform projection lists the selections but does not resolve these parts.
+     */
+    part lidarSensor : LiDARSensorBoundary[0..1];
+    part radarSensor : RadarSensorBoundary[0..1];
+    part cameraSensor : CameraSensorBoundary[0..1];
   }
 
   /* ──────────────────────────────────────────
@@ -233,7 +202,7 @@ package DE4SDV_VehicleSensingBoundary {
      * implementation (e.g. Autoware perception stack) is a separate concern.
      */
 
-    port rawSensorIn : SensingOutputPort;
+    port rawSensorIn : ~SensingOutputPort;
     port perceivedObjectsOut : SensingOutputPort;
   }
 
@@ -241,28 +210,19 @@ package DE4SDV_VehicleSensingBoundary {
   dependency perceptionPipelineProducesPredictedObjectsMessage from PerceptionPipelineBoundary to PredictedObjectsMessage;
   dependency perceptionPipelineRelaysPointCloud2Message from PerceptionPipelineBoundary to PointCloud2Message;
 
-  /* ──────────────────────────────────────────
-   * Vehicle sensing assembly
-   * ────────────────────────────────────────── */
-
-  part def VehicleSensingAssembly {
-    doc /*
-     * Platform-level sensing assembly for an SDV member product. Composes
-     * common motion sensors (present in all member products) with optional
-     * perception sensors (selected per product-line configuration) and the
-     * perception pipeline.
-     */
-
-    // Common capabilities — present in all member products, not variation points
-    part imuSensor : IMUSensorBoundary;
-    part wheelOdometrySensor : WheelOdometrySensorBoundary;
-
-    // Perception sensor variation points — independent include/exclude per sensor
-    variation part lidarSensor : LiDARSensorBoundary;
-    variation part radarSensor : RadarSensorBoundary;
-    variation part cameraSensor : CameraSensorBoundary;
-
+  #PhysicalSoftwareRealization part def PerceptionSoftwareRealization {
     part perceptionPipeline : PerceptionPipelineBoundary;
+  }
+
+  // Structural access only. Neither connection specifies a transport or a fusion algorithm.
+  connection def MotionObservationAccess {
+    end sensors : MotionSensorsEERealization;
+    end pipeline : PerceptionPipelineBoundary;
+  }
+
+  connection def PerceptionObservationAccess {
+    end sensors : PerceptionSensorsEERealization;
+    end pipeline : PerceptionPipelineBoundary;
   }
 
   /* ──────────────────────────────────────────
@@ -303,9 +263,10 @@ package DE4SDV_VehicleSensingBoundary {
     expose CameraSensorBoundary;
     expose IMUSensorBoundary;
     expose WheelOdometrySensorBoundary;
-    expose SensorSuite;
+    expose MotionSensorsEERealization;
+    expose PerceptionSensorsEERealization;
+    expose PerceptionSoftwareRealization;
     expose PerceptionPipelineBoundary;
-    expose VehicleSensingAssembly;
     expose pointCloudObservationSupportsVehicleMotionState;
     expose imuObservationSupportsVehicleMotionState;
     expose vehicleMotionObservationSupportsVehicleMotionState;
