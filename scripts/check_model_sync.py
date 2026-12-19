@@ -457,7 +457,7 @@ _REQUIREMENT_SLICES = (
     / "textual-notation-of-model/packages/features/aebs"
     / "aebs_needs_requirements.sysml",
     ROOT
-    / "textual-notation-of-model/packages/features/aebs"
+    / "textual-notation-of-model/packages/shared-assets/verification"
     / "aebs_visualization_needs_requirements.sysml",
     ROOT
     / "textual-notation-of-model/packages/shared-assets/platform-software"

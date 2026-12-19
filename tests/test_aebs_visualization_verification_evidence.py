@@ -20,9 +20,9 @@ from pathlib import Path
 
 import yaml
 
-MODEL_DIR = Path("textual-notation-of-model/packages/features/aebs")
+MODEL_DIR = Path("textual-notation-of-model/packages/shared-assets/verification")
 MODEL = MODEL_DIR / "aebs_visualization_verification_evidence.sysml"
-FRAMING = MODEL_DIR / "aebs_visualization_framing.sysml"
+ASSURANCE = MODEL_DIR / "aebs_visualization_assurance.sysml"
 PILOT = Path(
     "methodologies/sysmod-sysmlv2/pilots/aebs-010-visualization-evidence.yaml"
 )
@@ -97,9 +97,8 @@ def test_canonical_model_identity_is_used() -> None:
     model = _model()
     assert "package DE4SDV_AEBSVisualizationVerificationEvidence {" in model
     assert "DE4SDV_AEBS010VisualizationVerificationEvidence" not in model
-    # The pseudo phase-increment must not exist; the framing increment
-    # `incAEBS010` is the only INC-AEBS-010 increment identity.
-    assert "incAEBS010VerificationEvidence" not in model
+    # No phase-local or charter identity survives in the living bench.
+    assert "incAEBS010" not in model
 
 
 def test_no_old_package_imports_remain() -> None:
@@ -112,7 +111,7 @@ def test_no_old_package_imports_remain() -> None:
     ):
         assert old_import not in model, f"stale import: {old_import}"
     for canonical_import in (
-        "DE4SDV_AEBSVisualizationFraming",
+        "DE4SDV_AEBSVisualizationAssurance",
         "DE4SDV_AEBSVisualizationNeedsRequirements",
         "DE4SDV_AEBSVisualizationPhysicalSoftwareRealization",
         "DE4SDV_AEBSVisualizationVariabilityConfiguration",
@@ -631,7 +630,7 @@ def test_cross_increment_traces_use_accepted_chain_elements() -> None:
     # Phase 8 decomposition.
     assert "to physicalSystem" not in model
     # MW-010 predecessor decision must be referenced, never restated.
-    framing = _read(FRAMING)
+    framing = _read(ASSURANCE)
     assert "successorIncrementDecision010" in framing
 
 

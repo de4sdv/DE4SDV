@@ -1,6 +1,7 @@
 """Vehicle-target AEBS: check authored boundaries, not runtime performance."""
 
 import ast
+import json
 import re
 from collections import Counter
 
@@ -464,3 +465,113 @@ def test_009a_views_keep_connector_details_out_of_structure_and_assurance():
     assert "filter not (@ SysML::AllocationUsage);" in structure
     assert "expose deployment::candidateVehicleSystem1::*;" in structure
     assert "expose deployment::simulationEvidenceSystem2::*;" in structure
+
+
+def test_shared_aebs_packages_have_one_metadata_entry_per_source():
+    metadata = json.loads((REPO_ROOT / ".meta.json").read_text(encoding="utf-8"))
+    folders = (ADAS, PACKAGES / "shared-assets/verification")
+    paths = [path for folder in folders for path in folder.glob("aebs_*.sysml")]
+    expected = {}
+    for path in paths:
+        name = re.match(r"package (DE4SDV_\w+) \{", _code(path.name))
+        assert name, path
+        assert name[1] not in expected, name[1]
+        expected[name[1]] = path.relative_to(REPO_ROOT).as_posix()
+    assert expected and "DE4SDV_AEBSVisualizationVerificationEvidence" in expected
+    assert {key: value for key, value in metadata["index"].items()
+            if key in expected or value in expected.values()} == expected
+    for source in expected.values():
+        assert metadata["checksum"].get(source) == {"algorithm": "NONE", "value": ""}, source
+    for source in [*metadata["index"].values(), *metadata["checksum"]]:
+        assert "/features/aebs/aebs_visualization_" not in source, source
+
+
+def test_010_instrument_belongs_to_verification_not_the_vehicle_or_its_catalogue():
+    root = PACKAGES / "shared-assets/verification"
+    expected = {root / f"aebs_visualization_{suffix}.sysml" for suffix in (
+        "assurance", "operational_context", "needs_requirements", "functional_architecture",
+        "logical_architecture", "physical_software_realization", "variability_configuration",
+        "verification_evidence",
+    )}
+    assert set(PACKAGES.rglob("aebs_visualization_*.sysml")) == expected
+    bench = " ".join(_code(path.name) for path in sorted(expected))
+    assert not re.search(
+        r"\b(?:IncrementCharter|EngineeringIncrement|OutOfScopeItem|IncrementBaselineDecision|"
+        r"incAEBS010|CommonProductLineCapability|ProductLineFeatureCandidate|FeatureBinding)\b", bench,
+    )
+    external = re.compile(r"\b(?:DE4SDV_AEBSVisualization\w*|AEBSVisualization\w*|"
+                          r"AEBSAutowareAAOSSDVVisualizationTestArticle|system2VisualizationInstrument)\b")
+    ple = REPO_ROOT / "model-based-product-line-engineering"
+    for folder in (PACKAGES / "shared-assets", ple / "feature-models", ple / "feature-configurations",
+                   ple / "product-models"):
+        for path in folder.rglob("*.sysml"):
+            if root not in path.parents and "fixtures" not in path.parts:
+                assert not external.search(strip_comments(path.read_text(encoding="utf-8"))), path
+
+
+def test_010_assumptions_and_open_gaps_follow_the_test_instrument():
+    assert (PACKAGES / "shared-assets/verification/aebs_visualization_assurance.sysml").is_file()
+    code = _code("aebs_visualization_assurance.sysml")
+    assert "dependency successorMandate from system2VisualizationInstrument to successorIncrementDecision010;" in code
+    view = _body(code, "view aebsVisualizationBoundaryAssuranceView")
+    for name in ("system2VisualizationInstrument", "asmSystem1Unchanged", "asmRealSourcesRequired",
+                 "asmBoundedBenchClaim", "successorIncrementDecision010"):
+        assert f"expose {name};" in view
+    evidence = _code("aebs_visualization_verification_evidence.sysml")
+    needs = _code("aebs_visualization_needs_requirements.sysml")
+    gaps = re.findall(r"\bitem (\w+) : IncrementGap \{", needs + " " + evidence)
+    assert Counter(gaps) == Counter([
+        "gapAaosTargetUnproven", "gapFreshnessParametersOpen", "gap010RestorationUnexercised",
+        "gap010LiveDegradationUnproven", "gapRetainedEvidenceIntegrity", "gapRequirementSuccessCriteriaMissing",
+    ])
+    for gap in gaps:
+        body = _body(needs + " " + evidence, f"item {gap} : IncrementGap")
+        # GAP-AEBS-010-009 is an accepted limitation, never an accepted take.
+        disposition = "accepted" if gap == "gapRetainedEvidenceIntegrity" else "deferred"
+        assert body == f"attribute :>> disposition = LifecycleDisposition::{disposition};", gap
+
+
+def test_010_each_case_verifies_the_configured_instrument_not_the_member():
+    code = _code("aebs_visualization_verification_evidence.sysml")
+    bench = _body(code, "part def VisualizationVerificationBench")
+    assert "part system2TestArticle :> testArticle;" in bench
+    assert ("ref part system2Instrument :> system2VisualizationInstrument = "
+            "system2TestArticle.visualizationChain.instrument;") in bench
+    names = re.findall(r"\bverification (\w+) : (\w+) \{", code)
+    assert len(names) == len(set(names)) == len({case for _, case in names}) == 10
+    performed = _body(code, "part visualizationVerificationSystem")
+    assert _statements(performed) == Counter(f"perform {name}" for name, _ in names)
+    checked = set()
+    for _, case in names:
+        definition = _body(code, f"verification def {case}")
+        bindings = re.findall(r"\bverify (\w+) \{ subject visualizationTestSystem = verifiedBench.system2Instrument; \}",
+                              definition)
+        assert len(bindings) == len(re.findall(r"\bverify\b", definition)) > 0, case
+        checked.update(bindings)
+    needs = _code("aebs_visualization_needs_requirements.sysml")
+    requirements = re.findall(r"\brequirement (\w+) : VisualizationInstrumentRequirementCandidate \{", needs)
+    assert len(requirements) == 20 and set(requirements) == checked
+
+
+def test_010_observation_paths_never_issue_a_vehicle_command():
+    logical = _code("aebs_visualization_logical_architecture.sysml")
+    software = _code("aebs_visualization_physical_software_realization.sysml")
+    for code, root, source, coordinator, obstacle in (
+        (logical, "AEBSVisualizationLogicalSystem", "nativeAebSource", "coordinatorSource", "obstacleCloudOut"),
+        (software, "AEBSVisualizationSoftwareRealization", "pinnedAeb", "coordinator", "debugPointCloudOut"),
+    ):
+        context = _body(code, f"part def {root}")
+        links = re.findall(r"\bconnection \w+ connect ([\w.]+) to ([\w.]+);", context)
+        assert len(re.findall(r"\b(?:connection|connect|bind|flow)\b", context)) == 12
+        assert Counter(links) == Counter(
+            (f"{role}.{out}", f"instrument.sourceAdapter.{target}") for role, out, target in (
+                (source, "rssDistanceOut", "rssDistanceIn"), (source, obstacle, "obstacleCloudIn"),
+                (source, "diagnosticsOut", "diagnosticsIn"), (coordinator, "warningRequestOut", "warningIn"),
+                (coordinator, "brakingRequestOut", "brakingIn"), (coordinator, "lifecycleStateOut", "lifecycleIn"),
+            )
+        )
+    for role, deployed in (("nativeAebSource", "pinnedAeb"), ("coordinatorSource", "coordinator")):
+        assert f"allocate logicalSystem::{role} to physicalSystem::{deployed};" in software
+    exchange = _body(logical, "view aebsVisualizationLogicalInternalExchangeView")
+    assert "expose logicalSystem::**;" in exchange
+    assert "filter not (@ SysML::AllocationUsage);" in exchange

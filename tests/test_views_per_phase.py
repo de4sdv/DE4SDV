@@ -43,7 +43,6 @@ CHARTERS = {
     "INC-DRIVING-001": ("features/driving/closed_loop_driving_framing.sysml", "closedLoopDrivingCharter"),
     "INC-DRIVING-002": ("features/driving/driver_assistance_framing.sysml", "driverAssistanceCharter"),
     "INC-HMI-001": ("features/hmi/hmi_display_framing.sysml", "hmiDisplayCharter"),
-    "INC-AEBS-010": ("features/aebs/aebs_visualization_framing.sysml", "visualizationTraceObligations"),
     "INC-ODD-001": ("features/odd/odd_monitoring_framing.sysml", "oddMonitoringCharter"),
 }
 
@@ -85,10 +84,10 @@ KNOWN_DEVIATIONS = {
     # phase 8 frames a phase 1 concern of the Physical domain whose view the list does not name yet: what the
     # physical system exchanges with the AAOS SDV guests (a method PR proposes the entry)
     ("INC-DRIVING-001", "closedLoopDrivingPhysicalContextExchangeView"): ((8,), "PhysicalContextExchangeViewpoint"),
-    ("INC-AEBS-010", "aebsVisualizationRequirementTraceView"): ((4, 5), "SystemRequirementTraceabilityViewpoint"),
-    ("INC-AEBS-010", "aebsVisualizationFunctionStructureView"): ((6,), "SystemStructureDefinitionViewpoint"),
-    ("INC-AEBS-010", "aebsVisualizationFunctionInternalExchangeView"): ((6,), "SystemInternalExchangeViewpoint"),
-    ("INC-AEBS-010", "aebsVisualizationFunctionRequirementMappingView"): ((6,), "SystemFunctionMappingViewpoint"),
+    ("shared-assets/verification", "aebsVisualizationRequirementTraceView"): ((4, 5), "SystemRequirementTraceabilityViewpoint"),
+    ("shared-assets/verification", "aebsVisualizationFunctionStructureView"): ((6,), "SystemStructureDefinitionViewpoint"),
+    ("shared-assets/verification", "aebsVisualizationFunctionInternalExchangeView"): ((6,), "SystemInternalExchangeViewpoint"),
+    ("shared-assets/verification", "aebsVisualizationFunctionRequirementMappingView"): ((6,), "SystemFunctionMappingViewpoint"),
 }
 
 SECTION = "### Views per phase\n"
@@ -256,8 +255,8 @@ def _views() -> list[tuple[str, str, tuple[int, ...], str, str]]:
                 "DE4SDV_AEBSSimulationDeployment",  # Two-system bench context, not a third discipline.
             }:
                 phases = (8,)
-            elif package == "DE4SDV_AEBSExecutionEnvironment":
-                phases = (10,)  # Assurance evidence for the maintained host.
+            elif package in {"DE4SDV_AEBSExecutionEnvironment", "DE4SDV_AEBSVisualizationAssurance"}:
+                phases = (10,)  # Assurance for the maintained host or the observation instrument.
             else:
                 phases = _phases_of(package)
             found.append((f"shared-assets/{domain}", package, phases, view, viewpoint))
@@ -476,6 +475,8 @@ def test_living_views_are_covered_without_a_charter(live_views):
     assert "eeVehicleNetworkOperationalContextView" in live
     assert live["eeVehicleNetworkOperationalContextView"] == "SystemContextDefinitionViewpoint"
     assert {"sensingBoundaryView", "vehicleLogicalStructureView", "vehiclePhysicalStructureView"} <= live.keys()
+    assert live["aebsVisualizationBoundaryAssuranceView"] == "ArgumentationAssuranceViewpoint"
+    assert sum(name.startswith("aebsVisualization") for name in live) == 16
     assert len(live) >= 24
 
 

@@ -32,9 +32,7 @@ configuration_decision:
 
 runtime_bindings:
   status: planned_obligations_not_executed_pins
-  sysml_owner: >-
-    textual-notation-of-model/packages/features/aebs/
-    aebs_visualization_variability_configuration.sysml
+  sysml_owner: textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_variability_configuration.sysml
   bindings:
     - "AO-AEBS-010-001 aosp_manifest_revision (pinned at implementation)"
     - "AO-AEBS-010-002 autoware_container_digest (from 009B runtime lock; pinned at implementation)"
@@ -69,7 +67,7 @@ claim_boundary: >-
 
 model_artifacts:
   - id: MODEL-AEBS-010-VARIABILITY-CONFIGURATION-SYSML
-    path: textual-notation-of-model/packages/features/aebs/aebs_visualization_variability_configuration.sysml
+    path: textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_variability_configuration.sysml
     status: draft
 
 next_increment:

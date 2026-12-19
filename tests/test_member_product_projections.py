@@ -33,7 +33,7 @@ SCOPE = PLE / "scoping/de4sdv_aebs_product_line_scope.sysml"
 CONFIGURATIONS = PLE / "feature-configurations"
 PROJECTIONS = PLE / "product-models"
 #: The INC-AEBS-010 test article: a System 2 specialization of the AAOS-integrated configured member.
-TEST_ARTICLE = Path("textual-notation-of-model/packages/features/aebs/aebs_visualization_variability_configuration.sysml")
+TEST_ARTICLE = Path("textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_variability_configuration.sysml")
 #: The validated model roots (AGENTS.md).
 MODEL_ROOTS = (Path("textual-notation-of-model"), PLE / "product-models", PLE / "scoping")
 

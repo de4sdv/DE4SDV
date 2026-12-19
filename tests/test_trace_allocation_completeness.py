@@ -24,10 +24,10 @@ TRACE_CONTRACT_DATA = KERNEL / "de4sdv_trace_contract_data.sysml"
 #: derivation predicates and its own kernel class pin, not through a relation record.
 DERIVATION_CONNECTION = "DerivesFromNeed"
 
-VIS_F = FEATURES / "aebs/aebs_visualization_functional_architecture.sysml"
-VIS_L = FEATURES / "aebs/aebs_visualization_logical_architecture.sysml"
-VIS_P = FEATURES / "aebs/aebs_visualization_physical_software_realization.sysml"
-VIS_N = FEATURES / "aebs/aebs_visualization_needs_requirements.sysml"
+VIS_F = SHARED_ASSETS / "verification/aebs_visualization_functional_architecture.sysml"
+VIS_L = SHARED_ASSETS / "verification/aebs_visualization_logical_architecture.sysml"
+VIS_P = SHARED_ASSETS / "verification/aebs_visualization_physical_software_realization.sysml"
+VIS_N = SHARED_ASSETS / "verification/aebs_visualization_needs_requirements.sysml"
 MW_N = SHARED_ASSETS / "platform-software/platform_software_needs_requirements.sysml"
 MW_F = SHARED_ASSETS / "platform-software/platform_software_functional_architecture.sysml"
 MW_L = SHARED_ASSETS / "platform-software/platform_software_logical_architecture.sysml"
@@ -82,7 +82,7 @@ REQUIREMENT = "RequirementCandidate"
 # Governed root-only architectural layer anchors per file (ADR 0028).
 LAYER_ANCHORS = {
     VIS_L: ("LogicalArchitecture", {"AEBSVisualizationLogicalSystem"}),
-    VIS_P: ("PhysicalSoftwareRealization", {"AEBSVisualizationPhysicalSystem"}),
+    VIS_P: ("PhysicalSoftwareRealization", {"AEBSVisualizationSoftwareRealization"}),
     MW_L: ("LogicalArchitecture", {"VehicleBaseServicesLogicalSystem"}),
     MW_P: ("PhysicalSoftwareRealization", {"AAOSSDVIntegrationSoftwareRealization"}),
     AEBS_L: ("LogicalArchitecture", {"VehicleTargetAEBSLogicalSystem"}),
@@ -747,9 +747,20 @@ def test_relationship_and_trace_redesign_elements_stay_in_place():
     workflow = (KERNEL / "de4sdv_increment_workflow.sysml").read_text(encoding="utf-8")
     assert re.search(r"\bitem\s+def\s+IncrementTraceObligations\b", workflow)
     assert re.search(r"\bitem\s+def\s+IncrementCharter\s*:>\s*IncrementTraceObligations\b", workflow)
-    for usage, framing in (("visualizationTraceObligations", "aebs/aebs_visualization_framing.sysml"),):
+    # Only the transitional increments still have charters. A living
+    # instrument traces directly to the decision without a parallel charter.
+    for usage, framing in (
+        ("closedLoopDrivingCharter", "driving/closed_loop_driving_framing.sysml"),
+        ("driverAssistanceCharter", "driving/driver_assistance_framing.sysml"),
+        ("hmiDisplayCharter", "hmi/hmi_display_framing.sysml"),
+        ("oddMonitoringCharter", "odd/odd_monitoring_framing.sysml"),
+    ):
         assert re.search(rf"\bitem\s+{usage}\s*:\s*(?:IncrementTraceObligations|IncrementCharter)\b",
-                         (FEATURES / framing).read_text())
+                         code_of(FEATURES / framing))
+    assurance = code_of(SHARED_ASSETS / "verification/aebs_visualization_assurance.sysml")
+    assert "visualizationTraceObligations" not in assurance
+    assert re.search(r"\bdependency\s+successorMandate\s+from\s+system2VisualizationInstrument\s+"
+                     r"to\s+successorIncrementDecision010\s*;", assurance)
 
 
 def test_retired_trace_vocabulary_has_no_model_usage():

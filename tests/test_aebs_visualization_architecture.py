@@ -6,7 +6,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-MODEL_DIR = Path("textual-notation-of-model/packages/features/aebs")
+from sysml_shapes import strip_comments
+
+MODEL_DIR = Path("textual-notation-of-model/packages/shared-assets/verification")
 PILOT = Path(
     "methodologies/sysmod-sysmlv2/pilots/aebs-010-visualization-architecture.yaml"
 )
@@ -168,9 +170,10 @@ def test_kill_gate_forbids_fallbacks() -> None:
 def test_logical_roles_allocated_to_selected_physical_elements(
     logical_role: str, physical_element: str
 ) -> None:
-    phys = _read(PHYS)
-    assert f"allocate logicalSystem.{logical_role}" in phys
-    assert f"to physicalSystem.{physical_element};" in phys
+    phys = " ".join(strip_comments(_read(PHYS)).split())
+    # Direct members use qualified names. Nested instrument paths are feature chains.
+    sep = "." if "." in logical_role else "::"
+    assert f"allocate logicalSystem{sep}{logical_role} to physicalSystem{sep}{physical_element};" in phys
 
 
 def test_physical_system_declares_no_source_side_command_ports() -> None:
@@ -178,7 +181,7 @@ def test_physical_system_declares_no_source_side_command_ports() -> None:
     system = phys.split("part def AEBSVisualizationInstrumentRealization")[1].split(
         "part physicalSystem :"
     )[0]
-    assert "part def AEBSVisualizationPhysicalSystem" in system
+    assert "part def AEBSVisualizationSoftwareRealization" in system
     for token in ("cmdIn", "commandIn", "controlOut", "brakeOut"):
         assert token not in system
 
@@ -197,7 +200,7 @@ def _definition_body(text: str, header: str) -> str:
     "path,instrument_def,context_def",
     [
         (LOGIC, "AEBSVisualizationLogicalInstrument", "AEBSVisualizationLogicalSystem"),
-        (PHYS, "AEBSVisualizationInstrumentRealization", "AEBSVisualizationPhysicalSystem"),
+        (PHYS, "AEBSVisualizationInstrumentRealization", "AEBSVisualizationSoftwareRealization"),
     ],
 )
 def test_instrument_specializes_the_soi_and_holds_no_system1_part(path, instrument_def, context_def) -> None:

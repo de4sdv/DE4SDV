@@ -130,10 +130,6 @@ CONCERN_EXPLANATIONS = {
 
 
 DIAGRAM_PUBLICATION_GAPS = {
-    "aebsVisualizationFramingView": (
-        "Withheld because the validated SVG contains only the view frame and "
-        "expose row; no model elements materialized."
-    ),
     "aebsVisualizationFunctionInternalExchangeView": (
         "Withheld because the validated SVG contains only the view frame and "
         "expose rows; no exchange topology or endpoints materialized."

@@ -1,10 +1,4 @@
-"""INC-AEBS-010 framing/needs/requirements guard tests.
-
-These guards enforce the Phase 0-5 slice contract for the AEBS visualization
-increment: bounded scope, mandated-successor dependency to INC-MW-010, no
-technology selection in needs, no requirement-ID collisions with existing AEBS
-series, and YAML/SysML index consistency.
-"""
+"""AEBS visualization: instrument boundary, predecessor, needs and requirements."""
 
 import re
 from pathlib import Path
@@ -12,9 +6,12 @@ from pathlib import Path
 import pytest
 import yaml
 
-MODEL_DIR = Path("textual-notation-of-model/packages/features/aebs")
+from sysml_shapes import braced_body, strip_comments
+
+MODEL_DIR = Path("textual-notation-of-model/packages/shared-assets/verification")
 PILOT_YAML = Path("methodologies/sysmod-sysmlv2/pilots/aebs-010-visualization.yaml")
-FRAMING = MODEL_DIR / "aebs_visualization_framing.sysml"
+VEHICLE_NEEDS = Path("textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml")
+ASSURANCE = MODEL_DIR / "aebs_visualization_assurance.sysml"
 OPERATIONAL = MODEL_DIR / "aebs_visualization_operational_context.sysml"
 NEEDS = MODEL_DIR / "aebs_visualization_needs_requirements.sysml"
 MW_EVIDENCE = (
@@ -38,12 +35,12 @@ def _read(path: Path) -> str:
 
 
 def _existing_aebs_requirement_ids() -> set[str]:
-    text = _read(MODEL_DIR / "aebs_needs_requirements.sysml")
+    text = _read(VEHICLE_NEEDS)
     return set(re.findall(r"REQ-AEBS-(?:S2-)?\d+", text))
 
 
 def _existing_aebs_need_ids() -> set[str]:
-    text = _read(MODEL_DIR / "aebs_needs_requirements.sysml")
+    text = _read(VEHICLE_NEEDS)
     return set(re.findall(r"N-AEBS-\d+", text))
 
 
@@ -55,8 +52,8 @@ def test_pilot_yaml_declares_increment_aebs_010() -> None:
 
 
 def test_framing_declares_successor_dependency_to_mw010_decision() -> None:
-    framing = _read(FRAMING)
-    assert "private import DE4SDV_PlatformSoftwareVerification::*;" in framing
+    framing = _read(ASSURANCE)
+    assert "private import DE4SDV_PlatformSoftwareVerification::successorIncrementDecision010;" in framing
     assert "dependency successorMandate" in framing
     assert "to successorIncrementDecision010;" in framing
 
@@ -67,17 +64,17 @@ def test_predecessor_decision_exists_in_mw010_evidence_model() -> None:
 
 
 def test_framing_records_no_retroactive_mw010_claim() -> None:
-    framing = _read(FRAMING)
-    assert "mw010RetroactiveClosureOutOfScope : OutOfScopeItem" in framing
+    framing = _read(ASSURANCE)
+    assert "neither satisfies its gate 8 retroactively" in framing
     assert "E-MW-011..E-MW-014" in framing
 
 
 def test_framing_scope_excludes_production_hmi_and_safety_claims() -> None:
-    framing = _read(FRAMING)
-    assert "productionDriverHMIOutOfScope : OutOfScopeItem" in framing
-    assert "clusterDisplaySafetyOutOfScope : OutOfScopeItem" in framing
-    assert "safetyComplianceClaimOutOfScope : OutOfScopeItem" in framing
-    assert "fullAutowareStackOutOfScope : OutOfScopeItem" in framing
+    framing = _read(ASSURANCE)
+    text = " ".join(framing.replace("*", " ").split())
+    assert "not a production driver HMI" in text
+    assert "not a demonstration of the full Autoware stack, cluster display safety or human factors" in text
+    assert "no safety, compliance or certification claim" in text
 
 
 def test_needs_continue_existing_n_aebs_series_without_collision() -> None:
@@ -212,7 +209,7 @@ def test_no_plain_dependency_restates_a_requirement_derivation() -> None:
 
 
 def test_soi_definition_types_the_framed_visualization_test_system() -> None:
-    framing = _read(FRAMING)
+    framing = _read(ASSURANCE)
     assert "part def AEBSVisualizationTestSystem :> System2EngineeringAndAssuranceSystem {" in framing
     assert "part system2VisualizationInstrument : AEBSVisualizationTestSystem {" in framing
 
@@ -277,11 +274,12 @@ def test_need_subject_is_the_visualization_test_system() -> None:
     assert "subject increment" not in needs
 
 
-def test_charter_declares_the_visualization_test_system_as_system_of_interest() -> None:
-    framing = _read(FRAMING)
-    charter = framing.split("item visualizationTraceObligations : IncrementCharter")[1].split("\n  }")[0]
-    assert ("ref part :>> systemOfInterest = DE4SDV_AEBSVisualizationFraming::system2VisualizationInstrument;"
-            in charter)
+def test_operational_context_places_the_instrument_in_the_subject_role() -> None:
+    code = " ".join(strip_comments(_read(OPERATIONAL)).split())
+    context = braced_body(code, "part aebsVisualizationOperationalContext : SystemContext")
+    assert "part visualizationTestSystem : AEBSVisualizationTestSystem :>> systemOfInterest;" in context
+    story = braced_body(code, "use case aebsVisualizationStory : ObserveAEBSVisualizationOnAAOS")
+    assert "subject visualizationTestSystem = aebsVisualizationOperationalContext::visualizationTestSystem;" in story
 
 
 def test_needs_stay_technology_neutral() -> None:
@@ -367,14 +365,10 @@ def test_yaml_records_controlled_evidence_dispositions_for_chain() -> None:
         assert disposition in note
 
 
-def test_framing_keeps_visualization_out_of_bof() -> None:
-    """The framing states the visualization as out of scope for every System 1 feature configuration and
-    bill of features. Phase 3 keeps no classification record: CLS-AEBS-010-001 and CLS-AEBS-010-002 are
-    retired, and the pilot YAML keeps no classification index."""
-    framing = _read(FRAMING)
-    block = re.search(r"item visualizationAsProductFeatureOutOfScope : OutOfScopeItem \{.*?\n  \}", framing, re.S)
-    assert block
-    assert "bill of features" in block.group(0)
+def test_instrument_stays_out_of_the_bill_of_features() -> None:
+    text = _read(ASSURANCE)
+    start = text.index("part def AEBSVisualizationTestSystem")
+    assert "not a product feature and stays outside the bill of features" in _brace_block(text, text.index("{", start))
     data = yaml.safe_load(_read(PILOT_YAML))
     assert "product_line_classification" not in data
 

@@ -1,3 +1,6 @@
+// Source: baseline/pre-mbple-consolidation-2026-12, packages/features/aebs/.
+// Record: configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
+// System 2 observes the vehicle. The move adds no execution, verdict or product feature.
 /*
  * DE4SDV INC-AEBS-010 Phase 10 verification and evidence model slice.
  *
@@ -25,12 +28,7 @@
  * deferred_not_proven. No safety, certification, homologation,
  * production-readiness, or vehicle-command claim is made or implied.
  *
- * Package name note: the visualization chain increment ID is INC-AEBS-010,
- * and this slice is its Phase 10 V&V evidence record
- * (DE4SDV_AEBSVisualizationVerificationEvidence). The package drops the
- * increment number per naming-conventions.md section 7: it is the enduring
- * canonical verification-evidence model of the visualization concern; the
- * increment identity stays owned by the framing slice (incAEBS010).
+ * The recorded observations retain their original scope and build limitations.
  */
 
 package DE4SDV_AEBSVisualizationVerificationEvidence {
@@ -39,7 +37,7 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_ExecutionEnvironments::*;
-  private import DE4SDV_AEBSVisualizationFraming::*;
+  private import DE4SDV_AEBSVisualizationAssurance::*;
   private import DE4SDV_AEBSVisualizationNeedsRequirements::*;
   private import DE4SDV_AEBSVisualizationPhysicalSoftwareRealization::*;
   private import DE4SDV_AEBSVisualizationVariabilityConfiguration::*;
@@ -48,14 +46,6 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
   private import ScalarValues::*;
   private import SAF_Viewpoints::*;
   private import Views::*;
-
-  /*
-   * INC-AEBS-010 increment identity: owned by the canonical framing slice
-   * (DE4SDV_AEBSVisualizationFraming::incAEBS010). This evidence slice is
-   * bounded Phase 10 V&V content for that increment, not a second increment
-   * identity; visualizationVerificationSystem below carries the slice's trace.
-   */
-  references incAEBS010;
 
   /* ──────────────────────────────────────────
    * Evidence vocabulary and observation records
@@ -946,6 +936,7 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
      * PF-004 publisher can exercise it without live bench time. Owner:
      * successor increment in this chain.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item gap010LiveDegradationUnproven : IncrementGap {
     doc /*
@@ -958,6 +949,7 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
      * evidence verifies them, and a fixture-path verdict would not transfer
      * to the live chain. Owner: successor increment in this chain.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   part gap010InterVmRouteDeferred : DeferredProductLineScope {
     doc /*
@@ -1004,6 +996,7 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
      * claim is made. The gap stays open as an accepted limitation; any later
      * verification belongs to a successor increment in this chain.
      */
+    attribute :>> disposition = LifecycleDisposition::accepted;
   }
   item gapRequirementSuccessCriteriaMissing : IncrementGap {
     doc /*
@@ -1014,6 +1007,7 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
      * be defined before these requirements are baselined. Owner: successor
      * increment in this chain.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   dependency counterClaimRestorationGapTrace

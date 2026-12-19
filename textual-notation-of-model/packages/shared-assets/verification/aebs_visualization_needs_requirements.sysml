@@ -1,3 +1,6 @@
+// Source: baseline/pre-mbple-consolidation-2026-12, packages/features/aebs/.
+// Record: configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
+// System 2 observes the vehicle. The move adds no execution, verdict or product feature.
 /*
  * DE4SDV AEBS visualization needs and System 2 requirements slice.
  *
@@ -11,10 +14,8 @@
  * All requirements are System 2 engineering-instrumentation candidates.
  * None is a System 1 product obligation, and none prescribes TCP, protobuf,
  * SDV Gateway, Java, or Cuttlefish. Each need's and requirement's subject is
- * the visualization test system framed for INC-AEBS-010
- * (DE4SDV_AEBSVisualizationFraming::system2VisualizationInstrument), the
- * system of interest its charter references and the entity each statement
- * is about; the increment is the subject of the problem statement only.
+ * the visualization test system. The instrument observes the member without
+ * changing the member's behavior.
  */
 
 package DE4SDV_AEBSVisualizationNeedsRequirements {
@@ -23,7 +24,7 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
   private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_TraceVocabulary::*;
-  private import DE4SDV_AEBSVisualizationFraming::*;
+  private import DE4SDV_AEBSVisualizationAssurance::*;
   private import DE4SDV_AEBSVisualizationOperationalContext::*;
   private import SAF_Viewpoints::*;
   private import Views::*;
@@ -36,21 +37,7 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
     doc /* Candidate requirement for the System 2 visualization test system. */
   }
 
-  package VisualizationClassification {
-    doc /*
-     * Phase 3 records only the feature-model delta of this increment:
-     * feature candidates and the product-line scope that it defers. This
-     * increment adds no feature candidate, so this package holds no record.
-     * Its deferred product-line scope is in the verification-evidence slice.
-     * VehicleTargetAEBS stays a common System 1 capability, and this
-     * increment does not change it: a core element is common by default and
-     * gets no record. The visualization stays out of every System 1 feature
-     * configuration and bill of features, and the framing states this as an
-     * out-of-scope item. The former records CLS-AEBS-010-001 and
-     * CLS-AEBS-010-002 are retired, and their IDs are not used again.
-     */
-  }
-
+  // No feature delta. The historical classification IDs remain retired.
   package VisualizationNeeds {
     requirement needLiveVisualizationOnAAOS : VisualizationEngineeringNeed {
       doc /* N-AEBS-009 draft System 2 need. */
@@ -416,24 +403,19 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
   connection nonInterferenceValidationPlanning : ValidationPlanningAssociation connect needNonInterference to nonInterferenceValidationPlan;
   dependency nonInterferenceValidationFromWarningInterventionRelease from nonInterferenceValidationPlan to scenarioWarningInterventionRelease;
 
-  /* Phase order provenance: needs/requirements (Phase 3–5) derive from the
-   * framing slice of the same INC-AEBS-010; the increment part incAEBS010
-   * (DE4SDV_AEBSVisualizationFraming) is the single increment identity. */
-
-
   item gapAaosTargetUnproven : IncrementGap {
-    doc /*
-     * GAP-AEBS-010-004: REQ-AEBS-S2-010 requires a display-capable AAOS SDV
-     * target with a working application surface. That target is not yet proven
-     * at a pinned revision, so realization selection stays deferred.
+    doc /* GAP-AEBS-010-004: The retained take does not identify a build for
+     * REQ-AEBS-S2-010. The selected AAOS target is not verified at a pinned
+     * revision. A later campaign would need an identified build.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item gapFreshnessParametersOpen : IncrementGap {
-    doc /*
-     * GAP-AEBS-010-005: The bounded timeout, consecutive-valid-frame count,
-     * and restoration indication duration referenced by REQ-AEBS-S2-006 and
-     * REQ-AEBS-S2-009 remain planning targets until the configuration slice.
+    doc /* GAP-AEBS-010-005: The stale timeout and restore streak are runtime
+     * bindings. Verify the timeout, streak and restoration indication duration
+     * together on an identified article before closing REQ-AEBS-S2-006 and REQ-AEBS-S2-009.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   concern visualizationNeedsConcern : StakeholderNeedsConcern {

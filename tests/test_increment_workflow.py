@@ -18,7 +18,7 @@ import re
 from sysml_shapes import MODEL_ROOT, braced_body, strip_comments
 
 WORKFLOW_FILE = MODEL_ROOT / "packages/methods/de4sdv/de4sdv_increment_workflow.sysml"
-FRAMING_FILE = MODEL_ROOT / "packages/features/aebs/aebs_visualization_framing.sysml"
+VERIFICATION = MODEL_ROOT / "packages/shared-assets/verification"
 WORKFLOW_DOC = MODEL_ROOT.parent / "methodologies/sysmod-sysmlv2/increment-workflow.md"
 REQUIREMENTS_KERNEL_FILE = MODEL_ROOT / "packages/methods/de4sdv/de4sdv_requirements_kernel.sysml"
 
@@ -325,23 +325,13 @@ def test_workflow_is_generic_and_semantically_named() -> None:
         assert not name.startswith("obligation"), name
 
 
-def test_inc_aebs_010_is_declared_with_identifier_and_charter() -> None:
-    code = _code(FRAMING_FILE)
-    assert re.search(r"\boccurrence\s+<'INC-AEBS-010'>\s+incAEBS010\s*:\s*VisualizationIncrement\s*\{", code)
-    assert "private import DE4SDV_IncrementWorkflow::IncrementCharter;" in code
-    body = braced_body(code, "item visualizationTraceObligations : IncrementCharter")
-    phases = re.search(r"attribute\s+:>>\s+applicablePhases\s*=\s*\(([^)]*)\)\s*;", body).group(1)
-    assert [p.strip().removeprefix("MethodPhase::") for p in phases.split(",")] == list(PHASES[:11])
-    assert re.search(r'attribute\s+:>>\s+owner\s*=\s*"[^"]+"\s*;', body)
-    assert re.search(r"ref\s+part\s+:>>\s+systemOfInterest\s*=\s*"
-                     r"DE4SDV_AEBSVisualizationFraming::system2VisualizationInstrument\s*;", body)
-    artifacts = re.search(r"attribute\s+:>>\s+expectedArtifacts\s*=\s*\(([^)]*)\)\s*;", body).group(1)
-    packages = set(re.findall(r'"([^"]+)"', artifacts))
-    declared = {match for path in MODEL_ROOT.rglob("*.sysml")
-                for match in re.findall(r"^package\s+(\w+)", _code(path), re.MULTILINE)}
-    assert packages and packages <= declared, packages - declared
-    evidence = re.search(r"attribute\s+:>>\s+expectedReviewEvidence\s*=\s*\(([^)]*)\)\s*;", body).group(1)
-    assert all(item.strip() for item in re.findall(r'"([^"]*)"', evidence))
+def test_visualization_has_no_increment_identity_or_charter() -> None:
+    files = sorted(VERIFICATION.glob("aebs_visualization_*.sysml"))
+    assert len(files) == 8
+    code = "\n".join(_code(path) for path in files)
+    assert "DE4SDV_AEBSVisualizationAssurance" in code
+    assert not re.search(r"\b(?:incAEBS010|VisualizationIncrement|IncrementCharter|visualizationTraceObligations)\b", code)
+    assert "<'INC-AEBS-010'>" not in code
 
 
 ADR_DIR = MODEL_ROOT.parent / "docs/architecture-decisions"

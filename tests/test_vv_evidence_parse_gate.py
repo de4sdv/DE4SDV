@@ -183,7 +183,7 @@ def test_counterclaims_trace_to_modeled_gaps():
     )
     model = (
         ROOT
-        / "textual-notation-of-model/packages/features/aebs/"
+        / "textual-notation-of-model/packages/shared-assets/verification/"
         "aebs_visualization_verification_evidence.sysml"
     ).read_text(encoding="utf-8")
     for gap in pilot.get("runtime_evidence_gaps", []):
@@ -225,7 +225,7 @@ def test_model_raw_observation_artifact_references_resolve():
     #3: model strings were previously unguarded)."""
     model_text = (
         ROOT
-        / "textual-notation-of-model/packages/features/aebs/"
+        / "textual-notation-of-model/packages/shared-assets/verification/"
         "aebs_visualization_verification_evidence.sysml"
     ).read_text(encoding="utf-8")
     artifacts = re.findall(

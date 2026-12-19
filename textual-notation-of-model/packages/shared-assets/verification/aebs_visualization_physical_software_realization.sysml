@@ -1,3 +1,6 @@
+// Source: baseline/pre-mbple-consolidation-2026-12, packages/features/aebs/.
+// Record: configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
+// System 2 observes the vehicle. The move adds no execution, verdict or product feature.
 /*
  * DE4SDV AEBS visualization selected physical/software realization slice.
  *
@@ -24,13 +27,13 @@
  * (AEBSVisualizationInstrumentRealization) specializes the system of
  * interest and contains no System 1 part; the pinned AEB node and the
  * coordinator sit beside it in the observation context
- * (AEBSVisualizationPhysicalSystem).
+ * (AEBSVisualizationSoftwareRealization).
  */
 
 package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
   private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_AEBSVisualizationFraming::*;
+  private import DE4SDV_AEBSVisualizationAssurance::*;
   private import DE4SDV_AEBSVisualizationFunctionalArchitecture::*;
   private import DE4SDV_AEBSVisualizationLogicalArchitecture::*;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::*;
@@ -168,7 +171,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
       connect iviGuest.displayApp.renderedOut to evidenceRecorder.renderedIn;
   }
 
-  #PhysicalSoftwareRealization part def AEBSVisualizationPhysicalSystem {
+  #PhysicalSoftwareRealization part def AEBSVisualizationSoftwareRealization {
     doc /*
      * Observation context across both hosts. It contains the observed System 1
      * executions (pinned native Autoware AEB node, existing 009B coordinator)
@@ -197,18 +200,18 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
       connect coordinator.lifecycleStateOut to instrument.sourceAdapter.lifecycleIn;
   }
 
-  part physicalSystem : AEBSVisualizationPhysicalSystem;
+  part physicalSystem : AEBSVisualizationSoftwareRealization;
 
   /* Logical-to-physical allocation for the selected realization. */
   allocation def LogicalRoleToPhysicalRealization;
 
   allocation aebSourceAllocated : LogicalRoleToPhysicalRealization
-    allocate logicalSystem.nativeAebSource
-    to physicalSystem.pinnedAeb;
+    allocate logicalSystem::nativeAebSource
+    to physicalSystem::pinnedAeb;
 
   allocation coordinatorAllocated : LogicalRoleToPhysicalRealization
-    allocate logicalSystem.coordinatorSource
-    to physicalSystem.coordinator;
+    allocate logicalSystem::coordinatorSource
+    to physicalSystem::coordinator;
 
   allocation adapterAllocated : LogicalRoleToPhysicalRealization
     allocate logicalSystem.instrument.sourceAdapter
@@ -390,6 +393,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
     expose gateVmToVmConnectivity;
     expose gateNoUpstreamFork;
     expose realizationKillGate;
+    filter not (@ SysML::AllocationUsage);
     render asTreeDiagram;
   }
 
@@ -400,6 +404,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
 
     expose physicalSystem;
     expose physicalSystem::**;
+    filter not (@ SysML::AllocationUsage);
     attribute depth = -1;
     attribute showAnnotationRows = false;
     attribute maxCompartmentEntries = 0;

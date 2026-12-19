@@ -141,7 +141,7 @@
         "exact_fit": "retained: SysML view construct (representation produced per viewpoint).",
         "standard_construct": "SysML v2 view usage",
         "witness": {
-          "file": "textual-notation-of-model/packages/features/aebs/aebs_visualization_operational_context.sysml",
+          "file": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_operational_context.sysml",
           "contains": "view aebsVisualizationOperationalContextView {",
           "found": true
         }

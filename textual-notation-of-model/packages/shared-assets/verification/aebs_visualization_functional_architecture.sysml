@@ -1,3 +1,6 @@
+// Source: baseline/pre-mbple-consolidation-2026-12, packages/features/aebs/.
+// Record: configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
+// System 2 observes the vehicle. The move adds no execution, verdict or product feature.
 /*
  * DE4SDV AEBS visualization functional architecture slice.
  *
@@ -14,7 +17,7 @@
 
 package DE4SDV_AEBSVisualizationFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_AEBSVisualizationFraming::*;
+  private import DE4SDV_AEBSVisualizationAssurance::*;
   private import DE4SDV_AEBSVisualizationNeedsRequirements::*;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;

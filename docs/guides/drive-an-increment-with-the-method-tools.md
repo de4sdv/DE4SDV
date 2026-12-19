@@ -103,7 +103,7 @@ exactly one target: `domain`, `product`, or a legacy transition `increment`.
 
 A legacy transition identifier is the registered `INC-<SUBJECT>-<SEQ>` short
 name on the increment usage, for example
-`occurrence <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement`
+`occurrence <'INC-DRIVING-001'> closedLoopDrivingIncrement : ClosedLoopDrivingIncrement`
 (see [naming conventions](../naming/naming-conventions.md)). `phase` is an
 optional `MethodPhase` literal, such as `phase4_needs`, that filters the answer.
 
@@ -535,7 +535,7 @@ The same evaluation runs without the API, over a full-model JSON export:
 python scripts/evaluate_increment.py \
   --export de4sdv-full-model-export.json \
   --binding de4sdv-full-model-binding.json \
-  --increment INC-AEBS-010 --query next
+  --increment INC-DRIVING-001 --query next
 ```
 
 With the validated revision binding of the same commit, the evaluation key
@@ -649,7 +649,7 @@ jq '.increments[] | {id, outcome, next: .next.gate, counts}' method-check.json
 
 | Field | Holds |
 | --- | --- |
-| `id`, `outcome` | The increment identifier, for example `INC-AEBS-010`; `evaluated`, `method-unavailable`, `method-invalid`, `refused` or `error` |
+| `id`, `outcome` | The increment identifier, for example `INC-DRIVING-001`; `evaluated`, `method-unavailable`, `method-invalid`, `refused` or `error` |
 | `next` | The first check to act on: `gate`, `stage`, `kind`, `what_to_author`, `authoring`, `where`, `subjects`; `null` when none is open |
 | `counts` | `blocking`, `blocking_by_kind`, `advisory`, `method_side_blockers` |
 | `phase_exits`, `phase_checks` | Per phase with executable checks: `READY` or `BLOCKED`, and how many of its checks pass (`pass`, `total`, `not_applicable`). The exit of a phase the charter does not declare is `READY`, because all its checks are not applicable. The summary shows an undeclared phase as "not declared". A declared phase whose blocking checks are all not applicable is `READY` too. In that case, `evaluation.status` marks it `vacuous: true` with its `evaluated` count. When that vacuous phase comes before `next`, `evaluation.next.vacuous_phases` lists it with a review prompt. The summary shows a vacuous phase as "vacuous" in the phase exits and names it with its prompt under **Next**. It never blocks |

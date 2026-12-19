@@ -210,12 +210,12 @@ def test_sysml_short_name_shapes_in_prose_or_strings_are_not_scanned():
 def test_real_model_short_names_are_on_the_scanned_surface():
     """The reference increment's short name reaches the scan; the same file with
     an unregistered subject in that short name fails (planted on a copy)."""
-    framing = ROOT / "textual-notation-of-model/packages/features/aebs/aebs_visualization_framing.sysml"
+    framing = ROOT / "textual-notation-of-model/packages/features/driving/closed_loop_driving_framing.sysml"
     text = framing.read_text(encoding="utf-8")
     prepared = check_naming._prepare_text_for_suffix(text, suffix=".sysml")
-    assert "INC-AEBS-010" in [m.group(0) for m in check_naming._ID_TOKEN.finditer(prepared)]
+    assert "INC-DRIVING-001" in [m.group(0) for m in check_naming._ID_TOKEN.finditer(prepared)]
     assert _sysml_errors(text, name="framing.sysml") == []
-    planted = text.replace("<'INC-AEBS-010'>", "<'INC-TEST-010'>", 1)
+    planted = text.replace("<'INC-DRIVING-001'>", "<'INC-TEST-001'>", 1)
     assert planted != text
     errors = _sysml_errors(planted, name="framing.sysml")
     assert errors == ["unregistered identifier subject 'TEST' in framing.sysml"], errors

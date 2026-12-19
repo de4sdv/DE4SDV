@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-MODEL_DIR = Path("textual-notation-of-model/packages/features/aebs")
+MODEL_DIR = Path("textual-notation-of-model/packages/shared-assets/verification")
 PILOT = Path(
     "methodologies/sysmod-sysmlv2/pilots/aebs-010-visualization-configuration.yaml"
 )
@@ -39,9 +39,21 @@ def test_test_article_specializes_accepted_configured_member() -> None:
     assert "to DE4SDV_MiddlewareAutowareAAOSSDVConfiguredMember::configuredMember;" in config
 
 
+def test_runtime_and_preflight_owners_are_resolvable_model_paths() -> None:
+    pilot = yaml.safe_load(_read(PILOT))
+    article = yaml.safe_load(_read(TEST_ARTICLE))
+    physical = MODEL_DIR / "aebs_visualization_physical_software_realization.sysml"
+    owners = [
+        pilot["runtime_bindings"]["sysml_owner"],
+        article["system2_instrumentation"]["visualization_chain"]["sysml_owner"],
+        article["preflight_gates"]["sysml_owner"],
+    ]
+    assert owners == [path.as_posix() for path in (CONFIG_SYSML, physical, physical)]
+    assert all(Path(path).is_file() for path in owners)
+
+
 def test_no_new_product_feature_in_the_product_line_feature_model() -> None:
-    """The framing's out-of-scope item visualizationAsProductFeatureOutOfScope: the PLEML feature model
-    carries no visualization feature."""
+    """The System 2 instrument is not a selectable vehicle feature."""
     text = "\n".join(
         _read(path)
         for path in sorted(PRODUCT_LINE_FEATURE_MODEL.parent.glob("*.sysml"))
@@ -66,7 +78,7 @@ def test_configuration_reuses_projection_without_regeneration() -> None:
 
 def test_test_article_declares_deployed_chain_and_aebs_baseline() -> None:
     config = _read(CONFIG_SYSML)
-    assert "part visualizationChain : AEBSVisualizationPhysicalSystem" in config
+    assert "part visualizationChain : AEBSVisualizationSoftwareRealization" in config
     assert "part aebsCapabilityBaseline" in config
     assert (
         "dependency testArticleDeploysVisualizationChain" in config

@@ -225,8 +225,8 @@ def test_ee_and_verification_view_folders_indexes_and_svgs_are_complete() -> Non
 
     for folder, expected_heading, expected_count in (
         (EE_DIR, "# E/E Vehicle Network Views", 19),
-        # E/E (2), platform (1), AEBS scenarios (7), host (1) and deployment (7).
-        (VERIF_DIR, "# Verification Views", 18),
+        # E/E (2), platform (1), AEBS scenarios (7), host (1), deployment (7), visualization (16).
+        (VERIF_DIR, "# Verification Views", 34),
     ):
         collected = generate_view_index.collect_views(folder)
         specs = [spec for _path, view_specs in collected for spec in view_specs]
@@ -238,9 +238,15 @@ def test_ee_and_verification_view_folders_indexes_and_svgs_are_complete() -> Non
         for spec in specs:
             fname = generate_view_index.artifact_filename(spec.name, spec.view_type)
             svg = folder / "diagrams" / fname
+            heading = f"### `{spec.name}`"
+            assert heading in md_text
+            if spec.name in generate_view_index.DIAGRAM_PUBLICATION_GAPS:
+                section = md_text.split(heading, 1)[1].split("\n##", 1)[0]
+                assert generate_view_index.DIAGRAM_PUBLICATION_GAPS[spec.name] in section
+                assert not svg.exists() and f"![{spec.name}]" not in section
+                continue
             assert svg.is_file(), svg
             assert svg.stat().st_size > 0, svg
-            assert f"### `{spec.name}`" in md_text
             assert f"![{spec.name}](diagrams/{fname})" in md_text
 
 
@@ -251,7 +257,12 @@ def test_structure_and_assurance_views_have_no_loose_connector_ends(folder: Path
     for _path, views in generate_view_index.collect_views(folder):
         for spec in views:
             name = generate_view_index.artifact_filename(spec.name, spec.view_type)
-            count = (folder / "diagrams" / name).read_text(encoding="utf-8").count("«end»")
+            svg = folder / "diagrams" / name
+            if spec.name in generate_view_index.DIAGRAM_PUBLICATION_GAPS:
+                assert not svg.exists(), svg
+                continue
+            assert svg.is_file(), svg
+            count = svg.read_text(encoding="utf-8").count("«end»")
             if count:
                 loose_ends[name] = count
     assert not loose_ends, loose_ends

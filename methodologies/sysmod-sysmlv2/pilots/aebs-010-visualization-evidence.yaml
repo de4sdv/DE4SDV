@@ -351,6 +351,6 @@ trace_ids:
 - provenanceEvidenceToSourceProvenanceTrace
 
 model_artifacts:
-  sysml: textual-notation-of-model/packages/features/aebs/aebs_visualization_verification_evidence.sysml
+  sysml: textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_verification_evidence.sysml
   configured_test_article: implementation/aebs-aaos-sdv-visualization-bench/config/test-article.yaml
   evidence_index: implementation/aebs-aaos-sdv-visualization-bench/evidence/010/VIDEO-EVIDENCE-DISPOSITION.md

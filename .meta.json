@@ -28,13 +28,14 @@
     "DE4SDV_VehicleNetworkPhysicalEERealization": "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml",
     "DE4SDV_VehicleNetworkPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml",
     "DE4SDV_VehicleNetworkVerification": "textual-notation-of-model/packages/shared-assets/verification/ee_verification.sysml",
-    "DE4SDV_AEBSVisualizationFraming": "textual-notation-of-model/packages/features/aebs/aebs_visualization_framing.sysml",
-    "DE4SDV_AEBSVisualizationFunctionalArchitecture": "textual-notation-of-model/packages/features/aebs/aebs_visualization_functional_architecture.sysml",
-    "DE4SDV_AEBSVisualizationLogicalArchitecture": "textual-notation-of-model/packages/features/aebs/aebs_visualization_logical_architecture.sysml",
-    "DE4SDV_AEBSVisualizationNeedsRequirements": "textual-notation-of-model/packages/features/aebs/aebs_visualization_needs_requirements.sysml",
-    "DE4SDV_AEBSVisualizationOperationalContext": "textual-notation-of-model/packages/features/aebs/aebs_visualization_operational_context.sysml",
-    "DE4SDV_AEBSVisualizationPhysicalSoftwareRealization": "textual-notation-of-model/packages/features/aebs/aebs_visualization_physical_software_realization.sysml",
-    "DE4SDV_AEBSVisualizationVariabilityConfiguration": "textual-notation-of-model/packages/features/aebs/aebs_visualization_variability_configuration.sysml",
+    "DE4SDV_AEBSVisualizationAssurance": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_assurance.sysml",
+    "DE4SDV_AEBSVisualizationFunctionalArchitecture": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_functional_architecture.sysml",
+    "DE4SDV_AEBSVisualizationLogicalArchitecture": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_logical_architecture.sysml",
+    "DE4SDV_AEBSVisualizationNeedsRequirements": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_needs_requirements.sysml",
+    "DE4SDV_AEBSVisualizationOperationalContext": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_operational_context.sysml",
+    "DE4SDV_AEBSVisualizationPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_physical_software_realization.sysml",
+    "DE4SDV_AEBSVisualizationVariabilityConfiguration": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_variability_configuration.sysml",
+    "DE4SDV_AEBSVisualizationVerificationEvidence": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_verification_evidence.sysml",
     "DE4SDV_AEBSBicycleVerification": "textual-notation-of-model/packages/shared-assets/verification/aebs_bicycle_verification.sysml",
     "DE4SDV_AEBSDegradedInputVerification": "textual-notation-of-model/packages/shared-assets/verification/aebs_degraded_input_verification.sysml",
     "DE4SDV_AEBSNominalPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_nominal_physical_software_realization.sysml",
@@ -190,31 +191,35 @@
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_visualization_framing.sysml": {
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_assurance.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_visualization_functional_architecture.sysml": {
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_functional_architecture.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_visualization_logical_architecture.sysml": {
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_logical_architecture.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_visualization_needs_requirements.sysml": {
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_needs_requirements.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_visualization_operational_context.sysml": {
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_operational_context.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_visualization_physical_software_realization.sysml": {
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_physical_software_realization.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/features/aebs/aebs_visualization_variability_configuration.sysml": {
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_variability_configuration.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_verification_evidence.sysml": {
       "value": "",
       "algorithm": "NONE"
     },

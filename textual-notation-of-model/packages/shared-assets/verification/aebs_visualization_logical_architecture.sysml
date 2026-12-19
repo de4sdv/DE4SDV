@@ -1,3 +1,6 @@
+// Source: baseline/pre-mbple-consolidation-2026-12, packages/features/aebs/.
+// Record: configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
+// System 2 observes the vehicle. The move adds no execution, verdict or product feature.
 /*
  * DE4SDV AEBS visualization logical architecture slice.
  *
@@ -18,7 +21,7 @@
 
 package DE4SDV_AEBSVisualizationLogicalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_AEBSVisualizationFraming::*;
+  private import DE4SDV_AEBSVisualizationAssurance::*;
   private import DE4SDV_AEBSVisualizationFunctionalArchitecture::*;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::*;
   private import DE4SDV_TraceVocabulary::LogicalArchitecture;
@@ -301,6 +304,7 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
     expose logicalSystem::instrument::application;
     expose logicalSystem::instrument::evidence;
     expose logicalSystem::instrument::healthSupervisor;
+    filter not (@ SysML::AllocationUsage);
     render asTreeDiagram;
   }
 
@@ -311,6 +315,7 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
 
     expose logicalSystem;
     expose logicalSystem::**;
+    filter not (@ SysML::AllocationUsage);
     attribute depth = -1;
     attribute showAnnotationRows = false;
     attribute maxCompartmentEntries = 0;

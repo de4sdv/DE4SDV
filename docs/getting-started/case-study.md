@@ -239,7 +239,7 @@ In the repository today:
   boundary. An AEBS status display in an AAOS SDV guest was observed on a build
   that lacks exact identification. Its verification verdicts therefore stay
   inconclusive
-  ([evidence model](../../textual-notation-of-model/packages/features/aebs/aebs_visualization_verification_evidence.sysml));
+  ([evidence model](../../textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_verification_evidence.sysml));
 - public CI, licensed model validation, the Method Check, and a public viewer
   and SysML v2 API that serve one reviewed revision.
 
@@ -301,7 +301,7 @@ published revision, so the **Method Check** evaluates work on a branch. It
 exports the pull-request head and evaluates every increment the model declares.
 That export can also be re-evaluated offline.
 INC-AEBS-010 was walked this way, push by push
-([framing model](../../textual-notation-of-model/packages/features/aebs/aebs_visualization_framing.sysml)),
+([instrument boundary](../../textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_assurance.sysml)),
 and INC-MW-011 followed the same loop to BL-MW-011-P12
 ([platform-software root](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml)).
 
@@ -426,8 +426,8 @@ views:
 - the [platform stack structure view](../../textual-notation-of-model/packages/architecture/diagrams/diagram-sdvPlatformStackStructureView.svg),
   a dense reference diagram best viewed at full size;
 - the [standalone member's product structure view](../../model-based-product-line-engineering/product-models/diagrams/diagram-productStructureView.svg);
-- the [AEBS view index](../../textual-notation-of-model/packages/features/aebs/VIEWS.md),
-  which covers structure, exchanges, and evidence separately.
+- the [AEBS vehicle views](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md)
+  and the [bench and evidence views](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md).
 
 ## 3. Pick a bounded contribution
 

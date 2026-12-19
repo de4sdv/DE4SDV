@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 NEEDS = (
-    Path("textual-notation-of-model/packages/features/aebs")
+    Path("textual-notation-of-model/packages/shared-assets/verification")
     / "aebs_visualization_needs_requirements.sysml"
 )
 

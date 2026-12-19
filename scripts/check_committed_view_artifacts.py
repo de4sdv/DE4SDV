@@ -25,12 +25,11 @@ ROOT = Path(__file__).resolve().parents[1]
 #: expose rows. Each one is a withheld view whose VIEWS.md entry says why
 #: (DIAGRAM_PUBLICATION_GAPS in scripts/generate_view_index.py).
 PUBLICATION_ALLOWANCES: dict[str, dict[str, tuple[str, ...]]] = {
-    "textual-notation-of-model/packages/features/aebs": {
+    "textual-notation-of-model/packages/shared-assets/verification": {
         "missing": (
             "diagram-matrix-aebsVisualizationFunctionRequirementMappingView.svg",
         ),
         "nonmaterialized": (
-            "diagram-aebsVisualizationFramingView.svg",
             "diagram-aebsVisualizationFunctionInternalExchangeView.svg",
         ),
     },
