@@ -671,3 +671,58 @@ def test_aebs_open_criteria_and_scope_stay_visible_after_charter_retirement():
         assert f"frame {name};" in scope and f"concern {name} :" in assurance
     assert "allocate reqTraceRequirementVVAndGaps to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.recordEvidence;" in assurance
     assert "reqTraceRequirementVVAndGaps" not in code
+
+
+def test_aebs_bench_relevance_keeps_the_contract_and_the_candidate_distinct():
+    # The same local contract name occurs on two different target benches.
+    # Keep the owner and both ends, not just the number of dependencies.
+    expected = {
+        "aebs_evidence": {
+            "WarningLead": ("002",),
+            "FreshOverrideClear": ("003", "004"),
+            "NominalBrakingPath": ("003",),
+        },
+        "aebs_partial_intervention_verification": {"MRMGateChain": ("003",)},
+        "aebs_override_verification": {"OverrideFreshnessReplay": ("004",)},
+        "aebs_non_activation_verification": {
+            "WarningSilenceWindow": ("008",), "BrakingSilenceWindow": ("012",),
+        },
+        "aebs_degraded_input_verification": {
+            "StateOwnership": ("009",), "StatusIndication": ("013",),
+        },
+        "aebs_pedestrian_verification": {
+            "ConfiguredPedestrianTarget": ("010",), "IndependentFootprintOutcome": ("014",),
+        },
+        "aebs_bicycle_verification": {
+            "ConfiguredBicycleTarget": ("011",), "IndependentFootprintOutcome": ("015",),
+        },
+        "aebs_regulatory_criterion_verification": {
+            "PedestrianApplicableCriterion": ("010", "014"), "BicycleApplicableCriterion": ("011", "015"),
+        },
+    }
+    ids = {
+        name: identity
+        for file in ("aebs_needs_requirements.sysml", "aebs_assurance_needs_requirements.sysml")
+        for identity, name in re.findall(r"\brequirement <'(REQ-AEBS-[^']+)'> (\w+) :", _code(file))
+    }
+    assert len(ids) == 16
+    related = set()
+    root = PACKAGES / "shared-assets/verification"
+    owners = {p.stem for p in root.glob("aebs_*.sysml") if ":> EvidenceContract;" in _code(p.name)}
+    assert owners == set(expected)
+    for owner, contracts in expected.items():
+        code = _code(owner + ".sysml")
+        edges = re.findall(r"\bdependency \w+ from (evidenceContract\w+) to (req\w+);", code)
+        assert Counter((contract, ids[req]) for contract, req in edges) == Counter(
+            ("evidenceContract" + name, "REQ-AEBS-" + suffix)
+            for name, suffixes in contracts.items() for suffix in suffixes
+        ), owner
+        imports = set(re.findall(r"\bprivate import DE4SDV_AEBSNeedsRequirements::(\w+);", code))
+        assert imports == {req for _, req in edges}
+        targets = re.findall(r"\bverify (evidenceContract\w+);", code)
+        assert len(targets) == len(re.findall(r"\bverify\b", code))
+        assert {contract for contract, _ in edges} <= set(targets)
+        related.update(ids[req] for _, req in edges)
+    assert set(ids.values()) - related == {
+        "REQ-AEBS-001", "REQ-AEBS-005", "REQ-AEBS-006", "REQ-AEBS-007", "REQ-AEBS-S2-001",
+    }

@@ -34,15 +34,18 @@ import re
 
 import pytest
 
+import sysml_shapes
 from sysml_shapes import (
     MODEL_ROOT,
     SHORT_NAME,
     bound_requirement_verifications,
     braced_body,
     has_product_claim,
-    load_model,
     performed_usages,
     strip_comments,
+    verification_code,
+    verification_declaration_count,
+    verification_definition_bodies,
     verification_defs,
     verification_model_paths,
     verification_usages,
@@ -60,8 +63,9 @@ _VERDICT_KIND_RE = re.compile(r"VerdictKind::(\w+)")
     ids=lambda p: f"{p.parent.name}/{p.name}",
 )
 def model(request) -> tuple[str, str]:
-    """(raw source, comment-stripped source) for each verification model."""
-    return load_model(request.param)
+    """Raw source and verification tokens for each model."""
+    source = request.param.read_text(encoding="utf-8")
+    return source, verification_code(source)
 
 
 def test_model_discovers_at_least_the_known_verification_models():
@@ -70,21 +74,61 @@ def test_model_discovers_at_least_the_known_verification_models():
     paths = verification_model_paths()
     names = {p.name for p in paths}
     assert "aebs_evidence.sysml" in names
+    assert "aebs_override_verification.sysml" in names
     assert "platform_software_verification.sysml" in names
     assert len(paths) >= 9
 
 
+def test_discovery_does_not_depend_on_parsing_the_entire_case(tmp_path, monkeypatch):
+    monkeypatch.setattr(sysml_shapes, "MODEL_ROOT", tmp_path)
+    sources = (
+        "verification def <'V'>Check :> Base { objective goal { verify target; } }",
+        "verification def Check;",
+        "verification <'V'>check : Lib::Check;",
+        'doc /* verification def NotACase; */ attribute text = "verification def Other;";',
+    )
+    for i, source in enumerate(sources):
+        (tmp_path / f"example{i}.sysml").write_text(source, encoding="utf-8")
+    assert [p.stem for p in verification_model_paths.__wrapped__()] == ["example0", "example1", "example2"]
+    assert verification_defs(sources[0]) == ["Check"]
+
+
+def test_quoted_names_do_not_create_or_conceal_claims():
+    assert not has_product_claim("part 'verify reqBrake;';")
+    assert has_product_claim("part 'scope//item'; verify reqBrake;")
+    assert has_product_claim("part 'scope/*item'; verify reqBrake; /* note */")
+    assert has_product_claim('attribute link = "https://example.invalid"; verify reqBrake;')
+
+
+def test_bench_binding_does_not_resolve_on_a_longer_name_or_nested_part():
+    case = _SYNTHETIC_CASE % "elsewhere"
+    for code in (
+        "part def BenchExtra { part elsewhere : Unit; }" + case,
+        case.replace("part unitUnderTest : Unit;", "part container : Unit { part elsewhere : Unit; }"),
+    ):
+        assert _bound_verification_violations(code, {"reqA": _facts(True)}, set()) == [
+            ("syntheticObjective", "reqA", "bench part 'elsewhere' is not declared in the bench definition")
+        ]
+
+
+def test_short_named_case_and_objective_use_the_same_bench_as_plain_cases():
+    code = _SYNTHETIC_CASE.replace("def SyntheticVerification", "def <'VC-DEF'>SyntheticVerification")
+    code = code.replace("objective syntheticObjective", "objective <'VC-OBJ'>syntheticObjective")
+    assert verification_defs(code) == ["SyntheticVerification"]
+    assert bound_requirement_verifications(code % "unitUnderTest") == [
+        ("syntheticObjective", "reqA", "unit", "unitUnderTest", "Bench")
+    ]
+
+
 def test_every_verification_def_has_single_objective(model):
-    source, code = model
-    for definition in verification_defs(code):
-        body = braced_body(code, f"verification def {definition}")
+    _, code = model
+    for definition, body in verification_definition_bodies(code):
         assert len(re.findall(r"\bobjective\b", body)) == 1, definition
 
 
 def test_every_verification_def_runs_the_collect_process_evaluate_pipeline(model):
     _, code = model
-    for definition in verification_defs(code):
-        body = braced_body(code, f"verification def {definition}")
+    for definition, body in verification_definition_bodies(code):
         assert "action collectData" in body, definition
         assert "action processData" in body, definition
         assert "action evaluateData" in body, definition
@@ -105,8 +149,9 @@ def test_every_verification_usage_binds_subject_and_verification_method(model):
 
 def test_every_verification_usage_type_resolves_to_a_local_def(model):
     _, code = model
-    defs = set(verification_defs(code))
+    defs = verification_defs(code)
     usages = verification_usages(code)
+    assert len(defs) + len(usages) == verification_declaration_count(code), "unsupported case declaration"
     assert usages, "model declares verification content but no usages"
     for usage, definition in usages:
         assert definition in defs, (usage, definition)
@@ -122,7 +167,7 @@ def test_every_verify_target_is_declared_in_the_model(model):
     for target in targets:
         declared = re.search(
             rf"\b(?:requirement|part|attribute|item|action|port|enum|verification)"
-            rf"\s+(?:def\s+)?{re.escape(target)}\b",
+            rf"\s+(?:def\s+)?{SHORT_NAME}{re.escape(target)}\b",
             code,
         )
         assert declared, target
@@ -193,16 +238,31 @@ def _gap_listed_requirement_ids() -> set[str]:
     return listed
 
 
+def _bench_parts(code: str, bench_type: str) -> set[str]:
+    """Only direct parts of the exact bench are reachable by verifiedBench.<part>."""
+    if not bench_type:
+        return set()
+    header = re.search(rf"\bpart\s+def\s+{SHORT_NAME}{re.escape(bench_type)}\s*\{{", code)
+    if not header:
+        return set()
+    body = braced_body(code, header[0][:-1])
+    parts = set()
+    depth = 0
+    for token in re.finditer(rf"[{{}}]|\bpart\s+{SHORT_NAME}(\w+)\s*:", body):
+        if token[0] == "{":
+            depth += 1
+        elif token[0] == "}":
+            depth -= 1
+        elif depth == 0:
+            parts.add(token[1])
+    return parts
+
+
 def _bound_verification_violations(code: str, declared: dict[str, dict], gap_ids: set[str]) -> list[tuple[str, str, str]]:
     """Subject-bound requirement verifications that break the success-criteria/bench rule."""
     violations = []
     for objective, requirement, _subject, part, bench_type in bound_requirement_verifications(code):
-        bench_parts = (
-            set(re.findall(r"\bpart\s+(\w+)\s*:", braced_body(code, f"part def {bench_type}")))
-            if bench_type and re.search(rf"\bpart\s+def\s+{re.escape(bench_type)}\s*\{{", code)
-            else set()
-        )
-        if part not in bench_parts:
+        if part not in _bench_parts(code, bench_type):
             violations.append((objective, requirement, f"bench part {part!r} is not declared in the bench definition"))
         facts = declared.get(requirement)
         if facts is None:
@@ -237,10 +297,7 @@ def _facts(criteria: bool, subjects: set[str] | None = None) -> dict:
 
 
 def test_short_named_usages_and_requirements_are_read():
-    """Two readers take a short name (the element's registered ID): verification_usages for a verification
-    usage, and the requirement scan of the subject-bound verify checks for a requirement usage. The other
-    patterns here and in sysml_shapes, among them file discovery, verification definitions, the
-    verify-target declarations and the gap scan, do not read short names yet."""
+    """A short name must not hide a usage from the subject or criteria checks."""
     code = """
       requirement <'REQ-SYN-001'> reqA : RequirementCandidate { attribute :>> successCriteria = "Met when x."; }
       requirement reqB : RequirementCandidate { }
@@ -274,6 +331,39 @@ def test_bound_requirement_verification_rule_rejects_violations():
         _SYNTHETIC_CASE % "unitUnderTest", {"reqA": _facts(True, {"ProductLineMemberProduct"})}, set())
     assert [v[2] for v in product] == ["target is a System 1 product requirement"]
     assert has_product_claim("objective o { verify reqA; }")
+
+
+@pytest.mark.parametrize("claim", [
+    "verify Product::reqBrake;",
+    "verify 'Product' :: 'reqBrake';",
+    "verify 'REQ-SYN-001';",
+    "verify /* one */ /* two */ reqBrake;",
+    "verify // intervening note\n reqBrake;",
+    "verify requirement brake : ProductRequirement;",
+    "verify reqBrake :>> inheritedObligation;",
+    "verify reqBrake { subject vehicle = someOtherVehicle; }",
+    "verify renamedProductTarget;",
+    "satisfy Product::reqBrake by actuator;",
+])
+def test_unsupported_claim_cannot_hide_beside_a_valid_contract(claim):
+    source = _CONTRACT_EXAMPLE.replace("verify criterion;", f"verify criterion; {claim}")
+    assert has_product_claim(source)
+
+
+_CONTRACT_EXAMPLE = """
+  requirement def BenchCriterion :> EvidenceContract;
+  requirement criterion : BenchCriterion { subject bench : Bench; }
+  objective bounded { verify criterion; }
+"""
+
+
+def test_only_local_contracts_or_explicitly_bound_requirements_are_recognized():
+    assert not has_product_claim(_CONTRACT_EXAMPLE)
+    assert not has_product_claim(_SYNTHETIC_CASE % "unitUnderTest")
+    assert has_product_claim(_CONTRACT_EXAMPLE.replace(":> EvidenceContract", ":> RequirementCandidate"))
+    assert has_product_claim(_CONTRACT_EXAMPLE.replace("requirement criterion", "requirement other"))
+    assert has_product_claim(_CONTRACT_EXAMPLE.replace("verify criterion;", 'verify reqA;'))
+    assert not has_product_claim('doc /* verify reqA; */ attribute text = "verify reqA;";')
 
 
 def test_no_satisfy_relationships_anywhere(model):

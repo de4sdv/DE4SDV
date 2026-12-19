@@ -27,7 +27,8 @@ This increment adapts the SYSMOD/SysML v2 problem-statement pattern into a DE4SD
 
 > How can DE4SDV define an AEBS needs and draft requirements baseline for the SDV product-line common AEBS capability required across member products? The baseline must preserve the vehicle-target collision-risk mitigation intent, keep operational boundaries and regulatory assumptions visible, and expose requirement quality gaps. It must not claim functional realization, VSS signal mapping, or UNECE R152 compliance/type-approval fulfillment.
 
-The SysML v2 model represents this as a `ProblemStatement` requirement inside a DE4SDV `SystemContext`. That context includes stakeholder roles and the SDV product line as the system of interest for this common-capability slice.
+The original pilot framed the problem around the SDV product line. The living vehicle story uses the subject vehicle and its operational partners.
+The [model sources](#sysml-v2-model-sources) separate product obligations from assurance work.
 
 ## Scope
 
@@ -215,6 +216,21 @@ Each `DerivesFromNeed` connection starts at the need and ends at a candidate req
 The validation plans describe future checks. The functional allocations assign responsibility.
 For example, `REQ-AEBS-007` assigns evidence recording to `recordEvidence`.
 The bench cases check evidence contracts. They do not establish that the product meets these requirements.
+
+### Open verification work
+
+None of the sixteen core requirements has a direct case. All retain `NotStarted`.
+Eleven product candidates have a relevance link from a contract that a bench case checks.
+For example, the nominal bench checks `evidenceContractWarningLead`. Its dependency on `REQ-AEBS-002` does not test the driver's warning in a member product.
+
+| No direct case or related bench contract | Next action |
+| --- | --- |
+| `REQ-AEBS-001`, `REQ-AEBS-005` | Define the operating conditions and detection criteria for collision risk and failure detection. |
+| `REQ-AEBS-006`, `REQ-AEBS-007`, `REQ-AEBS-S2-001` | Plan inspections of classification, requirement traces and evidence boundaries against the engineering baseline. |
+
+For each product candidate, settle the open criteria before assigning a case to a specific member.
+The method requires a direct `verifiedBy` link. A relevance dependency cannot close that gap.
+A case link alone records neither a run nor a verdict.
 
 The [snapshot](../../../configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md) identifies the original framing and problem statement.
 The division of the sources does not change the controlled statements or their verification status.

@@ -27,22 +27,30 @@ SHORT_NAME = r"(?:<(?:'[^']*'|\w+)>\s*)?"
 # A verification usage instantiates a definition:
 # verification [<short name>] <usage> : <Def> {
 _USAGE_RE = re.compile(rf"\bverification\s+{SHORT_NAME}(\w+)\s*:\s*(\w+)\s*\{{")
-_DEF_RE = re.compile(r"\bverification\s+def\s+(\w+)")
+_DEF_RE = re.compile(rf"\bverification\s+def\s+{SHORT_NAME}(\w+)(?:\s*:>\s*[\w:]+)?\s*\{{")
+# Discovery must not silently lose a case just because its body uses an unsupported form.
+_CASE_HEADER_RE = re.compile(rf"\bverification\s+(?:def\b|{SHORT_NAME}\w+\s*:)")
 _VERIFY_TARGET_RE = re.compile(r"\bverify\s+(\w+)\s*;")
 _PERFORM_RE = re.compile(r"\bperform\s+(\w+)\s*;")
-_PRODUCT_CLAIM_RE = re.compile(
-    r"\b(?:verify|satisfy)\s+(?:/\*.*?\*/\s*)?req\w+\s*;", re.DOTALL
-)
+_CONTRACT_TYPE_RE = re.compile(rf"\brequirement\s+def\s+{SHORT_NAME}(\w+)\s*:>\s*EvidenceContract\s*;")
+_CONTRACT_USAGE_RE = re.compile(rf"\brequirement\s+{SHORT_NAME}(\w+)\s*:\s*(\w+)\s*\{{")
 # A requirement verified by a case binds its subject to a part of the case's
 # bench: verify <requirement> { subject <name> = verifiedBench.<part>; }
 _BOUND_VERIFY_RE = re.compile(
     r"\bverify\s+(\w+)\s*\{\s*subject\s+(\w+)\s*=\s*verifiedBench\.(\w+)\s*;\s*\}"
 )
-_OBJECTIVE_RE = re.compile(r"\bobjective\s+(\w+)\s*\{")
+_OBJECTIVE_RE = re.compile(rf"\bobjective\s+{SHORT_NAME}(\w+)\s*\{{")
 
-# A verification model is any package file that declares at least one
-# verification definition or usage.
-_VERIFICATION_FILE_HINT = re.compile(r"\bverification\s+(?:def\s+\w+|\w+\s*:\s*\w+\s*\{)")
+# Match whole strings before comment markers, including URLs inside metadata.
+_VERIFICATION_NON_CODE = re.compile(
+    r"'(?:\\.|[^'\\])*'|" r'"(?:\\.|[^"\\])*"|/\*.*?\*/|//[^\n]*', re.DOTALL
+)
+
+
+def verification_code(source: str) -> str:
+    """Keep declaration tokens, not claims quoted in metadata or comments."""
+    # Keep quoted identifiers as a token (including inside <...>), not as bare names.
+    return _VERIFICATION_NON_CODE.sub(lambda m: "''" if m[0].startswith("'") else " ", source)
 
 
 def strip_comments(source: str) -> str:
@@ -146,7 +154,7 @@ def verification_model_paths() -> tuple[Path, ...]:
         sorted(
             path
             for path in MODEL_ROOT.rglob("*.sysml")
-            if _VERIFICATION_FILE_HINT.search(strip_comments(path.read_text(encoding="utf-8")))
+            if _CASE_HEADER_RE.search(verification_code(path.read_text(encoding="utf-8")))
         )
     )
 
@@ -158,9 +166,23 @@ def load_model(path: Path) -> tuple[str, str]:
     return source, strip_comments(source)
 
 
+def verification_declaration_count(code: str) -> int:
+    """Count case headers independently of the supported body patterns."""
+    return len(_CASE_HEADER_RE.findall(code))
+
+
 def verification_defs(code: str) -> list[str]:
     """Names of all ``verification def`` declarations."""
     return _DEF_RE.findall(code)
+
+
+def verification_definition_bodies(code: str) -> list[tuple[str, str]]:
+    """Read the opening brace at the matched declaration, including any short name."""
+    bodies = []
+    for match in _DEF_RE.finditer(code):
+        start, end = _braced_span(code, match.end() - 1)
+        bodies.append((match[1], code[start + 1:end]))
+    return bodies
 
 
 def verification_usages(code: str) -> list[tuple[str, str]]:
@@ -179,13 +201,22 @@ def performed_usages(code: str) -> list[str]:
 
 
 def has_product_claim(source: str) -> bool:
-    """True when a bare verify/satisfy relationship claims a requirement.
+    """Reject claims outside the two bench forms, regardless of the target name.
 
-    A bare ``verify req...;`` would bind the requirement's subject to the
-    whole bench. Deliberately matched against the raw source (comments
-    intact) so comment insertion cannot smuggle such a claim past the check.
+    A bare target must be a local evidence contract. The invariant suite
+    separately checks the subject and criteria of each bound requirement.
+    Count every keyword: a recognized sibling must not mask a new form.
     """
-    return bool(_PRODUCT_CLAIM_RE.search(source))
+    code = verification_code(source)
+    contract_types = set(_CONTRACT_TYPE_RE.findall(code))
+    contracts = {name for name, kind in _CONTRACT_USAGE_RE.findall(code) if kind in contract_types}
+    bare = verify_targets(code)
+    bound = bound_requirement_verifications(code)
+    return (
+        bool(re.search(r"\bsatisfy\b", code))
+        or len(re.findall(r"\bverify\b", code)) != len(bare) + len(bound)
+        or not set(bare) <= contracts
+    )
 
 
 def _braced_span(source: str, opening: int) -> tuple[int, int]:
@@ -208,7 +239,7 @@ def bound_requirement_verifications(code: str) -> list[tuple[str, str, str, str,
     verification definition that owns the objective ("" when none does).
     """
     cases = []
-    for match in re.finditer(r"\bverification\s+def\s+\w+\s*\{", code):
+    for match in _DEF_RE.finditer(code):
         start, end = _braced_span(code, match.end() - 1)
         bench = re.search(r"\bsubject\s+verifiedBench\s*:\s*(\w+)\s*;", code[start:end])
         cases.append((start, end, bench.group(1) if bench else ""))
