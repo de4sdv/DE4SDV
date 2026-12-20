@@ -261,7 +261,9 @@ def _render_redefinition_tree(entries, indent="    "):
             ensure(child)
             if child not in node_children[parent]:
                 node_children[parent].append(child)
-            container_kind.setdefault(child, ancestor_kinds[depth] if depth < len(ancestor_kinds) else "part")
+            # A sibling or the enclosing selection can still supply an omitted kind.
+            if depth < len(ancestor_kinds):
+                container_kind.setdefault(child, ancestor_kinds[depth])
         parent = path_tuple[:-1]
         ensure(parent)
         leaves[parent].append((path_tuple, leaf_kw, path_tuple[-1], suffix))
@@ -311,7 +313,8 @@ def _expected_redefinitions(owner, variants, optionals):
         raise ValueError(f"OnlyRedefinedFeatures: {owner}: {detail}")
 
     selections = {}
-    ancestors = {}
+    ancestors = set()
+    ancestor_kinds = {}
     for path, keyword, _, kinds in (*variants, *optionals):
         if not path or path in selections:
             refuse(f"empty or duplicate selection path {path!r}")
@@ -321,8 +324,13 @@ def _expected_redefinitions(owner, variants, optionals):
             _validate_identifier(name, "member path segment")
             if depth < len(path) - 1:
                 parent = path[:depth + 1]
-                kind = kinds[depth] if depth < len(kinds) else "part"
-                if ancestors.setdefault(parent, kind) != kind:
+                ancestors.add(parent)
+                if depth >= len(kinds):
+                    continue
+                kind = kinds[depth]
+                if kind not in SYSML_USAGE_KEYWORDS.values():
+                    refuse(f"unknown ancestor keyword at {parent!r}")
+                if ancestor_kinds.setdefault(parent, kind) != kind:
                     refuse(f"conflicting member types at {parent!r}")
         selections[path] = keyword
 
@@ -337,7 +345,8 @@ def _expected_redefinitions(owner, variants, optionals):
             refuse(f"invalid optional multiplicity at {path!r}")
         suffix = " {" if path in ancestors and path not in disabled else ";"
         expected[path] = f"{kind} :>> {path[-1]}[{mult}]{suffix}"
-    for path, kind in ancestors.items():
+    for path in ancestors:
+        kind = ancestor_kinds.get(path, selections.get(path, "part"))
         if path in selections and selections[path] != kind:
             refuse(f"inconsistent container type at {path!r}")
         expected.setdefault(path, f"{kind} :>> {path[-1]} {{")
@@ -531,7 +540,7 @@ def render_pleml_product_model(
             tree_entries.append((path_tuple, kw, f" = {path_tuple[-1]}::{variant_name};", anc))
         for path_tuple, kw, mult, anc in optional_entries:
             tree_entries.append((path_tuple, kw, f"[{mult}];", anc))
-        members = _render_redefinition_tree(tree_entries, indent="    ")
+        members = tuple(_render_redefinition_tree(tree_entries, indent="    "))
         _check_only_redefined_features(owner_key, expected, members)
         if members:
             lines.append("")

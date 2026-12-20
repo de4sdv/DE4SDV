@@ -99,6 +99,54 @@ def test_unified_writer_rejects_repeated_projection_root():
         configurator.render_pleml_product_model(**inputs)
 
 
+@pytest.mark.parametrize("prefix", [(), ("bay",), ("screen",)])
+def test_unified_writer_rejects_extra_members_in_ancestor_keywords(prefix):
+    inputs = _unified_inputs()
+    kinds = ("part",) * len(prefix) + ("part :>> rack; part extra; part",)
+    inputs["variant_entries_by_owner"]["Assets::Vehicle"].append(
+        (prefix + ("rack", "mode"), "action", "slow", kinds)
+    )
+    with pytest.raises(ValueError, match="OnlyRedefinedFeatures.*keyword"):
+        configurator.render_pleml_product_model(**inputs)
+
+
+@pytest.mark.parametrize("child_first", [False, True])
+@pytest.mark.parametrize("kinds", [(), ("requirement",), ("part",)])
+def test_unified_writer_resolves_selected_parent_before_defaulting(child_first, kinds):
+    inputs = _unified_inputs()
+    entries = inputs["optional_entries_by_owner"]["Contracts::Needs"]
+    entries.append((("visibility", "detail"), "requirement", 1, kinds))
+    if child_first:
+        entries.reverse()
+    if kinds == ("part",):
+        with pytest.raises(ValueError, match="OnlyRedefinedFeatures.*type"):
+            configurator.render_pleml_product_model(**inputs)
+        return
+    text = configurator.render_pleml_product_model(**inputs)
+    assert "requirement :>> visibility[1] {\n      requirement :>> detail[1];\n    }" in text
+
+
+@pytest.mark.parametrize("typed_first", [False, True])
+def test_unified_writer_uses_supplied_ancestor_kind_across_siblings(typed_first):
+    inputs = _unified_inputs()
+    entries = [(("group", "left"), "requirement", 1, ()),
+               (("group", "right"), "requirement", 1, ("requirement",))]
+    if typed_first:
+        entries.reverse()
+    inputs["optional_entries_by_owner"]["Contracts::Needs"].extend(entries)
+    text = configurator.render_pleml_product_model(**inputs)
+    assert text.count("requirement :>> group {") == 1
+    assert "requirement :>> left[1];" in text and "requirement :>> right[1];" in text
+
+
+def test_unified_writer_emits_the_members_it_checked(monkeypatch):
+    expected = _unified_example()
+    assert "action :>> mode = mode::slow;" in expected and "requirement :>> visibility[1];" in expected
+    original = configurator._render_redefinition_tree
+    monkeypatch.setattr(configurator, "_render_redefinition_tree", lambda *a, **kw: iter(original(*a, **kw)))
+    assert _unified_example() == expected
+
+
 @pytest.mark.parametrize("entry", [
     ((), "part", 1, ()),
     (("drive",), "part", 1, ()),
