@@ -12,6 +12,7 @@ from sysml_shapes import MODEL_ROOT, REPO_ROOT, braced_body, strip_comments
 
 PACKAGES = MODEL_ROOT / "packages"
 ADAS = PACKAGES / "shared-assets/adas-ad"
+VERIFICATION = PACKAGES / "shared-assets/verification"
 
 
 def _code(name: str) -> str:
@@ -316,21 +317,45 @@ def test_vehicle_architecture_owns_the_canonical_aebs_elements():
         assert list(PACKAGES.rglob(name)) == [ADAS / name]
 
 
+def _diagram_labels(folder, view):
+    svg = ElementTree.parse(folder / "diagrams" / f"diagram-{view}.svg")
+    return ["".join(node.itertext()).strip() for node in svg.iterfind(".//{*}text")]
+
+
+def _delegations(labels):
+    return Counter(
+        (left, right)
+        for marker, first, left, second, right in zip(labels, labels[1:], labels[2:], labels[3:], labels[4:])
+        if (marker, first, second) == ("=", "«end»", "«end»")
+    )
+
+
+def test_payload_paths_do_not_match_port_delegations():
+    pair = ["=", "«end»", "::> sensorIn", "«end»", "::> node.sensorIn"]
+    expected = Counter([("::> sensorIn", "::> node.sensorIn")])
+    assert _delegations(pair) == expected
+    assert _delegations(pair[:-1] + ["::> node.sensorIn.payload"]) != expected
+
+
 def test_vehicle_exchange_views_identify_each_delegation_when_rendered_as_end_pairs():
     index = (ADAS / "VIEWS.md").read_text(encoding="utf-8")
     for view, source, count in (
         ("aebsPhysicalSoftwareDelegationView", "aebs_physical_software_realization.sysml", 13),
         ("aebsSystemInternalExchangeView", "aebs_logical_architecture.sysml", 9),
     ):
-        svg = ElementTree.parse(ADAS / "diagrams" / f"diagram-{view}.svg")
-        labels = ["".join(node.itertext()).strip() for node in svg.iterfind(".//{*}text")]
+        labels = _diagram_labels(ADAS, view)
         expected = re.findall(r"\bbind (\w+) = (\w+\.\w+);", _code(source))
         assert len(expected) == count
-        pairs = re.findall(r"=\n«end»\n::> (\w+)\n«end»\n::> (\w+\.\w+)\b", "\n".join(labels))
-        assert Counter(pairs) == Counter(expected)
+        assert _delegations(labels) == Counter((f"::> {a}", f"::> {b}") for a, b in expected)
         assert labels.count("«end»") == 2 * count
         section = index.split(f"### `{view}`", 1)[1].split("\n##", 1)[0]
         assert "**Presentation note:**" in section and "«end»" in section
+        if view == "aebsSystemInternalExchangeView":
+            assert "They do not show the internal flows." in section
+            assert "`VehicleTargetAEBSLogicalSystem`" in section
+            assert "renderer draws bind and flow edges" not in (ADAS / source).read_text(encoding="utf-8")
+        else:
+            assert "They are not additional message paths." in section
 
 
 def test_native_software_exposes_the_delegated_ports_and_not_a_second_transport():
@@ -520,7 +545,7 @@ def test_009a_views_keep_connector_details_out_of_structure_and_assurance():
     assert "filter not (@ SysML::BindingConnectorAsUsage);" in structure
     # Keep the filter, not the package wildcard that imported the view itself.
     # Exposing the environment alone also pulls in its host binding.
-    assert "filter not (@ SysML::BindingConnectorAsUsage);" in assurance
+    assert re.findall(r"\bfilter\b[^;]*;", assurance) == ["filter not (@ SysML::BindingConnectorAsUsage);"]
     assert Counter(re.findall(r"\bexpose ([^;]+);", assurance)) == Counter(
         f"AEBMaintainedJetsonEnvironmentContext::{name}" for name in (
             "executionEnvironment", "runtimeLockEvidence", "containerIdentityEvidence",
@@ -654,15 +679,51 @@ def test_010_observation_paths_never_issue_a_vehicle_command():
 def test_logical_instrument_view_keeps_all_internal_links_without_loose_boundary_ends():
     logical = _code("aebs_visualization_logical_architecture.sysml")
     exchange = _body(logical, "view aebsVisualizationLogicalInternalExchangeView")
+    assert "part instrumentExchange : AEBSVisualizationLogicalInstrument;" in logical
     assert Counter(re.findall(r"\bexpose ([^;]+);", exchange)) == Counter([
-        "logicalSystem::instrument", "logicalSystem::instrument::**",
+        "instrumentExchange", "instrumentExchange::**",
     ])
-    assert "filter not (@ SysML::AllocationUsage);" in exchange
+    assert re.findall(r"\bfilter\b[^;]*;", exchange) == ["filter not (@ SysML::AllocationUsage);"]
     instrument = _body(logical, "part def AEBSVisualizationLogicalInstrument :> AEBSVisualizationTestSystem")
-    assert Counter(re.findall(r"\bconnection (\w+) connect", instrument)) == Counter([
-        "adapterToTransport", "transportToIngress", "ingressToService", "serviceToApplication",
-        "applicationToEvidence", "applicationToHealthSupervisor",
-    ])
+    expected = [
+        ("adapterToTransport", "sourceAdapter.frameOut", "transport.frameIn"),
+        ("transportToIngress", "transport.frameOut", "ingress.frameIn"),
+        ("ingressToService", "ingress.frameOut", "displayService.publishedIn"),
+        ("serviceToApplication", "displayService.subscriptionOut", "application.frameIn"),
+        ("applicationToEvidence", "application.renderedOut", "evidence.renderedIn"),
+        ("applicationToHealthSupervisor", "application.renderedOut", "healthSupervisor.renderedIn"),
+    ]
+    links = re.findall(r"\bconnection (\w+) connect ([\w.]+) to ([\w.]+);", instrument)
+    assert len(re.findall(r"\b(?:connection|connect|flow|bind)\b", instrument)) == 2 * len(expected)
+    assert Counter(links) == Counter(expected)
+
+
+def test_instrument_diagram_shows_the_six_internal_exchanges():
+    logical = _code("aebs_visualization_logical_architecture.sysml")
+    instrument = _body(logical, "part def AEBSVisualizationLogicalInstrument :> AEBSVisualizationTestSystem")
+    names = re.findall(r"\bconnection (\w+) connect", instrument)
+    labels = _diagram_labels(VERIFICATION, "aebsVisualizationLogicalInternalExchangeView")
+    assert len(names) == 6 and all(labels.count(name) == 1 for name in names)
+    assert "«end»" not in labels
+
+
+def test_host_assurance_diagram_separates_tested_records_from_later_inspection():
+    labels = _diagram_labels(VERIFICATION, "aebsExecutionEnvironmentAssuranceView")
+    expected = {
+        "runtimeLockEvidence": "tested", "containerIdentityEvidence": "tested",
+        "readinessEvidence": "tested", "environmentIdentityEvidence": "inspected",
+    }
+    starts = [i for i, label in enumerate(labels) if label == "«item»"]
+    assert len(starts) == len(expected)
+    methods = {}
+    for start, stop in zip(starts, starts[1:] + [len(labels)]):
+        name, kind = labels[start + 1].split(" : ")
+        assert kind == "ExecutionEnvironmentEvidenceArtifact"
+        [methods[name]] = [label.split("::")[-1] for label in labels[start:stop]
+                           if label.startswith("method :>> method = ExecutionEnvironmentEvidenceMethod::")]
+    assert methods == expected
+    assert {"historicalRuntimeEvidence", "maintainedHostIdentity"} <= set(labels)
+    assert "«end»" not in labels
 
 
 def test_aebs_partitions_keep_one_authority_per_controlled_statement():

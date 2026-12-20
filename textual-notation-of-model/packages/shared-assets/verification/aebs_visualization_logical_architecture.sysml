@@ -237,6 +237,11 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
 
   part logicalSystem : AEBSVisualizationLogicalSystem;
 
+  // Show the instrument type outside the observation context. Selecting
+  // the nested role also draws connections from the external sources.
+  // Allocations and the test article still use the composed instrument.
+  part instrumentExchange : AEBSVisualizationLogicalInstrument;
+
   /* Logical-to-functional allocation: each role realizes functional actions. */
   allocation def LogicalRoleToFunction;
 
@@ -313,8 +318,8 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
       frame visualizationLogicalExchangeConcern;
     }
 
-    expose logicalSystem::instrument;
-    expose logicalSystem::instrument::**;
+    expose instrumentExchange;
+    expose instrumentExchange::**;
     filter not (@ SysML::AllocationUsage);
     attribute depth = -1;
     attribute showAnnotationRows = false;

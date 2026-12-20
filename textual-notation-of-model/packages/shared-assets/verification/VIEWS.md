@@ -392,7 +392,7 @@ Shows the six exchanges inside the visualization instrument. The source connecti
 - **Source:** `aebs_visualization_logical_architecture.sysml`
 - **Viewpoint:** `selectedLogicalExchangeViewpoint` (`SystemInternalExchangeViewpoint`)
 - **Concern:** `visualizationLogicalExchangeConcern`
-- **Exposes:** `logicalSystem::instrument`, `logicalSystem::instrument::**`
+- **Exposes:** `instrumentExchange`, `instrumentExchange::**`
 - **Depth:** `-1`
 - **Render:** `asInterconnectionDiagram`
 

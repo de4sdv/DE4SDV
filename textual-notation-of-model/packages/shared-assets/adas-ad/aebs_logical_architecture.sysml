@@ -527,9 +527,10 @@ package DE4SDV_AEBSLogicalArchitecture {
     }
 
     /*
-     * Exposing direct conceptual-system members selects the boundary ports,
-     * bindings, flows, and component usages that define connectivity. The
-     * interconnection renderer draws bind and flow edges between ports.
+     * The selection includes boundary ports, bindings, flows and components.
+     * The diagram shows the boundary bindings as endpoint pairs. It does not
+     * show the internal flows. Read their direction and endpoints in the
+     * flow statements of VehicleTargetAEBSLogicalSystem.
      */
     expose system;
     expose system::**;
