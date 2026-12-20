@@ -3,6 +3,8 @@ from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree
 
+import pytest
+
 from sysml_shapes import braced_body, code_with_offsets
 
 
@@ -107,24 +109,75 @@ def test_internal_exchange_frames_only_candidate_ports_and_their_connections() -
     assert "filter not (@ SysML::ConnectionUsage);" in structure
 
 
-def test_internal_exchange_drawing_has_all_ten_links_and_no_context_or_loose_ends() -> None:
+@pytest.fixture
+def internal_drawing() -> ElementTree.Element:
     path = MODEL.parent / "diagrams" / f"diagram-{INTERNAL_VIEW}.svg"
     assert path.is_file(), "The internal paths need a licensed rendering before publication"
-    drawing = ElementTree.parse(path)
+    return ElementTree.parse(path).getroot()
+
+
+def _check_internal_drawing(drawing: ElementTree.Element) -> None:
     # Syside also prints the query. Exposure rows and unwired port glyphs are not edges.
     wires = [line for line in drawing.iterfind(".//{*}polyline") if line.get("stroke") == "#1A1A1A"]
     assert len(wires) == len(INTERNAL)
     labels = ["".join(node.itertext()).strip() for node in drawing.iterfind(".//{*}text")]
     labels = [label for label in labels if not label.startswith(("expose ", "filter "))]
-    assert labels.count("candidateVehicleSystem1 : AEBSCandidateSoftwareRealization") == 1
-    for name, src, dst, _ in INTERNAL:
-        assert labels.count(name) == 1, name
-        for endpoint in (src, dst):
-            role, port = endpoint.split(".")
-            assert any(label.lstrip("^").startswith(role + " : ") for label in labels), role
-            assert any(label.lstrip("^").split(" : ")[0] == port for label in labels), port
     for token in ("«end»", "«flow»", "simulationEvidenceSystem2", "AEBSystem2SimulationAssets", "evidenceCollector"):
         assert not any(token in label for label in labels), token
+
+    # Syside writes each part header followed by its inherited port labels, then
+    # one group of three bare labels per wire. Compare groups, not canvas order.
+    headers = [label for label in labels if " : " in label]
+    assert labels.count("«part»") == len(headers)
+    assert all(labels[i - 1] == "«part»" for i, label in enumerate(labels) if label in headers)
+    owner = "candidateVehicleSystem1 : AEBSCandidateSoftwareRealization"
+    assert Counter(headers) == Counter([
+        owner,
+        "^aeb : DeployedAEBNode",
+        "^aggregator : DiagnosticGraphAggregatorNode",
+        f"^{CONVERTER} : CommandModeToOperationModeAvailabilityConverterNode",
+        "^mrmHandler : MrmHandlerNode",
+        "^emergencyStopOperator : EmergencyStopOperatorNode",
+        "^legacyVehicleCommandGate : LegacyVehicleCommandGateNode",
+    ])
+    role = None
+    ports = []
+    wire_labels = []
+    for label in labels:
+        if label in headers:
+            role = label.removeprefix("^").split(" : ")[0]
+        elif label.startswith("^"):
+            if role != "candidateVehicleSystem1":
+                ports.append(f"{role}.{label[1:]}")
+        elif label != "«part»" and not label.startswith("«view» "):
+            wire_labels.append(label)
+    assert Counter(ports) == Counter(port for _, src, dst, _ in INTERNAL for port in (src, dst))
+    assert len(wire_labels) == 3 * len(INTERNAL)
+    triples = zip(wire_labels[::3], wire_labels[1::3], wire_labels[2::3])
+    assert Counter(triples) == Counter(
+        (name, src.split(".")[1], dst.split(".")[1]) for name, src, dst, _ in INTERNAL
+    )
+
+
+def test_internal_exchange_drawing_has_all_ten_links_and_no_context_or_loose_ends(internal_drawing) -> None:
+    _check_internal_drawing(internal_drawing)
+
+
+@pytest.mark.parametrize("substitutions", [
+    {"gearIn": "initialControlCommandIn", "initialControlCommandIn": "gearIn"},
+    {"gatedGearOut": "gatedControlCommandOut", "gatedControlCommandOut": "gatedGearOut"},
+    {"^mrmHandler : MrmHandlerNode": "^mrmHandler : SimplePlanningSimulatorTestDouble"},
+    {"^gearIn": "^initialControlCommandIn", "^initialControlCommandIn": "^gearIn"},
+], ids=["swapped-destinations", "swapped-sources", "simulator-as-handler", "swapped-port-owners"])
+def test_internal_drawing_rejects_misleading_labels(internal_drawing, substitutions) -> None:
+    changed = []
+    for node in internal_drawing.iterfind(".//{*}text/{*}tspan"):
+        if node.text in substitutions:
+            changed.append(node.text)
+            node.text = substitutions[node.text]
+    assert Counter(changed) == Counter(substitutions.keys())
+    with pytest.raises(AssertionError):
+        _check_internal_drawing(internal_drawing)
 
 
 def test_exchange_views_suppress_non_topology_compartment_noise() -> None:

@@ -169,7 +169,8 @@ KNOWN_PRESENTATION_NOTES = {
         "`VehicleTargetAEBSLogicalSystem`."
     ),
     "aebsSimulationPhysicalStructureView": (
-        "The tree lists some ports without their types. It omits connections, "
+        "The tree lists some ports without their types. Repeated rows within a part "
+        "show the same declared port, not additional interfaces. The tree omits connections, "
         "port bindings and allocation boxes. Use the internal exchange view for "
         "candidate wiring, the context exchange view for bench crossings and "
         "the two matrices for mappings."

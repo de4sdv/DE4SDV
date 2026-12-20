@@ -182,11 +182,21 @@ def test_aebs_assurance_view_explains_each_frame(view, expected) -> None:
         assert explanation in row
 
 
-def test_candidate_wiring_note_distinguishes_boundary_ports_from_connections() -> None:
+def _simulation_view_notes(view: str) -> str:
     folder = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
     markdown = render_markdown(folder)
-    entry = markdown.split("### `aebsSimulationPhysicalInternalExchangeView`", 1)[1].split("\n##", 1)[0]
-    note = " ".join(line for line in entry.splitlines() if line.startswith("- **Presentation note:**"))
+    entry = markdown.split(f"### `{view}`", 1)[1].split("\n##", 1)[0]
+    return " ".join(line for line in entry.splitlines() if line.startswith("- **Presentation note:**"))
+
+
+def test_candidate_structure_note_explains_repeated_port_rows() -> None:
+    note = _simulation_view_notes("aebsSimulationPhysicalStructureView")
+    assert "without their types" in note
+    assert "same declared port" in note and "not additional interfaces" in note
+
+
+def test_candidate_wiring_note_distinguishes_boundary_ports_from_connections() -> None:
+    note = _simulation_view_notes("aebsSimulationPhysicalInternalExchangeView")
     assert "ten internal connections" in note
     assert "boundary ports" in note and "System 2" in note
     assert "`flow` statements" in note

@@ -261,7 +261,7 @@ Shows the selected physical or software parts and their structural decomposition
 
 - **Diagram status:** Published from the committed SysIDE SVG.
 - **Presentation note:** This is a dense review artifact; open the SVG at full size rather than reading it from the page thumbnail.
-- **Presentation note:** The tree lists some ports without their types. It omits connections, port bindings and allocation boxes. Use the internal exchange view for candidate wiring, the context exchange view for bench crossings and the two matrices for mappings.
+- **Presentation note:** The tree lists some ports without their types. Repeated rows within a part show the same declared port, not additional interfaces. The tree omits connections, port bindings and allocation boxes. Use the internal exchange view for candidate wiring, the context exchange view for bench crossings and the two matrices for mappings.
 
 ![aebsSimulationPhysicalStructureView](diagrams/diagram-aebsSimulationPhysicalStructureView.svg)
 
