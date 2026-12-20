@@ -1,4 +1,9 @@
+import re
+from collections import Counter
 from pathlib import Path
+from xml.etree import ElementTree
+
+from sysml_shapes import braced_body, code_with_offsets
 
 
 MODEL = Path(
@@ -43,17 +48,76 @@ def test_physical_context_exchange_frames_system1_against_system2() -> None:
     assert "attribute depth = -1;" in view
 
 
-def test_system1_internal_exchange_remains_authoritative_without_misleading_view() -> None:
-    text = MODEL.read_text(encoding="utf-8")
-    system1 = _block(text, "part def AEBSCandidateSoftwareRealization")
-    concern = _block(text, "concern physicalInternalExchangeConcern")
+INTERNAL_VIEW = "aebsSimulationPhysicalInternalExchangeView"
+CONVERTER = "commandModeToOperationModeAvailabilityConverter"
+INTERNAL = (
+    ("aebDiagnostics", "aeb.diagnosticsOut", "aggregator.diagnosticsIn", "diagnostics"),
+    ("commandAvailability", "aggregator.commandAvailabilityOut", f"{CONVERTER}.commandAvailabilityIn", "availability"),
+    ("operationAvailability", f"{CONVERTER}.operationAvailabilityOut", "mrmHandler.operationAvailabilityIn", "availability"),
+    ("stopRequest", "mrmHandler.operateMrmOut", "emergencyStopOperator.operateMrmIn", "request"),
+    ("operatorStatus", "emergencyStopOperator.operatorStatusOut", "mrmHandler.emergencyStopStatusIn", "status"),
+    ("maneuverState", "mrmHandler.mrmStateOut", "legacyVehicleCommandGate.mrmStateIn", "mrmState"),
+    ("emergencyControl", "emergencyStopOperator.emergencyControlCommandOut",
+     "legacyVehicleCommandGate.emergencyControlCommandIn", "command"),
+    ("emergencyGear", "mrmHandler.emergencyGearOut", "legacyVehicleCommandGate.emergencyGearIn", "gear"),
+    ("gearFeedback", "legacyVehicleCommandGate.gatedGearOut", "mrmHandler.gearIn", "gear"),
+    ("initialCommandFeedback", "legacyVehicleCommandGate.gatedControlCommandOut",
+     "emergencyStopOperator.initialControlCommandIn", "command"),
+)
+
+
+def _deployment_code() -> str:
+    return " ".join(code_with_offsets(MODEL.read_text(encoding="utf-8")).split())
+
+
+def test_internal_connections_match_the_directed_payloads_including_both_feedback_paths() -> None:
+    system1 = braced_body(_deployment_code(), "part def AEBSCandidateSoftwareRealization")
+    assert len(re.findall(r"\bflow\b", system1)) == len(INTERNAL) == 10
+    assert Counter(re.findall(r"\bflow from (\S+) to (\S+);", system1)) == Counter(
+        (f"{src}.{item}", f"{dst}.{item}") for _, src, dst, item in INTERNAL
+    )
+    assert Counter(re.findall(r"\bconnection (\w+) connect (\S+) to (\S+);", system1)) == Counter(
+        (name, src, dst) for name, src, dst, _ in INTERNAL
+    )
+    assert len(re.findall(r"\b(?:connection|connect)\b", system1)) == 2 * len(INTERNAL)
+
+
+def test_internal_exchange_frames_only_candidate_ports_and_their_connections() -> None:
+    text = _deployment_code()
+    concern = braced_body(text, "concern physicalInternalExchangeConcern")
 
     assert "subject candidateSystem : AEBSCandidateSoftwareRealization;" in concern
     assert "AEBTwoSystemSimulationDeployment" not in concern
-    assert system1.count("flow from ") == 10
-    assert "view aebsSimulationPhysicalInternalExchangeView" not in text
-    assert "Known issue: no view is published for this concern yet." in concern
-    assert "withheld until the renderer can isolate them honestly" in concern
+    assert text.count(f"view {INTERNAL_VIEW} {{") == 1
+    view = braced_body(text, f"view {INTERNAL_VIEW}")
+    assert "viewpoint selected : PhysicalInternalExchangeViewpoint { frame physicalInternalExchangeConcern; }" in view
+    endpoints = {port for _, src, dst, _ in INTERNAL for port in (src, dst)}
+    roles = {port.split(".")[0] for port in endpoints}
+    paths = roles | {p.replace(".", "::") for p in endpoints} | {name for name, *_ in INTERNAL}
+    assert Counter(re.findall(r"\bexpose ([^;]+);", view)) == Counter(
+        f"deployment::candidateVehicleSystem1::{path}" for path in paths
+    )
+    assert Counter(re.findall(r"\bfilter ([^;]+);", view)) == Counter(
+        f"not (@ SysML::{kind})" for kind in ("AllocationUsage", "BindingConnectorAsUsage", "FlowUsage")
+    )
+    assert "render asInterconnectionDiagram;" in view
+    assert "attribute showAnnotationRows = false;" in view
+    structure = braced_body(text, "view aebsSimulationPhysicalStructureView")
+    assert "filter not (@ SysML::ConnectionUsage);" in structure
+
+
+def test_internal_exchange_drawing_has_all_ten_links_and_no_context_or_loose_ends() -> None:
+    path = MODEL.parent / "diagrams" / f"diagram-{INTERNAL_VIEW}.svg"
+    assert path.is_file(), "The internal paths need a licensed rendering before publication"
+    labels = ["".join(node.itertext()).strip() for node in ElementTree.parse(path).iterfind(".//{*}text")]
+    for name, src, dst, _ in INTERNAL:
+        assert labels.count(name) == 1, name
+        for endpoint in (src, dst):
+            role, port = endpoint.split(".")
+            assert any(label.lstrip("^").startswith(role + " : ") for label in labels), role
+            assert any(label.lstrip("^").split(" : ")[0] == port for label in labels), port
+    for token in ("«end»", "«flow»", "simulationEvidenceSystem2", "AEBSystem2SimulationAssets", "evidenceCollector"):
+        assert not any(token in label for label in labels), token
 
 
 def test_exchange_views_suppress_non_topology_compartment_noise() -> None:

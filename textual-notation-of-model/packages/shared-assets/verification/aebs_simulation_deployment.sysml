@@ -350,6 +350,29 @@ package DE4SDV_AEBSSimulationDeployment {
     bind controlCommandOut = legacyVehicleCommandGate.gatedControlCommandOut;
     bind gearCommandOut = legacyVehicleCommandGate.gatedGearOut;
 
+    // Connections identify the participating ports. The flows below specify
+    // the direction and payload on those paths, not a second transport.
+    connection aebDiagnostics
+      connect aeb.diagnosticsOut to aggregator.diagnosticsIn;
+    connection commandAvailability
+      connect aggregator.commandAvailabilityOut to commandModeToOperationModeAvailabilityConverter.commandAvailabilityIn;
+    connection operationAvailability
+      connect commandModeToOperationModeAvailabilityConverter.operationAvailabilityOut to mrmHandler.operationAvailabilityIn;
+    connection stopRequest
+      connect mrmHandler.operateMrmOut to emergencyStopOperator.operateMrmIn;
+    connection operatorStatus
+      connect emergencyStopOperator.operatorStatusOut to mrmHandler.emergencyStopStatusIn;
+    connection maneuverState
+      connect mrmHandler.mrmStateOut to legacyVehicleCommandGate.mrmStateIn;
+    connection emergencyControl
+      connect emergencyStopOperator.emergencyControlCommandOut to legacyVehicleCommandGate.emergencyControlCommandIn;
+    connection emergencyGear
+      connect mrmHandler.emergencyGearOut to legacyVehicleCommandGate.emergencyGearIn;
+    connection gearFeedback
+      connect legacyVehicleCommandGate.gatedGearOut to mrmHandler.gearIn;
+    connection initialCommandFeedback
+      connect legacyVehicleCommandGate.gatedControlCommandOut to emergencyStopOperator.initialControlCommandIn;
+
     flow from aeb.diagnosticsOut.diagnostics to aggregator.diagnosticsIn.diagnostics;
     flow from aggregator.commandAvailabilityOut.availability
       to commandModeToOperationModeAvailabilityConverter.commandAvailabilityIn.availability;
@@ -656,15 +679,8 @@ package DE4SDV_AEBSSimulationDeployment {
   concern physicalStructureConcern : PhysicalStructureConcern { subject twoSystemDeployment : AEBTwoSystemSimulationDeployment; stakeholder systemsEngineer : SystemsEngineer; stakeholder reviewer : OpenSourceReviewer; }
   concern physicalInternalExchangeConcern : PhysicalInternalExchangeConcern {
     doc /*
-     * This view is confined to ports, delegations, and exchanges inside the
-     * candidate System 1 deployment. System 2 belongs in the physical context
-     * exchange view, not inside the System 1 boundary.
-     *
-     * Known issue: no view is published for this concern yet. Tested native
-     * projections either mixed in the 21 context exchanges, rendered empty,
-     * or showed parts without the ten System 1 internal flows. The ten
-     * authoritative internal flows remain in the model; the misleading
-     * visual is withheld until the renderer can isolate them honestly.
+     * Which candidate ports carry the emergency request and the two feedback paths?
+     * The context exchange view covers the separate System 2 crossings.
      */
     subject candidateSystem : AEBSCandidateSoftwareRealization;
     stakeholder systemsEngineer : SystemsEngineer;
@@ -705,7 +721,57 @@ package DE4SDV_AEBSSimulationDeployment {
     expose deployment::simulationEvidenceSystem2::*;
     filter not (@ SysML::BindingConnectorAsUsage);
     filter not (@ SysML::AllocationUsage);
+    filter not (@ SysML::ConnectionUsage);
     render asTreeDiagram;
+  }
+
+  view aebsSimulationPhysicalInternalExchangeView {
+    viewpoint selected : PhysicalInternalExchangeViewpoint { frame physicalInternalExchangeConcern; }
+    doc /* Inspect the ten port connections inside the candidate. The item flows define payload and direction.
+     * The gate returns gear to the handler and the initial command to the stop operator. */
+    expose deployment::candidateVehicleSystem1::aeb;
+    expose deployment::candidateVehicleSystem1::aeb::diagnosticsOut;
+    expose deployment::candidateVehicleSystem1::aggregator;
+    expose deployment::candidateVehicleSystem1::aggregator::diagnosticsIn;
+    expose deployment::candidateVehicleSystem1::aggregator::commandAvailabilityOut;
+    expose deployment::candidateVehicleSystem1::commandModeToOperationModeAvailabilityConverter;
+    expose deployment::candidateVehicleSystem1::commandModeToOperationModeAvailabilityConverter::commandAvailabilityIn;
+    expose deployment::candidateVehicleSystem1::commandModeToOperationModeAvailabilityConverter::operationAvailabilityOut;
+    expose deployment::candidateVehicleSystem1::mrmHandler;
+    expose deployment::candidateVehicleSystem1::mrmHandler::operationAvailabilityIn;
+    expose deployment::candidateVehicleSystem1::mrmHandler::operateMrmOut;
+    expose deployment::candidateVehicleSystem1::mrmHandler::emergencyStopStatusIn;
+    expose deployment::candidateVehicleSystem1::mrmHandler::mrmStateOut;
+    expose deployment::candidateVehicleSystem1::mrmHandler::emergencyGearOut;
+    expose deployment::candidateVehicleSystem1::mrmHandler::gearIn;
+    expose deployment::candidateVehicleSystem1::emergencyStopOperator;
+    expose deployment::candidateVehicleSystem1::emergencyStopOperator::operateMrmIn;
+    expose deployment::candidateVehicleSystem1::emergencyStopOperator::operatorStatusOut;
+    expose deployment::candidateVehicleSystem1::emergencyStopOperator::emergencyControlCommandOut;
+    expose deployment::candidateVehicleSystem1::emergencyStopOperator::initialControlCommandIn;
+    expose deployment::candidateVehicleSystem1::legacyVehicleCommandGate;
+    expose deployment::candidateVehicleSystem1::legacyVehicleCommandGate::mrmStateIn;
+    expose deployment::candidateVehicleSystem1::legacyVehicleCommandGate::emergencyControlCommandIn;
+    expose deployment::candidateVehicleSystem1::legacyVehicleCommandGate::emergencyGearIn;
+    expose deployment::candidateVehicleSystem1::legacyVehicleCommandGate::gatedGearOut;
+    expose deployment::candidateVehicleSystem1::legacyVehicleCommandGate::gatedControlCommandOut;
+    expose deployment::candidateVehicleSystem1::aebDiagnostics;
+    expose deployment::candidateVehicleSystem1::commandAvailability;
+    expose deployment::candidateVehicleSystem1::operationAvailability;
+    expose deployment::candidateVehicleSystem1::stopRequest;
+    expose deployment::candidateVehicleSystem1::operatorStatus;
+    expose deployment::candidateVehicleSystem1::maneuverState;
+    expose deployment::candidateVehicleSystem1::emergencyControl;
+    expose deployment::candidateVehicleSystem1::emergencyGear;
+    expose deployment::candidateVehicleSystem1::gearFeedback;
+    expose deployment::candidateVehicleSystem1::initialCommandFeedback;
+    filter not (@ SysML::AllocationUsage);
+    filter not (@ SysML::BindingConnectorAsUsage);
+    filter not (@ SysML::FlowUsage);
+    attribute depth = -1;
+    attribute showAnnotationRows = false;
+    attribute maxCompartmentEntries = 0;
+    render asInterconnectionDiagram;
   }
 
   view aebsSimulationPhysicalInterfaceView {

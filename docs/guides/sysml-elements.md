@@ -38,6 +38,13 @@ show the simulation deployment, its host and its evidence. The candidate runs
 beside a simulator on the bench. That arrangement does not put the simulator
 or the engineering host in the vehicle.
 
+In the [simulation deployment](../../textual-notation-of-model/packages/shared-assets/verification/aebs_simulation_deployment.sysml),
+use `aebsSimulationPhysicalInternalExchangeView` to inspect the candidate's
+port connections. Follow the `flow` statements for direction and payload.
+For example, the gate sends gear back to the handler and the initial command
+back to the stop operator. Use `aebsSimulationPhysicalContextExchangeView`
+for the separate exchanges with the simulator and evidence collector.
+
 Packages import only what they need (`private import`) and define their own
 element names. **Why:** a contributor can review one slice (one engineering
 question) without reading the whole model. The package boundary keeps naming
