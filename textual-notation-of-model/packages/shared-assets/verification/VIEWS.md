@@ -397,7 +397,6 @@ Shows the six exchanges inside the visualization instrument. The source connecti
 - **Render:** `asInterconnectionDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
-- **Presentation note:** This is a dense review artifact; open the SVG at full size rather than reading it from the page thumbnail.
 
 ![aebsVisualizationLogicalInternalExchangeView](diagrams/diagram-aebsVisualizationLogicalInternalExchangeView.svg)
 
