@@ -59,6 +59,7 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
     attribute :>> status = ReqStatus::ReadyForReview;
     attribute :>> source = "Derived from N-AEBS-003";
     attribute :>> rationale = "Makes the classification need enforceable on the increment baseline.";
+    attribute :>> successCriteria = "For every AEBS behavior and scope element, the baseline states how common capability, feature, variation and variant apply. No classification is missing or conflicts with the governed scope and feature model.";
     attribute :>> verificationMethod = "inspect";
     attribute :>> verificationStatus = VVStatus::NotStarted;
   }
@@ -69,6 +70,7 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
     attribute :>> status = ReqStatus::ReadyForReview;
     attribute :>> source = "Derived from N-AEBS-004 and N-AEBS-005";
     attribute :>> rationale = "Traceability is the mechanism that keeps regulatory assumptions and V&V planning visible.";
+    attribute :>> successCriteria = "For every draft AEBS requirement, separate links resolve to the correct source, stakeholder need, unresolved gaps, validation reference and controlled V&V planning attachment. No applicable link is missing or misdirected.";
     attribute :>> verificationMethod = "inspect";
     attribute :>> verificationStatus = VVStatus::NotStarted;
   }
@@ -79,6 +81,7 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
     attribute :>> status = ReqStatus::ReadyForReview;
     attribute :>> source = "Derived from N-AEBS-002";
     attribute :>> rationale = "Evidence contracts are only reviewable against their controlled operational boundary.";
+    attribute :>> successCriteria = "For every AEBS evidence contract, links resolve to its controlled operational boundary, assumptions, source constraints and exclusions. No applicable target is missing or belongs to a different scope or revision.";
     attribute :>> verificationMethod = "inspect";
     attribute :>> verificationStatus = VVStatus::NotStarted;
   }
@@ -101,8 +104,16 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
     doc /* Maintain the source, need, gap, validation and verification planning links
      * for each draft requirement. A vehicle event cannot establish these links. */
   }
+  #LogicalArchitecture part def AEBSTraceStewardship {
+    doc /* The team controls the trace register for one revision of the work under review.
+     * It supplies that revision and register to reviewers without prescribing a tool or storage medium. */
+    ref occurrence controlledWork : EngineeringIncrement;
+    attribute baselineRevision : ScalarValues::String;
+    attribute traceRegisterLocation : ScalarValues::String;
+  }
   part def AEBSAssuranceTeam {
     action maintainTraces : MaintainAEBSRequirementTraces;
+    part traceStewardship : AEBSTraceStewardship;
   }
   part assuranceContext : SystemContext {
     doc /* The engineering team maintains the increment baseline. Neither the
@@ -112,6 +123,9 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
   allocation reqEvidenceResponsibility
     allocate reqTraceRequirementVVAndGaps
     to assuranceContext.engineeringTeam.maintainTraces;
+  allocation traceMaintenanceResponsibility
+    allocate assuranceContext.engineeringTeam.maintainTraces
+    to assuranceContext.engineeringTeam.traceStewardship;
 
   occurrence operationalBoundaryValidationPlan : ValidationPlanningScenario {
     doc /* VAL-AEBS-002, N-AEBS-002: planned inspection from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
