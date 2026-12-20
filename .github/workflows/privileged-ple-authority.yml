@@ -48,6 +48,7 @@ on:
       # The committed receipts and what they bind: the referenced documents of
       # the bundle.
       - "model-based-product-line-engineering/feature-models/receipts/**"
+      - "textual-notation-of-model/packages/shared-assets/**/*.sysml"
       - "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml"
       - "textual-notation-of-model/packages/architecture/execution_environments.sysml"
       - "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml"

@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "8f84f13ea0fa36d840625c133d63f8c29278facb23f76f0de4d5715c5086f8ed",
+    "content_sha256": "66297854a8feb24fa9cb1243160758e76805aae7193b6f3d25a8d66ff31ea6a5",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "0016e9f46aa2e26660dd9cba8c10eebdf0d38facdf2278c00c91f5a19ac3e9b3"
+    "sha256": "f2fad97a8df2d0734d4a49e6e748d25a2ea4fb19d26fb1bc9bb69c885bcc1afc"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -496,8 +496,8 @@
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "228c9542066e8de143324375148076cb58bc1781",
-    "executor_revision": "228c9542066e8de143324375148076cb58bc1781"
+    "bundle_git_commit": "7d7b7c0526336c7124408ea67c2b8e3caeb8e07c",
+    "executor_revision": "7d7b7c0526336c7124408ea67c2b8e3caeb8e07c"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -738,8 +738,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml",
-      "sha256": "7dfff1f1c464eb5f5dcef865f4557ace856265f085f3f1a0a6615674be75389c",
-      "size": 15356
+      "sha256": "47372f7656de53093de4c1aae2f5fe63f41d703f26ac2dd20cb1279cf0ee4376",
+      "size": 13247
     },
     {
       "authority": "reviewed",
@@ -840,8 +840,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml",
-      "sha256": "ba84b0dea48b647001e892540b78e4992d65cc503d7df31686eaf07fbdb5214f",
-      "size": 14450
+      "sha256": "a15c485a4315aaea5a2d9904bff35eaf4ad0889526c8a6562f2c978f517ca0e3",
+      "size": 15437
     },
     {
       "authority": "reviewed",
@@ -852,8 +852,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml",
-      "sha256": "dd65decab0f26ada1eae76594eb9cd38882d1e039c4071ecd65aa7b17bbee639",
-      "size": 2644
+      "sha256": "836a3a092ebfd26c99935842559b026ca7a8bb3b712649a759944e0f26f09896",
+      "size": 2726
     },
     {
       "authority": "reviewed",
@@ -871,7 +871,7 @@
   "variability_digests": {
     "textual-notation-of-model/packages/architecture/execution_environments.sysml": "3018f43529ee5591ace410269a757fb3d8a66d0f5fb1bfb34b66efe94b206992",
     "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml": "248ac13a6a5902d1f5d4bd06e4162eaefdd42147e8987d1bcd7e3690a4d90771",
-    "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml": "4e141981f64f28d34d4c63a46add2d938504907e1816fb946986856399938b3d",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml": "2672af90dfc20b26357dfe2cf80fabff393484bd3207046ba880ce7afa9c55ed",
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_functional_architecture.sysml": "8d0e49d3e05ab9391adb7d8ace64f22c6dbbdb9619e24b8e082256a59e0040e3",
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_logical_architecture.sysml": "32523e3101e384182ade59d7685ad8e8cc3c48d43e1d4029bf7ad0ffa8084c17",
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_needs_requirements.sysml": "0716620d31dab50dfcb3edad47982ade54fc97428ccab19b6523f9aa89a79fe2",
@@ -888,9 +888,9 @@
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_operational_context.sysml": "efe94bf34077fa521d4ef06e54c5ba72245238f6e31c270ccc5bb49f73bdafe0",
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml": "7840831f28e224160b8649d46b06bd7278b9f874c821f0f9b234e30736df1298",
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_logical_architecture.sysml": "400fbd0a48297ff89b177ad930ae45635ba2a7b2193707dffd6c1efe8ed2b839",
-    "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml": "1ee9a65a26f20128f0b03d0c548f2f2fed94de65a102cbc89a72de5687a5a7ac",
+    "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml": "acb6a2eb5e8e25426a19acf30934f395fb07c80a9e38e7e0b514892d5ca1706c",
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_requirements.sysml": "83a242a47d32db0442e4e1e759ffe27e2d70a66f21120bee56205239206ce95f",
-    "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml": "285157737899cf92b924c95b71212dd2e43c94458387f4409c4f942c5c4debd7",
+    "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml": "21441da9c58d2f7b4f82fca757777162de4598969b5eff7a9963e154de53f0a1",
     "textual-notation-of-model/packages/shared-assets/verification/ee_verification.sysml": "3fe0e858c76a63f714572c3f71dc3015ae660d6a31c4150fe7072fce56a3ed02",
     "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml": "32463415a6833e3fab285b10fcc1e4dcf549fdc3a3aba5783517422fb55459dc"
   }

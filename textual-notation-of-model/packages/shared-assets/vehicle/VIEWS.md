@@ -30,12 +30,12 @@ Reviewers need to inspect the hardware-agnostic Level 1 logical vehicle root and
 
 ### `vehiclePhysicalStructureView`
 
-Which assembly owns the central computer and the network, and where do platform, network and actuation software sit relative to it?
+Which assembly owns the central computer, sensors and network?
 
 - **Source:** `vehicle_physical_architecture.sysml`
 - **Viewpoint:** `selectedPhysicalStructureViewpoint` (`PhysicalStructureDefinitionViewpoint`)
 - **Concern:** `vehiclePhysicalStructureConcern`
-- **Exposes:** `vehiclePhysicalSystem`, `vehiclePhysicalSystem::platformSoftware`, `vehiclePhysicalSystem::actuationSoftware`, `vehiclePhysicalSystem::sensingAssembly`, `vehiclePhysicalSystem::vehicleEERealization`, `vehiclePhysicalSystem::vehicleEERealization::centralComputer`, `vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization`, `vehiclePhysicalSystem::vehicleNetworkSoftwareRealization`
+- **Exposes:** `vehiclePhysicalSystem`, `vehiclePhysicalSystem::platformSoftware`, `vehiclePhysicalSystem::actuationSoftware`, `vehiclePhysicalSystem::perceptionSoftware`, `vehiclePhysicalSystem::vehicleEERealization`, `vehiclePhysicalSystem::vehicleEERealization::centralComputer`, `vehiclePhysicalSystem::vehicleEERealization::motionSensors`, `vehiclePhysicalSystem::vehicleEERealization::perceptionSensors`, `vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization`, `vehiclePhysicalSystem::vehicleNetworkSoftwareRealization`
 - **Render:** `asTreeDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.

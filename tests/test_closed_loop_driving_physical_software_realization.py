@@ -814,8 +814,13 @@ def test_the_simulator_server_carries_the_sensor_rig_the_checkpoint_profile_shap
         assert word in motion_doc, word
     assert "detection" in rig_doc and "DE4SDV_VehicleSensingBoundary" in rig_doc, \
         "the product line's camera is a detection camera: it does not type these"
-    assert re.search(r"\bdependency\s+\w+\s+from\s+SimulatedSensorRig\s+to\s+VehicleSensingAssembly\s*;", code)
-    assert "private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;" in code
+    assert "VehicleSensingAssembly" not in code
+    assert sorted(re.findall(r"\bdependency\s+\w+\s+from\s+SimulatedSensorRig\s+to\s+(\w+)\s*;", code)) == [
+        "MotionSensorsEERealization", "PerceptionSensorsEERealization",
+    ]
+    assert sorted(re.findall(r"private import DE4SDV_VehicleSensingBoundary::(\w+);", code)) == [
+        "MotionSensorsEERealization", "PerceptionSensorsEERealization",
+    ]
     server_doc = _doc("part def CARLASimulationServer")
     assert "sensor rig" in server_doc or "sensorRig" in server_doc
 

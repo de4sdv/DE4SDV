@@ -242,7 +242,8 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
   private import DE4SDV_ClosedLoopDrivingFunctionalArchitecture::DrivingMode;
   private import DE4SDV_ClosedLoopDrivingFunctionalArchitecture::ActuationState;
   private import DE4SDV_ClosedLoopDrivingFunctionalArchitecture::CameraPosition;
-  private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;
+  private import DE4SDV_VehicleSensingBoundary::MotionSensorsEERealization;
+  private import DE4SDV_VehicleSensingBoundary::PerceptionSensorsEERealization;
   private import DE4SDV_ClosedLoopDrivingLogicalArchitecture::ClosedLoopDrivingLogicalSystem;
   private import DE4SDV_ClosedLoopDrivingNeedsRequirements::reqPlansAndCommandsOverSCORE;
   private import COVESA_VSS::SignalDefinitions::Vehicle_Speed;
@@ -745,8 +746,8 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
      * DE4SDV_VehicleSensingBoundary types its camera as a detection camera
      * that produces object observations, so it does not type these image
      * cameras. Whether an image camera joins the sensing boundary is a
-     * product-line decision, not this increment's. The rig stands for the
-     * sensing assembly by dependency only. It has no internal connection,
+     * product-line decision, not this increment's. The rig represents the
+     * two hardware groups by dependency only. It has no internal connection,
      * binding, or port because the server's ports carry the streams.
      */
     part frontCamera : SimulatedCamera { attribute :>> position = CameraPosition::front; }
@@ -783,7 +784,8 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
      */
   }
 
-  dependency sensorRigStandsForTheSensingAssembly from SimulatedSensorRig to VehicleSensingAssembly;
+  dependency sensorRigRepresentsMotionSources from SimulatedSensorRig to MotionSensorsEERealization;
+  dependency sensorRigRepresentsPerceptionSources from SimulatedSensorRig to PerceptionSensorsEERealization;
 
   part def ScenarioRouteProvider :> NavigationSystem {
     doc /*
