@@ -169,8 +169,15 @@ KNOWN_PRESENTATION_NOTES = {
         "`VehicleTargetAEBSLogicalSystem`."
     ),
     "aebsSimulationPhysicalStructureView": (
-        "The tree omits port bindings and allocation boxes. The context exchange "
-        "shows the two sides of the bench. The two matrices show the mappings."
+        "The tree lists some ports without their types. It omits connections, "
+        "port bindings and allocation boxes. Use the internal exchange view for "
+        "candidate wiring, the context exchange view for bench crossings and "
+        "the two matrices for mappings."
+    ),
+    "aebsSimulationPhysicalInternalExchangeView": (
+        "Follow the ten internal connections between the six parts. The boundary ports "
+        "on the outer frame do not show connections to System 2. Read the `flow` "
+        "statements for direction and payload."
     ),
     "aebsExecutionEnvironmentAssuranceView": (
         "The tree omits the host binding. The source binds `candidateVehicleSystem1.host` "
