@@ -95,7 +95,7 @@ def test_the_receipt_sha256_is_that_of_the_committed_receipt_the_configuration_n
     assert c["configuration_receipt_sha256"] == hashlib.sha256((REPO / RECEIPT).read_bytes()).hexdigest()
     rec = c["configuration_receipt"]
     assert rec["path"] == RECEIPT and rec["commit"] == COMMIT
-    assert rec["model_bound_sha256"] == "4a50edab63256cfc7f29a6191133dfbedade8ed37a7cc3de1f14e4e733902ee5"
+    assert rec["model_bound_sha256"] == "5fba17b084f64279e145b93e39ea230642e40e8ee7ea75dc2a639c514ad095b1"
     assert rec["equal_to_model"] is (rec["model_bound_sha256"] == c["configuration_receipt_sha256"])
     # each value names its source, file and line, at the commit
     assert f"{CONFIG_SYSML}:110" in rec["sources"]["configuration_identity"]
