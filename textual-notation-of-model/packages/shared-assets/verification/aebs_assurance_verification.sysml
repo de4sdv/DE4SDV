@@ -3,7 +3,7 @@ package DE4SDV_AEBSAssuranceVerification {
   private import VerificationMethodKind::*;
   private import ScalarValues::*;
   private import DE4SDV_IncrementGovernance::EngineeringIncrement;
-  private import DE4SDV_AEBSAssuranceNeedsRequirements::AEBSTraceStewardship;
+  private import DE4SDV_AEBSAssuranceNeedsRequirements::AEBSTraceStewardshipLogicalSystem;
   private import DE4SDV_AEBSAssuranceNeedsRequirements::assuranceContext;
   private import DE4SDV_AEBSAssuranceNeedsRequirements::reqKeepProductLineClassificationExplicit;
   private import DE4SDV_AEBSAssuranceNeedsRequirements::reqTraceRequirementVVAndGaps;
@@ -12,7 +12,7 @@ package DE4SDV_AEBSAssuranceVerification {
   part def AEBSAssuranceReview {
     doc /* The review concerns engineering work at one revision. The reviewers inspect
      * its records, not the behavior of a vehicle or the results of a bench run. */
-    ref part stewardship : AEBSTraceStewardship;
+    ref part stewardship : AEBSTraceStewardshipLogicalSystem;
     ref occurrence workUnderReview : EngineeringIncrement = stewardship.controlledWork;
   }
   part assuranceReview : AEBSAssuranceReview {

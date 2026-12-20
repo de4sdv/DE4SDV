@@ -57,9 +57,9 @@ def test_trace_maintenance_is_allocated_to_the_teams_logical_stewardship():
     )
     assert _body(code, "part def AEBSAssuranceTeam") == (
         "action maintainTraces : MaintainAEBSRequirementTraces; "
-        "part traceStewardship : AEBSTraceStewardship;"
+        "part traceStewardship : AEBSTraceStewardshipLogicalSystem;"
     )
-    assert _body(code, "#LogicalArchitecture part def AEBSTraceStewardship") == (
+    assert _body(code, "#LogicalArchitecture part def AEBSTraceStewardshipLogicalSystem") == (
         "ref occurrence controlledWork : EngineeringIncrement; "
         "attribute baselineRevision : ScalarValues::String; "
         "attribute traceRegisterLocation : ScalarValues::String;"
@@ -136,7 +136,7 @@ def test_inspections_share_one_revision_and_fail_closed_on_incomplete_reviews():
     assert len(re.findall(r"\bperform\b", code)) == len(CASES)
     assert not re.search(r"\b(?:satisfy|allocate|requirement|IncrementCharter)\b|#Physical", code)
     assert _body(code, "part def AEBSAssuranceReview") == (
-        "ref part stewardship : AEBSTraceStewardship; "
+        "ref part stewardship : AEBSTraceStewardshipLogicalSystem; "
         "ref occurrence workUnderReview : EngineeringIncrement = stewardship.controlledWork;"
     )
     assert _body(code, "part assuranceReview : AEBSAssuranceReview") == (

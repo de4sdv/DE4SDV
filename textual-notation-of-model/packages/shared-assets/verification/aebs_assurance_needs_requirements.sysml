@@ -104,7 +104,7 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
     doc /* Maintain the source, need, gap, validation and verification planning links
      * for each draft requirement. A vehicle event cannot establish these links. */
   }
-  #LogicalArchitecture part def AEBSTraceStewardship {
+  #LogicalArchitecture part def AEBSTraceStewardshipLogicalSystem {
     doc /* The team controls the trace register for one revision of the work under review.
      * It supplies that revision and register to reviewers without prescribing a tool or storage medium. */
     ref occurrence controlledWork : EngineeringIncrement;
@@ -113,7 +113,7 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
   }
   part def AEBSAssuranceTeam {
     action maintainTraces : MaintainAEBSRequirementTraces;
-    part traceStewardship : AEBSTraceStewardship;
+    part traceStewardship : AEBSTraceStewardshipLogicalSystem;
   }
   part assuranceContext : SystemContext {
     doc /* The engineering team maintains the increment baseline. Neither the
