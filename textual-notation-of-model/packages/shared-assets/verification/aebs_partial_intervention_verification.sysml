@@ -78,14 +78,11 @@ package DE4SDV_AEBSPartialInterventionVerification {
   dependency partialInterventionEvidenceRelevantToBrakingCandidate
     from evidenceContractMRMGateChain to reqCommandEmergencyBraking;
 
-  concern physicalStructureConcern : PhysicalStructureConcern {
+  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
+    doc /* How far does the partial intervention evidence trace the path to the command gate? */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder reviewer : OpenSourceReviewer;
-  }
-
-  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
-    doc /* Evidence-based assurance claims and their supporting argumentation. */
   }
 
   view aebsPartialInterventionVerificationAssuranceView {

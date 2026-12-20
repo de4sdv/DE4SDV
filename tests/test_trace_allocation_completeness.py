@@ -201,7 +201,7 @@ ALLOCATION_FILES = {
     MW_L: ((MW_L, MW_F), {(FUNCTION, LOGICAL): 8}, {}, (FUNCTION, LOGICAL)),
     MW_P: ((MW_P, MW_L), {(LOGICAL, PHYSICAL): 6}, {"SystemToSoftwareSignalMappingCandidate": 6}, None),
     AEBS_NEEDS: ((AEBS_NEEDS, AEBS_L, AEBS_F), {(REQUIREMENT, FUNCTION): 6}, {}, (REQUIREMENT, FUNCTION)),
-    AEBS_ASSURANCE: ((AEBS_ASSURANCE, AEBS_F), {(REQUIREMENT, FUNCTION): 1}, {}, (REQUIREMENT, FUNCTION)),
+    AEBS_ASSURANCE: ((AEBS_ASSURANCE,), {(REQUIREMENT, FUNCTION): 1}, {}, (REQUIREMENT, FUNCTION)),
     AEBS_L: ((AEBS_L, AEBS_F), {(FUNCTION, LOGICAL): 10}, {}, None),
     AEBS_P: ((AEBS_P, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 13}, None),
     AEBS_NOMINAL: ((AEBS_NOMINAL, AEBS_L), {(LOGICAL, PHYSICAL): 3},
@@ -304,7 +304,8 @@ def lineage(codes, name, seen=None):
 # may precede the declared name, and a usage may have more than one type (``part adapter : A, B``).
 USAGE = (
     r"\b(?:ref\s+)?(?:#(?:LogicalArchitecture|PhysicalEERealization|PhysicalSoftwareRealization)\s+)?"
-    r"(?:part|action|requirement)\s+(?:(?::>>|redefines)\s+)?(?:<'[^']*'>\s*)?{name}(?:\s*:\s*(\w+(?:\s*,\s*\w+)*))?\s*([{{;])"
+    r"(?:part|action|requirement)\s+(?:(?::>>|redefines)\s+)?(?:<'[^']*'>\s*)?{name}"
+    r"(?:\s*:\s*(\w+(?:\s*,\s*\w+)*)(?:\s*:>>\s*systemOfInterest\b)?)?\s*([{{;])"
 )
 
 
@@ -446,6 +447,13 @@ def test_every_native_allocation_grounds_one_governed_end_pair(path):
         counts[pair] = counts.get(pair, 0) + 1
     assert counts == expected
     assert excluded == expected_excluded
+
+
+def test_assurance_allocation_resolves_the_typed_system_context_role():
+    path = "assuranceContext.engineeringTeam.maintainTraces"
+    assert resolve(path, (AEBS_ASSURANCE,)) == "MaintainAEBSRequirementTraces"
+    with pytest.raises(AssertionError, match="recordEvidence"):
+        resolve("assuranceContext.engineeringTeam.recordEvidence", (AEBS_ASSURANCE, AEBS_F))
 
 
 def test_vehicle_assigns_platform_services_and_application_to_their_own_nodes():

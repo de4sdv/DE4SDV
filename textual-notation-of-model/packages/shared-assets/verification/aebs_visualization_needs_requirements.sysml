@@ -412,7 +412,8 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
   }
   item gapFreshnessParametersOpen : IncrementGap {
     doc /* GAP-AEBS-010-005: The stale timeout and restore streak are runtime
-     * bindings. Verify the timeout, streak and restoration indication duration
+     * bindings. The observed 10 Hz is not a configuration guarantee. Bind the frame rate
+     * so the restore streak has a defined elapsed time. Verify the timeout, streak and restoration indication duration
      * together on an identified article before closing REQ-AEBS-S2-006 and REQ-AEBS-S2-009.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;

@@ -214,7 +214,8 @@ The latter govern engineering work. They impose no additional behavior on the ve
 
 Each `DerivesFromNeed` connection starts at the need and ends at a candidate requirement.
 The validation plans describe future checks. The functional allocations assign responsibility.
-For example, `REQ-AEBS-007` assigns evidence recording to `recordEvidence`.
+For `REQ-AEBS-007`, the engineering team maintains the links in `maintainTraces`.
+The vehicle's `recordEvidence` action supplies events. It cannot maintain the engineering baseline.
 The bench cases check evidence contracts. They do not establish that the product meets these requirements.
 
 ### Open verification work
@@ -222,6 +223,10 @@ The bench cases check evidence contracts. They do not establish that the product
 None of the sixteen core requirements has a direct case. All retain `NotStarted`.
 Eleven product candidates have a relevance link from a contract that a bench case checks.
 For example, the nominal bench checks `evidenceContractWarningLead`. Its dependency on `REQ-AEBS-002` does not test the driver's warning in a member product.
+
+For `evidenceContractFreshOverrideClear`, the observer sees the coordinator's reports, not the raw input.
+A new run must capture the stamped override independently to check the reported value.
+The retained observations cannot resolve `overrideObservationGap`.
 
 | No direct case or related bench contract | Next action |
 | --- | --- |

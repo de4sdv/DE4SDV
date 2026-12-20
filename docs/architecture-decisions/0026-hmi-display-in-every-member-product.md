@@ -291,5 +291,5 @@ This ADR does not:
 - [AAOS-integrated member configuration](../../model-based-product-line-engineering/feature-configurations/middleware_autoware_aaos_sdv_reference.sysml)
 - [PLEML feature models: admission](../product-line-engineering/pleml-feature-models.md#admission)
 - [AEBS needs and requirements (REQ-AEBS-002)](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml)
-- [INC-AEBS-010 framing](../../textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_assurance.sysml)
+- [INC-AEBS-010 framing](https://github.com/de4sdv/DE4SDV/blob/baseline/pre-mbple-consolidation-2026-12/textual-notation-of-model/packages/features/aebs/aebs_visualization_framing.sysml)
 - [Platform-software living root (ASM-MW-024)](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml)

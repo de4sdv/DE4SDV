@@ -68,6 +68,16 @@ PACKAGE_PHASES = {
 
 #: (increment, view) -> (phases, viewpoint): views published before the decision
 KNOWN_DEVIATIONS = {
+    # Pre-policy views from baseline/pre-mbple-consolidation-2026-12:
+    # aebs_increment_framing.sysml:104,112 (June) and
+    # aebs_physical_software_realization.sysml:542 (July). Retain the published
+    # names, viewpoints and concerns. The new delegation view is not exempt.
+    ("shared-assets/verification", "aebsProductLineClassificationView"): (
+        (4, 5), "ProductLineClassificationViewpoint"),
+    ("shared-assets/verification", "aebsRegulatoryScopeView"): (
+        (4, 5), "RegulatoryScopeViewpoint"),
+    ("shared-assets/adas-ad", "aebsPhysicalSoftwareInterfaceView"): (
+        (8,), "PhysicalInterfaceDefinitionViewpoint"),
     # The simulation views predate the phase policy. They were outside the charter walk.
     # Preserve the four exact exceptions, not a general allowance for verification.
     ("shared-assets/verification", "aebsSimulationPhysicalContextView"): (

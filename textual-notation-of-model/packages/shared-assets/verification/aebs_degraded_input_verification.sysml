@@ -135,14 +135,11 @@ package DE4SDV_AEBSDegradedInputVerification {
   dependency degradedStatusEvidenceRelevantToStatusIndicationCandidate
     from evidenceContractStatusIndication to reqIndicateDegradedUnavailableStatus;
 
-  concern physicalStructureConcern : PhysicalStructureConcern {
+  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
+    doc /* Which observations identify the owner of the degraded state and the status indication? */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder reviewer : OpenSourceReviewer;
-  }
-
-  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
-    doc /* Evidence-based assurance claims and their supporting argumentation. */
   }
 
   view aebsDegradedInputVerificationAssuranceView {

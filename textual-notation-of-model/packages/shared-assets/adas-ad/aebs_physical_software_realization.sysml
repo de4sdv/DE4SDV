@@ -822,6 +822,14 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
     stakeholder reviewer : OpenSourceReviewer;
   }
 
+  concern physicalInterfaceConcern : PhysicalInterfaceConcern {
+    doc /* Which ROS 2 message, protocol and port definitions govern the native AEB node?
+     * Review these types separately from the bindings on the software boundary. */
+    subject;
+    stakeholder systemsEngineer : SystemsEngineer;
+    stakeholder reviewer : OpenSourceReviewer;
+  }
+
   concern nativeExchangeConcern : PhysicalInternalExchangeConcern {
     doc /* Which public inputs and outputs delegate to the native AEB node?
      * Each binding identifies one shared endpoint, not another ROS 2 transport.
@@ -862,6 +870,45 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
   }
 
   view aebsPhysicalSoftwareInterfaceView {
+    viewpoint selected : PhysicalInterfaceDefinitionViewpoint {
+      frame physicalInterfaceConcern;
+    }
+    expose ROS2TopicMessage;
+    expose ControlCommandMessage;
+    expose PointCloud2Message;
+    expose VelocityReportMessage;
+    expose ImuMessage;
+    expose TrajectoryMessage;
+    expose PredictedObjectsMessage;
+    expose AutowareStateMessage;
+    expose DiagnosticArrayMessage;
+    expose MetricArrayMessage;
+    expose DebugPointCloudMessage;
+    expose MarkerArrayMessage;
+    expose Float32StampedMessage;
+    expose ProcessingTimeDetailMessage;
+    expose ROS2TopicEndpoint;
+    expose ROS2TopicSubscription;
+    expose ROS2TopicPublication;
+    expose ROS2PublishSubscribeTopicInterface;
+    expose PointCloud2Subscription;
+    expose VelocityReportSubscription;
+    expose ImuSubscription;
+    expose TrajectorySubscription;
+    expose PredictedObjectsSubscription;
+    expose AutowareStateSubscription;
+    expose DiagnosticPublication;
+    expose MetricPublication;
+    expose DebugPointCloudPublication;
+    expose MarkerPublication;
+    expose DebugDistancePublication;
+    expose ProcessingTimePublication;
+    expose physicalSoftware::aebNode::*;
+    expose requiredRuntime;
+    render asTreeDiagram;
+  }
+
+  view aebsPhysicalSoftwareDelegationView {
     viewpoint selectedNativeExchangeViewpoint : PhysicalInternalExchangeViewpoint {
       frame nativeExchangeConcern;
     }

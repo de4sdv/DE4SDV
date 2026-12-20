@@ -28,7 +28,7 @@ Every increment produces one or more **packages** (files) that live under
   `ee-vehicle-network/`, `platform-software/`, `vehicle/`, and `verification/`),
   one file per architectural level or concern (`platform_software_needs_requirements.sysml`,
   `platform_software_verification.sysml`, ...).
-- `features/` — the remaining increment slices (`aebs/`, `driving/`, `hmi/`,
+- `features/` — the remaining increment slices (`driving/`, `hmi/`,
   and `odd/`; historical middleware slices are archived at
   `baseline/pre-mbple-consolidation-2026-12`).
 

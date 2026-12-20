@@ -84,14 +84,11 @@ package DE4SDV_AEBSBicycleVerification {
   dependency bicycleOutcomeRelevantToBicycleResponseCandidate
     from evidenceContractIndependentFootprintOutcome to reqBicycleTargetControlledResponse;
 
-  concern physicalStructureConcern : PhysicalStructureConcern {
+  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
+    doc /* Which bicycle scenarios and independent footprint checks support the recorded results? */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder reviewer : OpenSourceReviewer;
-  }
-
-  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
-    doc /* Evidence-based assurance claims and their supporting argumentation. */
   }
 
   view aebsBicycleVerificationAssuranceView {

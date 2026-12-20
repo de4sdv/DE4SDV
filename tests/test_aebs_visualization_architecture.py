@@ -171,9 +171,8 @@ def test_logical_roles_allocated_to_selected_physical_elements(
     logical_role: str, physical_element: str
 ) -> None:
     phys = " ".join(strip_comments(_read(PHYS)).split())
-    # Direct members use qualified names. Nested instrument paths are feature chains.
-    sep = "." if "." in logical_role else "::"
-    assert f"allocate logicalSystem{sep}{logical_role} to physicalSystem{sep}{physical_element};" in phys
+    # Both direct sources and nested roles must retain their observation context.
+    assert f"allocate logicalSystem.{logical_role} to physicalSystem.{physical_element};" in phys
 
 
 def test_physical_system_declares_no_source_side_command_ports() -> None:

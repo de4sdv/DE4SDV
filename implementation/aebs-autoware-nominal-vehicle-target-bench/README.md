@@ -12,6 +12,11 @@ This bench provides **bounded, replayable nominal-path evidence** for `INC-AEBS-
 
 The coordinator telemetry is **not** a second native collision-risk implementation. Native RSS remains the collision-assessment input; the warning margin is coordinator-derived and labeled as such.
 
+The observer receives the coordinator's override evaluation and authorization.
+It does not subscribe to `/de4sdv/aebs_009b/driver_override`.
+Agreement between those reports cannot rule out a wrong clearance from the coordinator.
+An independent check needs a new run with a separate recording of the stamped input.
+
 ## Increment ownership
 
 - INC-AEBS-009B owns nominal moving-vehicle-target evidence;

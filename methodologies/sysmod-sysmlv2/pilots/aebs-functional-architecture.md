@@ -64,7 +64,7 @@ Outputs:
 | `EvaluateDriverOverride` | Evaluate whether conscious override prevents/modifies intervention | `REQ-AEBS-004` |
 | `RequestEmergencyBraking` | Request braking when activation conditions are met and no override prevents it | `REQ-AEBS-003` |
 | `MonitorAEBSFailureStatus` | Monitor AEBS-related failure status relevant to safe operation | `REQ-AEBS-005` |
-| `RecordAEBSEvidenceEvent` | Record evidence-relevant event expectations for later V&V/evidence work | `REQ-AEBS-007` |
+| `RecordAEBSEvidenceEvent` | Record vehicle events for later review | `REQ-AEBS-007` (related input only; the engineering team maintains the traces) |
 
 `REQ-AEBS-006` constrains the full slice: common-capability, feature-candidate, and native variation/variant classifications must remain explicit.
 

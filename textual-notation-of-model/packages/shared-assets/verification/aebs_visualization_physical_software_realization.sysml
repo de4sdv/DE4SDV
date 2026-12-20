@@ -206,12 +206,12 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
   allocation def LogicalRoleToPhysicalRealization;
 
   allocation aebSourceAllocated : LogicalRoleToPhysicalRealization
-    allocate logicalSystem::nativeAebSource
-    to physicalSystem::pinnedAeb;
+    allocate logicalSystem.nativeAebSource
+    to physicalSystem.pinnedAeb;
 
   allocation coordinatorAllocated : LogicalRoleToPhysicalRealization
-    allocate logicalSystem::coordinatorSource
-    to physicalSystem::coordinator;
+    allocate logicalSystem.coordinatorSource
+    to physicalSystem.coordinator;
 
   allocation adapterAllocated : LogicalRoleToPhysicalRealization
     allocate logicalSystem.instrument.sourceAdapter

@@ -121,14 +121,11 @@ package DE4SDV_AEBSNonActivationVerification {
   dependency brakingSilenceEvidenceRelevantToBrakingSilenceCandidate
     from evidenceContractBrakingSilenceWindow to reqResistFalseBrakingCommand;
 
-  concern physicalStructureConcern : PhysicalStructureConcern {
+  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
+    doc /* Which observation windows support separate conclusions about warning and braking silence? */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder reviewer : OpenSourceReviewer;
-  }
-
-  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
-    doc /* Evidence-based assurance claims and their supporting argumentation. */
   }
 
   view aebsNonActivationVerificationAssuranceView {

@@ -84,14 +84,11 @@ package DE4SDV_AEBSPedestrianVerification {
   dependency pedestrianOutcomeRelevantToPedestrianResponseCandidate
     from evidenceContractIndependentFootprintOutcome to reqPedestrianTargetControlledResponse;
 
-  concern physicalStructureConcern : PhysicalStructureConcern {
+  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
+    doc /* Which pedestrian scenarios and independent footprint checks support the recorded results? */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder reviewer : OpenSourceReviewer;
-  }
-
-  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
-    doc /* Evidence-based assurance claims and their supporting argumentation. */
   }
 
   view aebsPedestrianVerificationAssuranceView {

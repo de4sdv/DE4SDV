@@ -78,14 +78,11 @@ package DE4SDV_AEBSExecutionEnvironment {
       to executionEnvironment;
   }
 
-  concern physicalStructureConcern : PhysicalStructureConcern {
+  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
+    doc /* Which records identify the historical run and which identify only the later host? */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder reviewer : OpenSourceReviewer;
-  }
-
-  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
-    doc /* Evidence-based assurance claims and their supporting argumentation. */
   }
 
   view aebsExecutionEnvironmentAssuranceView {
@@ -93,8 +90,13 @@ package DE4SDV_AEBSExecutionEnvironment {
       frame argumentationAssuranceConcern;
     }
 
-    expose DE4SDV_AEBSExecutionEnvironment::*;
-    filter not (@ SysML::BindingConnectorAsUsage);
+    expose AEBMaintainedJetsonEnvironmentContext::executionEnvironment;
+    expose AEBMaintainedJetsonEnvironmentContext::runtimeLockEvidence;
+    expose AEBMaintainedJetsonEnvironmentContext::containerIdentityEvidence;
+    expose AEBMaintainedJetsonEnvironmentContext::readinessEvidence;
+    expose AEBMaintainedJetsonEnvironmentContext::environmentIdentityEvidence;
+    expose AEBMaintainedJetsonEnvironmentContext::historicalRuntimeEvidence;
+    expose AEBMaintainedJetsonEnvironmentContext::maintainedHostIdentity;
     render asTreeDiagram;
   }
 }

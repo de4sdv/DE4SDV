@@ -91,17 +91,30 @@ def test_vehicle_performs_the_flow_used_at_both_allocation_ends():
         "evaluateOverride": ("reqAllowDriverOverride", ["interventionDecision"]),
         "requestBraking": ("reqCommandEmergencyBraking", ["interventionDecision", "emergencyCoordination"]),
         "monitorFailure": ("reqDetectAEBSFailureCondition", ["healthSupervision"]),
-        "recordEvidence": ("reqTraceRequirementVVAndGaps", ["evidenceRecording"]),
+        "recordEvidence": (None, ["evidenceRecording"]),
     }
     assert set(responsibilities) == leaves
     links = re.findall(rf"\ballocate (\w+) to {prefix}\.(\w+);", needs)
-    assert Counter(links) == Counter((req, leaf) for leaf, (req, _) in responsibilities.items())
+    assert Counter(links) == Counter((req, leaf) for leaf, (req, _) in responsibilities.items() if req)
     allocations = re.findall(rf"\ballocate {flow}\.(\w+) to system\.(\w+);", logical)
     assert Counter(allocations) == Counter(
         (leaf, element) for leaf, (_, elements) in responsibilities.items() for element in elements
     )
     assert Counter(re.findall(rf"\bexpose {flow}::(\w+);", logical)) == Counter(leaves)
     assert (ADAS / "aebs_functional_architecture.sysml").is_file()
+
+
+def test_engineering_team_maintains_requirement_traces_not_the_vehicle_recorder():
+    assurance = _code("aebs_assurance_needs_requirements.sysml")
+    context = _body(assurance, "part assuranceContext : SystemContext")
+    assert "part engineeringTeam : AEBSAssuranceTeam :>> systemOfInterest;" in context
+    team = _body(assurance, "part def AEBSAssuranceTeam")
+    assert "action maintainTraces : MaintainAEBSRequirementTraces;" in team
+    assert re.findall(r"\ballocate reqTraceRequirementVVAndGaps to ([^;]+);", assurance) == [
+        "assuranceContext.engineeringTeam.maintainTraces"
+    ]
+    assert ("dependency reqTraceRequirementVVAndGapsTracedToRecordEvidenceCandidate "
+            "from reqTraceRequirementVVAndGaps to vehicleTargetAEBSFunctionalFlow::recordEvidence;") in assurance
 
 
 def test_signal_candidates_trace_to_neutral_fields_without_claiming_port_bindings():
@@ -249,6 +262,7 @@ def test_nominal_mappings_match_the_coordinator_and_the_live_gate_remap():
               and node.elts[0].value == "input/auto/control_cmd"]
     assert remaps == ["/control/trajectory_follower/control_cmd"]
     local = "/de4sdv/aebs_009b/"
+    assert ("In", local + "driver_override") not in observer
     topics = {
         "riskTelemetryIn": "/control/autonomous_emergency_braking/debug/rss_distance",
         "obstacleCloudIn": "/perception/obstacle_segmentation/pointcloud",
@@ -284,6 +298,18 @@ def test_nominal_mappings_match_the_coordinator_and_the_live_gate_remap():
         assert mapping.count("attribute :>> disposition = SignalMappingDisposition::candidate;") == 1
 
 
+def test_nominal_clearance_is_a_report_not_an_independent_sample():
+    path = PACKAGES / "shared-assets/verification/aebs_evidence.sysml"
+    text = path.read_text(encoding="utf-8")
+    observer = braced_body(text, "part def IndependentScenarioEvidenceObserverRole")
+    assert "overrideSampleIn" not in strip_comments(observer)
+    assert "coordinator reports" in observer and "does not observe the raw override sample" in observer
+    gap = _body(_code(path.name), "item overrideObservationGap : IncrementGap")
+    assert "attribute :>> disposition = LifecycleDisposition::deferred;" in gap
+    assert ("dependency clearanceObservationLimit from evidenceContractFreshOverrideClear "
+            "to overrideObservationGap;") in _code(path.name)
+
+
 def test_vehicle_architecture_owns_the_canonical_aebs_elements():
     for name in ("aebs_logical_architecture.sysml", "aebs_physical_software_realization.sysml"):
         assert list(PACKAGES.rglob(name)) == [ADAS / name]
@@ -291,7 +317,7 @@ def test_vehicle_architecture_owns_the_canonical_aebs_elements():
 
 def test_native_software_exposes_the_delegated_ports_and_not_a_second_transport():
     native = _code("aebs_physical_software_realization.sysml")
-    view = _body(native, "view aebsPhysicalSoftwareInterfaceView")
+    view = _body(native, "view aebsPhysicalSoftwareDelegationView")
     assert "PhysicalInternalExchangeViewpoint { frame nativeExchangeConcern; }" in view
     assert "expose physicalSoftware; expose physicalSoftware::**;" in view
     assert "render asInterconnectionDiagram;" in view
@@ -302,6 +328,19 @@ def test_native_software_exposes_the_delegated_ports_and_not_a_second_transport(
     assert Counter(ports) == Counter(re.findall(r"\bport (\w+) : (\w+) \{", node))
     assert Counter(re.findall(r"\bbind (\w+) = aebNode\.(\w+);", boundary)) == Counter((p, p) for p, _ in ports)
     assert " flow " not in boundary and " connect " not in boundary
+
+
+def test_native_interface_catalogue_includes_message_protocol_and_port_definitions():
+    native = _code("aebs_physical_software_realization.sysml")
+    view = _body(native, "view aebsPhysicalSoftwareInterfaceView")
+    assert "PhysicalInterfaceDefinitionViewpoint { frame physicalInterfaceConcern; }" in view
+    definitions = re.findall(r"\b(?:item|port) def (\w+) :> ROS2Topic\w+", native)
+    assert len(definitions) == len(set(definitions)) == 25
+    expected = definitions + ["ROS2TopicMessage", "ROS2TopicEndpoint", "ROS2TopicPublication",
+                              "ROS2TopicSubscription", "ROS2PublishSubscribeTopicInterface",
+                              "physicalSoftware::aebNode::*", "requiredRuntime"]
+    assert Counter(re.findall(r"\bexpose ([^;]+);", view)) == Counter(expected)
+    assert "render asTreeDiagram;" in view
 
 
 def test_native_signal_records_match_the_pinned_contracts_and_keep_the_blocked_branch():
@@ -460,11 +499,30 @@ def test_009a_host_inspection_does_not_reidentify_the_historical_run():
 def test_009a_views_keep_connector_details_out_of_structure_and_assurance():
     structure = _body(_code("aebs_simulation_deployment.sysml"), "view aebsSimulationPhysicalStructureView")
     assurance = _body(_code("aebs_execution_environment.sysml"), "view aebsExecutionEnvironmentAssuranceView")
-    for view in (structure, assurance):
-        assert "filter not (@ SysML::BindingConnectorAsUsage);" in view
+    assert "filter not (@ SysML::BindingConnectorAsUsage);" in structure
+    # A wildcard on the enclosing package imports the filtered view itself.
+    assert "filter " not in assurance
+    assert Counter(re.findall(r"\bexpose ([^;]+);", assurance)) == Counter(
+        f"AEBMaintainedJetsonEnvironmentContext::{name}" for name in (
+            "executionEnvironment", "runtimeLockEvidence", "containerIdentityEvidence",
+            "readinessEvidence", "environmentIdentityEvidence", "historicalRuntimeEvidence", "maintainedHostIdentity"
+        )
+    )
     assert "filter not (@ SysML::AllocationUsage);" in structure
     assert "expose deployment::candidateVehicleSystem1::*;" in structure
     assert "expose deployment::simulationEvidenceSystem2::*;" in structure
+
+
+def test_assurance_views_frame_the_evidence_reviewers_concern():
+    for stem in ("bicycle_verification", "degraded_input_verification", "evidence", "execution_environment",
+                 "non_activation_verification", "partial_intervention_verification", "pedestrian_verification",
+                 "regulatory_criterion_verification"):
+        code = _code(f"aebs_{stem}.sysml")
+        concern = _body(code, "concern argumentationAssuranceConcern : ArgumentationAssuranceConcern")
+        assert "stakeholder systemsEngineer : SystemsEngineer;" in concern, stem
+        assert "stakeholder reviewer : OpenSourceReviewer;" in concern, stem
+        assert "frame argumentationAssuranceConcern;" in code, stem
+        assert "concern physicalStructureConcern" not in code, stem
 
 
 def test_shared_aebs_packages_have_one_metadata_entry_per_source():
@@ -571,7 +629,7 @@ def test_010_observation_paths_never_issue_a_vehicle_command():
             )
         )
     for role, deployed in (("nativeAebSource", "pinnedAeb"), ("coordinatorSource", "coordinator")):
-        assert f"allocate logicalSystem::{role} to physicalSystem::{deployed};" in software
+        assert f"allocate logicalSystem.{role} to physicalSystem.{deployed};" in software
     exchange = _body(logical, "view aebsVisualizationLogicalInternalExchangeView")
     assert "expose logicalSystem::**;" in exchange
     assert "filter not (@ SysML::AllocationUsage);" in exchange
@@ -669,8 +727,30 @@ def test_aebs_open_criteria_and_scope_stay_visible_after_charter_retirement():
     scope = _body(assurance, "view aebsAssuranceStakeholderNeedsView : TVD::TableView")
     for name in ("productLineCapabilityClassificationConcern", "regulatoryScopeWithoutComplianceClaimConcern"):
         assert f"frame {name};" in scope and f"concern {name} :" in assurance
-    assert "allocate reqTraceRequirementVVAndGaps to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.recordEvidence;" in assurance
     assert "reqTraceRequirementVVAndGaps" not in code
+
+
+def test_scope_views_select_the_governed_decisions_and_regulatory_limits():
+    code = _code("aebs_assurance_needs_requirements.sysml")
+    scope = _body(code, "view aebsProductLineClassificationView")
+    assert "ProductLineClassificationViewpoint { frame productLineCapabilityClassificationConcern; }" in scope
+    for path in ("initialCommonCoreEngineeringContent::vehicleTargetAEBS",
+                 "deferredVariabilitySet::expandedAEBSCapabilityVariability"):
+        assert f"expose DE4SDV_AEBSProductLineScope::{path};" in scope
+    limits = _body(code, "view aebsRegulatoryScopeView")
+    assert "RegulatoryScopeViewpoint { frame regulatoryScopeWithoutComplianceClaimConcern; }" in limits
+    for name in ("controlledR152Revision2Source", "regulatoryApplicabilityGap", "quantifiedThresholdGap",
+                 "pedestrianTargetGap", "bicycleTargetGap"):
+        assert f"expose DE4SDV_AEBSNeedsRequirements::{name};" in limits
+    for view in (scope, limits):
+        assert "filter " not in view and "render asTreeDiagram;" in view
+
+
+def test_visualization_freshness_gap_keeps_the_unbound_rate_visible():
+    path = PACKAGES / "shared-assets/verification/aebs_visualization_needs_requirements.sysml"
+    gap = braced_body(path.read_text(encoding="utf-8"), "item gapFreshnessParametersOpen : IncrementGap")
+    assert "frame rate" in gap and "10 Hz" in gap and "not a configuration" in gap
+    assert "attribute :>> disposition = LifecycleDisposition::deferred;" in strip_comments(gap)
 
 
 def test_aebs_bench_relevance_keeps_the_contract_and_the_candidate_distinct():

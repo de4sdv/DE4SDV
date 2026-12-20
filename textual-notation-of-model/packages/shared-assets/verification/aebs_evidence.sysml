@@ -18,6 +18,8 @@ package DE4SDV_AEBSNominalEvidence {
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
   private import DE4SDV_RequirementsKernel::EvidenceContract;
+  private import DE4SDV_IncrementGovernance::IncrementGap;
+  private import DE4SDV_IncrementGovernance::LifecycleDisposition;
   private import DE4SDV_AEBSNeedsRequirements::reqAllowDriverOverride;
   private import DE4SDV_AEBSNeedsRequirements::reqCommandEmergencyBraking;
   private import DE4SDV_AEBSNeedsRequirements::reqProvideCollisionWarning;
@@ -78,9 +80,11 @@ package DE4SDV_AEBSNominalEvidence {
     doc /*
      * Preserves collector-monotonic observations, source stamps, runtime graph
      * identity, and map poses. For the retained run, replay checks the exact
-     * intervention tuple, override freshness, sole nominal publisher, and no MRM
+     * intervention tuple, reported override freshness, sole nominal publisher, and no MRM
      * publishers. For the same run, replay checks continuously fresh stop
      * evidence and oriented footprint separation.
+     * The observer receives two coordinator reports. It does not observe the raw override sample.
+     * The reports cannot independently establish that the driver input was false.
      */
     port interventionDiagnosticIn : InterventionDiagnosticInput;
     port egoMotionIn : EgoMotionInput;
@@ -257,6 +261,14 @@ package DE4SDV_AEBSNominalEvidence {
    */
   dependency warningEvidenceRelevantToWarningCandidate
     from evidenceContractWarningLead to reqProvideCollisionWarning;
+  item overrideObservationGap : IncrementGap {
+    doc /* A true sample could yield a false clearance in both coordinator reports.
+     * For a new run, record the stamped driver input independently and compare it
+     * with both reports at intervention. Do not infer the raw value for a retained run. */
+    attribute :>> disposition = LifecycleDisposition::deferred;
+  }
+  dependency clearanceObservationLimit
+    from evidenceContractFreshOverrideClear to overrideObservationGap;
   dependency overrideClearRelevantToBrakingCandidate
     from evidenceContractFreshOverrideClear to reqCommandEmergencyBraking;
   dependency overrideClearRelevantToOverrideCandidate
@@ -264,14 +276,11 @@ package DE4SDV_AEBSNominalEvidence {
   dependency brakingPathRelevantToBrakingCandidate
     from evidenceContractNominalBrakingPath to reqCommandEmergencyBraking;
 
-  concern physicalStructureConcern : PhysicalStructureConcern {
+  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
+    doc /* Which nominal observations come from the coordinator and which can the observer check independently? */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder reviewer : OpenSourceReviewer;
-  }
-
-  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
-    doc /* Evidence-based assurance claims and their supporting argumentation. */
   }
 
   view aebsNominalEvidenceAssuranceView {

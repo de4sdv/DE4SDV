@@ -171,14 +171,11 @@ package DE4SDV_AEBSRegulatoryCriterionVerification {
   dependency bicycleCriterionRelevantToBicycleResponseCandidate
     from evidenceContractBicycleApplicableCriterion to reqBicycleTargetControlledResponse;
 
-  concern physicalStructureConcern : PhysicalStructureConcern {
+  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
+    doc /* Which criteria apply to the observed targets, and which questions remain open? */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder reviewer : OpenSourceReviewer;
-  }
-
-  concern argumentationAssuranceConcern : ArgumentationAssuranceConcern {
-    doc /* Evidence-based assurance claims and their supporting argumentation. */
   }
 
   view aebsRegulatoryCriterionVerificationAssuranceView {

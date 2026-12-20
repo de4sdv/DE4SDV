@@ -4,6 +4,7 @@
 package DE4SDV_AEBSAssuranceNeedsRequirements {
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_OperationalContext::SystemContext;
   private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow;
@@ -96,10 +97,21 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
     from reqKeepProductLineClassificationExplicit
     to vehicleTargetAEBSFunctionalFlow;
 
-  // The allocations assign responsibility on the performed flow. They do not assert satisfaction.
+  action def MaintainAEBSRequirementTraces {
+    doc /* Maintain the source, need, gap, validation and verification planning links
+     * for each draft requirement. A vehicle event cannot establish these links. */
+  }
+  part def AEBSAssuranceTeam {
+    action maintainTraces : MaintainAEBSRequirementTraces;
+  }
+  part assuranceContext : SystemContext {
+    doc /* The engineering team maintains the increment baseline. Neither the
+     * vehicle nor the visualization instrument owns this work. */
+    part engineeringTeam : AEBSAssuranceTeam :>> systemOfInterest;
+  }
   allocation reqEvidenceResponsibility
     allocate reqTraceRequirementVVAndGaps
-    to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.recordEvidence;
+    to assuranceContext.engineeringTeam.maintainTraces;
 
   occurrence operationalBoundaryValidationPlan : ValidationPlanningScenario {
     doc /* VAL-AEBS-002, N-AEBS-002: planned inspection from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
@@ -147,6 +159,29 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
     subject increment : EngineeringIncrement;
     stakeholder verificationEngineer : VerificationEngineer;
     stakeholder reviewer : OpenSourceReviewer;
+  }
+
+  view aebsProductLineClassificationView {
+    viewpoint selected : ProductLineClassificationViewpoint {
+      frame productLineCapabilityClassificationConcern;
+    }
+    expose DE4SDV_AEBSProductLineScope::initialCommonCoreEngineeringContent::vehicleTargetAEBS;
+    expose DE4SDV_AEBSProductLineScope::deferredVariabilitySet::expandedAEBSCapabilityVariability;
+    expose DE4SDV_AEBSNeedsRequirements::pedestrianTargetGap;
+    expose DE4SDV_AEBSNeedsRequirements::bicycleTargetGap;
+    render asTreeDiagram;
+  }
+
+  view aebsRegulatoryScopeView {
+    viewpoint selected : RegulatoryScopeViewpoint {
+      frame regulatoryScopeWithoutComplianceClaimConcern;
+    }
+    expose DE4SDV_AEBSNeedsRequirements::controlledR152Revision2Source;
+    expose DE4SDV_AEBSNeedsRequirements::regulatoryApplicabilityGap;
+    expose DE4SDV_AEBSNeedsRequirements::quantifiedThresholdGap;
+    expose DE4SDV_AEBSNeedsRequirements::pedestrianTargetGap;
+    expose DE4SDV_AEBSNeedsRequirements::bicycleTargetGap;
+    render asTreeDiagram;
   }
 
   view aebsAssuranceStakeholderNeedsView : TVD::TableView {
