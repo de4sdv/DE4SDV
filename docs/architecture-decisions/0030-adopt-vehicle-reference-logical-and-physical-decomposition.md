@@ -133,6 +133,25 @@ The vehicle platform owns the roles. The vehicle already assigns both
 roles to the central computer. No guest or zonal software follows from
 these mappings. Other members still need their own mappings.
 
+### Sensor ownership and perception software
+
+**Update on 2026-12-19.** The vehicle no longer composes the mixed
+`VehicleSensingAssembly` described below. The
+[E/E assembly](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml)
+owns the common motion sensors and the optional perception sensor group.
+The IMU and wheel odometry remain mandatory. LiDAR, radar and camera are
+independent options within the group. The SDV feature tree still requires
+at least one category. The physical model alone does not enforce that rule.
+
+The [ADAS/AD boundary](../../textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml)
+defines both hardware groups and a separate software assembly. The vehicle
+composes that software alongside E/E. The two connections describe access
+to observations, not signal transport, a fusion algorithm or a host.
+The standalone AEBS product reuses the definitions without importing the
+vehicle. The simulated rig represents the hardware groups only.
+`vehicleSensingIntegrationGap` tracks product bindings, signal semantics,
+drivers and placement. No new runtime evidence follows from this split.
+
 ## Context
 
 ADR 0029 established `textual-notation-of-model/packages/shared-assets/` as the

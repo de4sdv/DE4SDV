@@ -68,6 +68,7 @@ PIN_PATHS = {
 #: bundle, so that a change to one reruns the job.
 BOUND_PATHS = {
     f"{runner.RECEIPTS_DIR}/**",
+    f"{runner.SHARED_ASSETS_DIR}/**/*.sysml",
     *runner.REFERENCED_SOURCES,
 }
 

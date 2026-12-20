@@ -144,7 +144,7 @@ package DE4SDV_DriverAssistanceVariabilityConfiguration {
      * Configuration evidence only. This usage proves no candidate, adapter,
      * gateway or presentation behavior and no requirement satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "45f1cccb800e18a7c9e6495bf6dbfc07b2987776fc8a91abee4ce7f039f7b6fe";
+    attribute receiptSha256 : ScalarValues::String = "4a50edab63256cfc7f29a6191133dfbedade8ed37a7cc3de1f14e4e733902ee5";
   }
 
   dependency configuredAssistanceSoftwareTrace

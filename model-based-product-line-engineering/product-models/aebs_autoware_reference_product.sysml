@@ -38,11 +38,9 @@
  * Relationship to PLE:
  *   The platform-stack projection is generated from the receipt of the
  *   feature configuration.
- *   The sensing boundary is a shared-asset superset (150% model) with
- *   independent include/exclude variation points per perception sensor.
- *   This composite model does not resolve those variations in SysML —
- *   it references the sensing assembly and its traceability dependencies
- *   as the structural context for the AEB node's ROS 2 topic inputs.
+ *   The composite uses separate hardware groups and perception software.
+ *   The configuration selects the sensor categories. This composite does
+ *   not resolve the optional parts or assign a processor to the pipeline.
  */
 
 package DE4SDV_AEBSAutowareReferenceProduct {
@@ -77,8 +75,10 @@ package DE4SDV_AEBSAutowareReferenceProduct {
      * variant selections of the shared-asset superset. */
     part platformStack : AEBSAutowareLinuxLidarCamera;
 
-    /* Sensing boundary — common motion sensors + selected perception sensors. */
-    part sensingAssembly : VehicleSensingAssembly;
+    // This standalone member requires the perception group. The categories remain unresolved here.
+    part motionSensors : MotionSensorsEERealization;
+    part perceptionSensors : PerceptionSensorsEERealization;
+    part perceptionSoftware : PerceptionSoftwareRealization;
 
     /* AEBS physical software — the Autoware AEB node and its required boundaries. */
     part aebsSoftware : VehicleTargetAEBSPhysicalSoftwareBoundary;
@@ -87,10 +87,12 @@ package DE4SDV_AEBSAutowareReferenceProduct {
     part aebsLogicalSystem : VehicleTargetAEBSSystem;
 
     /*
-     * The sensing assembly supplies inputs to the application. This trace
-     * does not place sensors or perception software on the central computer.
+     * These dependencies trace application inputs. They do not place sensors
+     * or perception software on the central computer.
      */
-    dependency productSensingToPlatformStack from sensingAssembly to platformStack;
+    dependency productMotionSensorsToPlatformStack from motionSensors to platformStack;
+    dependency productPerceptionSensorsToPlatformStack from perceptionSensors to platformStack;
+    dependency productPerceptionSoftwareToPlatformStack from perceptionSoftware to platformStack;
 
     /*
      * Product-level traceability: the AEB node's ROS 2 topic inputs trace
@@ -182,7 +184,9 @@ package DE4SDV_AEBSAutowareReferenceProduct {
 
     expose AEBSAutowareReferenceProduct;
     expose SDVPlatformStack;
-    expose VehicleSensingAssembly;
+    expose MotionSensorsEERealization;
+    expose PerceptionSensorsEERealization;
+    expose PerceptionSoftwareRealization;
     expose VehicleTargetAEBSPhysicalSoftwareBoundary;
     expose VehicleTargetAEBSSystem;
     expose AEBSAutowareLinuxLidarCamera;

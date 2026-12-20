@@ -1,8 +1,7 @@
 /*
  * Level 1 SAF Physical Domain vehicle root (ADR 0029, ADR 0030).
  *
- * Integrates E/E hardware with platform, network and actuation software.
- * The sensing assembly still combines sensing hardware and software.
+ * Integrates E/E hardware with platform, perception, network and actuation software.
  */
 
 package DE4SDV_VehiclePhysicalArchitecture {
@@ -11,7 +10,11 @@ package DE4SDV_VehiclePhysicalArchitecture {
   private import DE4SDV_PlatformPhysicalSoftwareRealization::NodeClock;
   private import DE4SDV_IncrementGovernance::IncrementGap;
   private import DE4SDV_IncrementGovernance::LifecycleDisposition;
-  private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;
+  private import DE4SDV_VehicleSensingBoundary::MotionSensorsEERealization;
+  private import DE4SDV_VehicleSensingBoundary::PerceptionSensorsEERealization;
+  private import DE4SDV_VehicleSensingBoundary::PerceptionSoftwareRealization;
+  private import DE4SDV_VehicleSensingBoundary::MotionObservationAccess;
+  private import DE4SDV_VehicleSensingBoundary::PerceptionObservationAccess;
   private import DE4SDV_ExecutionEnvironments::ComputeNode;
   private import DE4SDV_SDVPlatformStack::CentralComputeHardware;
   private import DE4SDV_TraceVocabulary::PhysicalEERealization;
@@ -31,6 +34,8 @@ package DE4SDV_VehiclePhysicalArchitecture {
 
   #PhysicalEERealization part def VehicleEERealization {
     part centralComputer : VehicleCentralComputer;
+    part motionSensors : MotionSensorsEERealization;
+    part perceptionSensors : PerceptionSensorsEERealization[0..1];
     part vehicleNetworkEERealization : VehicleNetworkEERealization;
     bind vehicleNetworkEERealization.eeCentralComputer = centralComputer;
   }
@@ -43,10 +48,16 @@ package DE4SDV_VehiclePhysicalArchitecture {
      * the central middleware as its S-CORE ingress. The platform owns it.
      */
     part platformSoftware : PlatformSoftwareRealization;
-    part sensingAssembly : VehicleSensingAssembly;
+    part perceptionSoftware : PerceptionSoftwareRealization;
     part vehicleEERealization : VehicleEERealization;
     part vehicleNetworkSoftwareRealization : VehicleNetworkSoftwareRealization;
     part actuationSoftware : ActuationECUSoftwareRealization;
+
+    // Access to observations at the boundary, not a driver binding or node assignment.
+    connection motionAccess : MotionObservationAccess
+      connect vehicleEERealization.motionSensors to perceptionSoftware.perceptionPipeline;
+    connection perceptionAccess : PerceptionObservationAccess[0..1]
+      connect vehicleEERealization.perceptionSensors to perceptionSoftware.perceptionPipeline;
 
     bind vehicleNetworkSoftwareRealization.eeActuationSoftware = actuationSoftware;
     bind actuationSoftware.applicationRuntime = platformSoftware.actuationRuntime;
@@ -215,8 +226,8 @@ package DE4SDV_VehiclePhysicalArchitecture {
 
   concern vehiclePhysicalStructureConcern : PhysicalStructureConcern {
     doc /*
-     * Which assembly owns the central computer and the network, and where
-     * do platform, network and actuation software sit relative to it?
+     * Which assembly owns the central computer, sensors and network?
+     * Where do platform, perception, network and actuation software sit relative to it?
      */
     subject vehicle : VehiclePhysicalSystem;
     stakeholder systemsEngineer : SystemsEngineer;
@@ -231,12 +242,15 @@ package DE4SDV_VehiclePhysicalArchitecture {
     expose vehiclePhysicalSystem;
     expose vehiclePhysicalSystem::platformSoftware;
     expose vehiclePhysicalSystem::actuationSoftware;
-    expose vehiclePhysicalSystem::sensingAssembly;
+    expose vehiclePhysicalSystem::perceptionSoftware;
     expose vehiclePhysicalSystem::vehicleEERealization;
     expose vehiclePhysicalSystem::vehicleEERealization::centralComputer;
+    expose vehiclePhysicalSystem::vehicleEERealization::motionSensors;
+    expose vehiclePhysicalSystem::vehicleEERealization::perceptionSensors;
     expose vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization;
     expose vehiclePhysicalSystem::vehicleNetworkSoftwareRealization;
     filter not (@ SysML::AllocationUsage);
+    filter not (@ SysML::ConnectionUsage);
     filter not (@ SysML::BindingConnectorAsUsage);
     attribute maxCompartmentEntries = 0;
     render asTreeDiagram;
