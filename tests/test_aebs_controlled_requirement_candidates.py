@@ -43,15 +43,16 @@ EXPECTED_SYSTEM1_REQUIREMENTS = {
 _FORBIDDEN_CLAIM = re.compile(
     r"\b(?:compliant|certified|homologated|type[- ]approved)\b", re.IGNORECASE
 )
-_REQUIRED = re.compile(r"\brequire\s+constraint\b")
-_CONSTRAINT_BLOCK = re.compile(r"\s*([^;{}]*?)\s*\{([^{}]*)\}")
+_REQUIRED = re.compile(r"\brequire\b")
+_CONSTRAINT_BLOCK = re.compile(r"\s+constraint\b\s*([^;{}]*?)\s*\{([^{}]*)\}")
 _ENGLISH = re.compile(r'\s*language\s+"English"\s*/\*(?:(?!\*/).)*\*/\s*', re.S)
 _DERIVATION_RE = re.compile(
     r"connection\s+(?P<dep>\w+)\s*:\s*DerivesFromNeed\s+connect\s+(?P<to>need\w+)\s+to\s+(?P<from>req\w+);"
 )
-_DEPENDENCY_RE = re.compile(r"\bdependency\s+(?:<[^>]*>\s*)?(\w+)\b([^;]*)")
+_DEPENDENCY_RE = re.compile(r"\bdependency\s+(?:<[^>]*>\s*)?(?:(?!from\b)('\w*'|\w+)\s+)?([^;]*)")
 _WRONG_PARENT = re.compile(
-    r"\bfrom\s+(?:\w+::)*reqResistFalse(?:Reaction|BrakingCommand)\s+to\s+(?:\w+::)*needCommonAEBSCapability\b"
+    r"\bfrom\s+(?:\w+\s*::\s*)*reqResistFalse(?:Reaction|BrakingCommand)\s+to\s+"
+    r"(?:\w+\s*::\s*)*needCommonAEBSCapability\b"
 )
 
 
@@ -115,19 +116,22 @@ class TestRequirementParentage(unittest.TestCase):
             ("req012DerivedFromNeed001", "reqResistFalseBrakingCommand", "needCommonAEBSCapability"),
             ("req008DerivedFromNeed001", "reqResistFalseReaction", "needTrustworthyInterventionDecisions"),
             ("renamedTrace", "reqResistFalseReaction", "needCommonAEBSCapability"),
+            ("'req008DerivedFromNeed001'", "reqResistFalseReaction", "needTrustworthyInterventionDecisions"),
+            ("'renamedTrace'", "'reqResistFalseReaction'", "'needCommonAEBSCapability'"),
         ):
             trace = f"dependency {name} from {source} to {target};"
             with self.subTest(trace=trace):
                 self._assert_false_reaction_parents(_load_model() + "\n// " + trace)
-                with self.assertRaisesRegex(AssertionError, name):
+                with self.assertRaisesRegex(AssertionError, name.strip("'")):
                     self._assert_false_reaction_parents(_load_model() + "\n" + trace)
 
     def _assert_false_reaction_parents(self, model):
-        code = code_with_offsets(model)
+        code = code_with_offsets(model, keep_identifiers=True)
         # A retired dependency can coexist with the correct native connection.
         for name, ends in _DEPENDENCY_RE.findall(code):
+            name = name.strip("'")
             self.assertNotIn(name, {"req008DerivedFromNeed001", "req012DerivedFromNeed001"})
-            self.assertNotRegex(ends, _WRONG_PARENT, name)
+            self.assertNotRegex(ends.replace("'", ""), _WRONG_PARENT, name)
 
         deps = _model_derivations(code)
         self.assertIn("reqResistFalseReactionDerivedFromTrustworthyInterventionDecisions", deps)
@@ -201,6 +205,12 @@ class TestStatementQualityGate(unittest.TestCase):
         ):
             with self.subTest(extra=extra), self.assertRaises(AssertionError):
                 self._assert_normative_statements(_load_model() + extra)
+
+    def test_required_reference_cannot_hide_a_second_obligation(self):
+        extra = "constraint extra { doc /* The product is certified. */ true } require extra;"
+        model = _load_model().replace("require constraint statement", extra + "\n    require constraint statement", 1)
+        with self.assertRaisesRegex(AssertionError, "unsupported required constraint"):
+            self._assert_normative_statements(model)
 
     def test_extra_constraint_cannot_replace_another_records_statement(self):
         model = _load_model()

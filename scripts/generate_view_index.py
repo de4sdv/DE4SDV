@@ -285,11 +285,13 @@ KNOWN_PRESENTATION_NOTES = {
 
 
 QUALIFIED_NAME = r"[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*"
+# Quoted short names have already become underscores in _mask_non_code.
+SHORT_NAME = r"(?:<\s*\w+\s*>\s*)?"
 VIEW_RE = re.compile(
-    rf"\bview\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*({QUALIFIED_NAME}))?\s*\{{"
+    rf"\bview\s+{SHORT_NAME}([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*({QUALIFIED_NAME}))?\s*\{{"
 )
 VIEWPOINT_RE = re.compile(
-    rf"\bviewpoint\s+([A-Za-z_]\w*)\s*:\s*({QUALIFIED_NAME})\s*\{{"
+    rf"\bviewpoint\s+{SHORT_NAME}([A-Za-z_]\w*)\s*:\s*({QUALIFIED_NAME})\s*\{{"
 )
 FRAME_RE = re.compile(
     rf"\bframe\s+(?:concern\s+)?({QUALIFIED_NAME}(?:\.\w+)*)\s*(?::\s*{QUALIFIED_NAME}\s*)?[;{{]"

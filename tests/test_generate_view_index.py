@@ -104,6 +104,18 @@ def _concern_rows(markdown: str, view: str) -> list[str]:
     return [line for line in section.splitlines() if line.startswith("- **Concern:")]
 
 
+@pytest.mark.parametrize("view_id, viewpoint_id", [("", "<'VP-1'>"), ("<v>", "<vp>")])
+def test_short_names_preserve_the_viewpoint_and_its_frames(view_id, viewpoint_id):
+    spec = parse_view_spec(f"""
+        view {view_id} reviewView {{
+          viewpoint {viewpoint_id} selected : GeneralViewpoint {{ frame a; frame b; }}
+        }}
+    """, "reviewView")
+    assert spec is not None
+    assert (spec.viewpoint, spec.viewpoint_type) == ("selected", "GeneralViewpoint")
+    assert list(spec.concerns) == ["a", "b"]
+
+
 def test_multiple_concerns_keep_viewpoint_order_and_own_explanations(tmp_path: Path) -> None:
     (tmp_path / "context.sysml").write_text(
         """

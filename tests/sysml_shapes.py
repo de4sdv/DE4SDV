@@ -55,9 +55,17 @@ def verification_code(source: str) -> str:
     return _VERIFICATION_NON_CODE.sub(lambda m: "''" if m[0].startswith("'") else " ", source)
 
 
-def code_with_offsets(source: str) -> str:
-    """Mask comments and quoted tokens so code spans still index the raw source."""
-    return _VERIFICATION_NON_CODE.sub(lambda m: " " * len(m[0]), source)
+def code_with_offsets(source: str, *, keep_identifiers: bool = False) -> str:
+    """Keep offsets and, on request, quoted names but never code inside them."""
+    def mask(match):
+        token = match[0]
+        if keep_identifiers and token.startswith("'"):
+            if re.fullmatch(r"'\w+'", token):
+                return token
+            return "'" + "_" * (len(token) - 2) + "'"
+        return " " * len(token)
+
+    return _VERIFICATION_NON_CODE.sub(mask, source)
 
 
 def strip_comments(source: str) -> str:
@@ -216,6 +224,8 @@ def _bare_targets_are_local_contracts(code: str) -> bool:
     """
     scope = ()
     declarations = {}
+    wildcards = set()
+    kernel_imports = set()
     targets = []
     for token in re.finditer(r"[{}]|\b(?:requirement|alias|import|verify)\b", code):
         if token[0] == "{":
@@ -230,19 +240,26 @@ def _bare_targets_are_local_contracts(code: str) -> bool:
                 return False
             declarations.setdefault((scope, header[1]), []).append(token.start())
         elif token[0] == "import":
-            # An explicitly imported name can shadow, never prove, a local contract.
+            # Only an explicit import proves the base. The usage and its type
+            # must still be declared here, never supplied by an import.
             imported = _IMPORT_RE.match(code, token.start())
             if not imported:
                 return False
             qualified = re.sub(r"\s", "", imported[1]) + imported[2]
-            if imported[2].startswith("*") or qualified == "DE4SDV_RequirementsKernel::EvidenceContract":
+            if imported[2].startswith("*"):
+                wildcards.add(scope)
                 continue
+            if qualified == "DE4SDV_RequirementsKernel::EvidenceContract":
+                kernel_imports.add(token.start())
             declarations.setdefault((scope, imported[2]), []).append(token.start())
         elif target := _VERIFY_TARGET_RE.match(code, token.start()):
             targets.append((scope, target[1]))
 
     def visible(owner, name):
         while (owner, name) not in declarations and owner:
+            # An unresolved wildcard could hide a declaration further out.
+            if owner in wildcards:
+                return owner, []
             owner = owner[:-1]
         return owner, declarations.get((owner, name), [])
 
@@ -253,7 +270,8 @@ def _bare_targets_are_local_contracts(code: str) -> bool:
         type_owner, types = visible(usage_owner, usage[2])
         if len(types) != 1 or not _CONTRACT_TYPE_RE.match(code, types[0]):
             return False
-        if visible(type_owner, "EvidenceContract")[1]:  # Shadows the kernel base.
+        _, bases = visible(type_owner, "EvidenceContract")
+        if len(bases) != 1 or bases[0] not in kernel_imports:
             return False
     return not scope
 

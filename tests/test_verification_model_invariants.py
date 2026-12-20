@@ -351,10 +351,24 @@ def test_unsupported_claim_cannot_hide_beside_a_valid_contract(claim):
 
 
 _CONTRACT_EXAMPLE = """
+  private import DE4SDV_RequirementsKernel::EvidenceContract;
   requirement def BenchCriterion :> EvidenceContract;
   requirement criterion : BenchCriterion { subject bench : Bench; }
   objective bounded { verify criterion; }
 """
+
+
+@pytest.mark.parametrize("replacement", ["", "Root::Products::*", "Root::Products::**"])
+def test_unresolved_or_wildcard_base_cannot_prove_kernel_ownership(replacement):
+    statement = "private import DE4SDV_RequirementsKernel::EvidenceContract;"
+    bench = _CONTRACT_EXAMPLE.replace(statement, f"private import {replacement};" if replacement else "")
+    source = f"""
+      package Root {{
+        package Products {{ requirement def EvidenceContract :> ProductRequirement; }}
+        package Bench {{ {bench} }}
+      }}
+    """
+    assert has_product_claim(source)
 
 
 def test_only_local_contracts_or_explicitly_bound_requirements_are_recognized():
@@ -375,6 +389,7 @@ def test_only_local_contracts_or_explicitly_bound_requirements_are_recognized():
 def test_a_sibling_contract_cannot_authorize_a_bare_verification(other):
     source = f"""
       package Root {{
+        private import DE4SDV_RequirementsKernel::EvidenceContract;
         package Bench {{ requirement def C :> EvidenceContract; requirement reqBrake : C {{}} }}
         package Product {{ {other} verification def V {{ objective o {{ verify reqBrake; }} }} }}
       }}
@@ -385,6 +400,7 @@ def test_a_sibling_contract_cannot_authorize_a_bare_verification(other):
 @pytest.mark.parametrize("shadow", [
     "requirement <'REQ-001'> criterion : ProductRequirement;",
     "private import Product::criterion;",
+    "private import Product::*;",
     "alias criterion for Product::reqBrake;",
     "requirement def 'BenchCriterion' :> ProductRequirement; requirement criterion : BenchCriterion {}",
     "requirement def BenchCriterion :> ProductRequirement; requirement criterion : BenchCriterion {}",
@@ -406,6 +422,7 @@ def test_local_contract_is_visible_to_its_own_case_regardless_of_declaration_ord
     source = """
       package Product { requirement reqBrake : ProductRequirement {} }
       package Bench {
+        private import DE4SDV_RequirementsKernel::EvidenceContract;
         verification def V { objective o { verify reqBrake; } }
         requirement <'EC-001'>reqBrake : C {}
         requirement def C :> EvidenceContract;
