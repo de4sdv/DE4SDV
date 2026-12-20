@@ -32,6 +32,8 @@ _DEF_RE = re.compile(rf"\bverification\s+def\s+{SHORT_NAME}(\w+)(?:\s*:>\s*[\w:]
 _CASE_HEADER_RE = re.compile(rf"\bverification\s+(?:def\b|{SHORT_NAME}\w+\s*:)")
 _VERIFY_TARGET_RE = re.compile(r"\bverify\s+(\w+)\s*;")
 _PERFORM_RE = re.compile(r"\bperform\s+(\w+)\s*;")
+_LOCAL_HEADER_RE = re.compile(rf"\b(?:requirement\s+(?:def\s+)?|alias\s+){SHORT_NAME}(?!def\b)(\w+)")
+_IMPORT_RE = re.compile(r"\bimport\s+((?:\w+\s*::\s*)+)(\w+|\*+)\s*;")
 _CONTRACT_TYPE_RE = re.compile(rf"\brequirement\s+def\s+{SHORT_NAME}(\w+)\s*:>\s*EvidenceContract\s*;")
 _CONTRACT_USAGE_RE = re.compile(rf"\brequirement\s+{SHORT_NAME}(\w+)\s*:\s*(\w+)\s*\{{")
 # A requirement verified by a case binds its subject to a part of the case's
@@ -51,6 +53,11 @@ def verification_code(source: str) -> str:
     """Keep declaration tokens, not claims quoted in metadata or comments."""
     # Keep quoted identifiers as a token (including inside <...>), not as bare names.
     return _VERIFICATION_NON_CODE.sub(lambda m: "''" if m[0].startswith("'") else " ", source)
+
+
+def code_with_offsets(source: str) -> str:
+    """Mask comments and quoted tokens so code spans still index the raw source."""
+    return _VERIFICATION_NON_CODE.sub(lambda m: " " * len(m[0]), source)
 
 
 def strip_comments(source: str) -> str:
@@ -200,6 +207,57 @@ def performed_usages(code: str) -> list[str]:
     return _PERFORM_RE.findall(code)
 
 
+def _bare_targets_are_local_contracts(code: str) -> bool:
+    """Resolve each target, then its type, from their respective lexical owners.
+
+    Opening offsets distinguish siblings even at the same nesting depth. Index
+    all requirement headers first: a product declaration (even one without a
+    body) can shadow a contract, and declarations can follow their use.
+    """
+    scope = ()
+    declarations = {}
+    targets = []
+    for token in re.finditer(r"[{}]|\b(?:requirement|alias|import|verify)\b", code):
+        if token[0] == "{":
+            scope += (token.start(),)
+        elif token[0] == "}":
+            if not scope:
+                return False
+            scope = scope[:-1]
+        elif token[0] in {"requirement", "alias"}:
+            header = _LOCAL_HEADER_RE.match(code, token.start())
+            if not header:
+                return False
+            declarations.setdefault((scope, header[1]), []).append(token.start())
+        elif token[0] == "import":
+            # An explicitly imported name can shadow, never prove, a local contract.
+            imported = _IMPORT_RE.match(code, token.start())
+            if not imported:
+                return False
+            qualified = re.sub(r"\s", "", imported[1]) + imported[2]
+            if imported[2].startswith("*") or qualified == "DE4SDV_RequirementsKernel::EvidenceContract":
+                continue
+            declarations.setdefault((scope, imported[2]), []).append(token.start())
+        elif target := _VERIFY_TARGET_RE.match(code, token.start()):
+            targets.append((scope, target[1]))
+
+    def visible(owner, name):
+        while (owner, name) not in declarations and owner:
+            owner = owner[:-1]
+        return owner, declarations.get((owner, name), [])
+
+    for owner, name in targets:
+        usage_owner, usages = visible(owner, name)
+        if len(usages) != 1 or not (usage := _CONTRACT_USAGE_RE.match(code, usages[0])):
+            return False
+        type_owner, types = visible(usage_owner, usage[2])
+        if len(types) != 1 or not _CONTRACT_TYPE_RE.match(code, types[0]):
+            return False
+        if visible(type_owner, "EvidenceContract")[1]:  # Shadows the kernel base.
+            return False
+    return not scope
+
+
 def has_product_claim(source: str) -> bool:
     """Reject claims outside the two bench forms, regardless of the target name.
 
@@ -208,14 +266,12 @@ def has_product_claim(source: str) -> bool:
     Count every keyword: a recognized sibling must not mask a new form.
     """
     code = verification_code(source)
-    contract_types = set(_CONTRACT_TYPE_RE.findall(code))
-    contracts = {name for name, kind in _CONTRACT_USAGE_RE.findall(code) if kind in contract_types}
     bare = verify_targets(code)
     bound = bound_requirement_verifications(code)
     return (
         bool(re.search(r"\bsatisfy\b", code))
         or len(re.findall(r"\bverify\b", code)) != len(bare) + len(bound)
-        or not set(bare) <= contracts
+        or (bool(bare) and not _bare_targets_are_local_contracts(code))
     )
 
 

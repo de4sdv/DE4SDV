@@ -366,6 +366,54 @@ def test_only_local_contracts_or_explicitly_bound_requirements_are_recognized():
     assert not has_product_claim('doc /* verify reqA; */ attribute text = "verify reqA;";')
 
 
+@pytest.mark.parametrize("other", [
+    "requirement reqBrake : ProductRequirement {}",
+    "requirement def C :> ProductRequirement; requirement reqBrake : C {}",
+    "requirement reqBrake : C {}",  # C belongs only to the sibling package.
+    "",  # Neither the target nor its type is visible.
+])
+def test_a_sibling_contract_cannot_authorize_a_bare_verification(other):
+    source = f"""
+      package Root {{
+        package Bench {{ requirement def C :> EvidenceContract; requirement reqBrake : C {{}} }}
+        package Product {{ {other} verification def V {{ objective o {{ verify reqBrake; }} }} }}
+      }}
+    """
+    assert has_product_claim(source)
+
+
+@pytest.mark.parametrize("shadow", [
+    "requirement <'REQ-001'> criterion : ProductRequirement;",
+    "private import Product::criterion;",
+    "alias criterion for Product::reqBrake;",
+    "requirement def 'BenchCriterion' :> ProductRequirement; requirement criterion : BenchCriterion {}",
+    "requirement def BenchCriterion :> ProductRequirement; requirement criterion : BenchCriterion {}",
+])
+def test_nearer_product_declarations_shadow_outer_contracts(shadow):
+    assert has_product_claim(_CONTRACT_EXAMPLE + f"package Product {{ {shadow} objective o {{ verify criterion; }} }}")
+
+
+@pytest.mark.parametrize("conflict", [
+    "requirement criterion : ProductRequirement {}",
+    "requirement def BenchCriterion :> ProductRequirement;",
+    "requirement def EvidenceContract :> ProductRequirement;",
+])
+def test_ambiguous_or_redefined_contracts_fail_closed(conflict):
+    assert has_product_claim(_CONTRACT_EXAMPLE + conflict)
+
+
+def test_local_contract_is_visible_to_its_own_case_regardless_of_declaration_order():
+    source = """
+      package Product { requirement reqBrake : ProductRequirement {} }
+      package Bench {
+        verification def V { objective o { verify reqBrake; } }
+        requirement <'EC-001'>reqBrake : C {}
+        requirement def C :> EvidenceContract;
+      }
+    """
+    assert not has_product_claim(source)
+
+
 def test_no_satisfy_relationships_anywhere(model):
     # Verification models prove claims via native verify relationships;
     # satisfy belongs to product/configuration models, not evidence models.
