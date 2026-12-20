@@ -393,15 +393,22 @@ def _single_explanation(text: str, code: str, name: str) -> str:
 def _parse_view(text: str, code: str, view: re.Match, docs: dict[str, str]) -> ViewSpec:
     block = _body(code, view.end())
     spec = ViewSpec(name=view[1], view_type=view[2] or "")
+    # Keep both view-level frames and the frames of its own viewpoints in
+    # source order, without borrowing frames from nested views.
+    frames = [(frame.end(), frame) for frame in _direct(FRAME_RE, block)]
     for vp in _direct(VIEWPOINT_RE, block):
         if not spec.viewpoint:
             spec.viewpoint, spec.viewpoint_type = vp[1], vp[2]
-        for frame in _direct(FRAME_RE, _body(block, vp.end())):
-            name = frame[1]
-            doc = docs.get(name)
-            if frame[0].endswith("{"):
-                doc = _concern_doc(text, code, view.end() + vp.end() + frame.end())
-            spec.concerns.setdefault(name, doc or _fallback(name))
+        frames.extend(
+            (vp.end() + frame.end(), frame)
+            for frame in _direct(FRAME_RE, _body(block, vp.end()))
+        )
+    for end, frame in sorted(frames):
+        name = frame[1]
+        doc = docs.get(name)
+        if frame[0].endswith("{"):
+            doc = _concern_doc(text, code, view.end() + end)
+        spec.concerns.setdefault(name, doc or _fallback(name))
     if len(spec.concerns) == 1:
         spec.concerns[spec.concern] = _single_explanation(text, code, spec.concern)
     spec.exposes = [
