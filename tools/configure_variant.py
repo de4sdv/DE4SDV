@@ -57,6 +57,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -260,7 +261,9 @@ def _render_redefinition_tree(entries, indent="    "):
             ensure(child)
             if child not in node_children[parent]:
                 node_children[parent].append(child)
-            container_kind.setdefault(child, ancestor_kinds[depth] if depth < len(ancestor_kinds) else "part")
+            # A sibling or the enclosing selection can still supply an omitted kind.
+            if depth < len(ancestor_kinds):
+                container_kind.setdefault(child, ancestor_kinds[depth])
         parent = path_tuple[:-1]
         ensure(parent)
         leaves[parent].append((path_tuple, leaf_kw, path_tuple[-1], suffix))
@@ -297,6 +300,80 @@ def _render_redefinition_tree(entries, indent="    "):
 
     emit((), 0)
     return lines
+
+
+def _expected_redefinitions(owner, variants, optionals):
+    """Build the allowed statements by path before the writer reads any leaf.
+
+    This checks the small output language of the writer, not arbitrary SysML.
+    A container may occur only on a path to a selection. A disabled container
+    hides its descendants. No other member, even another :>>, is permitted.
+    """
+    def refuse(detail) -> NoReturn:
+        raise ValueError(f"OnlyRedefinedFeatures: {owner}: {detail}")
+
+    selections = {}
+    ancestors = set()
+    ancestor_kinds = {}
+    for path, keyword, _, kinds in (*variants, *optionals):
+        if not path or path in selections:
+            refuse(f"empty or duplicate selection path {path!r}")
+        if keyword not in SYSML_USAGE_KEYWORDS.values():
+            refuse(f"unknown member keyword at {path!r}")
+        for depth, name in enumerate(path):
+            _validate_identifier(name, "member path segment")
+            if depth < len(path) - 1:
+                parent = path[:depth + 1]
+                ancestors.add(parent)
+                if depth >= len(kinds):
+                    continue
+                kind = kinds[depth]
+                if kind not in SYSML_USAGE_KEYWORDS.values():
+                    refuse(f"unknown ancestor keyword at {parent!r}")
+                if ancestor_kinds.setdefault(parent, kind) != kind:
+                    refuse(f"conflicting member types at {parent!r}")
+        selections[path] = keyword
+
+    disabled = {path for path, _, mult, _ in optionals if str(mult) == "0"}
+    expected = {}
+    for path, kind, variant, _ in variants:
+        if path in ancestors:
+            refuse(f"variant also used as a container at {path!r}")
+        expected[path] = f"{kind} :>> {path[-1]} = {path[-1]}::{variant};"
+    for path, kind, mult, _ in optionals:
+        if str(mult) not in {"0", "1"}:
+            refuse(f"invalid optional multiplicity at {path!r}")
+        suffix = " {" if path in ancestors and path not in disabled else ";"
+        expected[path] = f"{kind} :>> {path[-1]}[{mult}]{suffix}"
+    for path in ancestors:
+        kind = ancestor_kinds.get(path, selections.get(path, "part"))
+        if path in selections and selections[path] != kind:
+            refuse(f"inconsistent container type at {path!r}")
+        expected.setdefault(path, f"{kind} :>> {path[-1]} {{")
+    for path in list(expected):
+        if any(path[:i] in disabled for i in range(1, len(path))):
+            del expected[path]
+    return expected
+
+
+def _check_only_redefined_features(owner, expected, lines):
+    """Consume exactly one generated statement per expected path in this root."""
+    prefix = ()
+    for line in lines:
+        statement = line.strip()
+        if statement == "}" and prefix:
+            prefix = prefix[:-1]
+            continue
+        match = re.match(r"(\w+) :>> (\w+)", statement)
+        if not match or match[1] not in SYSML_USAGE_KEYWORDS.values():
+            raise ValueError(f"OnlyRedefinedFeatures: {owner}: unexpected member under {prefix!r}: {statement!r}")
+        path = (*prefix, match[2])
+        if expected.pop(path, None) != statement:
+            raise ValueError(f"OnlyRedefinedFeatures: {owner}: unexpected redefinition at {path!r}: {statement!r}")
+        if statement.endswith("{"):
+            prefix = path
+    if prefix or expected:
+        raise ValueError(f"OnlyRedefinedFeatures: {owner}: unclosed path {prefix!r} or missing members {sorted(expected)}")
 
 
 def render_pleml_product_model(
@@ -339,6 +416,8 @@ def render_pleml_product_model(
         f"package {pkg_name} {{",
         "  private import PLEML::FCFGB;",
     ]
+    # Imports, owner checks and root emission must see the same projections.
+    projections = tuple(projections)
     owner_name_counts = {}
     for proj in projections:
         owner_name_counts[proj["owner"]] = owner_name_counts.get(proj["owner"], 0) + 1
@@ -375,6 +454,8 @@ def render_pleml_product_model(
 
     # Fail closed if any variant or optional entry targets an undeclared projection owner.
     declared_owners = {f"{p['package']}::{p['owner']}" for _, p in ordered_projections}
+    if len(declared_owners) != len(ordered_projections):
+        raise ValueError("OnlyRedefinedFeatures: duplicate projection root")
     extra_owners = sorted((set(variant_entries_by_owner) | set(optional_entries_by_owner)) - declared_owners)
     if extra_owners:
         raise ValueError(f"projection entries target undeclared owners: {extra_owners}")
@@ -400,8 +481,10 @@ def render_pleml_product_model(
         else:
             def_name = f"{name}_{disambig}" if non_req_count > 1 else name
 
-        variant_entries = variant_entries_by_owner.get(owner_key, [])
-        optional_entries = optional_entries_by_owner.get(owner_key, [])
+        # Snapshot selections before either validation or documentation consumes them.
+        variant_entries = tuple(variant_entries_by_owner.get(owner_key, ()))
+        optional_entries = tuple(optional_entries_by_owner.get(owner_key, ()))
+        expected = _expected_redefinitions(owner_key, variant_entries, optional_entries)
         lines.extend(["", f"  {def_kw} {def_name} :> {super_ref} {{"])
         lines.append("    doc /*")
         lines.append(
@@ -460,9 +543,11 @@ def render_pleml_product_model(
             tree_entries.append((path_tuple, kw, f" = {path_tuple[-1]}::{variant_name};", anc))
         for path_tuple, kw, mult, anc in optional_entries:
             tree_entries.append((path_tuple, kw, f"[{mult}];", anc))
-        if tree_entries:
+        members = tuple(_render_redefinition_tree(tree_entries, indent="    "))
+        _check_only_redefined_features(owner_key, expected, members)
+        if members:
             lines.append("")
-            lines.extend(_render_redefinition_tree(tree_entries, indent="    "))
+            lines.extend(members)
         lines.append("  }")
 
     lines.append("}")

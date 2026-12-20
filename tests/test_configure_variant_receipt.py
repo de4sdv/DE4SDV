@@ -72,6 +72,178 @@ def test_each_committed_projection_regenerates_from_its_receipt(document: str, t
     assert "projection from PLEML configuration receipt." in text
 
 
+def _unified_inputs() -> dict:
+    return dict(
+        name="Sample", configuration_name="sample", feature_model_name="SampleFeatures",
+        description='A note about part extra; and the text "} /* */".',
+        projections=[{"package": "Assets", "owner": "Vehicle", "label": "vehicle"},
+                     {"package": "Contracts", "owner": "Needs", "label": "needs"}],
+        root_kinds={"Assets::Vehicle": "PartDefinition", "Contracts::Needs": "RequirementDefinition"},
+        variant_entries_by_owner={"Assets::Vehicle": [(("drive", "mode"), "action", "slow", ("part",))]},
+        optional_entries_by_owner={"Assets::Vehicle": [(("drive",), "part", 1, ()),
+                                                       (("screen",), "part", 0, ())],
+                                   "Contracts::Needs": [(("visibility",), "requirement", 1, ())]},
+        derived_ids_by_variation={}, capability_annotations=[], active_requirements=[],
+        active_verification_cases=[], admission={}, provenance=["synthetic"], source="synthetic",
+    )
+
+
+def _unified_example() -> str:
+    return configurator.render_pleml_product_model(**_unified_inputs())
+
+
+def test_unified_writer_rejects_repeated_projection_root():
+    inputs = _unified_inputs()
+    inputs["projections"].append(dict(inputs["projections"][0]))
+    with pytest.raises(ValueError, match="OnlyRedefinedFeatures"):
+        configurator.render_pleml_product_model(**inputs)
+
+
+@pytest.mark.parametrize("prefix", [(), ("bay",), ("screen",)])
+def test_unified_writer_rejects_extra_members_in_ancestor_keywords(prefix):
+    inputs = _unified_inputs()
+    kinds = ("part",) * len(prefix) + ("part :>> rack; part extra; part",)
+    inputs["variant_entries_by_owner"]["Assets::Vehicle"].append(
+        (prefix + ("rack", "mode"), "action", "slow", kinds)
+    )
+    with pytest.raises(ValueError, match="OnlyRedefinedFeatures.*keyword"):
+        configurator.render_pleml_product_model(**inputs)
+
+
+@pytest.mark.parametrize("child_first", [False, True])
+@pytest.mark.parametrize("kinds", [(), ("requirement",), ("part",)])
+def test_unified_writer_resolves_selected_parent_before_defaulting(child_first, kinds):
+    inputs = _unified_inputs()
+    entries = inputs["optional_entries_by_owner"]["Contracts::Needs"]
+    entries.append((("visibility", "detail"), "requirement", 1, kinds))
+    if child_first:
+        entries.reverse()
+    if kinds == ("part",):
+        with pytest.raises(ValueError, match="OnlyRedefinedFeatures.*type"):
+            configurator.render_pleml_product_model(**inputs)
+        return
+    text = configurator.render_pleml_product_model(**inputs)
+    assert "requirement :>> visibility[1] {\n      requirement :>> detail[1];\n    }" in text
+
+
+@pytest.mark.parametrize("typed_first", [False, True])
+def test_unified_writer_uses_supplied_ancestor_kind_across_siblings(typed_first):
+    inputs = _unified_inputs()
+    entries = [(("group", "left"), "requirement", 1, ()),
+               (("group", "right"), "requirement", 1, ("requirement",))]
+    if typed_first:
+        entries.reverse()
+    inputs["optional_entries_by_owner"]["Contracts::Needs"].extend(entries)
+    text = configurator.render_pleml_product_model(**inputs)
+    assert text.count("requirement :>> group {") == 1
+    assert "requirement :>> left[1];" in text and "requirement :>> right[1];" in text
+
+
+def test_unified_writer_emits_the_members_it_checked(monkeypatch):
+    expected = _unified_example()
+    assert "action :>> mode = mode::slow;" in expected and "requirement :>> visibility[1];" in expected
+    original = configurator._render_redefinition_tree
+    monkeypatch.setattr(configurator, "_render_redefinition_tree", lambda *a, **kw: iter(original(*a, **kw)))
+    assert _unified_example() == expected
+
+
+@pytest.mark.parametrize("collection", ["projections", "variant_entries_by_owner", "optional_entries_by_owner"])
+@pytest.mark.parametrize("enabled", [0, 1])
+def test_unified_writer_keeps_one_shot_inputs(collection, enabled):
+    inputs = _unified_inputs()
+    inputs["optional_entries_by_owner"]["Assets::Vehicle"] = [(("drive",), "part", enabled, ())]
+    expected = configurator.render_pleml_product_model(**inputs)
+    assert f"part :>> drive[{enabled}]" in expected
+    assert ("action :>> mode = mode::slow;" in expected) == bool(enabled)
+    if collection == "projections":
+        inputs[collection] = iter(inputs[collection])
+    else:
+        inputs[collection] = {owner: iter(entries) for owner, entries in inputs[collection].items()}
+    assert configurator.render_pleml_product_model(**inputs) == expected
+
+
+def test_unified_writer_rejects_empty_variant_path_before_formatting():
+    inputs = _unified_inputs()
+    inputs["variant_entries_by_owner"]["Assets::Vehicle"] = [((), "action", "slow", ())]
+    with pytest.raises(ValueError, match="OnlyRedefinedFeatures.*selection path"):
+        configurator.render_pleml_product_model(**inputs)
+
+
+@pytest.mark.parametrize("entry", [
+    ((), "part", 1, ()),
+    (("drive",), "part", 1, ()),
+    (("drive", "mode"), "action", 1, ("part",)),
+    (("drive", "mode", "extra"), "part", 1, ("part", "action")),
+    (("drive", "other"), "part", 1, ("requirement",)),
+    (("screen", "hidden"), "part", 1, ("port",)),
+    (("extra",), "part", 2, ()),
+])
+def test_unified_writer_rejects_ambiguous_or_malformed_selection(entry):
+    inputs = _unified_inputs()
+    inputs["optional_entries_by_owner"]["Assets::Vehicle"].append(entry)
+    with pytest.raises(ValueError, match="OnlyRedefinedFeatures"):
+        configurator.render_pleml_product_model(**inputs)
+
+
+def test_unified_writer_keeps_same_leaf_in_different_paths_and_prunes_disabled_ancestors():
+    inputs = _unified_inputs()
+    inputs["optional_entries_by_owner"]["Assets::Vehicle"].extend([
+        (("drive", "visibility"), "port", 1, ("part",)),
+        (("screen", "panel", "visibility"), "port", 1, ("part", "part")),
+    ])
+    text = configurator.render_pleml_product_model(**inputs)
+    assert text.count("requirement :>> visibility[1];") == 1
+    assert text.count("port :>> visibility[1];") == 1
+    assert "part :>> screen[0];" in text and ":>> panel" not in text
+
+
+@pytest.mark.parametrize("before, after", [
+    ("part :>> drive[1] {", "part drive[1] {"),
+    ("action :>> mode = mode::slow;", "action mode = mode::slow;"),
+    ("action :>> mode = mode::slow;", "action :>> mode = mode::slow; part extra;"),
+    ("action :>> mode = mode::slow;", "action :>> mode = mode::slow;\n      port extra;"),
+    ("action :>> mode = mode::slow;", "action :>> mode = mode::fast;"),
+    ("part :>> screen[0];", "part :>> screen[0];\n    part :>> extra[1];"),
+    ("part :>> screen[0];", "part :>> screen[0];\n    part :>> screen[0];"),
+    ("part :>> screen[0];", ""),
+    ("requirement :>> visibility[1];", "requirement visibility[1];"),
+    ("requirement :>> visibility[1];", "requirement :>> screen[1];"),
+    ("part :>> screen[0];", "part :>> screen[0] {\n      part :>> hidden[1];\n    }"),
+    ("action :>> mode = mode::slow;", "}\n    action :>> mode = mode::slow;\n    part :>> drive[1] {"),
+    ("action :>> mode = mode::slow;\n    }", "action :>> mode = mode::slow;"),
+])
+def test_unified_writer_refuses_impure_members(monkeypatch, before, after):
+    """Corrupt the emitter, not the evaluated selection. Check every root before writing."""
+    assert _unified_example().count(before) == 1
+    original = configurator._render_redefinition_tree
+
+    def broken(*args, **kwargs):
+        lines = original(*args, **kwargs)
+        return "\n".join(lines).replace(before, after).splitlines()
+
+    monkeypatch.setattr(configurator, "_render_redefinition_tree", broken)
+    with pytest.raises(ValueError, match="OnlyRedefinedFeatures"):
+        _unified_example()
+
+
+@pytest.mark.parametrize("document", sorted(PROJECTIONS), ids=lambda document: Path(document).stem)
+def test_unified_format_from_each_committed_configuration(document: str) -> None:
+    receipt = _receipt_of(document)
+    result = _run("--receipt", str(receipt), "--configuration", document, "--format", "pleml")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.count("  @FCFGB {") == 1
+    assert f" * Feature configuration: {document} (" in result.stdout
+
+    # Read the decisions directly, not through the writer's receipt adapter.
+    models = json.loads(receipt.read_text(encoding="utf-8"))["evaluation"]["feature_models"]
+    [record] = [c for model in models for c in model["configurations"] if c["source"] == document]
+    expected = sorted(f"part :>> {v['variation']} = {v['variation']}::{v['variant']};"
+                      for v in record["derived_variants"])
+    code = re.sub(r"/\*.*?\*/", "", result.stdout, flags=re.DOTALL)
+    assignments = sorted(line.strip() for line in code.splitlines() if ":>>" in line and "=" in line)
+    assert expected and assignments == expected
+
+
 def test_the_configurator_names_a_configuration_three_ways() -> None:
     receipt = RECEIPTS / "sdv_product_line.receipt.json"
     texts = {name: _run("--receipt", str(receipt), "--configuration", name).stdout

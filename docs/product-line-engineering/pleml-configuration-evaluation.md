@@ -298,6 +298,21 @@ SDV feature model (`tests/test_ple_authority_model.py`). The writer reads its
 inputs from the evaluated configuration (`writer_inputs`): the projection name,
 the folded description, and the explicit optional states.
 
+For unified output (`--format pleml` or automatic selection of that format),
+the configurator checks `OnlyRedefinedFeatures` before it writes the model.
+Each projected root may redefine only the paths in its receipt and their
+enclosing usages. A `[0]` usage excludes its descendants. The writer checks
+the keyword at each level of a path. If a path omits an enclosing keyword,
+the writer uses the selection for that usage or the keyword from another
+path to it. It defaults to `part` only if neither supplies a keyword.
+It rejects conflicting keywords, new members, duplicate or missing paths,
+and changes to a selection. The writer uses the same selections for the
+checks, the comments and the generated members. It validates paths before
+formatting comments and emits only the member blocks that it checked.
+Syside still has to resolve the redefinitions against the
+shared assets. The check does not change admission or convert legacy
+projections.
+
 Each reason of an evaluated configuration records where it applies as data
 beside its prose. `features` lists the tree features it names. For a
 hand-picked derived variant, `variations` names the derived variation it chooses.
