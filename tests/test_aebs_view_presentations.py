@@ -94,8 +94,9 @@ def test_internal_exchange_frames_only_candidate_ports_and_their_connections() -
     endpoints = {port for _, src, dst, _ in INTERNAL for port in (src, dst)}
     roles = {port.split(".")[0] for port in endpoints}
     paths = roles | {p.replace(".", "::") for p in endpoints} | {name for name, *_ in INTERNAL}
+    owner = "deployment::candidateVehicleSystem1"
     assert Counter(re.findall(r"\bexpose ([^;]+);", view)) == Counter(
-        f"deployment::candidateVehicleSystem1::{path}" for path in paths
+        [owner, *(f"{owner}::{path}" for path in paths)]
     )
     assert Counter(re.findall(r"\bfilter ([^;]+);", view)) == Counter(
         f"not (@ SysML::{kind})" for kind in ("AllocationUsage", "BindingConnectorAsUsage", "FlowUsage")
@@ -109,7 +110,13 @@ def test_internal_exchange_frames_only_candidate_ports_and_their_connections() -
 def test_internal_exchange_drawing_has_all_ten_links_and_no_context_or_loose_ends() -> None:
     path = MODEL.parent / "diagrams" / f"diagram-{INTERNAL_VIEW}.svg"
     assert path.is_file(), "The internal paths need a licensed rendering before publication"
-    labels = ["".join(node.itertext()).strip() for node in ElementTree.parse(path).iterfind(".//{*}text")]
+    drawing = ElementTree.parse(path)
+    # Syside also prints the query. Exposure rows and unwired port glyphs are not edges.
+    wires = [line for line in drawing.iterfind(".//{*}polyline") if line.get("stroke") == "#1A1A1A"]
+    assert len(wires) == len(INTERNAL)
+    labels = ["".join(node.itertext()).strip() for node in drawing.iterfind(".//{*}text")]
+    labels = [label for label in labels if not label.startswith(("expose ", "filter "))]
+    assert labels.count("candidateVehicleSystem1 : AEBSCandidateSoftwareRealization") == 1
     for name, src, dst, _ in INTERNAL:
         assert labels.count(name) == 1, name
         for endpoint in (src, dst):

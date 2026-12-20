@@ -729,6 +729,7 @@ package DE4SDV_AEBSSimulationDeployment {
     viewpoint selected : PhysicalInternalExchangeViewpoint { frame physicalInternalExchangeConcern; }
     doc /* Inspect the ten port connections inside the candidate. The item flows define payload and direction.
      * The gate returns gear to the handler and the initial command to the stop operator. */
+    expose deployment::candidateVehicleSystem1;
     expose deployment::candidateVehicleSystem1::aeb;
     expose deployment::candidateVehicleSystem1::aeb::diagnosticsOut;
     expose deployment::candidateVehicleSystem1::aggregator;
