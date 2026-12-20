@@ -112,7 +112,9 @@ CONCERN_EXPLANATIONS = {
         "chain."
     ),
     "visualizationLogicalExchangeConcern": (
-        "Shows the typed exchanges between the logical visualization roles."
+        "Shows the six exchanges inside the visualization instrument. "
+        "The source connections from the native AEB and the coordinator "
+        "belong to the enclosing observation context."
     ),
     "visualizationLogicalStructureConcern": (
         "Shows the logical roles that collect, transport, present, and retain "
@@ -155,6 +157,17 @@ DIAGRAM_PUBLICATION_GAPS = {
 
 
 KNOWN_PRESENTATION_NOTES = {
+    "aebsPhysicalSoftwareDelegationView": (
+        "Read each pair of `«end»` labels under `=` as one port binding. "
+        "The thirteen pairs link the boundary ports to `aebNode`. "
+        "They are not additional message paths."
+    ),
+    "aebsSystemInternalExchangeView": (
+        "The nine pairs of `«end»` labels under `=` identify boundary "
+        "delegations. They do not show the internal flows. For their "
+        "direction and endpoints, read the `flow` statements in "
+        "`VehicleTargetAEBSLogicalSystem`."
+    ),
     "aebsSimulationPhysicalStructureView": (
         "The tree omits port bindings and allocation boxes. The context exchange "
         "shows the two sides of the bench. The two matrices show the mappings."

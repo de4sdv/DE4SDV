@@ -97,6 +97,7 @@ package DE4SDV_AEBSExecutionEnvironment {
     expose AEBMaintainedJetsonEnvironmentContext::environmentIdentityEvidence;
     expose AEBMaintainedJetsonEnvironmentContext::historicalRuntimeEvidence;
     expose AEBMaintainedJetsonEnvironmentContext::maintainedHostIdentity;
+    filter not (@ SysML::BindingConnectorAsUsage);
     render asTreeDiagram;
   }
 }

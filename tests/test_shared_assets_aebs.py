@@ -4,6 +4,7 @@ import ast
 import json
 import re
 from collections import Counter
+from xml.etree import ElementTree
 
 import yaml
 
@@ -315,6 +316,23 @@ def test_vehicle_architecture_owns_the_canonical_aebs_elements():
         assert list(PACKAGES.rglob(name)) == [ADAS / name]
 
 
+def test_vehicle_exchange_views_identify_each_delegation_when_rendered_as_end_pairs():
+    index = (ADAS / "VIEWS.md").read_text(encoding="utf-8")
+    for view, source, count in (
+        ("aebsPhysicalSoftwareDelegationView", "aebs_physical_software_realization.sysml", 13),
+        ("aebsSystemInternalExchangeView", "aebs_logical_architecture.sysml", 9),
+    ):
+        svg = ElementTree.parse(ADAS / "diagrams" / f"diagram-{view}.svg")
+        labels = ["".join(node.itertext()).strip() for node in svg.iterfind(".//{*}text")]
+        expected = re.findall(r"\bbind (\w+) = (\w+\.\w+);", _code(source))
+        assert len(expected) == count
+        pairs = re.findall(r"=\n«end»\n::> (\w+)\n«end»\n::> (\w+\.\w+)\b", "\n".join(labels))
+        assert Counter(pairs) == Counter(expected)
+        assert labels.count("«end»") == 2 * count
+        section = index.split(f"### `{view}`", 1)[1].split("\n##", 1)[0]
+        assert "**Presentation note:**" in section and "«end»" in section
+
+
 def test_native_software_exposes_the_delegated_ports_and_not_a_second_transport():
     native = _code("aebs_physical_software_realization.sysml")
     view = _body(native, "view aebsPhysicalSoftwareDelegationView")
@@ -500,8 +518,9 @@ def test_009a_views_keep_connector_details_out_of_structure_and_assurance():
     structure = _body(_code("aebs_simulation_deployment.sysml"), "view aebsSimulationPhysicalStructureView")
     assurance = _body(_code("aebs_execution_environment.sysml"), "view aebsExecutionEnvironmentAssuranceView")
     assert "filter not (@ SysML::BindingConnectorAsUsage);" in structure
-    # A wildcard on the enclosing package imports the filtered view itself.
-    assert "filter " not in assurance
+    # Keep the filter, not the package wildcard that imported the view itself.
+    # Exposing the environment alone also pulls in its host binding.
+    assert "filter not (@ SysML::BindingConnectorAsUsage);" in assurance
     assert Counter(re.findall(r"\bexpose ([^;]+);", assurance)) == Counter(
         f"AEBMaintainedJetsonEnvironmentContext::{name}" for name in (
             "executionEnvironment", "runtimeLockEvidence", "containerIdentityEvidence",
@@ -630,9 +649,20 @@ def test_010_observation_paths_never_issue_a_vehicle_command():
         )
     for role, deployed in (("nativeAebSource", "pinnedAeb"), ("coordinatorSource", "coordinator")):
         assert f"allocate logicalSystem.{role} to physicalSystem.{deployed};" in software
+
+
+def test_logical_instrument_view_keeps_all_internal_links_without_loose_boundary_ends():
+    logical = _code("aebs_visualization_logical_architecture.sysml")
     exchange = _body(logical, "view aebsVisualizationLogicalInternalExchangeView")
-    assert "expose logicalSystem::**;" in exchange
+    assert Counter(re.findall(r"\bexpose ([^;]+);", exchange)) == Counter([
+        "logicalSystem::instrument", "logicalSystem::instrument::**",
+    ])
     assert "filter not (@ SysML::AllocationUsage);" in exchange
+    instrument = _body(logical, "part def AEBSVisualizationLogicalInstrument :> AEBSVisualizationTestSystem")
+    assert Counter(re.findall(r"\bconnection (\w+) connect", instrument)) == Counter([
+        "adapterToTransport", "transportToIngress", "ingressToService", "serviceToApplication",
+        "applicationToEvidence", "applicationToHealthSupervisor",
+    ])
 
 
 def test_aebs_partitions_keep_one_authority_per_controlled_statement():

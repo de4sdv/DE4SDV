@@ -37,8 +37,8 @@
   <path d="M 2197,4367 H 2873 A 6,6 0 0 1 2879,4373 V 4604 A 6,6 0 0 1 2873,4610 H 2197 A 6,6 0 0 1 2191,4604 V 4373 A 6,6 0 0 1 2197,4367 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2197,4093 H 4210 A 6,6 0 0 1 4216,4099 V 4342 A 6,6 0 0 1 4210,4348 H 2197 A 6,6 0 0 1 2191,4342 V 4099 A 6,6 0 0 1 2197,4093 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1536,1266 H 2618 A 6,6 0 0 1 2624,1272 V 1515 A 6,6 0 0 1 2618,1521 H 1536 A 6,6 0 0 1 1530,1515 V 1272 A 6,6 0 0 1 1536,1266 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1536,741 H 2898 A 6,6 0 0 1 2904,747 V 978 A 6,6 0 0 1 2898,984 H 1536 A 6,6 0 0 1 1530,978 V 747 A 6,6 0 0 1 1536,741 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1536,1004 H 2137 A 6,6 0 0 1 2143,1010 V 1241 A 6,6 0 0 1 2137,1247 H 1536 A 6,6 0 0 1 1530,1241 V 1010 A 6,6 0 0 1 1536,1004 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 1536,1004 H 2898 A 6,6 0 0 1 2904,1010 V 1241 A 6,6 0 0 1 2898,1247 H 1536 A 6,6 0 0 1 1530,1241 V 1010 A 6,6 0 0 1 1536,1004 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 1536,741 H 2137 A 6,6 0 0 1 2143,747 V 978 A 6,6 0 0 1 2137,984 H 1536 A 6,6 0 0 1 1530,978 V 747 A 6,6 0 0 1 1536,741 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 4472,112 H 4980 A 6,6 0 0 1 4986,118 V 176 A 6,6 0 0 1 4980,182 H 4472 A 6,6 0 0 1 4466,176 V 118 A 6,6 0 0 1 4472,112 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 34,229 H 542 A 6,6 0 0 1 548,235 V 293 A 6,6 0 0 1 542,299 H 34 A 6,6 0 0 1 28,293 V 235 A 6,6 0 0 1 34,229 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2981,112 H 3489 A 6,6 0 0 1 3495,118 V 176 A 6,6 0 0 1 3489,182 H 2981 A 6,6 0 0 1 2975,176 V 118 A 6,6 0 0 1 2981,112 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -67,8 +67,8 @@
   <path d="M 2197,4367 H 2873 A 6,6 0 0 1 2879,4373 V 4403 H 2191 V 4373 A 6,6 0 0 1 2197,4367 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2197,4093 H 4210 A 6,6 0 0 1 4216,4099 V 4129 H 2191 V 4099 A 6,6 0 0 1 2197,4093 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1536,1266 H 2618 A 6,6 0 0 1 2624,1272 V 1302 H 1530 V 1272 A 6,6 0 0 1 1536,1266 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1536,741 H 2898 A 6,6 0 0 1 2904,747 V 777 H 1530 V 747 A 6,6 0 0 1 1536,741 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1536,1004 H 2137 A 6,6 0 0 1 2143,1010 V 1040 H 1530 V 1010 A 6,6 0 0 1 1536,1004 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 1536,1004 H 2898 A 6,6 0 0 1 2904,1010 V 1040 H 1530 V 1010 A 6,6 0 0 1 1536,1004 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 1536,741 H 2137 A 6,6 0 0 1 2143,747 V 777 H 1530 V 747 A 6,6 0 0 1 1536,741 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 4472,112 H 4980 A 6,6 0 0 1 4986,118 V 148 H 4466 V 118 A 6,6 0 0 1 4472,112 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 34,229 H 542 A 6,6 0 0 1 548,235 V 265 H 28 V 235 A 6,6 0 0 1 34,229 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2981,112 H 3489 A 6,6 0 0 1 3495,118 V 148 H 2975 V 118 A 6,6 0 0 1 2981,112 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -195,16 +195,16 @@
   <polyline points="1530,1442 2624,1442" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1530,1476 2624,1476" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1536,1266 H 2618 A 6,6 0 0 1 2624,1272 V 1515 A 6,6 0 0 1 2618,1521 H 1536 A 6,6 0 0 1 1530,1515 V 1272 A 6,6 0 0 1 1536,1266 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1530,777 2904,777" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1530,811 2904,811" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1530,905 2904,905" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1530,939 2904,939" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1536,741 H 2898 A 6,6 0 0 1 2904,747 V 978 A 6,6 0 0 1 2898,984 H 1536 A 6,6 0 0 1 1530,978 V 747 A 6,6 0 0 1 1536,741 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1530,1040 2143,1040" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1530,1074 2143,1074" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1530,1168 2143,1168" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1530,1202 2143,1202" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1536,1004 H 2137 A 6,6 0 0 1 2143,1010 V 1241 A 6,6 0 0 1 2137,1247 H 1536 A 6,6 0 0 1 1530,1241 V 1010 A 6,6 0 0 1 1536,1004 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1530,1040 2904,1040" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1530,1074 2904,1074" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1530,1168 2904,1168" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1530,1202 2904,1202" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1536,1004 H 2898 A 6,6 0 0 1 2904,1010 V 1241 A 6,6 0 0 1 2898,1247 H 1536 A 6,6 0 0 1 1530,1241 V 1010 A 6,6 0 0 1 1536,1004 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1530,777 2143,777" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1530,811 2143,811" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1530,905 2143,905" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1530,939 2143,939" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1536,741 H 2137 A 6,6 0 0 1 2143,747 V 978 A 6,6 0 0 1 2137,984 H 1536 A 6,6 0 0 1 1530,978 V 747 A 6,6 0 0 1 1536,741 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="4466,148 4986,148" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 4472,112 H 4980 A 6,6 0 0 1 4986,118 V 176 A 6,6 0 0 1 4980,182 H 4472 A 6,6 0 0 1 4466,176 V 118 A 6,6 0 0 1 4472,112 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="28,265 548,265" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -817,43 +817,43 @@
   <text x="2077" y="1486.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
   <text x="1538" y="1502" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">When no filtered obstacle-cloud update has been received within the selected receipt-based staleness bound, the visualization test system shall suppress the display-derived obstacle geometry, including while accepted live frames continue.</tspan></text>
   <text x="1538" y="1514" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">statement { language "English" }</tspan></text>
-  <text x="2217" y="753" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«requirement»</tspan></text>
-  <text x="2217" y="769" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">reqNoFreshDataSubstitution : VisualizationInstrumentRequirementCandidate</tspan></text>
-  <text x="2217" y="787.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="1538" y="803" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">REQ-AEBS-S2-020 System 2 candidate derived from N-AEBS-011.</tspan></text>
-  <text x="2217" y="821.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
-  <text x="1538" y="837" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">status :&gt;&gt; status = ReqStatus::ReadyForReview</tspan></text>
-  <text x="1538" y="849" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">source :&gt;&gt; source = "Derived from N-AEBS-011; obligation formerly stated in AC-AEBS-S2-005"</tspan></text>
-  <text x="1538" y="861" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">rationale :&gt;&gt; rationale = "Synthesized values would let a lost source be misread as current AEBS state."</tspan></text>
-  <text x="1538" y="873" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationMethod :&gt;&gt; verificationMethod = "test"</tspan></text>
-  <text x="1538" y="885" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">successCriteria :&gt;&gt; successCriteria =</tspan></text>
-  <text x="1538" y="897" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">        "Met when, for each period in which a retained bridge receipt record of the filtered obstacle cloud shows no update within the selected receipt-based staleness bound, the retained frame log of the same run shows no interpolated, smoothed, or predicted obstacle value in place of the missing fresh data."</tspan></text>
-  <text x="2217" y="915.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
-  <text x="1538" y="931" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">visualizationTestSystem :&gt; system2VisualizationInstrument</tspan></text>
-  <text x="2217" y="949.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
-  <text x="1538" y="965" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">When no filtered obstacle-cloud update has been received within the selected receipt-based staleness bound, the visualization test system shall not substitute interpolated, smoothed, or predicted values for the missing fresh data.</tspan></text>
-  <text x="1538" y="977" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">statement { language "English" }</tspan></text>
-  <text x="1836.5" y="1016" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«requirement»</tspan></text>
-  <text x="1836.5" y="1032" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">reqNonColorStateCue : VisualizationInstrumentRequirementCandidate</tspan></text>
-  <text x="1836.5" y="1050.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="1538" y="1066" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">REQ-AEBS-S2-021 System 2 candidate derived from N-AEBS-011.</tspan></text>
-  <text x="1836.5" y="1084.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
+  <text x="2217" y="1016" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«requirement»</tspan></text>
+  <text x="2217" y="1032" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">reqNoFreshDataSubstitution : VisualizationInstrumentRequirementCandidate</tspan></text>
+  <text x="2217" y="1050.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="1538" y="1066" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">REQ-AEBS-S2-020 System 2 candidate derived from N-AEBS-011.</tspan></text>
+  <text x="2217" y="1084.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="1538" y="1100" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">status :&gt;&gt; status = ReqStatus::ReadyForReview</tspan></text>
-  <text x="1538" y="1112" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">source :&gt;&gt; source = "Derived from N-AEBS-011; obligation formerly stated in AC-AEBS-S2-006"</tspan></text>
-  <text x="1538" y="1124" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">rationale :&gt;&gt; rationale = "A degraded disposition must stay recognizable without relying on color alone."</tspan></text>
-  <text x="1538" y="1136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationMethod :&gt;&gt; verificationMethod = "inspect"</tspan></text>
+  <text x="1538" y="1112" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">source :&gt;&gt; source = "Derived from N-AEBS-011; obligation formerly stated in AC-AEBS-S2-005"</tspan></text>
+  <text x="1538" y="1124" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">rationale :&gt;&gt; rationale = "Synthesized values would let a lost source be misread as current AEBS state."</tspan></text>
+  <text x="1538" y="1136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationMethod :&gt;&gt; verificationMethod = "test"</tspan></text>
   <text x="1538" y="1148" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">successCriteria :&gt;&gt; successCriteria =</tspan></text>
-  <text x="1538" y="1160" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">        "Met when each degraded disposition shown in any retained screen capture or user-interface dump carries a cue other than color."</tspan></text>
-  <text x="1836.5" y="1178.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
+  <text x="1538" y="1160" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">        "Met when, for each period in which a retained bridge receipt record of the filtered obstacle cloud shows no update within the selected receipt-based staleness bound, the retained frame log of the same run shows no interpolated, smoothed, or predicted obstacle value in place of the missing fresh data."</tspan></text>
+  <text x="2217" y="1178.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
   <text x="1538" y="1194" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">visualizationTestSystem :&gt; system2VisualizationInstrument</tspan></text>
-  <text x="1836.5" y="1212.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
-  <text x="1538" y="1228" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">The visualization test system shall not use color as the sole cue of a rendered degraded disposition.</tspan></text>
+  <text x="2217" y="1212.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
+  <text x="1538" y="1228" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">When no filtered obstacle-cloud update has been received within the selected receipt-based staleness bound, the visualization test system shall not substitute interpolated, smoothed, or predicted values for the missing fresh data.</tspan></text>
   <text x="1538" y="1240" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">statement { language "English" }</tspan></text>
-  <text x="1196" y="874" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">reqNoFreshDataSubstitutionDerivedFromFailClosedDegradation : DerivesFromNeed</tspan></text>
+  <text x="1836.5" y="753" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«requirement»</tspan></text>
+  <text x="1836.5" y="769" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">reqNonColorStateCue : VisualizationInstrumentRequirementCandidate</tspan></text>
+  <text x="1836.5" y="787.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="1538" y="803" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">REQ-AEBS-S2-021 System 2 candidate derived from N-AEBS-011.</tspan></text>
+  <text x="1836.5" y="821.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
+  <text x="1538" y="837" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">status :&gt;&gt; status = ReqStatus::ReadyForReview</tspan></text>
+  <text x="1538" y="849" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">source :&gt;&gt; source = "Derived from N-AEBS-011; obligation formerly stated in AC-AEBS-S2-006"</tspan></text>
+  <text x="1538" y="861" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">rationale :&gt;&gt; rationale = "A degraded disposition must stay recognizable without relying on color alone."</tspan></text>
+  <text x="1538" y="873" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationMethod :&gt;&gt; verificationMethod = "inspect"</tspan></text>
+  <text x="1538" y="885" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">successCriteria :&gt;&gt; successCriteria =</tspan></text>
+  <text x="1538" y="897" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">        "Met when each degraded disposition shown in any retained screen capture or user-interface dump carries a cue other than color."</tspan></text>
+  <text x="1836.5" y="915.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
+  <text x="1538" y="931" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">visualizationTestSystem :&gt; system2VisualizationInstrument</tspan></text>
+  <text x="1836.5" y="949.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
+  <text x="1538" y="965" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">The visualization test system shall not use color as the sole cue of a rendered degraded disposition.</tspan></text>
+  <text x="1538" y="977" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">statement { language "English" }</tspan></text>
+  <text x="1196" y="874" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">reqNonColorStateCueDerivedFromFailClosedDegradation : DerivesFromNeed</tspan></text>
   <text x="878.5" y="874" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">needFailClosedDegradation</tspan></text>
-  <text x="1464.5" y="874" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">reqNoFreshDataSubstitution</tspan></text>
-  <text x="1196" y="1136" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">reqNonColorStateCueDerivedFromFailClosedDegradation : DerivesFromNeed</tspan></text>
-  <text x="1480" y="1136" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">reqNonColorStateCue</tspan></text>
+  <text x="1480" y="874" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">reqNonColorStateCue</tspan></text>
+  <text x="1196" y="1136" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">reqNoFreshDataSubstitutionDerivedFromFailClosedDegradation : DerivesFromNeed</tspan></text>
+  <text x="1464.5" y="1136" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">reqNoFreshDataSubstitution</tspan></text>
   <text x="1195.5" y="1404" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">reqObstacleGeometryExpiryDerivedFromFailClosedDegradation : DerivesFromNeed</tspan></text>
   <text x="1466" y="1404" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">reqObstacleGeometryExpiry</tspan></text>
   <text x="1742.5" y="4231" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">reqDecisionDistanceExclusionStatementDerivedFromPreservedSourceProvenance : DerivesFromNeed</tspan></text>

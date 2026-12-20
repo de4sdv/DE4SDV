@@ -61,8 +61,8 @@
   <text x="36" y="556" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">motionSensors : MotionSensorsEERealization</tspan></text>
   <text x="36" y="568" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">perceptionSensors : PerceptionSensorsEERealization</tspan></text>
   <text x="36" y="580" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">perceptionSoftware : PerceptionSoftwareRealization</tspan></text>
-  <text x="36" y="592" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">aebsSoftware : VehicleTargetAEBSPhysicalSoftwareBoundary</tspan></text>
-  <text x="36" y="604" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">aebsLogicalSystem : VehicleTargetAEBSSystem</tspan></text>
+  <text x="36" y="592" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">aebsSoftware : VehicleTargetAEBSSoftwareRealization</tspan></text>
+  <text x="36" y="604" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">aebsLogicalSystem : VehicleTargetAEBSLogicalSystem</tspan></text>
   <text x="36" y="616" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^system</tspan></text>
   <text x="36" y="628" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^physicalSoftware</tspan></text>
   <text x="246" y="646.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">features</tspan></text>

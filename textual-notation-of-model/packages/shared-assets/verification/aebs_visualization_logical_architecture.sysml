@@ -313,8 +313,8 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
       frame visualizationLogicalExchangeConcern;
     }
 
-    expose logicalSystem;
-    expose logicalSystem::**;
+    expose logicalSystem::instrument;
+    expose logicalSystem::instrument::**;
     filter not (@ SysML::AllocationUsage);
     attribute depth = -1;
     attribute showAnnotationRows = false;
