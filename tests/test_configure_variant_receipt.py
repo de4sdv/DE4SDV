@@ -147,6 +147,28 @@ def test_unified_writer_emits_the_members_it_checked(monkeypatch):
     assert _unified_example() == expected
 
 
+@pytest.mark.parametrize("collection", ["projections", "variant_entries_by_owner", "optional_entries_by_owner"])
+@pytest.mark.parametrize("enabled", [0, 1])
+def test_unified_writer_keeps_one_shot_inputs(collection, enabled):
+    inputs = _unified_inputs()
+    inputs["optional_entries_by_owner"]["Assets::Vehicle"] = [(("drive",), "part", enabled, ())]
+    expected = configurator.render_pleml_product_model(**inputs)
+    assert f"part :>> drive[{enabled}]" in expected
+    assert ("action :>> mode = mode::slow;" in expected) == bool(enabled)
+    if collection == "projections":
+        inputs[collection] = iter(inputs[collection])
+    else:
+        inputs[collection] = {owner: iter(entries) for owner, entries in inputs[collection].items()}
+    assert configurator.render_pleml_product_model(**inputs) == expected
+
+
+def test_unified_writer_rejects_empty_variant_path_before_formatting():
+    inputs = _unified_inputs()
+    inputs["variant_entries_by_owner"]["Assets::Vehicle"] = [((), "action", "slow", ())]
+    with pytest.raises(ValueError, match="OnlyRedefinedFeatures.*selection path"):
+        configurator.render_pleml_product_model(**inputs)
+
+
 @pytest.mark.parametrize("entry", [
     ((), "part", 1, ()),
     (("drive",), "part", 1, ()),
@@ -211,6 +233,15 @@ def test_unified_format_from_each_committed_configuration(document: str) -> None
     assert result.returncode == 0, result.stderr
     assert result.stdout.count("  @FCFGB {") == 1
     assert f" * Feature configuration: {document} (" in result.stdout
+
+    # Read the decisions directly, not through the writer's receipt adapter.
+    models = json.loads(receipt.read_text(encoding="utf-8"))["evaluation"]["feature_models"]
+    [record] = [c for model in models for c in model["configurations"] if c["source"] == document]
+    expected = sorted(f"part :>> {v['variation']} = {v['variation']}::{v['variant']};"
+                      for v in record["derived_variants"])
+    code = re.sub(r"/\*.*?\*/", "", result.stdout, flags=re.DOTALL)
+    assignments = sorted(line.strip() for line in code.splitlines() if ":>>" in line and "=" in line)
+    assert expected and assignments == expected
 
 
 def test_the_configurator_names_a_configuration_three_ways() -> None:

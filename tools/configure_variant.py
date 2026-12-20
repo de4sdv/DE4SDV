@@ -416,6 +416,8 @@ def render_pleml_product_model(
         f"package {pkg_name} {{",
         "  private import PLEML::FCFGB;",
     ]
+    # Imports, owner checks and root emission must see the same projections.
+    projections = tuple(projections)
     owner_name_counts = {}
     for proj in projections:
         owner_name_counts[proj["owner"]] = owner_name_counts.get(proj["owner"], 0) + 1
@@ -479,8 +481,10 @@ def render_pleml_product_model(
         else:
             def_name = f"{name}_{disambig}" if non_req_count > 1 else name
 
-        variant_entries = variant_entries_by_owner.get(owner_key, [])
-        optional_entries = optional_entries_by_owner.get(owner_key, [])
+        # Snapshot selections before either validation or documentation consumes them.
+        variant_entries = tuple(variant_entries_by_owner.get(owner_key, ()))
+        optional_entries = tuple(optional_entries_by_owner.get(owner_key, ()))
+        expected = _expected_redefinitions(owner_key, variant_entries, optional_entries)
         lines.extend(["", f"  {def_kw} {def_name} :> {super_ref} {{"])
         lines.append("    doc /*")
         lines.append(
@@ -533,7 +537,6 @@ def render_pleml_product_model(
                 lines.append(f"     *   {sysml_comment_text(path)} = {sysml_comment_text(status)}")
         lines.append("     */")
 
-        expected = _expected_redefinitions(owner_key, variant_entries, optional_entries)
         tree_entries = []
         for path_tuple, kw, variant_name, anc in variant_entries:
             _validate_identifier(variant_name, "variant name")

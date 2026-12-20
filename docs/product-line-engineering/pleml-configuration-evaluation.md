@@ -306,8 +306,10 @@ the keyword at each level of a path. If a path omits an enclosing keyword,
 the writer uses the selection for that usage or the keyword from another
 path to it. It defaults to `part` only if neither supplies a keyword.
 It rejects conflicting keywords, new members, duplicate or missing paths,
-and changes to a selection. The writer emits the same member blocks that
-it checked. Syside still has to resolve the redefinitions against the
+and changes to a selection. The writer uses the same selections for the
+checks, the comments and the generated members. It validates paths before
+formatting comments and emits only the member blocks that it checked.
+Syside still has to resolve the redefinitions against the
 shared assets. The check does not change admission or convert legacy
 projections.
 
