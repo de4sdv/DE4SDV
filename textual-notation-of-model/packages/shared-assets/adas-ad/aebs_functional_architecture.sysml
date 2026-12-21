@@ -10,33 +10,63 @@ package DE4SDV_AEBSFunctionalArchitecture {
   private import Views::*;
 
   item def VehicleMotionState {
-    doc /* Abstract state needed to reason about subject-vehicle motion for the AEBS vehicle-target slice. */
+    doc /*
+     * Abstract state needed to reason about subject-vehicle motion for the AEBS vehicle-target slice.
+     * GAP-AEBS-FUNC-001: Review the units, sampling assumptions and operating
+     * limits before fixing the interface.
+     */
     attribute vehicleSpeed : ISQ::SpeedValue;
     attribute longitudinalAcceleration : ISQ::AccelerationValue;
   }
 
   item def ForwardTargetState {
-    doc /* Abstract state of the vehicle target ahead of the subject vehicle. */
+    doc /*
+     * Abstract state of the vehicle target ahead of the subject vehicle.
+     * GAP-AEBS-FUNC-002: Confirm the target type, observation source and
+     * assumptions about relative distance and relative speed.
+     */
     attribute obstacleDistance : ISQ::LengthValue;
     attribute obstacleTimeGap : ISQ::DurationValue;
   }
 
   item def CollisionRiskAssessment {
-    doc /* Functional assessment that forward collision risk is imminent under selected operating conditions. */
+    doc /*
+     * Functional assessment that forward collision risk is imminent under selected operating conditions.
+     * GAP-AEBS-FUNC-003 and GAP-AEBS-INT-003: The threshold, time-to-collision
+     * criterion and activation logic remain open. A typed port does not settle
+     * them.
+     * The warning flag and risk assessment inform warning, override, braking
+     * and event recording. The warning type informs warning and recording,
+     * not the override or braking decision.
+     */
     attribute obstacleWarning : ScalarValues::Boolean;
     attribute obstacleWarningType : ScalarValues::String;
     attribute collisionRiskDetected : ScalarValues::Boolean;
   }
 
   item def DriverWarningRequest {
-    doc /* Functional request to warn the driver when selected warning conditions are met. */
+    doc /*
+     * Functional request to warn the driver when selected warning conditions are met.
+     * GAP-AEBS-FUNC-004 and GAP-AEBS-INT-004: Review modality, timing and
+     * observability with the HMI provider. Only the warning command targets the
+     * HMI. The flag and type are observations for the recorder, not proof of
+     * presentation. The catalogue lists undefined, cross traffic and blind spot,
+     * but no forward-collision value. An emergency-stop diagnostic does not
+     * establish a driver warning.
+     */
     attribute obstacleWarning : ScalarValues::Boolean;
     attribute obstacleWarningType : ScalarValues::String;
     attribute driverWarningActive : ScalarValues::Boolean;
   }
 
   item def DriverOverrideInput {
-    doc /* Functional input indicating conscious driver override of AEBS intervention. */
+    doc /*
+     * Functional input indicating conscious driver override of AEBS intervention.
+     * GAP-AEBS-FUNC-006 and GAP-AEBS-INT-006: No direct generated VSS path was
+     * identified. The proposed extension does not equate observed input with the
+     * override decision. Review conscious versus unconscious input, threshold,
+     * duration and suitability for upstream VSS.
+     */
     attribute driverOverrideActive : ScalarValues::Boolean;
   }
 
@@ -46,30 +76,58 @@ package DE4SDV_AEBSFunctionalArchitecture {
   }
 
   item def EmergencyBrakingCommand {
-    doc /* Functional command expectation for emergency braking when activation conditions are met and no override prevents intervention. */
+    doc /*
+     * Functional command expectation for emergency braking when activation conditions are met and no override prevents intervention.
+     * GAP-AEBS-FUNC-005 and GAP-AEBS-INT-005: Review authority, priority and
+     * arbitration for the proposed command extension before proposing it upstream.
+     * The command targets the braking subsystem. Engagement and brake-light status
+     * are observations for braking, lighting and recording. Neither status is the
+     * command. This chain does not actuate the brakes.
+     */
     attribute ebaEngaged : ScalarValues::Boolean;
     attribute brakeLightActive : ScalarValues::Boolean;
     attribute emergencyBrakingCommanded : ScalarValues::Boolean;
   }
 
   item def AEBSFailureStatus {
-    doc /* Functional status indicating detected AEBS-related failure conditions. */
+    doc /*
+     * Functional status indicating detected AEBS-related failure conditions.
+     * GAP-AEBS-FUNC-007 and GAP-AEBS-INT-007: Decide which EBA, ABS and
+     * AEBS-specific errors affect safe operation. The failure model and aggregation
+     * rules for the two subsystem signals and the proposed extension remain open.
+     */
     attribute ebaError : ScalarValues::Boolean;
     attribute absError : ScalarValues::Boolean;
     attribute aebsError : ScalarValues::Boolean;
   }
 
   item def FailureIndicationRequest {
-    doc /* Functional request to indicate AEBS-related failure without hiding safe-operation concerns. */
+    doc /*
+     * Functional request to indicate AEBS-related failure without hiding safe-operation concerns.
+     * GAP-AEBS-FUNC-008 and GAP-AEBS-INT-008: Review the proposed extension with
+     * HMI and diagnostics providers. The indication policy and suitability for a
+     * standard VSS signal remain open.
+     */
     attribute failureIndicationActive : ScalarValues::Boolean;
   }
 
   item def AEBSEvidenceEvent {
-    doc /* Functional event record seed for later verification, validation, and evidence-baseline work. */
+    doc /*
+     * Functional event record seed for later verification, validation, and evidence-baseline work.
+     * GAP-AEBS-FUNC-009 and GAP-AEBS-INT-009: An event is not persistent evidence.
+     * Review schema, log destination, timing, retention and the proposed
+     * extension's suitability for upstream VSS.
+     */
     attribute evidenceEventRecorded : ScalarValues::Boolean;
   }
 
   action def AcquireVehicleAndTargetState {
+    doc /*
+     * GAP-AEBS-INT-010: Acquisition is internal. Whether motion and target
+     * observations should enter through functional ports depends on sensor
+     * ownership. External observations in the logical model do not settle that
+     * decision.
+     */
     out vehicleMotionState : VehicleMotionState;
     out forwardTargetState : ForwardTargetState;
   }

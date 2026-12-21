@@ -261,6 +261,10 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
      * Build/source artifact at
      * control/autoware_autonomous_emergency_braking, version 0.52.0, pinned to
      * Autoware Universe commit f603d8759c92fb2f423f1544844e13086d79ad09.
+     * BLK-AEBS-PHY-002: DEF-AEBS-PHY-002 blocks acceptance of the pinned launch
+     * XML. Correct or remove the undeclared odometry remap, review the interface
+     * and execute launch validation. Direct launch bypasses the stale remap without
+     * repairing it.
      */
   }
 
@@ -274,6 +278,9 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
      * or predicted objects. It also includes RSS-distance collision checking and
      * an ERROR-level diagnostic when collision state is active. Branch
      * acceptance and conceptual coverage are represented separately below.
+     * BLK-AEBS-PHY-001: The upstream default enables predicted trajectories.
+     * DEF-AEBS-PHY-001 blocks this branch until an upstream fix or reviewed patch
+     * and executed tests establish a usable branch.
      */
 
     port pointCloudIn : PointCloud2Subscription {
@@ -350,6 +357,10 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
      * diagnostic graph aggregator is a candidate mechanism, but no active
      * repository configuration routing aeb_emergency_stop into MRM selection
      * was verified for INC-AEBS-007.
+     * BLK-AEBS-PHY-003: The diagnostic is neither EmergencyInterventionRequest nor
+     * evidence of AEBS failure. Do not wire it directly to an actuator. Emergency
+     * intervention or braking requires downstream allocation and executed
+     * end-to-end evidence beyond source inspection (INC-AEBS-008/009).
      */
   }
 
@@ -399,6 +410,10 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
      * and AEB node are selected realizations. Runtime, HMI, emergency handling,
      * vehicle control, actuation, health, and evidence services remain external
      * required boundaries for later increments.
+     * BLK-AEBS-PHY-004: Allocate, implement and verify every outstanding logical
+     * responsibility before claiming complete realization. The node alone lacks
+     * full warning, override, operating-context, degradation, retention and
+     * evidence coverage.
      */
 
     ref part sourceArtifact : AutowareAEBSourceArtifact;

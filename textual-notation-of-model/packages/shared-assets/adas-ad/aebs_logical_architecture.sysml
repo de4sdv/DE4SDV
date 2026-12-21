@@ -69,6 +69,9 @@ package DE4SDV_AEBSLogicalArchitecture {
      * It expresses AEBS intent only. Brake-command values, lighting status,
      * vehicle-control arbitration, and actuator engagement are physical-domain
      * responsibilities, not functions of this logical element.
+     * DEC-AEBS-LOG-003: Trace to EmergencyBrakingCommand without specializing it. A
+     * request conveys intent, not a brake command. Only an affirmative arbitrated
+     * decision initiates a request. Retention is separate from that decision.
      */
     attribute intervention : AEBSInterventionKind;
   }
@@ -205,6 +208,9 @@ package DE4SDV_AEBSLogicalArchitecture {
     doc /*
      * Validates and normalizes vehicle-motion and target observations without
      * selecting a concrete sensor, service provider, or middleware.
+     * GAP-AEBS-LOG-013: The opaque ObservationHealthStatus needs observation
+     * freshness, consistency, validity, timing and aggregation rules. It does not
+     * carry AEBS availability.
      */
     port vehicleMotionIn : VehicleMotionInput;
     port targetObservationIn : ForwardTargetInput;
@@ -214,13 +220,26 @@ package DE4SDV_AEBSLogicalArchitecture {
   }
 
   part def EgoPathPrediction {
-    doc /* Produces a technology-neutral predicted ego path from normalized vehicle motion. */
+    doc /*
+     * Produces a technology-neutral predicted ego path from normalized vehicle motion.
+     * GAP-AEBS-LOG-009: The opaque PredictedEgoPath needs a horizon, frame,
+     * validity, timing, uncertainty and representation.
+     * GAP-AEBS-LOG-010: Speed and longitudinal acceleration alone do not justify
+     * prediction. Resolve pose, frame, timestamp, validity and heading or curvature
+     * for VehicleMotionState, or justify a straight-line assumption.
+     */
     port vehicleMotionIn : VehicleMotionInput;
     port predictedEgoPathOut : PredictedEgoPathOutput;
   }
 
   part def TargetProcessing {
-    doc /* Selects and characterizes targets relevant to the predicted ego path. */
+    doc /*
+     * Selects and characterizes targets relevant to the predicted ego path.
+     * GAP-AEBS-LOG-011: Distance and time gap alone do not justify path-relative
+     * selection. Resolve identity, extent, frame, timestamp and validity for
+     * ForwardTargetState. Establish lateral relevance or justify an in-path
+     * assumption.
+     */
     port targetStateIn : ForwardTargetInput;
     port predictedEgoPathIn : PredictedEgoPathInput;
     port relevantTargetStateOut : ForwardTargetOutput;
@@ -230,6 +249,8 @@ package DE4SDV_AEBSLogicalArchitecture {
     doc /*
      * Assesses forward collision risk from vehicle state, relevant target
      * state, predicted path, and explicitly open braking assumptions.
+     * GAP-AEBS-LOG-001: Quantify thresholds, braking assumptions, activation timing
+     * and operating ranges.
      */
     port vehicleMotionIn : VehicleMotionInput;
     port relevantTargetStateIn : ForwardTargetInput;
@@ -242,6 +263,11 @@ package DE4SDV_AEBSLogicalArchitecture {
      * Decides emergency-intervention intent while considering intervention
      * eligibility/inhibition context, driver override, degradation, and other
      * inhibiting conditions.
+     * GAP-AEBS-LOG-003: Define override qualification, duration, priority and
+     * release.
+     * GAP-AEBS-LOG-008: The opaque AEBSOperatingContext needs eligibility and
+     * inhibition facts and value domains. It carries neither lifecycle nor
+     * availability.
      */
     port collisionRiskIn : CollisionRiskInput;
     port driverOverrideIn : DriverOverrideInputPort;
@@ -256,7 +282,11 @@ package DE4SDV_AEBSLogicalArchitecture {
   }
 
   part def DriverWarningManagement {
-    doc /* Produces a conceptual driver-warning request without prescribing HMI technology. */
+    doc /*
+     * Produces a conceptual driver-warning request without prescribing HMI technology.
+     * GAP-AEBS-LOG-002: Define modality, timing, escalation and observability
+     * independently of intervention and override.
+     */
     port collisionRiskIn : CollisionRiskInput;
     port driverWarningRequestOut : DriverWarningRequestOutput;
 
@@ -272,6 +302,7 @@ package DE4SDV_AEBSLogicalArchitecture {
      * Issues and retains a conceptual emergency-intervention request only from an
      * affirmative arbitrated decision. Physical emergency supervision, command
      * gating, vehicle interfacing, and brake actuation lie outside this logical role.
+     * GAP-AEBS-LOG-004: Define retention criteria and release authority.
      */
     port interventionDecisionIn : InterventionDecisionInput;
     port emergencyInterventionOut : EmergencyInterventionOutput;
@@ -291,6 +322,8 @@ package DE4SDV_AEBSLogicalArchitecture {
     doc /*
      * Sole conceptual owner of valid, degraded, and unavailable AEBS operation;
      * reconciles input and subsystem health and requests failure indication.
+     * GAP-AEBS-LOG-005: Define the policy for missing, stale, inconsistent and
+     * failed inputs.
      */
     port failureStatusIn : AEBSFailureStatusInput;
     port observationHealthIn : ObservationHealthInput;
@@ -309,6 +342,8 @@ package DE4SDV_AEBSLogicalArchitecture {
      * Observes risk, decision, degradation, warning, intervention, and failure
      * events and emits a conceptual evidence event. Storage technology, retention,
      * and evidence acceptance criteria remain open.
+     * GAP-AEBS-LOG-006: Define event schema, timing, storage, retention and
+     * acceptance criteria.
      */
     port collisionRiskIn : CollisionRiskInput;
     port interventionDecisionIn : InterventionDecisionInput;
@@ -329,6 +364,29 @@ package DE4SDV_AEBSLogicalArchitecture {
      * functional baseline. Conceptual elements own responsibilities and exchange
      * typed information; no physical software or hardware realization is
      * implied.
+     * DEC-AEBS-LOG-001: Use a decomposed, rule-based first realization. Separate
+     * path prediction and target relevance from risk evaluation to expose
+     * interfaces, failures and evidence when assessing the fit to Autoware.
+     * DEC-AEBS-LOG-002: An integrated policy is an alternative decomposition.
+     * Learned and hybrid mechanisms are alternatives to rules. Do not model a
+     * variation without a concrete second realization. Keep driver override, health
+     * supervision, emergency-state retention, degradation and evidence recording
+     * independent of the risk mechanism.
+     * DEC-AEBS-LOG-004: Keep middleware and adapters in physical realization. The
+     * ROS 2/DDS runtime and candidate services such as S-CORE and Android SDV/AAOS
+     * are not interchangeable. Vehicle control, emergency intervention and driver
+     * override are safety-control services. Vehicle state, target observation,
+     * lifecycle and operating mode, health and diagnostics, warning and HMI, and
+     * evidence and persistency are platform services.
+     * A physical realization shall not insert an unverified HLOS or generic
+     * vehicle-platform middleware into the emergency-control path.
+     * GAP-AEBS-LOG-007 (deferred to INC-AEBS-007/008): Select providers and
+     * adapters for vehicle state, target observations, lifecycle, HMI, diagnostics
+     * and persistency in physical realization. Source inspection does not close
+     * these contracts.
+     * GAP-AEBS-LOG-012: Define lifecycle triggers, guards and the source contract.
+     * AEBSOperatingContext does not carry lifecycle. The state dimensions are
+     * independent, not mutually exclusive.
      */
 
     port vehicleMotionObservationIn : VehicleMotionInput;

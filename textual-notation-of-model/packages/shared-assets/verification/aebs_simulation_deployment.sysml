@@ -160,6 +160,8 @@ package DE4SDV_AEBSSimulationDeployment {
      * use_predicted_object_data: false; check_autoware_state: true.
      * DEF-AEBS-PHY-002 remains visible: the pinned launch odometry remap does
      * not correspond to an AEB-node subscriber.
+     * BLK-AEBS-SIM-001: Direct node launch bypassed the wrapper remap for
+     * INC-AEBS-009A only. Launch readiness does not establish physical behavior.
      */
   }
   item def DiagnosticGraphSelection {
@@ -176,6 +178,10 @@ package DE4SDV_AEBSSimulationDeployment {
      * for this AEB diagnostic. Concrete timing remains review configuration;
      * 009A observed this exact identity on /diagnostics, but no diagnostic-caused
      * availability or MRM transition is claimed.
+     * BLK-AEBS-SIM-002: The readiness run retained no independent proof of graph
+     * parsing, graph output or causal diagnostic routing.
+     * BLK-AEBS-SIM-003: Timeout and hysteresis remain provisional pending timing,
+     * scheduling and fault-injection review.
      */
   }
   item def LegacyVehicleCommandGateSelection {
@@ -196,6 +202,8 @@ package DE4SDV_AEBSSimulationDeployment {
      * emergency_stop available; it does not select that source, and this planned
      * deployment has no source-selection owner. It is therefore not the selected
      * gate and carries no command-routing claim.
+     * BLK-AEBS-SIM-004: The alternative requires an owner for the source-selection
+     * service.
      */
   }
   part def ROS2ApplicationRuntime :> ExecutionRuntime {
@@ -439,6 +447,10 @@ package DE4SDV_AEBSSimulationDeployment {
      * provides odometry, control-mode, velocity, acceleration, steering, and
      * IMU, but does not publish /autoware/state, /api/operation_mode/state, or
      * /system/operation_mode/state.
+     * BLK-AEBS-SIM-005: Readiness does not show diagnostic-driven MRM selection,
+     * gate arbitration or a braking response. Check the separate INC-AEBS-009C
+     * observations for the partial intervention chain. They do not establish
+     * physical braking performance.
      */
     port ackermannControlCommandIn : ControlCommandIn {
       doc /* input/ackermann_control_command consumes /control/command/control_cmd. */
@@ -535,6 +547,11 @@ package DE4SDV_AEBSSimulationDeployment {
   }
 
   part def AEBTwoSystemSimulationDeployment {
+    doc /*
+     * BLK-AEBS-SIM-006: Pinning the simulator does not validate field-level VSS
+     * mappings. Each proposed transformation still needs execution and review
+     * before acceptance.
+     */
     part candidateVehicleSystem1 : AEBSCandidateSoftwareRealization;
     part simulationEvidenceSystem2 : AEBSystem2SimulationAssets;
 

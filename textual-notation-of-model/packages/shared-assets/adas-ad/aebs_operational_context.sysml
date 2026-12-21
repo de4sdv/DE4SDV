@@ -134,6 +134,18 @@ package DE4SDV_AEBSOperationalContext {
   }
 
   use case vehicleTargetForwardCollisionStory : MitigateVehicleTargetForwardCollisionRisk {
+    doc /*
+     * STORY-AEBS-VEHICLE-TARGET-001 (draft): The subject vehicle follows a
+     * passenger car in the same lane. This encounter excludes pedestrian and
+     * bicycle targets and traffic that cuts in or out of the lane.
+     * GAP-AEBS-OP-001: Speed, distance, road adhesion, weather and target
+     * conditions remain open. This story does not model sensor physics,
+     * infrastructure degradation or detailed false-reaction scenarios.
+     * GAP-AEBS-OP-002: Activation, warning, braking, override and non-activation
+     * criteria remain open. Conscious override is an operational assumption,
+     * not a controller design. Failure handling is a safe-operation concern,
+     * not a complete safety analysis. The engineering team manages evidence.
+     */
     subject subjectVehicle = aebsOperationalContext::subjectVehicle;
     actor driver = aebsOperationalContext::driver;
     actor vehicleTarget = aebsOperationalContext::vehicleTarget;

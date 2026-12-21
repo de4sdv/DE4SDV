@@ -8,7 +8,7 @@ from xml.etree import ElementTree
 
 import yaml
 
-from sysml_shapes import MODEL_ROOT, REPO_ROOT, braced_body, strip_comments
+from sysml_shapes import MODEL_ROOT, REPO_ROOT, braced_body, code_with_offsets, strip_comments
 
 PACKAGES = MODEL_ROOT / "packages"
 ADAS = PACKAGES / "shared-assets/adas-ad"
@@ -35,6 +35,20 @@ def _body(code: str, declaration: str) -> str:
 def _statements(body: str) -> Counter[str]:
     assert body.endswith(";")
     return Counter(statement.strip() for statement in body[:-1].split(";"))
+
+
+def test_vehicle_story_keeps_the_scope_of_the_original_encounter():
+    raw = (ADAS / "aebs_operational_context.sysml").read_text(encoding="utf-8")
+    [head] = re.finditer(
+        r"\buse case vehicleTargetForwardCollisionStory\s*:\s*MitigateVehicleTargetForwardCollisionRisk\s*\{",
+        code_with_offsets(raw),
+    )
+    doc = re.match(r"\s*doc\s*/\*(.*?)\*/", raw[head.end():], re.DOTALL)
+    assert doc, "the encounter has no scope on its usage"
+    scope = " ".join(doc[1].replace("*", "").split())
+    assert "STORY-AEBS-VEHICLE-TARGET-001" in scope
+    assert "passenger car in the same lane" in scope
+    assert "excludes pedestrian and bicycle targets and traffic that cuts in or out" in scope
 
 
 def test_vehicle_story_binds_only_the_subject_and_its_operational_partners():
@@ -843,6 +857,58 @@ def test_aebs_native_derivations_keep_the_reviewed_parents_by_owner():
         assert Counter((ids[need], ids[req]) for need, req in links) == parents
         assert {req for _, req in parents} == {item for item in ids.values() if item.startswith("REQ-")}
         assert not re.search(r"\b(?:verify|satisfy)\b", code)
+
+
+def _review_notes(path, family, owners, start=1):
+    """Check the leading owned documentation, not a mention in a port or guide."""
+    raw = path.read_text(encoding="utf-8")
+    code = code_with_offsets(raw)
+    expected = [f"{family}-{i:03}" for i in range(start, start + len(owners))]
+    assert Counter(re.findall(rf"\b{family}-\d+\b", raw)) == Counter(expected), path
+    for identifier, owner in zip(expected, owners):
+        [head] = re.finditer(rf"\b(?:part|item|action)\s+def\s+{owner}\s*\{{\s*doc\b", code)
+        doc = re.match(r"\s*/\*(.*?)\*/", raw[head.end():], re.DOTALL)
+        assert doc and identifier in doc[1], (owner, identifier)
+
+
+def test_functional_review_follows_the_information_and_acquisition_owners():
+    path = ADAS / "aebs_functional_architecture.sysml"
+    shared = [
+        "CollisionRiskAssessment", "DriverWarningRequest", "EmergencyBrakingCommand",
+        "DriverOverrideInput", "AEBSFailureStatus", "FailureIndicationRequest", "AEBSEvidenceEvent",
+    ]
+    _review_notes(path, "GAP-AEBS-FUNC", ["VehicleMotionState", "ForwardTargetState", *shared])
+    _review_notes(path, "GAP-AEBS-INT", [*shared, "AcquireVehicleAndTargetState"], start=3)
+
+
+def test_logical_gaps_and_alternatives_stay_with_the_responsible_design_elements():
+    path = ADAS / "aebs_logical_architecture.sysml"
+    system = "VehicleTargetAEBSLogicalSystem"
+    _review_notes(path, "DEC-AEBS-LOG", [system, system, "EmergencyInterventionRequest", system])
+    _review_notes(path, "GAP-AEBS-LOG", [
+        "CollisionRiskEvaluation", "DriverWarningManagement", "InterventionDecisionAndArbitration",
+        "EmergencyInterventionCoordination", "HealthAndDegradationSupervision", "EvidenceRecording",
+        system, "InterventionDecisionAndArbitration", "EgoPathPrediction", "EgoPathPrediction",
+        "TargetProcessing", system, "StateAcquisitionAndNormalization",
+    ])
+    body = braced_body(path.read_text(encoding="utf-8"), f"part def {system}")
+    doc = " ".join(body.split("*/", 1)[0].replace("*", "").split())
+    assert "GAP-AEBS-LOG-007 (deferred" in doc
+    assert (
+        "A physical realization shall not insert an unverified HLOS or generic vehicle-platform "
+        "middleware into the emergency-control path."
+    ) in doc
+
+
+def test_source_and_simulation_blockers_remain_separate():
+    _review_notes(ADAS / "aebs_physical_software_realization.sysml", "BLK-AEBS-PHY", [
+        "AutowareAutonomousEmergencyBrakingNode", "AutowareAEBSourceArtifact",
+        "RequiredDiagnosticFailureBridgeBoundary", "VehicleTargetAEBSSoftwareRealization",
+    ])
+    _review_notes(VERIFICATION / "aebs_simulation_deployment.sysml", "BLK-AEBS-SIM", [
+        "AEBParameterSelection", "DiagnosticGraphSelection", "DiagnosticGraphSelection",
+        "DeferredControlCommandGateAlternative", "SimplePlanningSimulatorTestDouble", "AEBTwoSystemSimulationDeployment",
+    ])
 
 
 def test_aebs_open_criteria_and_scope_stay_visible_after_charter_retirement():

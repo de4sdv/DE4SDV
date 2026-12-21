@@ -9,21 +9,10 @@ owns allocations, typed ports, delegation and mapping dispositions. Read
 
 ## Release conditions
 
-- `BLK-AEBS-PHY-001`: The upstream default enables the predicted-trajectory
-  branch. `DEF-AEBS-PHY-001` blocks it until an upstream fix or reviewed
-  patch and executed tests establish a usable branch.
-- `BLK-AEBS-PHY-002`: `DEF-AEBS-PHY-002` blocks acceptance of the pinned
-  launch XML. Correct or remove the undeclared odometry remap, review the
-  intended interface and execute launch validation. Direct node launch
-  bypasses the stale remap. It does not repair the upstream file.
-- `BLK-AEBS-PHY-003`: Require downstream allocation and executed end-to-end
-  evidence in INC-AEBS-008/009 before claiming emergency intervention or
-  braking. The ERROR-level `aeb_emergency_stop` diagnostic is a source
-  contribution, not a realization allocation for emergency coordination.
-  It is neither `EmergencyInterventionRequest` nor evidence of AEBS failure.
-- `BLK-AEBS-PHY-004`: Allocate, implement and verify every outstanding
-  [logical responsibility](aebs-logical-architecture.md) before claiming
-  complete realization. The source findings below identify what is missing.
+Check the release conditions on the source artifact and node first.
+Follow `predictedTrajectoryBranchBlocked` to the affected path.
+Then compare `emergencyDiagnosticContribution` with the required bridge
+and the software boundary. Are all downstream responsibilities covered?
 
 Every downstream element, interface, retention/release rule, failure mode,
 and test result must be selected and verified before making an
