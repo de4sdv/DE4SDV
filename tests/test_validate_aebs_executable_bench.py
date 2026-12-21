@@ -220,15 +220,32 @@ class TestAebsExecutableBench(unittest.TestCase):
         self.assertNotIn("deferredControlCommandGate", system1)
 
     def test_pilot_artifacts_do_not_use_unqualified_009_ownership(self):
+        pilots = ROOT / "methodologies/sysmod-sysmlv2/pilots"
+        verification = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
+        story = pilots / "aebs-operational-story.md"
         artifacts = [
-            ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-simulation-deployment.md",
-            ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-simulation-deployment/README.md",
-            ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-simulation-deployment/vss-simulation-realization.yaml",
-            ROOT / "textual-notation-of-model/packages/shared-assets/verification/aebs_simulation_deployment.sysml",
+            story,
+            pilots / "aebs-simulation-deployment/README.md",
+            pilots / "aebs-simulation-deployment/vss-simulation-realization.yaml",
+            verification / "aebs_simulation_deployment.sysml",
+            verification / "aebs_execution_environment.sysml",
         ]
         for path in artifacts:
             with self.subTest(path=path):
-                self.assertIsNone(re.search(r"INC-AEBS-009(?![ABC])", path.read_text()))
+                text = path.read_text(encoding="utf-8")
+                self.assertRegex(text, r"INC-AEBS-009[ABC]\b")
+                self.assertNotRegex(text, r"INC-AEBS-009(?![ABC]\b)")
+
+        # A qualified label must lead to its own evidence boundary, exactly once.
+        links = re.findall(r"\[(INC-AEBS-009[ABC])\]\(([^)]+)\)", story.read_text(encoding="utf-8"))
+        self.assertCountEqual(
+            [(owner, (pilots / target).resolve()) for owner, target in links],
+            [
+                ("INC-AEBS-009A", BENCH / "README.md"),
+                ("INC-AEBS-009B", verification / "aebs_evidence.sysml"),
+                ("INC-AEBS-009C", verification / "aebs_partial_intervention_verification.sysml"),
+            ],
+        )
 
     def test_rejects_mutable_or_duplicate_source_identities(self):
         lock = yaml.safe_load((BENCH / "runtime-lock.yaml").read_text())
