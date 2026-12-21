@@ -307,22 +307,27 @@ The later host inspection does not identify the hardware of the earlier run.
 
 | Phase | AEBS slices | Platform-software living domain (`packages/shared-assets/platform-software/` & `verification/`) |
 |---|---|---|
-| 0 — Increment framing | [original framing record](../../configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md) | `platform_software_system.sysml` (living system, assumptions, gaps; historical framing at `baseline/pre-mbple-consolidation-2026-12`) |
+| 0 — Increment framing | [original framing record](../../configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md) | [System, assumptions and open gaps](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml) |
 | 1 — Concern framing | product and assurance concerns in the two needs sources | stakeholder/concern parts across the living domain views |
-| 2 — Operational context | `aebs_operational_context.sysml` | `platform_software_operational_context.sysml` |
-| 3 — Capability/feature semantics | `de4sdv_aebs_product_line_scope.sysml` | PLEML feature model (`model-based-product-line-engineering/feature-models/sdv_product_line.sysml`) |
-| 4 — Needs | `aebsStakeholderNeedsView` and `aebsAssuranceStakeholderNeedsView` | `platform_software_needs_requirements.sysml` (needs view) |
-| 5 — Requirements | `aebsRequirementsView` and `aebsAssuranceRequirementsView` | `platform_software_needs_requirements.sysml` (requirements + trace matrix views) |
-| 6 — Functional architecture | `aebs_functional_architecture.sysml` | `platform_software_functional_architecture.sysml` |
-| 7 — Logical architecture | `aebs_logical_architecture.sysml` | `platform_software_logical_architecture.sysml` (composed into `VehicleLogicalSystem`) |
-| 8 — Physical/software realization | `aebs_physical_software_realization.sysml`, `aebs_nominal_physical_software_realization.sysml` (bench coordinator contracts), `verification/aebs_simulation_deployment.sysml` | `platform_physical_software_realization.sysml`, `platform_aaos_sdv_software_realization.sysml`, `platform_score_software_realization.sysml` |
-| 9 — Variability and configuration | variation-modeling gaps in needs slices; configurations in `model-based-product-line-engineering/` | configurations and governed member composites in `model-based-product-line-engineering/` |
-| 10 — V&V and evidence | `verification/aebs_execution_environment.sysml`, `verification/aebs_evidence.sysml` and [the scenario contracts](../../textual-notation-of-model/packages/shared-assets/verification/scenario-manifest.json) | `verification/platform_software_verification.sysml` |
-| 11 — Baseline | baseline entries and gap docs; generated view index and viewer build | baseline entries (`BL-MW-010-P12`, `BL-MW-011-P12`), `VIEWS.md` (generated) |
+| 2 — Operational context | `aebs_operational_context.sysml` | [Context and stories](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_operational_context.sysml) |
+| 3 — Capability/feature semantics | `de4sdv_aebs_product_line_scope.sysml` | [PLEML feature model and adapter derivation](../../model-based-product-line-engineering/feature-models/sdv_product_line.sysml) |
+| 4 — Needs | `aebsStakeholderNeedsView` and `aebsAssuranceStakeholderNeedsView` | [Needs and validation plans](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_needs_requirements.sysml) |
+| 5 — Requirements | `aebsRequirementsView` and `aebsAssuranceRequirementsView` | [Requirements and derivation links](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_needs_requirements.sysml) |
+| 6 — Functional architecture | `aebs_functional_architecture.sysml` | [Functions and requirement allocations](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_functional_architecture.sysml) |
+| 7 — Logical architecture | `aebs_logical_architecture.sysml` | [Logical subsystem and function allocations](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_logical_architecture.sysml) in `VehicleLogicalSystem` |
+| 8 — Physical/software realization | `aebs_physical_software_realization.sysml`, `aebs_nominal_physical_software_realization.sysml` (bench coordinator contracts), `verification/aebs_simulation_deployment.sysml` | [Platform services](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml), [AAOS SDV](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_aaos_sdv_software_realization.sysml), [Eclipse S-CORE](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_score_software_realization.sysml) |
+| 9 — Variability and configuration | variation-modeling gaps in needs slices; configurations in `model-based-product-line-engineering/` | [Configurations](../../model-based-product-line-engineering/feature-configurations/README.md) and [governed member composites](../../model-based-product-line-engineering/product-models/README.md) |
+| 10 — V&V and evidence | `verification/aebs_execution_environment.sysml`, `verification/aebs_evidence.sysml` and [the scenario contracts](../../textual-notation-of-model/packages/shared-assets/verification/scenario-manifest.json) | [Platform verification cases](../../textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml) |
+| 11 — Baseline | baseline entries and gap docs; generated view index and viewer build | [BL-MW-010-P12](../../configuration-management/baselines/bl-mw-010-p12.md), [BL-MW-011-P12](../../configuration-management/baselines/bl-mw-011-p12.md) |
 
 Use [the baseline register](../../configuration-management/baseline-register.md) for past decisions.
 Check the evidence under `implementation/` against the revision and configuration that produced it.
 The [middleware evidence record](pilots/middleware-v-and-v-evidence.yaml) points to the retained campaigns.
+For model paths and gap IDs in the retained `INC-MW-010` evidence, use the
+[archived middleware model](https://github.com/de4sdv/DE4SDV/tree/1ff71fdc0f48bb41aa18f00f38f8d5caf53c6735/textual-notation-of-model/packages/features/middleware)
+at `baseline/pre-mbple-consolidation-2026-12`. The same tag preserves the
+[original pilot records](https://github.com/de4sdv/DE4SDV/tree/1ff71fdc0f48bb41aa18f00f38f8d5caf53c6735/methodologies/sysmod-sysmlv2/pilots).
+The verdicts apply only to the recorded runs.
 
 ## Required trace chain
 
