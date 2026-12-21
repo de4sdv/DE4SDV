@@ -431,7 +431,17 @@ def test_pinned_source_matches_the_bench_without_accepting_the_blocked_launch():
     assert source["launch_contract"]["defect"] == "DEF-AEBS-PHY-002"
     assert source["launch_contract"]["accepted_inputs"] is False
     params = REPO_ROOT / lock["authoritative_controls"]["aeb_parameters"]
-    settings = yaml.safe_load(params.read_text(encoding="utf-8"))["/**"]["ros__parameters"]
+    raw = params.read_text(encoding="utf-8")
+    # Inspect the pairs before loading: a dict hides duplicate selectors and scopes.
+    mapping = yaml.compose(raw, Loader=yaml.SafeLoader)
+    for scope in ("/**", "ros__parameters"):
+        assert isinstance(mapping, yaml.MappingNode) and len(mapping.value) == 1
+        [(key, mapping)] = mapping.value
+        assert key.value == scope
+    assert isinstance(mapping, yaml.MappingNode)
+    assert all(isinstance(value, yaml.ScalarNode) for _, value in mapping.value)
+    assert len({key.value for key, _ in mapping.value}) == len(mapping.value)
+    settings = yaml.safe_load(raw)["/**"]["ros__parameters"]
     assert settings["use_predicted_trajectory"] is False and settings["use_imu_path"] is True
     launch = bench / "src/de4sdv_aebs_bench/launch/aebs_bench.launch.py"
     tree = ast.parse(launch.read_text(encoding="utf-8"))
@@ -969,9 +979,11 @@ def test_scenario_harness_requires_capture_before_transition_injection():
     ):
         assert f"{topic} = {value}" in plan
     for condition in (
-        "fresh odometry on /localization/kinematic_state", "fresh acceleration on /localization/acceleration",
-        "current steering report on /vehicle/status/steering_status", "current gear command on /control/command/gear_cmd",
-        "available emergency operator status on /system/mrm/emergency_stop/status",
+        "Also capture fresh odometry on /localization/kinematic_state and fresh acceleration "
+        "on /localization/acceleration before injection.",
+        "Capture the current steering report on /vehicle/status/steering_status and current gear command "
+        "on /control/command/gear_cmd before injection.",
+        "Confirm and capture available emergency operator status on /system/mrm/emergency_stop/status before injection.",
         "load the intended map, set an initial pose, provide a trajectory and complete the engage sequence",
         "not evidence of trajectory initialization in 009A",
     ):
