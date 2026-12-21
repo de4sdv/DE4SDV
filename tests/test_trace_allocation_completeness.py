@@ -87,6 +87,7 @@ LAYER_ANCHORS = {
     MW_L: ("LogicalArchitecture", {"VehicleBaseServicesLogicalSystem"}),
     MW_P: ("PhysicalSoftwareRealization", {"AAOSSDVIntegrationSoftwareRealization"}),
     AEBS_L: ("LogicalArchitecture", {"VehicleTargetAEBSLogicalSystem"}),
+    AEBS_ASSURANCE: ("LogicalArchitecture", {"AEBSTraceStewardshipLogicalSystem"}),
     AEBS_P: ("PhysicalSoftwareRealization", {"VehicleTargetAEBSSoftwareRealization"}),
     AEBS_NOMINAL: ("PhysicalSoftwareRealization", {"nominalCoordinator"}),
     AEBS_SIM: ("PhysicalSoftwareRealization", {"AEBSCandidateSoftwareRealization"}),
@@ -190,7 +191,7 @@ EXCLUDED_ALLOCATION_DEFS = {
     "SoftwareToNodeAssignment",
 }
 # Allocation file -> (files searched for endpoint heads, expected counts by pair,
-# expected excluded-definition counts, end pair of untyped allocations or None).
+# expected excluded-definition counts, untyped pair or pairs by name, or None).
 # This table must name EVERY model file that contains a native allocation:
 # test_every_model_allocation_file_is_governed derives the file set.
 ALLOCATION_FILES = {
@@ -201,7 +202,10 @@ ALLOCATION_FILES = {
     MW_L: ((MW_L, MW_F), {(FUNCTION, LOGICAL): 8}, {}, (FUNCTION, LOGICAL)),
     MW_P: ((MW_P, MW_L), {(LOGICAL, PHYSICAL): 6}, {"SystemToSoftwareSignalMappingCandidate": 6}, None),
     AEBS_NEEDS: ((AEBS_NEEDS, AEBS_L, AEBS_F), {(REQUIREMENT, FUNCTION): 6}, {}, (REQUIREMENT, FUNCTION)),
-    AEBS_ASSURANCE: ((AEBS_ASSURANCE,), {(REQUIREMENT, FUNCTION): 1}, {}, (REQUIREMENT, FUNCTION)),
+    AEBS_ASSURANCE: ((AEBS_ASSURANCE,), {(REQUIREMENT, FUNCTION): 1, (FUNCTION, LOGICAL): 1}, {}, {
+        "reqEvidenceResponsibility": (REQUIREMENT, FUNCTION),
+        "traceMaintenanceResponsibility": (FUNCTION, LOGICAL),
+    }),
     AEBS_L: ((AEBS_L, AEBS_F), {(FUNCTION, LOGICAL): 10}, {}, None),
     AEBS_P: ((AEBS_P, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 13}, None),
     AEBS_NOMINAL: ((AEBS_NOMINAL, AEBS_L), {(LOGICAL, PHYSICAL): 3},
@@ -396,7 +400,7 @@ def test_retired_markers_and_phantom_carriers_have_no_model_usage():
 
 
 @pytest.mark.parametrize("path", sorted(LAYER_ANCHORS, key=str), ids=lambda p: p.stem)
-def test_every_architecture_slice_anchors_its_system1_root(path):
+def test_every_architecture_slice_anchors_its_own_root(path):
     assert path.is_file(), f"missing architecture slice: {path.name}"
     code = code_of(path)
     spec = LAYER_ANCHORS[path]
@@ -433,7 +437,7 @@ def test_every_native_allocation_grounds_one_governed_end_pair(path):
             continue
         if not kind:
             assert untyped, (name, "untyped allocation outside a file with a governed untyped end pair")
-            pair = untyped
+            pair = untyped[name] if isinstance(untyped, dict) else untyped
         else:
             assert kind in PAIRS, (name, kind, "allocation definition outside the governed profile")
             pair = PAIRS[kind]
@@ -451,7 +455,13 @@ def test_every_native_allocation_grounds_one_governed_end_pair(path):
 
 def test_assurance_allocation_resolves_the_typed_system_context_role():
     path = "assuranceContext.engineeringTeam.maintainTraces"
+    owner = "assuranceContext.engineeringTeam.traceStewardship"
+    assert sorted(allocations(code_of(AEBS_ASSURANCE))) == [
+        ("reqEvidenceResponsibility", "", "reqTraceRequirementVVAndGaps", path),
+        ("traceMaintenanceResponsibility", "", path, owner),
+    ]
     assert resolve(path, (AEBS_ASSURANCE,)) == "MaintainAEBSRequirementTraces"
+    assert resolve(owner, (AEBS_ASSURANCE,)) == "AEBSTraceStewardshipLogicalSystem"
     with pytest.raises(AssertionError, match="recordEvidence"):
         resolve("assuranceContext.engineeringTeam.recordEvidence", (AEBS_ASSURANCE, AEBS_F))
 

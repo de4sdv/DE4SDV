@@ -220,7 +220,17 @@ The bench cases check evidence contracts. They do not establish that the product
 
 ### Open verification work
 
-None of the sixteen core requirements has a direct case. All retain `NotStarted`.
+All sixteen core requirements retain `NotStarted`.
+The engineering team maintains the links through `traceStewardship`.
+Three planned [inspections](../../../textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_verification.sysml) check the same revision of the engineering work:
+
+| Inspection | Requirement | What the reviewer checks |
+| --- | --- | --- |
+| `VC-AEBS-S2-011` | `REQ-AEBS-006` | Compare classifications with the scope and feature model. |
+| `VC-AEBS-S2-012` | `REQ-AEBS-007` | Resolve each requirement's source, need, gap and planning links. |
+| `VC-AEBS-S2-013` | `REQ-AEBS-S2-001` | Check each evidence contract against its operational boundary, assumptions and exclusions. |
+
+No inspection result exists. The thirteen product candidates still lack direct cases.
 Eleven product candidates have a relevance link from a contract that a bench case checks.
 For example, the nominal bench checks `evidenceContractWarningLead`. Its dependency on `REQ-AEBS-002` does not test the driver's warning in a member product.
 
@@ -228,10 +238,8 @@ For `evidenceContractFreshOverrideClear`, the observer sees the coordinator's re
 A new run must capture the stamped override independently to check the reported value.
 The retained observations cannot resolve `overrideObservationGap`.
 
-| No direct case or related bench contract | Next action |
-| --- | --- |
-| `REQ-AEBS-001`, `REQ-AEBS-005` | Define the operating conditions and detection criteria for collision risk and failure detection. |
-| `REQ-AEBS-006`, `REQ-AEBS-007`, `REQ-AEBS-S2-001` | Plan inspections of classification, requirement traces and evidence boundaries against the engineering baseline. |
+`REQ-AEBS-001` and `REQ-AEBS-005` also lack a related bench contract.
+Define the operating conditions and detection criteria for collision risk and failure detection.
 
 For each product candidate, settle the open criteria before assigning a case to a specific member.
 The method requires a direct `verifiedBy` link. A relevance dependency cannot close that gap.

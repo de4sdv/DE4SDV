@@ -43,6 +43,7 @@
     "DE4SDV_AEBSExecutionEnvironment": "textual-notation-of-model/packages/shared-assets/verification/aebs_execution_environment.sysml",
     "DE4SDV_AEBSFunctionalArchitecture": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml",
     "DE4SDV_AEBSAssuranceNeedsRequirements": "textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_needs_requirements.sysml",
+    "DE4SDV_AEBSAssuranceVerification": "textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_verification.sysml",
     "DE4SDV_AEBSLogicalArchitecture": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml",
     "DE4SDV_AEBSNeedsRequirements": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml",
     "DE4SDV_AEBSNonActivationVerification": "textual-notation-of-model/packages/shared-assets/verification/aebs_non_activation_verification.sysml",
@@ -248,6 +249,10 @@
       "algorithm": "NONE"
     },
     "textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_needs_requirements.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_verification.sysml": {
       "value": "",
       "algorithm": "NONE"
     },

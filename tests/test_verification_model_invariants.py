@@ -17,8 +17,8 @@ What each model must satisfy structurally:
   is performed;
 - System 1 product requirements (member-product or product-line subject)
   are never verification targets of these System 2 bench cases. A System 2
-  design-input requirement is verified with its subject bound to a part
-  declared in the case's bench definition, and it states its success
+  design-input requirement binds its subject to a direct bench part or, for
+  engineering work, a direct reference to the reviewed increment. It states its success
   criteria in its successCriteria attribute (INCOSE A6; owner decision
   2026-10-10) or is listed in a recorded increment gap. A bare verify/satisfy
   of a requirement, which would bind its subject to the whole bench, is
@@ -203,7 +203,7 @@ _GAP_PART_RE = re.compile(r"\b(?:item|part)\s+(?:<'[^']*'>\s*)?\w+\s*:\s*Increme
 
 # Subject types of System 1 product requirements and needs.
 _SYSTEM1_SUBJECT_TYPES = {"ProductLineMemberProduct", "SDVProductLine"}
-_SUBJECT_TYPE_RE = re.compile(r"\bsubject\s+\w+\s*:\s*(\w+)\s*;")
+_SUBJECT_TYPE_RE = re.compile(r"\bsubject\s+(\w+)\s*:\s*(\w+)\s*;")
 
 
 def _declared_requirement_usages() -> dict[str, dict]:
@@ -216,7 +216,9 @@ def _declared_requirement_usages() -> dict[str, dict]:
         for match in _REQUIREMENT_USAGE_RE.finditer(code):
             body = braced_body(code[match.start():], match.group(0).rstrip("{").strip())
             facts = usages.setdefault(match["name"], {"subjects": set(), "criteria": False, "ids": set()})
-            facts["subjects"].update(_SUBJECT_TYPE_RE.findall(body))
+            bindings = _SUBJECT_TYPE_RE.findall(body)
+            facts.setdefault("bindings", set()).update(bindings)
+            facts["subjects"].update(kind for _, kind in bindings)
             facts["criteria"] = facts["criteria"] or bool(_SUCCESS_CRITERIA_RE.search(body))
             short_name = match["quoted"] or match["basic"] or ""
             if _REQUIREMENT_ID_RE.fullmatch(short_name):
@@ -238,36 +240,45 @@ def _gap_listed_requirement_ids() -> set[str]:
     return listed
 
 
-def _bench_parts(code: str, bench_type: str) -> set[str]:
-    """Only direct parts of the exact bench are reachable by verifiedBench.<part>."""
+def _bench_members(code: str, bench_type: str) -> dict[str, list[tuple[str, str]]]:
+    """Index direct members only. Keep duplicates so a name cannot hide another type."""
     if not bench_type:
-        return set()
+        return {}
     header = re.search(rf"\bpart\s+def\s+{SHORT_NAME}{re.escape(bench_type)}\s*\{{", code)
     if not header:
-        return set()
+        return {}
     body = braced_body(code, header[0][:-1])
-    parts = set()
+    members: dict[str, list[tuple[str, str]]] = {}
     depth = 0
-    for token in re.finditer(rf"[{{}}]|\bpart\s+{SHORT_NAME}(\w+)\s*:", body):
+    # A bench part may subset an existing usage (:>); that is not an explicit
+    # type for a reference occurrence. Preserve the operator in the match.
+    pattern = (rf"[{{}}]|\b(part|ref\s+occurrence|occurrence)\s+{SHORT_NAME}(\w+)"
+               r"\s*:(>?)\s*(\w+(?:::\w+)*)(?=\s*[;={])")
+    for token in re.finditer(pattern, body):
         if token[0] == "{":
             depth += 1
         elif token[0] == "}":
             depth -= 1
         elif depth == 0:
-            parts.add(token[1])
-    return parts
+            members.setdefault(token[2], []).append((" ".join(token[1].split()), token[3] + token[4]))
+    return members
 
 
 def _bound_verification_violations(code: str, declared: dict[str, dict], gap_ids: set[str]) -> list[tuple[str, str, str]]:
     """Subject-bound requirement verifications that break the success-criteria/bench rule."""
     violations = []
-    for objective, requirement, _subject, part, bench_type in bound_requirement_verifications(code):
-        if part not in _bench_parts(code, bench_type):
-            violations.append((objective, requirement, f"bench part {part!r} is not declared in the bench definition"))
+    for objective, requirement, subject, part, bench_type in bound_requirement_verifications(code):
         facts = declared.get(requirement)
         if facts is None:
             violations.append((objective, requirement, "target is not a declared design-input requirement"))
             continue
+        members = _bench_members(code, bench_type).get(part, [])
+        if "EngineeringIncrement" in facts["subjects"]:
+            if (members != [("ref occurrence", "EngineeringIncrement")]
+                    or facts.get("bindings") != {(subject, "EngineeringIncrement")}):
+                violations.append((objective, requirement, "subject does not bind the reviewed increment"))
+        elif len(members) != 1 or members[0][0] != "part":
+            violations.append((objective, requirement, f"bench part {part!r} is not declared in the bench definition"))
         if facts["subjects"] & _SYSTEM1_SUBJECT_TYPES:
             violations.append((objective, requirement, "target is a System 1 product requirement"))
         if not facts["criteria"] and not (facts["ids"] and facts["ids"] <= gap_ids):
@@ -311,6 +322,27 @@ def test_short_named_usages_and_requirements_are_read():
         ("plainVerification", "SyntheticVerification")]
     found = [(m["quoted"] or m["basic"], m["name"], m["type"]) for m in _REQUIREMENT_USAGE_RE.finditer(code)]
     assert found == [("REQ-SYN-001", "reqA", "RequirementCandidate"), (None, "reqB", "RequirementCandidate")]
+
+
+def test_reviewed_work_requires_a_direct_increment_reference_and_matching_subject():
+    reference = "ref occurrence unitUnderTest : EngineeringIncrement = records.work;"
+    case = (_SYNTHETIC_CASE % "unitUnderTest").replace("part unitUnderTest : Unit;", reference)
+    case = case.replace("subject unit =", "subject increment =")
+    facts = {"reqA": dict(_facts(True, {"EngineeringIncrement"}), bindings={("increment", "EngineeringIncrement")})}
+    assert not _bound_verification_violations(case, facts, set())
+    for wrong in (
+        case.replace("subject increment =", "subject vehicle ="),
+        case.replace("EngineeringIncrement", "ProductLineMemberProduct"),
+        case.replace(": EngineeringIncrement", ":> EngineeringIncrement"),
+        case.replace("ref occurrence", "occurrence"),
+        case.replace(reference, "part inner { " + reference + " }"),
+        case.replace(reference, "") + reference,
+        case.replace(reference, reference + " ref occurrence unitUnderTest : Other;"),
+    ):
+        assert _bound_verification_violations(wrong, facts, set()), wrong
+    for wrong_type in ("ProductLineMemberProduct", "Other"):
+        other = dict(_facts(True, {wrong_type}), bindings={("increment", wrong_type)})
+        assert _bound_verification_violations(case, {"reqA": other}, set())
 
 
 def test_bound_requirement_verification_rule_rejects_violations():
