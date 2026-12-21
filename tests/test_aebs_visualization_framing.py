@@ -429,8 +429,9 @@ def _brace_block(text: str, open_index: int) -> str:
     raise AssertionError("unbalanced braces")
 
 
-def _s2_validation_plan_population():
-    raw = _read(NEEDS)
+def _s2_validation_plan_population(raw=None):
+    if raw is None:
+        raw = _read(NEEDS)
     code = code_with_offsets(raw, keep_identifiers=True)
     plans = {}
     for match in re.finditer(r"\boccurrence\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", code):
@@ -450,7 +451,22 @@ def _s2_validation_plan_population():
         assert ident and match[1] not in needs, match[1]
         assert "VisualizationEngineeringNeed" in match[0], match[1]
         needs[match[1]] = ident[1]
+    # Discover by type across the file, not just by the names in VisualizationNeeds.
+    typed = re.findall(
+        rf"\brequirement\s+{SHORT_NAME}([\w']+)\s*:\s*(?:\w+::)*VisualizationEngineeringNeed\b", code
+    )
+    assert Counter(typed) == Counter(needs.keys()), "need population outside VisualizationNeeds"
     return plans, links, needs
+
+
+def test_need_outside_the_reviewed_package_cannot_escape_validation_planning():
+    raw = _read(NEEDS)
+    original = "requirement needNonInterference : VisualizationEngineeringNeed"
+    duplicate = "requirement otherNeed : VisualizationEngineeringNeed {" + braced_body(raw, original) + "}"
+    anchor = "package VisualizationNeeds {"
+    assert raw.count(anchor) == 1
+    with pytest.raises(AssertionError, match="need population"):
+        _s2_validation_plan_population(raw.replace(anchor, duplicate + "\n  " + anchor))
 
 
 def test_every_s2_need_has_exactly_one_planned_validation_scenario() -> None:

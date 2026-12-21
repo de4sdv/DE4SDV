@@ -110,7 +110,10 @@ def _check_runtime_bindings(config: str, entries: list[dict]) -> None:
         if "value" in entry:
             # The article gives the scenario relative to the 009B bench.
             value = entry["value"]
-            fields.append(("bindingValue", Path(value).name if entry["name"] == "bench_scenario" else value))
+            if entry["name"] == "bench_scenario":
+                assert value == "config/scenario-009b-moving-vehicle-target.yaml", "009B scenario"
+                value = Path(value).name
+            fields.append(("bindingValue", value))
         assert modeled[entry["id"]] == sorted(fields), entry["id"]
 
 
@@ -124,6 +127,27 @@ def test_swapped_binding_names_do_not_count_as_coverage() -> None:
     stale["name"], restore["name"] = restore["name"], stale["name"]
     with pytest.raises(AssertionError, match="AO-AEBS-010-00[56]"):
         _check_runtime_bindings(_read(CONFIG_SYSML), entries)
+
+
+def test_local_scenario_copy_is_not_the_009b_binding() -> None:
+    entries = yaml.safe_load(_read(TEST_ARTICLE))["runtime_bindings"]
+    [scenario] = [row for row in entries if row["name"] == "bench_scenario"]
+    scenario["value"] = "visualization/" + Path(scenario["value"]).name
+    with pytest.raises(AssertionError, match="009B scenario"):
+        _check_runtime_bindings(_read(CONFIG_SYSML), entries)
+
+
+def test_source_reuse_excludes_local_scenario_and_evidence_copies() -> None:
+    article = braced_body(_read(CONFIG_SYSML), "part testArticle :")
+    assert "Do not copy the coordinator, scenario or evidence" in article
+
+
+def test_freshness_targets_are_provisional_not_execution_pins() -> None:
+    config = _read(CONFIG_SYSML)
+    for name, target in (("bindStaleTimeout", "1.0 s"), ("bindRestoreStreak", "3 consecutive valid frames")):
+        body = braced_body(config, f"part {name} : VisualizationRuntimeBinding")
+        assert f"Planning target only: {target}." in body
+        assert "bindingValue" not in code_with_offsets(body)
 
 
 def test_mw010_transport_port_stays_unreused() -> None:

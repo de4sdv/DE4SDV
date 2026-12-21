@@ -59,6 +59,8 @@ package DE4SDV_AEBSVisualizationVariabilityConfiguration {
      * AEBS-CONFIG-010-001. Planned test-article configuration. Configuration
      * evidence only; it proves no runtime interoperability, preflight gate
      * outcome, rendering behavior, or requirement satisfaction.
+     * Observe the 009B bench in place. Do not copy the coordinator, scenario or evidence
+     * into the visualization chain. Keep each result with its original run.
      */
   }
 
@@ -93,12 +95,14 @@ package DE4SDV_AEBSVisualizationVariabilityConfiguration {
     attribute :>> pinnedAt = "implementation_slice";
   }
   part bindStaleTimeout : VisualizationRuntimeBinding {
-    doc /* AO-AEBS-010-005: no-valid-frame stale timeout, bounded bench value pinned at execution. */
+    doc /* AO-AEBS-010-005: No valid frame arrives before the stale timeout.
+     * Planning target only: 1.0 s. Pin the bench value at execution. */
     attribute :>> bindingName = "stale_timeout_s";
     attribute :>> pinnedAt = "implementation_slice";
   }
   part bindRestoreStreak : VisualizationRuntimeBinding {
-    doc /* AO-AEBS-010-006: consecutive valid frames required for restoration. */
+    doc /* AO-AEBS-010-006: Require a streak of valid frames for restoration.
+     * Planning target only: 3 consecutive valid frames. Pin the bench value at execution. */
     attribute :>> bindingName = "restore_consecutive_frames";
     attribute :>> pinnedAt = "implementation_slice";
   }

@@ -55,8 +55,9 @@ def _responsible_stage(requirement_id: str, origins: set[str]) -> str:
     return "observe"
 
 
-def _check_functional_allocations(source: str) -> None:
-    raw = _read(MODEL_DIR / "aebs_visualization_needs_requirements.sysml")
+def _check_functional_allocations(source: str, raw: str | None = None) -> None:
+    if raw is None:
+        raw = _read(MODEL_DIR / "aebs_visualization_needs_requirements.sysml")
     needs = braced_body(raw, "package VisualizationRequirements")
     derivations = re.findall(r"\bDerivesFromNeed\s+connect\s+(\w+)\s+to\s+(\w+);", code_with_offsets(raw))
     req_ids = {}
@@ -67,6 +68,15 @@ def _check_functional_allocations(source: str) -> None:
         identity = re.match(r"\s*doc\s*/\*\s*(REQ-AEBS-S2-\d{3})\b", needs[usage.end():])
         assert identity and usage[1] not in req_ids, usage[1]
         req_ids[usage[1]] = identity[1]
+
+    # A set of IDs cannot detect two exchanged identities. The order here is
+    # the reviewed ID sequence, independent of declaration and allocation order.
+    for number, name in enumerate((
+        "reqSourceFidelity", "reqNativeParticipation", "reqDe4sdvParticipation",
+        "reqNonInterference", "reqFailClosedFreshness", "reqAvailabilityDisposition",
+        "reqInvalidRejection", "reqRestorationBehavior", "reqRealAAOSRendering", "reqEvidenceCorrelation",
+    ), 2):
+        assert req_ids.get(name) == f"REQ-AEBS-S2-{number:03d}", f"reviewed identity: {name}"
 
     func = " ".join(code_with_offsets(source, keep_identifiers=True).split())
     assert func.startswith("package DE4SDV_AEBSVisualizationFunctionalArchitecture {")
@@ -122,6 +132,15 @@ def test_rejects_broken_functional_allocations(mutation: str, reason: str) -> No
         altered = source.replace(line, "// " + line)
     with pytest.raises(AssertionError, match=reason):
         _check_functional_allocations(altered)
+
+
+def test_allocation_rejects_exchanged_requirement_ids() -> None:
+    raw = _read(MODEL_DIR / "aebs_visualization_needs_requirements.sysml")
+    first, second = (f"doc /* REQ-AEBS-S2-00{n} " for n in (2, 3))
+    assert raw.count(first) == raw.count(second) == 1
+    swapped = raw.replace(first, "__swap__").replace(second, first).replace("__swap__", second)
+    with pytest.raises(AssertionError, match="reviewed identity"):
+        _check_functional_allocations(_read(FUNC), swapped)
 
 
 def test_logical_adapter_has_no_command_path() -> None:
