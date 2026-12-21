@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "9c49df6d450fc8cc63e1a8d330f9b043776d74087daf6363e43feedea9b262e4",
+    "content_sha256": "9c54784ae4564332ee4700ffc348a7061201f9eac84e71e4ddaaa0d0c79681c4",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "48340bfd110ab4817f89c79bcfcb4417f2531adae253a65b670b034a630a045c"
+    "sha256": "e94a72d8af76579341e9fc4d4ba0d609c2760505f783abbf116807bfe4be9488"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -690,8 +690,8 @@
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "054bb51a85e4700eee5a7097919efff9a609ab49",
-    "executor_revision": "054bb51a85e4700eee5a7097919efff9a609ab49"
+    "bundle_git_commit": "274fc9802abbf80476c03a938b1c4645b352d137",
+    "executor_revision": "274fc9802abbf80476c03a938b1c4645b352d137"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -932,32 +932,32 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml",
-      "sha256": "a8a2745b72accdf7eaaae90580529b68b666d3d090ea7523528afef2bf8e030f",
-      "size": 11515
+      "sha256": "e9da5b6988aa9ab5a11b844fd565d36e66faf8ae3d3fb3562114212deb5cce4d",
+      "size": 14444
     },
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml",
-      "sha256": "5d6da9d4b17e0e3064bfdc54a7f6226b45bd737df3c54a88bcc8ccd8bccc6f4c",
-      "size": 22938
+      "sha256": "2bbea638d6ea67080a49d539095fed4ea405afbb70132164710969de73f85c6b",
+      "size": 26531
     },
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml",
-      "sha256": "1203ddb76e4a7fd6620ff072af553cc83b4a9f43e4d75d7be73d991e19f67e0e",
-      "size": 31536
+      "sha256": "03568e2356b70210b9b85b436117ae2762f2959ff4dcbc8abe6cb0d044a3b9fa",
+      "size": 39856
     },
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml",
-      "sha256": "00057c4e91f6439c438b80c91f72728ff2a74205a47fb0eb13ca1ecd5bb270f6",
-      "size": 6860
+      "sha256": "6f2754250ed8d8f872cd7757406aeeeae96d2f257977376e610d2c0642592ca9",
+      "size": 7957
     },
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml",
-      "sha256": "2fd5802c5469755cd6e11ab5b54d5a5ec2fe38cf6180481ba65e38d9d3e39214",
-      "size": 50621
+      "sha256": "87f937f39edb894651d3338c9261b256b57d063c289a754c2df71aa3584484f0",
+      "size": 51684
     },
     {
       "authority": "reviewed",
@@ -1097,7 +1097,7 @@
     "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml": "248ac13a6a5902d1f5d4bd06e4162eaefdd42147e8987d1bcd7e3690a4d90771",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml": "2d90925b8801fa012ab704913b03ab1afc79d472f220a3f2570b23d0161354b9",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml": "e89a15809bdbf86dea313c59280a71a639e64a5d43ce09795ce1c93f43a7f536",
-    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml": "53ce4075c7aa11038d3d6c02557c62815f222d75d8dd2967b0415c89471b464b",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml": "ba17d6827a880dd60d5536367e8d418076a79676fc49255f2bb5494b73ebd758",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml": "ea69f353affa48c22bccfbd34f3b75750e144b842361be22345b552559321ad4",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml": "543c9667cda94d49c5aec88d7e5e83459c78ea6a963ec3bbc9b62d8301707724",
     "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml": "e48f6d9f9a05ae555497dbb84fccb01269ee701ff7dbc7f2c519ac82710567c2",

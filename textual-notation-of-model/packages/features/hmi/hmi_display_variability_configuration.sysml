@@ -120,7 +120,7 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
      * Configuration evidence only. This usage proves no renderer, app,
      * composition or platform behavior and no requirement satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "7fd7c32e98c93893130020964afad2293f96f58835223546f526f1d21506caa7";
+    attribute receiptSha256 : ScalarValues::String = "d6948c57fec4f288772290218b6bc8eca3f5d811186e3906adabd63217b7fbef";
   }
 
   dependency configuredDisplayRealizationTrace
