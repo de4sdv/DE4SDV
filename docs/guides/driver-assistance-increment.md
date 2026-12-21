@@ -1017,6 +1017,10 @@ That directory's README carries the verdict table, generated from the verdict
 files. A verdict of S1 is a verdict of the pinned candidate on this bench in
 simulation, and no statement about compliance or on-road behavior.
 
+- **Session identity.** The [session reader](../../implementation/driver-assistance-bench/session/README.md)
+  checks the model at the bench commit.
+  It requires one source for the evidence binding and recorder delay, even when two files agree.
+  Moving the verification model does not change the source or verdict of S1.
 - **Generated, not written.** `tools/generate_driver_assistance_evidence_text.py`
   writes the fifteen run records, the REQ-DRIVING-039 analysis record, and each
   case doc's opening status from the evidence directory. When the evaluators or

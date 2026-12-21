@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The session's producers of the evidence record's fields that no other step writes (case-evaluators/
-evidence_record.py reads them for RetainedAssistanceRunEvidence, driver_assistance_verification_evidence.sysml:150-242):
+evidence_record.py reads them for RetainedAssistanceRunEvidence in driver_assistance_verification_evidence.sysml):
 
   session.json configuration_identity, configuration_receipt_sha256 (with configuration_receipt: its path, commit,
   the digest the model binds, and the file and line of each source), visualization_recorder_delay,
@@ -10,8 +10,8 @@ evidence_record.py reads them for RetainedAssistanceRunEvidence, driver_assistan
 
 A field the session cannot read is {"absent": "<reason>"}, never empty and never guessed.
 
-- The configured product and its receipt: from the committed model at the session's own commit (`git show
-  <commit>:<path>`, never the working tree and never a string in this file): the part <'DRIVING-CONFIG-...'> of
+- The configured product and its receipt: from Git blobs at the session's own commit, never the working tree.
+  The part <'DRIVING-CONFIG-...'> of
   driver_assistance_variability_configuration.sysml, the receipt file its doc names ("receiptSha256 is the SHA-256 of
   <path>,") and the digest it binds; the evidence item's doc must bind the same identity ("It binds <id> as its
   configurationIdentity"). configuration_receipt_sha256 is the SHA-256 of the receipt at the commit, the receipt
@@ -40,7 +40,10 @@ import subprocess
 import sys
 
 CONFIG_SYSML = "textual-notation-of-model/packages/features/driving/driver_assistance_variability_configuration.sysml"
-EVIDENCE_SYSML = "textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml"
+EVIDENCE_PATHS = (
+    "textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml",
+    "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+)
 PLATFORM_KEYS = ("lifecycle_version", "communication_version", "someip_gateway_commit")
 GUEST_ROLES = (("sdv_core", "sdv_core_image"), ("ivi", "ivi_image"))
 
@@ -49,20 +52,30 @@ class NotCommitted(Exception):
     """A file the session reads from its commit is not there (or there is no commit, or no git)."""
 
 
+class MissingPath(NotCommitted):
+    """Git successfully read the tree and found no such entry."""
+
+
 def git_reader(tree: str, commit: str):
     """read(path) -> the bytes of <path> at <commit> of the git tree <tree>."""
+    def git(*args: str) -> bytes:
+        try:
+            return subprocess.check_output(["git", "--no-replace-objects", "-C", str(tree), *args],
+                                           stderr=subprocess.PIPE, timeout=60)
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise NotCommitted(f"git could not read commit {commit}: {exc}") from None
+
     def read(path: str) -> bytes:
-        if not re.fullmatch(r"[0-9a-f]{40}", commit or ""):
+        if not re.fullmatch(r"[0-9a-f]{40}", commit or "") or git("cat-file", "-t", commit).strip() != b"commit":
             raise NotCommitted(f"no commit of the bench tree ({commit or 'none'}): the session reads {path} only "
                                "from its commit")
-        try:
-            p = subprocess.run(["git", "-C", str(tree), "show", f"{commit}:{path}"], capture_output=True, timeout=60)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            raise NotCommitted(f"git could not read {path} at {commit}: {exc}") from None
-        if p.returncode != 0:
-            raise NotCommitted(f"{path} is not in commit {commit}: "
-                               f"{p.stderr.decode(errors='replace').strip().splitlines()[:1]}")
-        return p.stdout
+        entry = git("ls-tree", "--full-tree", "-z", commit, "--", f":(literal){path}")
+        if not entry:
+            raise MissingPath(f"{path} is not in commit {commit}")
+        metadata, _, name = entry.partition(b"\t")
+        if name != path.encode() + b"\0" or not metadata.startswith((b"100644 blob ", b"100755 blob ")):
+            raise NotCommitted(f"{path} at {commit} is not one regular file")
+        return git("cat-file", "blob", metadata.split()[2].decode("ascii"))
     return read
 
 
@@ -82,20 +95,38 @@ def _line_of(lines: list[str], pattern: str, start: int = 1) -> int | None:
     return None
 
 
-def _item_doc(lines: list[str], header: str) -> tuple[int, int, str] | None:
-    """The doc of the declaration whose line matches header: (first line, last line, text)."""
-    h = _line_of(lines, header)
-    if h is None:
-        return None
-    a = _line_of(lines, r"doc\s*/\*", h)
-    b = _line_of(lines, r"\*/", a or h)
-    if a is None or b is None:
-        return None
-    return a, b, _doc_text(lines, a, b)
+def _evidence_doc(read, commit: str) -> tuple[str, int, list[str]]:
+    """Read the one evidence item's leading doc. Never search ahead into another declaration."""
+    files = {}
+    for path in EVIDENCE_PATHS:
+        try:
+            files[path] = read(path)
+        except MissingPath:
+            continue
+    if len(files) != 1:
+        raise NotCommitted(f"expected one evidence file at {commit}, found {len(files)} among "
+                           f"{', '.join(EVIDENCE_PATHS)}")
+    path, data = files.popitem()
+    try:
+        source = data.decode("utf-8")
+    except UnicodeDecodeError:
+        raise NotCommitted(f"{path} at {commit} is not UTF-8") from None
+    # Read the bench's flat item form, not arbitrary SysML. Skip comments and quoted text when finding declarations.
+    tokens = re.compile(
+        r'''//\*.*?\*/|//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|'''
+        r"(?P<item>\bitem\s+def\s+(?:<[^>]+>\s*)?(?:'RetainedAssistanceRunEvidence'|RetainedAssistanceRunEvidence\b))|"
+        r"(?P<boundary>\bdoc\b|[{}])", re.DOTALL)
+    items = [m for m in tokens.finditer(source) if m.group("item")]
+    if len(items) != 1:
+        raise NotCommitted(f"{path} at {commit}: expected one RetainedAssistanceRunEvidence definition")
+    doc = re.compile(r"\s*\{\s*doc\s*/\*(.*?)\*/", re.DOTALL).match(source, items[0].end())
+    if not doc or next((m[0] for m in tokens.finditer(source, doc.end()) if m.group("boundary")), None) != "}":
+        raise NotCommitted(f"{path} at {commit}: expected one leading doc in the flat evidence item")
+    return path, source.count("\n", 0, doc.start(1)) + 1, doc.group(1).splitlines()
 
 
-def configuration(read, commit: str) -> dict:
-    """configuration_identity, configuration_receipt_sha256 and configuration_receipt, from the commit's files."""
+def _configured_product(read, commit: str) -> dict:
+    """The product and receipt before checking the evidence item's binding."""
     out: dict = {"configuration_receipt": {"commit": commit, "sources": {}}}
     rec = out["configuration_receipt"]
     try:
@@ -113,24 +144,7 @@ def configuration(read, commit: str) -> dict:
     else:
         part_line, identity = parts[0]
         rec["sources"]["configuration_identity"] = f"{CONFIG_SYSML}:{part_line} at {commit}"
-        # the evidence item binds the same identity (RetainedAssistanceRunEvidence's doc)
-        try:
-            ev = read(EVIDENCE_SYSML).decode("utf-8", errors="replace").splitlines()
-            doc = _item_doc(ev, r"\bitem def RetainedAssistanceRunEvidence\b")
-            m = re.search(r"It binds (DRIVING-CONFIG-[0-9]+) as its configurationIdentity", doc[2]) if doc else None
-            if m is None:
-                out["configuration_identity"] = _absent(f"{EVIDENCE_SYSML} at {commit}: RetainedAssistanceRunEvidence "
-                                                        "names no configuration it binds")
-            elif m.group(1) != identity:
-                out["configuration_identity"] = _absent(
-                    f"{CONFIG_SYSML}:{part_line} names {identity}, but RetainedAssistanceRunEvidence binds "
-                    f"{m.group(1)} ({EVIDENCE_SYSML} at {commit})")
-            else:
-                out["configuration_identity"] = identity
-                rec["sources"]["evidence_binding"] = \
-                    f"{EVIDENCE_SYSML}:{_line_of(ev, r'It binds', doc[0])} at {commit}"
-        except NotCommitted as exc:
-            out["configuration_identity"] = _absent(str(exc))
+        out["configuration_identity"] = identity
     # the receipt the configured product names, and the digest it binds
     if part_line is None:
         out["configuration_receipt_sha256"] = _absent("no configured product to name its receipt (see "
@@ -161,23 +175,51 @@ def configuration(read, commit: str) -> dict:
     return out
 
 
-def model_delay(read, commit: str) -> dict:
-    """The model's sentence of the recorder's delay, verbatim, with the GPU of the host it was measured on."""
+def model_fields(read, commit: str) -> dict:
+    """Use the same committed doc for the binding and the delay. The receipt is independently observable."""
+    out = _configured_product(read, commit)
+    identity = out["configuration_identity"]
     try:
-        ev = read(EVIDENCE_SYSML).decode("utf-8", errors="replace").splitlines()
+        path, start, lines = _evidence_doc(read, commit)
     except NotCommitted as exc:
-        return _absent(str(exc))
-    doc = _item_doc(ev, r"\bitem def RetainedAssistanceRunEvidence\b")
-    m = re.search(r"visualizationRecorderDelay is the delay of the recorder that every verdict of the run states: "
-                  r"(the readiness probe of the recorder on \d{4}-\d{2}-\d{2} measured .+? from an image to its "
-                  r"command, on an S-CORE host with an? (NVIDIA [A-Za-z0-9 ]+?));", doc[2]) if doc else None
-    if m is None:
-        return _absent(f"{EVIDENCE_SYSML} at {commit}: RetainedAssistanceRunEvidence states no "
-                       "visualizationRecorderDelay of the form the session reads")
-    first = _line_of(ev, r"visualizationRecorderDelay is", doc[0])
-    last = _line_of(ev, r"\bdelay\.\s*$", first) or first
-    return {"text": m.group(1), "host_gpu": m.group(2),
-            "source": f"{EVIDENCE_SYSML}:{first}-{last} at {commit} (RetainedAssistanceRunEvidence)"}
+        if isinstance(identity, str):
+            out["configuration_identity"] = _absent(str(exc))
+        out["model_delay"] = _absent(str(exc))
+        return out
+
+    words = [re.sub(r"^\s*\*\s?", "", line).strip() for line in lines]
+    text = " ".join(words)
+
+    def line_at(pos: int) -> int:
+        for number, line in enumerate(words, start):
+            if pos <= len(line):
+                return number
+            pos -= len(line) + 1
+        raise ValueError("position outside the evidence doc")
+
+    if isinstance(identity, str):
+        sources = out["configuration_receipt"]["sources"]
+        bindings = list(re.finditer(r"\bIt binds (DRIVING-CONFIG-[0-9]+) as its configurationIdentity\b", text))
+        if len(bindings) != 1:
+            out["configuration_identity"] = _absent(f"{path} at {commit}: expected one configurationIdentity binding")
+        elif bindings[0][1] != identity:
+            out["configuration_identity"] = _absent(
+                f"{sources['configuration_identity']} names {identity}, but RetainedAssistanceRunEvidence binds "
+                f"{bindings[0][1]} ({path} at {commit})")
+        else:
+            sources["evidence_binding"] = f"{path}:{line_at(bindings[0].start())} at {commit}"
+
+    delay = re.search(r"\bvisualizationRecorderDelay is the delay of the recorder "
+                      r"that every verdict of the run states: "
+                      r"(the readiness probe of the recorder on \d{4}-\d{2}-\d{2} measured .+? from an image to its "
+                      r"command, on an S-CORE host with an? (NVIDIA [A-Za-z0-9 ]+?));[^.]*\.", text)
+    if delay is None or text.count("visualizationRecorderDelay is") != 1:
+        out["model_delay"] = _absent(f"{path} at {commit}: expected one visualizationRecorderDelay sentence")
+    else:
+        first, last = line_at(delay.start()), line_at(delay.end() - 1)
+        out["model_delay"] = {"text": delay[1], "host_gpu": delay[2],
+                              "source": f"{path}:{first}-{last} at {commit} (RetainedAssistanceRunEvidence)"}
+    return out
 
 
 def recorder_delay(model: dict, score_gpu, gpu_names: list[str]):
@@ -328,7 +370,7 @@ def main(argv: list[str]) -> int:
         return 2
     tree, commit, out = argv[1:]
     read = git_reader(tree, commit)
-    doc = {**configuration(read, commit), "model_delay": model_delay(read, commit)}
+    doc = model_fields(read, commit)
     with open(out, "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=1)
     rec = doc.get("configuration_receipt") or {}
