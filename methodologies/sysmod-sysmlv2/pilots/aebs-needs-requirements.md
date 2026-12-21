@@ -8,10 +8,10 @@ A [regulatory source](aebs-regulatory-source.yaml) identifies a document, not it
 ## Follow one decision
 
 1. Open `aebsStakeholderNeedsView` in the [shared vehicle requirements](../../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml).
-   Check the subject. A need can concern the product line or one member product.
+   Use the table to find the need. Open its declaration to check the subject and follow links in the source.
 2. Follow `DerivesFromNeed` from `needTrustworthyInterventionDecisions` to `reqResistFalseReaction`.
    Silence in the absence of risk protects trust. It does not show that the vehicle can mitigate a collision.
-3. Read the English constraint in `aebsRequirementsView`. Follow the dependencies to the open criteria.
+3. Find the requirement in `aebsRequirementsView`. Read its English constraint and follow the dependencies in the model.
    For example, `nonActivationScenarioGap` explains why a quiet bench run alone cannot settle this requirement.
 4. From the need, follow `ValidationPlanningAssociation` to the review question and the record the reviewer plans to produce.
    This checks stakeholder intent. It is not a test of a vehicle.
@@ -23,7 +23,10 @@ The [planned inspections](../../../textual-notation-of-model/packages/shared-ass
 
 ## Separate the plan from the result
 
-Read `verificationMethod` and `verificationStatus` on the requirement itself.
+Each requirement owns a separate `verificationPlan` document, for example `reqResistFalseReaction::verificationPlan`.
+Read it with `verificationMethod`, `verificationStatus` and the gap dependencies on the requirement.
+For an inspection, compare the team's register with those model records at the same revision.
+A missing plan is a defect. An explicit empty criterion gap refers to the inspection criteria, not to the vehicle.
 `VVStatus::NotStarted` does not mean that no related bench work exists.
 The [scenario cases](../../../textual-notation-of-model/packages/shared-assets/verification/scenario-manifest.json) check narrower evidence contracts.
 If a contract has a relevance dependency, follow it to the candidate. Do not count it as a direct verification case.

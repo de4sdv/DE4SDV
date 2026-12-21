@@ -94,8 +94,11 @@ package DE4SDV_AEBSAssuranceInspections {
     }
     action collectData {
       doc /* Enumerate draft AEBS requirements from the product and assurance baselines.
-       * Collect the trace register, source references, need derivations, open gap list,
-       * validation scenarios and verification planning records at this revision. */
+       * Derive the controlled trace matrix from the reviewed model at the same revision,
+       * independently of the register. For each requirement ID, collect the source,
+       * DerivesFromNeed endpoints, each need's ValidationPlanningAssociation, gap
+       * dependencies and owned verificationPlan. Record the method, status and any
+       * success criteria. Retrieve the team's trace register separately. */
       @VerificationMethod{ kind = inspect; }
       in baselineRevision : String = verifiedBench.stewardship.baselineRevision;
       in traceRegisterLocation : String = verifiedBench.stewardship.traceRegisterLocation;
@@ -105,7 +108,9 @@ package DE4SDV_AEBSAssuranceInspections {
       doc /* Compare both endpoints of each link with the controlled trace matrix.
        * Resolve the source, each parent need and its validation reference separately.
        * Match all unresolved gaps and the controlled V&V planning attachment by requirement ID.
-       * Confirm an empty gap set against the gap list. Flag missing, merged or misdirected links.
+       * Resolve verificationPlan on its requirement. Accept an empty criterion gap set only
+       * when the plan explicitly records no criterion gap and the success criteria are present.
+       * Check other open gaps separately. Flag missing, merged or misdirected links.
        * A vehicle event is not a planning reference. */
       @VerificationMethod{ kind = inspect; }
       in item records : AEBSInspectionRecord = collectData.records;

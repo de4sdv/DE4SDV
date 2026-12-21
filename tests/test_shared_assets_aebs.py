@@ -812,6 +812,9 @@ def test_aebs_partitions_keep_one_authority_per_controlled_statement():
             record = _body(code, f"requirement <'{identity}'> {name} : {kind}")
             assert record.count('require constraint statement { language ""') == 1, identity
             assert record.count("subject ") == 1, identity
+            if identity.startswith("REQ-"):
+                assert record.startswith("doc verificationPlan "), identity
+                record = record.removeprefix("doc verificationPlan ")
             if path == assurance:
                 assert record.startswith("subject increment : EngineeringIncrement;"), identity
             elif identity in {"N-AEBS-001", "N-AEBS-006", "N-AEBS-007"}:

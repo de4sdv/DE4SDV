@@ -54,6 +54,9 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
   }
   requirement <'REQ-AEBS-006'> reqKeepProductLineClassificationExplicit : RequirementCandidate {
     doc /* REQ-AEBS-006 System 2 candidate. */
+    doc verificationPlan /* REQ-AEBS-006: product-line model constraint. Criterion gap: none.
+     * Use classificationInspection to review each behavior and scope element against
+     * the scope and feature model. */
     subject increment : EngineeringIncrement;
     require constraint statement { language "English" /* The DE4SDV AEBS increment shall keep common-capability, feature, and native SysML v2 variation and variant classifications explicit for each AEBS behavior or scope element in its model baseline. */ }
     attribute :>> status = ReqStatus::ReadyForReview;
@@ -65,6 +68,9 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
   }
   requirement <'REQ-AEBS-007'> reqTraceRequirementVVAndGaps : RequirementCandidate {
     doc /* REQ-AEBS-007 System 2 candidate. */
+    doc verificationPlan /* REQ-AEBS-007: assurance traceability constraint. Criterion gap: none.
+     * Use requirementTraceInspection to check the register against the model at the
+     * same revision. */
     subject increment : EngineeringIncrement;
     require constraint statement { language "English" /* The DE4SDV AEBS increment shall maintain separate trace links from each draft AEBS requirement to its source, stakeholder need, unresolved gaps, validation reference, and controlled V&V planning attachment. */ }
     attribute :>> status = ReqStatus::ReadyForReview;
@@ -76,6 +82,9 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
   }
   requirement <'REQ-AEBS-S2-001'> reqTraceEvidenceContractsToControlledBoundary : RequirementCandidate {
     doc /* REQ-AEBS-S2-001 System 2 evidence-contract candidate derived only from N-AEBS-002. */
+    doc verificationPlan /* REQ-AEBS-S2-001: evidence-contract traceability constraint. Criterion gap: none.
+     * Use contractBoundaryInspection to check each contract against its own boundary,
+     * including contracts without runs. */
     subject increment : EngineeringIncrement;
     require constraint statement { language "English" /* The DE4SDV AEBS increment shall maintain trace links from each AEBS evidence contract to its controlled operational boundary, assumptions, source constraints, and exclusions. */ }
     attribute :>> status = ReqStatus::ReadyForReview;

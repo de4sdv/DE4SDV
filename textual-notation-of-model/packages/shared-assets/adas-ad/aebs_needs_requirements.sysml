@@ -69,6 +69,9 @@ package DE4SDV_AEBSNeedsRequirements {
 
   requirement <'REQ-AEBS-001'> reqDetectForwardCollisionRisk : FunctionalRequirementCandidate {
     doc /* REQ-AEBS-001 candidate. */
+    doc verificationPlan /* REQ-AEBS-001: functional. Criterion gap: open.
+     * Assess detection against the vehicle target and operating conditions, not a
+     * downstream warning. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* Each SDV product-line member product shall realize the common AEBS capability by detecting imminent forward collision risk with a vehicle target under defined operating conditions. */ }
     attribute :>> status = ReqStatus::ReadyForReview;
@@ -79,6 +82,9 @@ package DE4SDV_AEBSNeedsRequirements {
   }
   requirement <'REQ-AEBS-002'> reqProvideCollisionWarning : FunctionalRequirementCandidate {
     doc /* REQ-AEBS-002 candidate. */
+    doc verificationPlan /* REQ-AEBS-002: functional. Criterion gap: open.
+     * Check when and how the driver can observe the warning. A coordinator request
+     * alone is insufficient. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* Each SDV product-line member product shall realize the common AEBS capability by providing a collision warning to the driver when defined warning conditions are met. */ }
     attribute :>> status = ReqStatus::ReadyForReview;
@@ -89,6 +95,9 @@ package DE4SDV_AEBSNeedsRequirements {
   }
   requirement <'REQ-AEBS-003'> reqCommandEmergencyBraking : FunctionalRequirementCandidate {
     doc /* REQ-AEBS-003 candidate. */
+    doc verificationPlan /* REQ-AEBS-003: functional. Criterion gap: open.
+     * Compare the braking command with the activation conditions and override
+     * exclusions. Keep nominal and emergency paths separate. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* Each SDV product-line member product shall realize the common AEBS capability by commanding emergency braking when defined activation conditions are met and no overriding condition prevents intervention. */ }
     attribute :>> status = ReqStatus::ReadyForReview;
@@ -99,6 +108,9 @@ package DE4SDV_AEBSNeedsRequirements {
   }
   requirement <'REQ-AEBS-004'> reqAllowDriverOverride : FunctionalRequirementCandidate {
     doc /* REQ-AEBS-004 draft; controlled override-response mapping remains a blocker. */
+    doc verificationPlan /* REQ-AEBS-004: functional. Criterion gap: open.
+     * Observe the driver input and the mapped response separately. Do not select a
+     * response from a replay. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* When a valid, fresh, and unambiguous driver input is classified as a conscious override under controlled override criteria during AEBS intervention, each SDV product-line member product shall apply the intervention response selected by the controlled override-response mapping. */ }
     attribute :>> status = ReqStatus::InDevelopment;
@@ -109,6 +121,9 @@ package DE4SDV_AEBSNeedsRequirements {
   }
   requirement <'REQ-AEBS-005'> reqDetectAEBSFailureCondition : RequirementCandidate {
     doc /* REQ-AEBS-005 failure-detection draft derived from N-AEBS-008; carries the bounded-behavior envelope of N-AEBS-008 pending safe-operation criteria, see GAP-AEBS-REQ-007. */
+    doc verificationPlan /* REQ-AEBS-005: safety constraint. Criterion gap: open.
+     * Inspect failure detection against the defined modes. Review indication and safe
+     * operation separately. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* Under controlled failure-detection criteria, each SDV product-line member product shall detect AEBS-related failure conditions. */ }
     attribute :>> status = ReqStatus::InDevelopment;
@@ -119,6 +134,9 @@ package DE4SDV_AEBSNeedsRequirements {
   }
   requirement <'REQ-AEBS-008'> reqResistFalseReaction : RequirementCandidate {
     doc /* REQ-AEBS-008 warning-silence draft derived from N-AEBS-014; criteria, window, and tolerances remain gaps. */
+    doc verificationPlan /* REQ-AEBS-008: safety constraint. Criterion gap: open.
+     * Observe the absence of a warning over the controlled window. Evaluate unwanted
+     * braking separately. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* When controlled non-activation criteria determine that imminent forward collision risk is absent under defined operating conditions, each SDV product-line member product shall not issue an AEBS collision warning. */ }
     attribute :>> status = ReqStatus::InDevelopment;
@@ -129,6 +147,9 @@ package DE4SDV_AEBSNeedsRequirements {
   }
   requirement <'REQ-AEBS-009'> reqHandleDegradedUnavailableInputs : RequirementCandidate {
     doc /* REQ-AEBS-009 state-transition draft; state mapping, ownership, and timing remain gaps. */
+    doc verificationPlan /* REQ-AEBS-009: safety constraint. Criterion gap: open.
+     * Observe the transition into the controlled state after input degradation. An
+     * indication alone cannot show the transition. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* When a required AEBS input is stale, missing, malformed, inconsistent, or unavailable under controlled input-health criteria, each SDV product-line member product shall enter the AEBS state selected by the controlled degraded-state mapping. */ }
     attribute :>> status = ReqStatus::InDevelopment;
@@ -139,6 +160,9 @@ package DE4SDV_AEBSNeedsRequirements {
   }
   requirement <'REQ-AEBS-010'> reqPedestrianTargetResponse : FunctionalRequirementCandidate {
     doc /* REQ-AEBS-010 pedestrian detection draft; stable usage name retained for imports. */
+    doc verificationPlan /* REQ-AEBS-010: functional. Criterion gap: open.
+     * Assess detection for the pedestrian target under its own applicable conditions.
+     * Record uncertainty separately from response. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* Each SDV product-line member product shall detect imminent forward collision risk with a pedestrian target under defined applicable pedestrian-target operating conditions. */ }
     attribute :>> status = ReqStatus::InDevelopment;
@@ -149,6 +173,9 @@ package DE4SDV_AEBSNeedsRequirements {
   }
   requirement <'REQ-AEBS-011'> reqBicycleTargetResponse : FunctionalRequirementCandidate {
     doc /* REQ-AEBS-011 bicycle detection draft; stable usage name retained for imports. */
+    doc verificationPlan /* REQ-AEBS-011: functional. Criterion gap: open.
+     * Assess detection for the bicycle target under its own applicable conditions.
+     * Record uncertainty separately from response. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* Each SDV product-line member product shall detect imminent forward collision risk with a bicycle target under defined applicable bicycle-target operating conditions. */ }
     attribute :>> status = ReqStatus::InDevelopment;
@@ -159,6 +186,9 @@ package DE4SDV_AEBSNeedsRequirements {
   }
   requirement <'REQ-AEBS-012'> reqResistFalseBrakingCommand : RequirementCandidate {
     doc /* REQ-AEBS-012 braking-silence draft derived from N-AEBS-014. */
+    doc verificationPlan /* REQ-AEBS-012: safety constraint. Criterion gap: open.
+     * Observe the absence of a braking command over the controlled window. A silent
+     * warning channel is insufficient. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* When controlled non-activation criteria determine that imminent forward collision risk is absent under defined operating conditions, each SDV product-line member product shall not command AEBS emergency braking. */ }
     attribute :>> status = ReqStatus::InDevelopment;
@@ -169,6 +199,9 @@ package DE4SDV_AEBSNeedsRequirements {
   }
   requirement <'REQ-AEBS-013'> reqIndicateDegradedUnavailableStatus : RequirementCandidate {
     doc /* REQ-AEBS-013 status-indication draft. */
+    doc verificationPlan /* REQ-AEBS-013: safety constraint. Criterion gap: open.
+     * Observe how the member indicates degraded or unavailable status, separately
+     * from the state transition. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* When a required AEBS input is stale, missing, malformed, inconsistent, or unavailable under controlled input-health criteria, each SDV product-line member product shall provide the status indication selected by the controlled degraded-state indication mapping. */ }
     attribute :>> status = ReqStatus::InDevelopment;
@@ -179,6 +212,9 @@ package DE4SDV_AEBSNeedsRequirements {
   }
   requirement <'REQ-AEBS-014'> reqPedestrianTargetControlledResponse : FunctionalRequirementCandidate {
     doc /* REQ-AEBS-014 pedestrian response draft; specializes the braking-command response family of REQ-AEBS-003 for classified pedestrian-target risk. */
+    doc verificationPlan /* REQ-AEBS-014: functional. Criterion gap: open.
+     * Check the selected response for the classified pedestrian encounter. Do not
+     * assume every encounter requires braking. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* Under defined applicable pedestrian-target operating conditions, each SDV product-line member product shall apply the controlled AEBS response to classified pedestrian-target collision risk. */ }
     attribute :>> status = ReqStatus::InDevelopment;
@@ -189,6 +225,9 @@ package DE4SDV_AEBSNeedsRequirements {
   }
   requirement <'REQ-AEBS-015'> reqBicycleTargetControlledResponse : FunctionalRequirementCandidate {
     doc /* REQ-AEBS-015 bicycle response draft; specializes the braking-command response family of REQ-AEBS-003 for classified bicycle-target risk. */
+    doc verificationPlan /* REQ-AEBS-015: functional. Criterion gap: open.
+     * Check the selected response for the classified bicycle encounter. Do not assume
+     * every encounter requires braking. */
     subject memberProduct : ProductLineMemberProduct;
     require constraint statement { language "English" /* Under defined applicable bicycle-target operating conditions, each SDV product-line member product shall apply the controlled AEBS response to classified bicycle-target collision risk. */ }
     attribute :>> status = ReqStatus::InDevelopment;
@@ -335,8 +374,8 @@ package DE4SDV_AEBSNeedsRequirements {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item failureDetectionGap : IncrementGap {
-    doc /* GAP-AEBS-REQ-007: The failure modes, detection criteria, warning behavior and criteria for safe
-     * operation remain open. */
+    doc /* GAP-AEBS-REQ-007: Failure modes, detection criteria, warning behavior,
+     * failure indication and criteria for safe operation remain open. */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item variationModelingGap : IncrementGap {
@@ -379,6 +418,18 @@ package DE4SDV_AEBSNeedsRequirements {
      * response criteria, tolerances and measurement uncertainty remain open. */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
+
+  // The target needs share the conditions question, not the vehicle response.
+  dependency pedestrianNeedRequiresOperatingConditions
+    from needPedestrianCollisionRiskReduction to operatingConditionsGap;
+  dependency bicycleNeedRequiresOperatingConditions
+    from needBicycleCollisionRiskReduction to operatingConditionsGap;
+
+  // Review these gaps before deriving quantitative obligations from the source.
+  dependency sourceReviewRequiresApplicability
+    from controlledR152Revision2Source to regulatoryApplicabilityGap;
+  dependency sourceReviewRequiresThresholdBasis
+    from controlledR152Revision2Source to quantifiedThresholdGap;
 
   // Open criteria limit the product verification plan. These links do not select a
   // response, establish applicability or turn a bench observation into a product result.

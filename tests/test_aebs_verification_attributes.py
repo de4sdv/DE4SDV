@@ -81,6 +81,40 @@ def test_every_aebs_requirement_states_native_verification_attributes():
     assert seen == set(REQ_TO_USAGE)
 
 
+def test_each_requirement_owns_one_identifiable_verification_plan():
+    classes = {
+        "REQ-AEBS-006": "product-line model constraint",
+        "REQ-AEBS-007": "assurance traceability constraint",
+        "REQ-AEBS-S2-001": "evidence-contract traceability constraint",
+    }
+    safety = {f"REQ-AEBS-{n:03}" for n in (5, 8, 9, 12, 13)}
+    seen = set()
+    for path in MODEL_PATHS:
+        raw = path.read_text(encoding="utf-8")
+        code = code_with_offsets(raw)
+        owners = list(re.finditer(r"\brequirement\s+<[^>]+>\s+(req\w+)\s*:\s*\w+\s*\{", code))
+        assert owners and len(owners) == len(re.findall(r"\bdoc\s+verificationPlan\b", code)), path
+        for owner in owners:
+            [key] = re.findall(r"<'([^']+)'>", raw[owner.start():owner.end()])
+            assert key not in seen and REQ_TO_USAGE[key] == owner[1]
+            seen.add(key)
+            docs = re.match(r"\s*doc\s*/\*.*?\*/\s*doc\s+verificationPlan\s*/\*(.*?)\*/",
+                            raw[owner.end():], re.DOTALL)
+            assert docs, key
+            plan = " ".join(docs[1].replace("*", "").split())
+            category = classes.get(key, "safety constraint" if key in safety else "functional")
+            state = "none" if key in classes else "open"
+            assert plan.startswith(f"{key}: {category}. Criterion gap: {state}. "), key
+    assert seen == set(REQ_TO_USAGE)
+
+
+def test_failure_indication_is_not_covered_by_a_warning_alone():
+    raw = MODEL_PATHS[0].read_text(encoding="utf-8")
+    [owner] = re.finditer(r"\bitem failureDetectionGap : IncrementGap \{", code_with_offsets(raw))
+    doc = re.match(r"\s*doc\s*/\*(.*?)\*/", raw[owner.end():], re.DOTALL)
+    assert doc and all(term in doc[1] for term in ("GAP-AEBS-REQ-007:", "indication", "warning", "remain open"))
+
+
 def test_product_planning_traces_each_candidate_to_its_own_open_criteria():
     # The second set of ends matters: shared conditions cannot replace a
     # target's criteria. Two similar plans must not authorize one another.
@@ -106,7 +140,14 @@ def test_product_planning_traces_each_candidate_to_its_own_open_criteria():
             continue
         assert target in gaps, target
         actual.append((source, target))
-    assert sorted(actual) == sorted(pairs)
+    # These are reviewed source and need dependencies, not product verification plans.
+    context = [
+        ("needPedestrianCollisionRiskReduction", "operatingConditionsGap"),
+        ("needBicycleCollisionRiskReduction", "operatingConditionsGap"),
+        ("controlledR152Revision2Source", "regulatoryApplicabilityGap"),
+        ("controlledR152Revision2Source", "quantifiedThresholdGap"),
+    ]
+    assert sorted(actual) == sorted(pairs + context)
     assert {source for source, _ in pairs} == set(re.findall(r"\brequirement\s+<[^>]+>\s+(req\w+)\s*:", code))
 
 

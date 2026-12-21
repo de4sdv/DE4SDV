@@ -135,6 +135,19 @@ def test_inspection_targets_the_controlled_work_and_checks_its_own_criterion(nam
         assert _instruction(source, start, action).startswith(instruction)
 
 
+def test_trace_inspection_uses_revision_matched_sources_independent_of_the_register():
+    source = _inspection_source()
+    code = code_with_offsets(source)
+    case = braced_body(code, "verification def RequirementTraceInspection")
+    start = code.index(case)
+    collect = _instruction(source, start + case.index("action collectData"), "action collectData")
+    process = _instruction(source, start + case.index("action processData"), "action processData")
+    assert "derive the controlled trace matrix" in collect
+    assert "at the same revision" in collect and "independently of the register" in collect
+    assert "verificationplan" in process and "by requirement id" in process
+    assert "explicitly records no criterion gap" in process
+
+
 def test_inspections_share_one_revision_and_fail_closed_on_incomplete_reviews():
     source = _inspection_source()
     code = _code(source)
