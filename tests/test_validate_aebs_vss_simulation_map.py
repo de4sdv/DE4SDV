@@ -1,14 +1,32 @@
 """Tests for the AEBS VSS-to-simulation realization map."""
 
+import re
 import unittest
 from pathlib import Path
 
 import yaml
 
 from scripts import validate_aebs_vss_simulation_map as validator
+from tests.sysml_shapes import braced_body, verification_code
 
 ROOT = Path(__file__).resolve().parents[1]
-REALIZATION = ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-simulation-deployment/vss-simulation-realization.yaml"
+PILOTS = ROOT / "methodologies/sysmod-sysmlv2/pilots"
+REALIZATION = PILOTS / "aebs-simulation-deployment/vss-simulation-realization.yaml"
+NATIVE = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml"
+
+
+def _native_traces(source: str):
+    """Project live dependencies into the validator's three-column input, preserving duplicates."""
+    code = " ".join(verification_code(source).split())
+    catalog = braced_body(code, "item def AEBSSignalCandidates ")
+    signals = re.findall(r"\battribute (\w+) : [\w:]+::(Vehicle_\w+);", catalog)
+    assert len(signals) == len(dict(signals)) == 17
+    paths = {name: signal.replace("_", ".") for name, signal in signals}
+    for candidate, item, field in re.findall(
+        r"\bdependency \w+ from AEBSSignalCandidates::(\w+) "
+        r"to DE4SDV_AEBSFunctionalArchitecture::(\w+)::(\w+);", code,
+    ):
+        yield {"item": item, "attribute": field, "vss_path": paths[candidate]}
 
 
 def _signal(name: str, path: str) -> str:
@@ -23,19 +41,41 @@ def _signal(name: str, path: str) -> str:
 
 
 class TestAebsVssSimulationMap(unittest.TestCase):
-    def test_repository_map_matches_functional_catalog(self):
-        root = Path(__file__).resolve().parents[1]
-        functional = yaml.safe_load(
-            (root / "methodologies/sysmod-sysmlv2/pilots/aebs-functional-interfaces.yaml").read_text()
-        )
-        realization = yaml.safe_load(
-            (
-                root
-                / "methodologies/sysmod-sysmlv2/pilots/aebs-simulation-deployment/vss-simulation-realization.yaml"
-            ).read_text()
-        )
-
+    def test_repository_map_matches_native_candidate_dependencies(self):
+        realization = yaml.safe_load(REALIZATION.read_text(encoding="utf-8"))
+        functional = {"signal_classification": _native_traces(NATIVE.read_text(encoding="utf-8"))}
         self.assertEqual(validator.validate_mapping(functional, realization), [])
+
+    def test_map_rejects_lost_duplicated_or_redirected_native_traces(self):
+        native = NATIVE.read_text(encoding="utf-8")
+        realization = yaml.safe_load(REALIZATION.read_text(encoding="utf-8"))
+        [trace] = re.findall(r"dependency \w+\s+from AEBSSignalCandidates::vehicleSpeed\s+to [\w:]+;", native)
+        original = "VehicleMotionState.vehicleSpeed -> Vehicle.Speed"
+        for change, errors in (
+            ("", [f"extra mapping: {original}"]),
+            (trace + "\n" + trace, [f"duplicate functional trace: {original} (2 occurrences)"]),
+            (trace.replace("VehicleMotionState", "ForwardTargetState"),
+             ["missing mapping: ForwardTargetState.vehicleSpeed -> Vehicle.Speed", f"extra mapping: {original}"]),
+        ):
+            with self.subTest(change=change):
+                modified = native.replace(trace, f"/* {trace} */\n{change}")
+                functional = {"signal_classification": _native_traces(modified)}
+                self.assertEqual(validator.validate_mapping(functional, realization), errors)
+
+    def test_map_rejects_swapping_two_valid_signal_candidates(self):
+        native = NATIVE.read_text(encoding="utf-8")
+        first = "AEBSSignalCandidates::vehicleSpeed"
+        second = "AEBSSignalCandidates::longitudinalAcceleration"
+        self.assertEqual((native.count(first), native.count(second)), (1, 1))
+        swapped = native.replace(first, "__swap__").replace(second, first).replace("__swap__", second)
+        realization = yaml.safe_load(REALIZATION.read_text(encoding="utf-8"))
+        functional = {"signal_classification": _native_traces(swapped)}
+        self.assertEqual(validator.validate_mapping(functional, realization), [
+            "missing mapping: VehicleMotionState.longitudinalAcceleration -> Vehicle.Speed",
+            "missing mapping: VehicleMotionState.vehicleSpeed -> Vehicle.Acceleration.Longitudinal",
+            "extra mapping: VehicleMotionState.longitudinalAcceleration -> Vehicle.Acceleration.Longitudinal",
+            "extra mapping: VehicleMotionState.vehicleSpeed -> Vehicle.Speed",
+        ])
 
     def test_accepts_exact_functional_catalog_coverage(self):
         functional = {
@@ -231,6 +271,20 @@ class TestAebsVssSimulationMapSources(unittest.TestCase):
     def test_repository_map_uses_only_signals_its_libraries_declare(self):
         realization, library, extensions = self._repository()
         self.assertEqual(validator.validate_vss_paths(realization, library, extensions), [])
+
+    def test_review_covers_only_extension_candidates_without_a_second_catalog(self):
+        review = yaml.safe_load((PILOTS / "aebs-functional-interfaces.yaml").read_text(encoding="utf-8"))
+        realization, _, _ = self._repository()
+        extensions = {row["vss_path"] for row in realization["mappings"] if row["vss_origin"] == "de4sdv_candidate"}
+        self.assertEqual(len(extensions), 7)
+        proposals = review["upstreaming_proposals"]
+        self.assertCountEqual([row["vss_path"] for row in proposals], extensions)
+        for row in proposals:
+            self.assertEqual(row["posture"], "extension_candidate_for_upstream")
+            self.assertTrue(row["rationale"].strip())
+            self.assertIn(row["review_priority"], {"high", "medium", "low"})
+        retired = {"functional_boundary_ports", "internal_items_not_on_boundary", "signal_classification"}
+        self.assertFalse(retired & review.keys())
 
     def test_accepts_the_source_commit_and_the_declared_signals(self):
         realization = self._realization(

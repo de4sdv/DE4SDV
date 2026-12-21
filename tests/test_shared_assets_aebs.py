@@ -13,6 +13,9 @@ from sysml_shapes import MODEL_ROOT, REPO_ROOT, braced_body, strip_comments
 PACKAGES = MODEL_ROOT / "packages"
 ADAS = PACKAGES / "shared-assets/adas-ad"
 VERIFICATION = PACKAGES / "shared-assets/verification"
+PILOTS = REPO_ROOT / "methodologies/sysmod-sysmlv2/pilots"
+VSS_MAP = PILOTS / "aebs-simulation-deployment/vss-simulation-realization.yaml"
+SOURCE_CONTRACT = PILOTS / "aebs-physical-software-realization.yaml"
 
 
 def _code(name: str) -> str:
@@ -82,6 +85,13 @@ def test_vehicle_performs_the_flow_used_at_both_allocation_ends():
     assert _statements(performed) == Counter(
         f"{direction} item {item} = {item}{direction.title()}.{item}" for item, direction in directions.items()
     )
+    ports = re.findall(r"\bport (\w+) : (\w+);", chain)
+    assert Counter(name for name, _ in ports) == Counter(key + d.title() for key, d in directions.items())
+    for name, kind in ports:
+        item = name.removesuffix("In").removesuffix("Out")
+        payload = _body(functional, f"port def {kind}")
+        assert payload == f"{directions[item]} item {item} : {kind.removesuffix('Inbound').removesuffix('Outbound')};"
+        assert payload in _body(functional, f"action def {flow_type}")
     leaves = {"acquireState", "assessRisk", "requestWarning", "evaluateOverride", "requestBraking",
               "monitorFailure", "recordEvidence"}
     assert set(re.findall(r"\baction (\w+) :", _body(functional, f"action def {flow_type}"))) == leaves
@@ -124,9 +134,8 @@ def test_signal_candidates_trace_to_neutral_fields_without_claiming_port_binding
     assert not re.search(r"\b(?:COVESA_VSS|DE4SDV_VSS_Extensions|Vehicle_\w+)\b", functional)
     physical = _code("aebs_physical_software_realization.sysml")
     catalog = _body(physical, "item def AEBSSignalCandidates")
-    source = REPO_ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-functional-interfaces.yaml"
-    rows = yaml.safe_load(source.read_text(encoding="utf-8"))["signal_classification"]
-    owners = {"generated": "COVESA_VSS::SignalDefinitions", "de4sdv_extension": "DE4SDV_VSS_Extensions"}
+    rows = yaml.safe_load(VSS_MAP.read_text(encoding="utf-8"))["mappings"]
+    owners = {"covesa": "COVESA_VSS::SignalDefinitions", "de4sdv_candidate": "DE4SDV_VSS_Extensions"}
     quantities = {
         "vehicleSpeed": "ISQ::SpeedValue", "longitudinalAcceleration": "ISQ::AccelerationValue",
         "obstacleDistance": "ISQ::LengthValue", "obstacleTimeGap": "ISQ::DurationValue",
@@ -134,10 +143,10 @@ def test_signal_candidates_trace_to_neutral_fields_without_claiming_port_binding
     }
     fields, types, targets = Counter(), set(), Counter()
     for row in rows:
-        item, name = row["item"], row["attribute"]
+        item, name = row["functional_item"], row["functional_attribute"]
         fields[item, name, quantities.get(name, "ScalarValues::Boolean")] += 1
         signal = row["vss_path"].replace(".", "_")
-        types.add(f"attribute {name} : {owners[row['vss_source']]}::{signal}")
+        types.add(f"attribute {name} : {owners[row['vss_origin']]}::{signal}")
         targets[name, item, name] += 1
     assert len(fields) == len(rows) == 20 and len(types) == 17
     actual = Counter(
@@ -386,6 +395,40 @@ def test_native_interface_catalogue_includes_message_protocol_and_port_definitio
     assert "render asTreeDiagram;" in view
 
 
+def test_pinned_source_matches_the_bench_without_accepting_the_blocked_launch():
+    source = yaml.safe_load(SOURCE_CONTRACT.read_text(encoding="utf-8"))
+    bench = REPO_ROOT / "implementation/aebs-autoware-executable-bench"
+    lock = yaml.safe_load((bench / "runtime-lock.yaml").read_text(encoding="utf-8"))
+    [pin] = [row for row in lock["sources"] if row["name"] == "autoware_universe"]
+    baseline = source["source_baseline"]
+    assert baseline["commit"] == pin["commit"] and baseline["repository"] == pin["repository"].removesuffix(".git")
+    assert baseline["inspection_status"] == "inspected"
+    assert baseline["commit"] in (ADAS / "aebs_physical_software_realization.sysml").read_text(encoding="utf-8")
+    defects = source["source_defects"]
+    assert Counter(row["id"] for row in defects) == Counter(["DEF-AEBS-PHY-001", "DEF-AEBS-PHY-002"])
+    for defect in defects:
+        assert defect["status"] == "blocked" and f'/{pin["commit"]}/' in defect["source_url"]
+    assert source["launch_contract"]["defect"] == "DEF-AEBS-PHY-002"
+    assert source["launch_contract"]["accepted_inputs"] is False
+    params = REPO_ROOT / lock["authoritative_controls"]["aeb_parameters"]
+    settings = yaml.safe_load(params.read_text(encoding="utf-8"))["/**"]["ros__parameters"]
+    assert settings["use_predicted_trajectory"] is False and settings["use_imu_path"] is True
+    launch = bench / "src/de4sdv_aebs_bench/launch/aebs_bench.launch.py"
+    tree = ast.parse(launch.read_text(encoding="utf-8"))
+    [node] = [a.value for a in ast.walk(tree) if isinstance(a, ast.Assign)
+              and any(isinstance(t, ast.Name) and t.id == "aeb" for t in a.targets)]
+    assert isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "Node"
+    args = {kw.arg: kw.value for kw in node.keywords}
+    for key, field in (("package", "package"), ("executable", "executable"), ("name", "launch_node_name")):
+        assert ast.literal_eval(args[key]) == source["physical_software_element"][field]
+    remaps = [(row["private_name"], row["default_remap"]) for row in source["input_contracts"]
+              if row["private_name"].startswith("~/")
+              and ("selection_parameter" not in row or settings[row["selection_parameter"]])]
+    assert Counter(ast.literal_eval(args["remappings"])) == Counter(remaps)
+    retired = {"logical_component_coverage", "required_emergency_chain", "proposed_safe_pilot_configuration"}
+    assert not retired & source.keys()
+
+
 def test_native_signal_records_match_the_pinned_contracts_and_keep_the_blocked_branch():
     path = ADAS / "aebs_physical_software_realization.sysml"
     assert path.is_file(), "no shared native realization"
@@ -405,8 +448,9 @@ def test_native_signal_records_match_the_pinned_contracts_and_keep_the_blocked_b
         "virtualWallOut": ("~/virtual_wall", "evidenceRecording"),
         "processingTimeOut": ("~/debug/processing_time_detail_ms", "evidenceRecording"),
     }
-    pilots = REPO_ROOT / "methodologies/sysmod-sysmlv2/pilots"
-    source = yaml.safe_load((pilots / "aebs-physical-software-realization.yaml").read_text(encoding="utf-8"))
+    source = yaml.safe_load(SOURCE_CONTRACT.read_text(encoding="utf-8"))
+    vss = yaml.safe_load(VSS_MAP.read_text(encoding="utf-8"))
+    assert vss["source_baselines"]["autoware_universe"]["commit"] == source["source_baseline"]["commit"]
     contracts = [(row.get("private_name", row.get("name")), direction, row) for direction in ("input", "output")
                  for row in source[f"{direction}_contracts"]]
     assert Counter(topic for topic, _, _ in contracts) == Counter(topic for topic, _ in roles.values())
@@ -435,18 +479,21 @@ def test_native_signal_records_match_the_pinned_contracts_and_keep_the_blocked_b
                                 f"item def {match[1]} :> ROS2TopicMessage")
         mapping = _body(raw, f"to physicalSoftware.aebNode.{port}")
         assert mapping.count(": LogicalToSoftwareSignalMappingRecord {") == 1
-        assert f'attribute :>> softwareContractArtifact = "{topic}";' in mapping
-        assert f'attribute :>> softwareContractMessage = "{message}";' in mapping
-        if row.get("status") == "blocked_at_pinned_source":
-            assert port == "predictedTrajectoryIn" and row["blocker"] in mapping
-            assert "attribute :>> disposition = SignalMappingDisposition::deferred;" in mapping
+        for key, value in (("softwareContractArtifact", topic), ("softwareContractMessage", message)):
+            assert re.findall(rf'attribute :>> {key} = "([^"]*)";', mapping) == [value], port
+        assert f'Source contract: {SOURCE_CONTRACT.relative_to(REPO_ROOT).as_posix()}.' in mapping
+        if port == "predictedTrajectoryIn":
+            assert row["status"] == "blocked_at_pinned_source" and row["blocker"] == "DEF-AEBS-PHY-001"
+            assert row["blocker"] in mapping
+            disposition = "deferred"
         else:
-            assert "attribute :>> disposition = SignalMappingDisposition::candidate;" in mapping
+            assert "blocker" not in row and "status" not in row
+            disposition = "candidate"
+        assert re.findall(r"attribute :>> disposition = SignalMappingDisposition::(\w+);", mapping) == [disposition]
     assert "attribute vehicleSpeed : COVESA_VSS::SignalDefinitions::Vehicle_Speed;" in _body(
         native, "item def VelocityReportMessage :> ROS2TopicMessage",
     )
     speed = _body(raw, "to physicalSoftware.aebNode.velocityIn")
-    vss = yaml.safe_load((pilots / "aebs-simulation-deployment/vss-simulation-realization.yaml").read_text())
     [record] = [row for row in vss["mappings"] if row["vss_path"] == "Vehicle.Speed"]
     assert record["ros_field"] in speed and record["transform"] in speed
 

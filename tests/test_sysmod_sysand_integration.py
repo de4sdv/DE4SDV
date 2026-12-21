@@ -7,6 +7,7 @@ import subprocess
 import tomllib
 
 from tools.sysml_html_viewer.model_parse import parse_file
+from sysml_shapes import braced_body, verification_code
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ SAF_VIEWPOINTS = (
 )
 AEBS_LOGICAL = (
     ROOT
-    / "methodologies/sysmod-sysmlv2/pilots/aebs-logical-architecture.yaml"
+    / "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml"
 )
 REQUIREMENTS_KERNEL = (
     ROOT
@@ -227,6 +228,7 @@ def test_active_method_artifacts_do_not_use_retired_saf_domain_labels() -> None:
         re.compile(r"\bfunctional-domain\b", re.IGNORECASE),
         re.compile(r"\blogical domain\b", re.IGNORECASE),
         re.compile(r"Functional and Logical domains merged", re.IGNORECASE),
+        re.compile(r"\bSAF-LOGICAL-DOMAIN\b"),
     )
     roots = (
         ROOT / "methodologies/sysmod-sysmlv2",
@@ -243,16 +245,26 @@ def test_active_method_artifacts_do_not_use_retired_saf_domain_labels() -> None:
                     stale.append(f"{path.relative_to(ROOT)}:{line_number}:{line.strip()}")
     assert stale == []
 
-    logical = AEBS_LOGICAL.read_text(encoding="utf-8")
-    assert "source_id: SAF-CONCEPTUAL-DOMAIN" in logical
-    assert "source_id: SAF-LOGICAL-DOMAIN" not in logical
-
     saf = SAF_VIEWPOINTS.read_text(encoding="utf-8")
     assert "// ─── Conceptual Domain ───" in saf
     assert "System requirements, functional architecture," in saf
     assert "technology-independent" in saf
     assert "functional architecture, and logical architecture" in saf
     assert "they do not rename the logical" in saf
+
+
+def test_logical_views_select_their_saf_conceptual_viewpoints() -> None:
+    logical = " ".join(verification_code(AEBS_LOGICAL.read_text(encoding="utf-8")).split())
+    saf = " ".join(verification_code(SAF_VIEWPOINTS.read_text(encoding="utf-8")).split())
+    assert "private import SAF_Viewpoints::*;" in logical
+    for view, kind in (
+        ("aebsSystemStructureView", "SystemStructureDefinitionViewpoint"),
+        ("aebsSystemInternalExchangeView", "SystemInternalExchangeViewpoint"),
+        ("aebsSystemFunctionMappingView", "SystemFunctionMappingViewpoint"),
+    ):
+        [header] = re.findall(rf"\bview {view}(?: : [\w:]+)?(?= \{{)", logical)
+        assert re.findall(r"\bviewpoint \w+ : (\w+) \{", braced_body(logical, header)) == [kind]
+        assert re.findall(rf"\bviewpoint def {kind} :> (\w+) \{{", saf) == ["ConceptualDomainViewpoint"]
 
 
 def test_requirement_candidate_specializes_sysmod_requirement_base() -> None:
