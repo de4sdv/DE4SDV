@@ -1,14 +1,14 @@
 """INC-AEBS-010 Phase 9 configured-test-article guard tests."""
 
+import re
 from pathlib import Path
 
 import pytest
 import yaml
 
+from sysml_shapes import braced_body, code_with_offsets, strip_comments
+
 MODEL_DIR = Path("textual-notation-of-model/packages/shared-assets/verification")
-PILOT = Path(
-    "methodologies/sysmod-sysmlv2/pilots/aebs-010-visualization-configuration.yaml"
-)
 CONFIG_SYSML = MODEL_DIR / "aebs_visualization_variability_configuration.sysml"
 TEST_ARTICLE = Path(
     "implementation/aebs-aaos-sdv-visualization-bench/config/test-article.yaml"
@@ -28,28 +28,30 @@ def _read(path: Path) -> str:
 
 
 def test_test_article_specializes_accepted_configured_member() -> None:
-    config = _read(CONFIG_SYSML)
+    config = " ".join(strip_comments(_read(CONFIG_SYSML)).split())
+    article = yaml.safe_load(_read(TEST_ARTICLE))
+    assert article["name"] == "AEBSAutowareAAOSSDVVisualizationTestArticle"
+    assert f"part testArticle : {article['name']} {{" in config
     assert (
         "part def AEBSAutowareAAOSSDVVisualizationTestArticle"
         " :> MiddlewareAutowareAAOSSDVConfiguredMember" in config
     )
-    assert (
-        "dependency testArticleInheritsReferenceMember" in config
-    )
-    assert "to DE4SDV_MiddlewareAutowareAAOSSDVConfiguredMember::configuredMember;" in config
+    assert ("dependency testArticleInheritsReferenceMember from testArticle "
+            "to DE4SDV_MiddlewareAutowareAAOSSDVConfiguredMember::configuredMember;") in config
 
 
 def test_runtime_and_preflight_owners_are_resolvable_model_paths() -> None:
-    pilot = yaml.safe_load(_read(PILOT))
     article = yaml.safe_load(_read(TEST_ARTICLE))
     physical = MODEL_DIR / "aebs_visualization_physical_software_realization.sysml"
+    config = code_with_offsets(_read(CONFIG_SYSML))
+    assert config.strip().startswith("package DE4SDV_AEBSVisualizationVariabilityConfiguration {")
+    assert "private import DE4SDV_AEBSVisualizationPhysicalSoftwareRealization::*;" in config
     owners = [
-        pilot["runtime_bindings"]["sysml_owner"],
         article["system2_instrumentation"]["visualization_chain"]["sysml_owner"],
         article["preflight_gates"]["sysml_owner"],
     ]
-    assert owners == [path.as_posix() for path in (CONFIG_SYSML, physical, physical)]
-    assert all(Path(path).is_file() for path in owners)
+    assert owners == [physical.as_posix(), physical.as_posix()]
+    assert physical.is_file()
 
 
 def test_no_new_product_feature_in_the_product_line_feature_model() -> None:
@@ -67,37 +69,61 @@ def test_reference_configuration_untouched_by_visualization() -> None:
     assert "visualization" not in _read(REFERENCE_CONFIGURATION).lower()
 
 
-def test_configuration_reuses_projection_without_regeneration() -> None:
+def test_original_reuse_decision_is_qualified_by_the_later_scope_change() -> None:
     config = _read(CONFIG_SYSML)
-    assert "item reusedProductProjection : SourceContributionRecord" in config
-    assert "was not" in config and "regenerated" in config
-    yaml_data = yaml.safe_load(_read(PILOT))
-    assert yaml_data["configuration_decision"]["no_duplicate_bof"] is True
-    assert yaml_data["configuration_decision"]["no_new_product_feature"] is True
+    source = braced_body(config, "item reusedBoFSource : SourceContributionRecord")
+    projection = braced_body(config, "item reusedProductProjection : SourceContributionRecord")
+    assert "No duplicate configuration is created" in " ".join(source.replace("*", " ").split())
+    assert "was not regenerated" in " ".join(projection.replace("*", " ").split())
+    note = " ".join(config.split("comment about reusedProductProjection, testArticle,")[1].replace("*", " ").split())
+    assert "the inherited selections are unchanged, no longer hold" in note
+    assert "test article ran the display-capable sdv_ivi_cf guest" in note
 
 
 def test_test_article_declares_deployed_chain_and_aebs_baseline() -> None:
-    config = _read(CONFIG_SYSML)
-    assert "part visualizationChain : AEBSVisualizationSoftwareRealization" in config
-    assert "part aebsCapabilityBaseline" in config
-    assert (
-        "dependency testArticleDeploysVisualizationChain" in config
-    )
-    assert (
-        "to DE4SDV_AEBSVisualizationPhysicalSoftwareRealization::physicalSystem;" in config
-    )
+    config = " ".join(strip_comments(_read(CONFIG_SYSML)).split())
+    article = braced_body(config, "part def AEBSAutowareAAOSSDVVisualizationTestArticle")
+    assert "part visualizationChain : AEBSVisualizationSoftwareRealization" in article
+    assert "part aebsCapabilityBaseline" in article
+    assert ("dependency testArticleDeploysVisualizationChain from testArticle "
+            "to DE4SDV_AEBSVisualizationPhysicalSoftwareRealization::physicalSystem;") in config
 
 
-@pytest.mark.parametrize(
-    "binding_id",
-    [f"AO-AEBS-010-{number:03d}" for number in range(1, 10)],
-)
-def test_all_nine_runtime_bindings_modeled(binding_id: str) -> None:
-    config = _read(CONFIG_SYSML)
-    assert binding_id in config
-    yaml_data = yaml.safe_load(_read(TEST_ARTICLE))
-    binding_ids = {entry["id"] for entry in yaml_data["runtime_bindings"]}
-    assert binding_id in binding_ids
+def _check_runtime_bindings(config: str, entries: list[dict]) -> None:
+    """The planned article must bind each obligation once, at its declared phase."""
+    ids = [f"AO-AEBS-010-{n:03d}" for n in range(1, 10)]
+    assert sorted(entry["id"] for entry in entries) == ids
+    code = code_with_offsets(config)
+    owners = set()
+    modeled = {}
+    for usage in re.finditer(r"\bpart (\w+) : VisualizationRuntimeBinding \{", code):
+        assert usage[1] not in owners, usage[1]
+        owners.add(usage[1])
+        assert code.count("{", 0, usage.start()) - code.count("}", 0, usage.start()) == 1, usage[1]
+        body = config[usage.end():code.index("}", usage.end())]
+        identity = re.match(r"\s*doc\s*/\*\s*(AO-AEBS-010-\d{3}):", body)
+        assert identity and identity[1] not in modeled, usage[1]
+        modeled[identity[1]] = sorted(re.findall(r'attribute :>> (\w+) = "([^"]*)";', strip_comments(body)))
+    assert sorted(modeled) == ids
+    for entry in entries:
+        fields = [("bindingName", entry["name"]), ("pinnedAt", entry["pinned_at"])]
+        if "value" in entry:
+            # The article gives the scenario relative to the 009B bench.
+            value = entry["value"]
+            fields.append(("bindingValue", Path(value).name if entry["name"] == "bench_scenario" else value))
+        assert modeled[entry["id"]] == sorted(fields), entry["id"]
+
+
+def test_all_nine_runtime_bindings_modeled() -> None:
+    _check_runtime_bindings(_read(CONFIG_SYSML), yaml.safe_load(_read(TEST_ARTICLE))["runtime_bindings"])
+
+
+def test_swapped_binding_names_do_not_count_as_coverage() -> None:
+    entries = yaml.safe_load(_read(TEST_ARTICLE))["runtime_bindings"]
+    stale, restore = [next(row for row in entries if row["id"] == f"AO-AEBS-010-{n:03d}") for n in (5, 6)]
+    stale["name"], restore["name"] = restore["name"], stale["name"]
+    with pytest.raises(AssertionError, match="AO-AEBS-010-00[56]"):
+        _check_runtime_bindings(_read(CONFIG_SYSML), entries)
 
 
 def test_mw010_transport_port_stays_unreused() -> None:
@@ -168,22 +194,19 @@ def test_note_records_the_display_of_adr_0026() -> None:
 
 
 def test_claim_boundary_is_configuration_only() -> None:
-    yaml_data = yaml.safe_load(_read(PILOT))
-    boundary = yaml_data["claim_boundary"]
+    yaml_data = yaml.safe_load(_read(TEST_ARTICLE))
+    assert yaml_data["evidence"] == {"status": "planned", "artifacts": []}
+    boundary = " ".join(yaml_data["claim_boundary"].split())
     assert "Planned test-article configuration only" in boundary
-    assert "No product feature is added to any Bill-of-Features" in boundary
+    assert "no product feature is added to any Bill-of-Features" in boundary
+    article = braced_body(_read(CONFIG_SYSML), "part testArticle : AEBSAutowareAAOSSDVVisualizationTestArticle")
+    assert "AEBS-CONFIG-010-001. Planned test-article configuration" in article
+    assert "it proves no runtime interoperability" in article
 
 
-def test_yaml_model_artifact_paths_exist() -> None:
-    data = yaml.safe_load(_read(PILOT))
-    for artifact in data["model_artifacts"]:
-        assert Path(artifact["path"]).exists(), artifact["path"]
-
-
-def test_implementation_root_deferred_artifacts_absent() -> None:
-    yaml_data = yaml.safe_load(_read(PILOT))
-    root = Path(yaml_data["implementation_artifacts"]["planned_root"])
-    for deferred in yaml_data["implementation_artifacts"]["deferred_to_implementation_slice"]:
-        assert not (root / deferred).exists(), (
-            f"{deferred} belongs to the implementation slice, not this one"
-        )
+def test_container_digest_uses_the_009b_lock_not_a_visualization_copy() -> None:
+    entries = yaml.safe_load(_read(TEST_ARTICLE))["runtime_bindings"]
+    [binding] = [row for row in entries if row["name"] == "autoware_container_digest"]
+    assert binding["source"] == "implementation/aebs-autoware-nominal-vehicle-target-bench/runtime-lock.yaml"
+    assert Path(binding["source"]).is_file()
+    assert not (TEST_ARTICLE.parents[1] / "runtime-lock.yaml").exists()

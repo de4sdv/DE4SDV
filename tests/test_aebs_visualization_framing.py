@@ -1,15 +1,14 @@
 """AEBS visualization: instrument boundary, predecessor, needs and requirements."""
 
 import re
+from collections import Counter
 from pathlib import Path
 
 import pytest
-import yaml
 
-from sysml_shapes import braced_body, strip_comments
+from sysml_shapes import braced_body, code_with_offsets, strip_comments
 
 MODEL_DIR = Path("textual-notation-of-model/packages/shared-assets/verification")
-PILOT_YAML = Path("methodologies/sysmod-sysmlv2/pilots/aebs-010-visualization.yaml")
 ENGINEERING_NEEDS = MODEL_DIR / "aebs_assurance_needs_requirements.sysml"
 VEHICLE_NEEDS = Path("textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml")
 ASSURANCE = MODEL_DIR / "aebs_visualization_assurance.sysml"
@@ -45,18 +44,29 @@ def _existing_aebs_need_ids() -> set[str]:
     return set(re.findall(r"N-AEBS-\d+", text))
 
 
-def test_pilot_yaml_declares_increment_aebs_010() -> None:
-    data = yaml.safe_load(_read(PILOT_YAML))
-    assert data["id"] == "INC-AEBS-010"
-    assert data["status"] == "draft"
-    assert data["schema"].startswith("de4sdv.aebs-010-visualization")
+def test_boundary_view_frames_the_instrument_concerns_for_their_reviewers() -> None:
+    code = " ".join(code_with_offsets(_read(ASSURANCE)).split())
+    view = braced_body(code, "view aebsVisualizationBoundaryAssuranceView")
+    framed = braced_body(view, "viewpoint selectedBoundaryViewpoint : ArgumentationAssuranceViewpoint")
+    concerns = re.findall(r"\bconcern (\w+) : ArgumentationAssuranceConcern \{", code)
+    assert Counter(re.findall(r"\bframe (\w+);", framed)) == Counter(concerns)
+    for name, specialist in (
+        ("visualizationProvenanceConcern", "ProductLineEngineer"),
+        ("visualizationBoundaryConcern", "VerificationEngineer"),
+        ("predecessorIndependenceConcern", "Maintainer"),
+    ):
+        assert concerns.count(name) == 1
+        body = braced_body(code, f"concern {name} : ArgumentationAssuranceConcern")
+        holders = re.findall(r"\bstakeholder \w+ : (\w+);", body)
+        assert {"SystemsEngineer", "OpenSourceReviewer", specialist} <= set(holders), name
 
 
 def test_framing_declares_successor_dependency_to_mw010_decision() -> None:
-    framing = _read(ASSURANCE)
+    framing = " ".join(code_with_offsets(_read(ASSURANCE)).split())
     assert "private import DE4SDV_PlatformSoftwareVerification::successorIncrementDecision010;" in framing
-    assert "dependency successorMandate" in framing
-    assert "to successorIncrementDecision010;" in framing
+    assert re.findall(r"\bdependency successorMandate from (\w+) to (\w+);", framing) == [
+        ("system2VisualizationInstrument", "successorIncrementDecision010")
+    ]
 
 
 def test_predecessor_decision_exists_in_mw010_evidence_model() -> None:
@@ -217,10 +227,12 @@ def test_soi_definition_types_the_framed_visualization_test_system() -> None:
 
 def _requirement_usages() -> dict[str, str]:
     """Every requirement usage of the VisualizationRequirements package -> its body."""
-    needs = _read(NEEDS)
-    package = _brace_block(needs, needs.index("{", needs.index("package VisualizationRequirements")))
-    return {match[1]: _brace_block(package, match.end() - 1)
-            for match in REQUIREMENT_USAGE.finditer(package)}
+    package = braced_body(_read(NEEDS), "package VisualizationRequirements")
+    usages = {}
+    for match in REQUIREMENT_USAGE.finditer(code_with_offsets(package, keep_identifiers=True)):
+        assert match[1] not in usages, match[1]
+        usages[match[1]] = _brace_block(package, match.end() - 1)
+    return usages
 
 
 def test_population_patterns_see_short_named_usages() -> None:
@@ -317,61 +329,64 @@ def test_operational_context_models_fail_closed_suppression() -> None:
 
 def test_operational_context_declares_bounded_scenario_set() -> None:
     operational = _read(OPERATIONAL)
-    for scenario in (
+    scenarios = (
         "scenarioHealthyMonitoring",
         "scenarioWarningInterventionRelease",
         "scenarioStaleSource",
         "scenarioUnavailableSource",
         "scenarioInvalidEnvelope",
         "scenarioRestoration",
-    ):
-        assert f"item {scenario} : InScopeItem" in operational
+    )
+    assert Counter(re.findall(r"\bitem (\w+) : InScopeItem \{", code_with_offsets(operational))) == Counter(scenarios)
+    for number, name in enumerate(scenarios, 1):
+        body = braced_body(operational, f"item {name} : InScopeItem")
+        assert body.strip().startswith(f"doc /* SC-AEBS-010-{number:02d}:"), name
 
 
-def test_yaml_need_and_requirement_indexes_match_model() -> None:
-    data = yaml.safe_load(_read(PILOT_YAML))
-    assert set(data["need_ids"]) == {
-        "N-AEBS-009",
-        "N-AEBS-010",
-        "N-AEBS-011",
-        "N-AEBS-012",
-        "N-AEBS-013",
-    }
-    assert set(data["requirement_ids"]) == {
-        f"REQ-AEBS-S2-{number:03d}" for number in range(2, 22)
-    }
-    assert set(data["gap_ids"]) == {
-        f"GAP-AEBS-010-{number:03d}" for number in range(1, 6)
-    }
+def test_native_derivations_match_candidate_sources_and_documented_ids() -> None:
+    """The independent derivation checks above pin the reviewed endpoints.
+    Also reject extra, duplicate or unowned links, including moved criteria.
+    """
+    _, _, needs = _s2_validation_plan_population()
+    assert sorted(needs.values()) == [f"N-AEBS-{n:03d}" for n in range(9, 14)]
+    identifiers = []
+    expected = []
+    for name, body in _requirement_usages().items():
+        doc = re.match(r"\s*doc\s*/\*\s*(REQ-AEBS-S2-\d{3}) System 2 candidate derived from ([^.]+)\.", body)
+        assert doc, name
+        identifiers.append(doc[1])
+        sources = re.findall(r'attribute :>> source = "Derived from ([^;"]+)', strip_comments(body))
+        assert sources == [doc[2]], name
+        expected.extend((need, name) for need in doc[2].split(" and "))
+    assert sorted(identifiers) == [f"REQ-AEBS-S2-{n:03d}" for n in range(2, 22)]
+    code = " ".join(code_with_offsets(_read(NEEDS), keep_identifiers=True).split())
+    links = re.findall(rf"\bconnection {SHORT_NAME}\w+ : DerivesFromNeed connect (\w+) to (\w+);", code)
+    assert len(links) == code.count("DerivesFromNeed")
+    assert Counter((needs.get(need), req) for need, req in links) == Counter(expected)
 
 
-def test_yaml_model_artifact_paths_exist() -> None:
-    data = yaml.safe_load(_read(PILOT_YAML))
-    for artifact in data["model_artifacts"]:
-        assert Path(artifact["path"]).exists(), artifact["path"]
+def test_target_and_freshness_gaps_remain_deferred_on_the_instrument() -> None:
+    needs = _read(NEEDS)
+    gaps = re.findall(r"\bitem (\w+) : IncrementGap \{", code_with_offsets(needs))
+    expected = ("gapAaosTargetUnproven", "gapFreshnessParametersOpen")
+    assert Counter(gaps) == Counter(expected)
+    for number, name in enumerate(expected, 4):
+        body = braced_body(needs, f"item {name} : IncrementGap")
+        assert body.strip().startswith(f"doc /* GAP-AEBS-010-{number:03d}:"), name
+        assert "attribute :>> disposition = LifecycleDisposition::deferred;" in strip_comments(body)
 
 
-def test_yaml_claim_boundary_is_framing_only() -> None:
-    data = yaml.safe_load(_read(PILOT_YAML))
-    boundary = data["claim_boundary"]
-    assert "Framing, needs, and System 2 requirement candidates only" in boundary
-    for forbidden in ("safety", "compliance", "INC-MW-010-modifying"):
-        assert forbidden in boundary
-
-
-def test_yaml_records_controlled_evidence_dispositions_for_chain() -> None:
-    data = yaml.safe_load(_read(PILOT_YAML))
-    note = data["verification_planning"]["note"]
-    for disposition in ("observed_bounded", "deferred_not_proven", "not_claimed"):
-        assert disposition in note
+def test_assurance_and_planning_add_no_product_obligation_or_verdict() -> None:
+    for path in (ASSURANCE, OPERATIONAL, NEEDS):
+        code = code_with_offsets(_read(path))
+        assert not re.search(r"\b(?:IncrementCharter|ProductLineFeatureCandidate|verify|satisfy|VerdictKind)\b", code)
+    assert "All requirements are System 2 engineering-instrumentation candidates" in _read(NEEDS)
 
 
 def test_instrument_stays_out_of_the_bill_of_features() -> None:
     text = _read(ASSURANCE)
     start = text.index("part def AEBSVisualizationTestSystem")
     assert "not a product feature and stays outside the bill of features" in _brace_block(text, text.index("{", start))
-    data = yaml.safe_load(_read(PILOT_YAML))
-    assert "product_line_classification" not in data
 
 
 def test_decision_distance_requirement_matches_the_hmi_contract() -> None:
@@ -394,18 +409,12 @@ def test_decision_distance_requirement_matches_the_hmi_contract() -> None:
 
 
 # ---------------------------------------------------------------------------
-# S2 validation planning and verification-method vocabulary (mirrors the S1
-# guards validation_plan_population in test_trace_allocation_completeness
-# and test_aebs_verification_attributes; the Method Check is advisory, so
-# these regressions must fail CI).
+# S2 validation planning and verification-method vocabulary mirror the S1
+# guards in test_trace_allocation_completeness and test_aebs_verification_attributes.
+# The Method Check is advisory, so these regressions must fail CI.
 # ---------------------------------------------------------------------------
 
 VERIFICATION_METHOD_VOCABULARY = {"inspect", "demo", "test", "analyze"}
-
-
-def _strip_comments(text: str) -> str:
-    text = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
-    return re.sub(r"//[^\n]*", "", text)
 
 
 def _brace_block(text: str, open_index: int) -> str:
@@ -422,30 +431,32 @@ def _brace_block(text: str, open_index: int) -> str:
 
 def _s2_validation_plan_population():
     raw = _read(NEEDS)
+    code = code_with_offsets(raw, keep_identifiers=True)
     plans = {}
-    for match in re.finditer(r"\boccurrence\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", raw):
+    for match in re.finditer(r"\boccurrence\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", code):
         body = _brace_block(raw, match.end() - 1)
         ids = re.match(r"\s*doc\s*/\*\s*(SC-AEBS-010-\d{2}),\s*(N-AEBS-\d{3}):", body)
         assert ids, (match[1], "planning doc must start with the SC and need identifiers")
+        assert match[1] not in plans, match[1]
         plans[match[1]] = (ids[1], ids[2], body)
-    code = _strip_comments(raw)
     links = re.findall(
         r"\bconnection\s+(\w+)\s*:\s*ValidationPlanningAssociation\s+connect\s+(\w+)\s+to\s+(\w+)\s*;", code
     )
     assert len(links) == len(re.findall(r"\bValidationPlanningAssociation\b", code))
     needs = {}
-    for match in NEED_USAGE.finditer(raw):
-        ident = re.match(r"\s*doc\s*/\*\s*(N-AEBS-\d{3})\b", _brace_block(raw, match.end() - 1))
-        if ident:
-            needs[match[1]] = ident[1]
+    package = braced_body(raw, "package VisualizationNeeds")
+    for match in NEED_USAGE.finditer(code_with_offsets(package, keep_identifiers=True)):
+        ident = re.match(r"\s*doc\s*/\*\s*(N-AEBS-\d{3}) draft System 2 need\.", package[match.end():])
+        assert ident and match[1] not in needs, match[1]
+        assert "VisualizationEngineeringNeed" in match[0], match[1]
+        needs[match[1]] = ident[1]
     return plans, links, needs
 
 
 def test_every_s2_need_has_exactly_one_planned_validation_scenario() -> None:
     plans, links, needs = _s2_validation_plan_population()
     assert len(needs) == 5 and len(plans) == 5
-    data = yaml.safe_load(_read(PILOT_YAML))
-    assert {sc for sc, _need, _body in plans.values()} == set(data["validation_scenario_ids"])
+    assert sorted(sc for sc, _, _ in plans.values()) == [f"SC-AEBS-010-{n:02d}" for n in range(7, 12)]
     per_plan, per_need = {}, {}
     for _name, need, plan in links:
         assert plan in plans and need in needs, (need, plan)
