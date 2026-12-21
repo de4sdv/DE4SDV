@@ -170,7 +170,7 @@ override and failure handling are separate paths that also need defined
 conditions and evidence.
 
 This is the vehicle-target **Advanced Emergency Braking System (AEBS)** case.
-The [operational story](../../methodologies/sysmod-sysmlv2/pilots/aebs-operational-story.md)
+The [operational story](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml)
 records the situation; it is not a report that a real vehicle passed a test.
 
 The case tests whether we can follow one connected thread:
@@ -186,7 +186,7 @@ One concrete example is the emergency-braking request:
 | Candidate requirement | `REQ-AEBS-003`: command emergency braking under defined activation and override conditions. |
 | Modeled responsibility | `requestBraking`: the functional action to which that candidate requirement traces. |
 
-Read the [needs and requirements](../../methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md),
+Read the [requirement review guide](../../methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md),
 then find `reqCommandEmergencyBraking` in the
 [requirements model](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml).
 Its link to the need is a governed `DerivesFromNeed` connection; the link to

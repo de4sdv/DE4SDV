@@ -16,9 +16,10 @@ specification dependencies stay weaker specification/change-impact facts; no dup
 relevance link is required for an allocation. A path is individual witnessed edges,
 not an inferred/transitive allocation or a mandatory architecture chain.
 
-`VAL-AEBS-001` is modeled as one `ValidationPlanningScenario` with a typed planning
-association to `needCommonAEBSCapability`. The plan comes from the existing
-`aebs-needs-requirements.yaml`; it carries no execution/result/verdict.
+Follow `ValidationPlanningAssociation` from `needCommonAEBSCapability` to
+`commonCapabilityValidationPlan` in the [vehicle requirements](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml).
+The `ValidationPlanningScenario` records the review question and planned output for `VAL-AEBS-001`.
+It records no execution, result or verdict.
 The existing controlled R152 identity is modeled as `ControlledRegulatorySource`
 and associated with pedestrian/bicycle response requirements. Identity, revision and
 location are taken from `aebs-regulatory-source.yaml`, not invented applicability.

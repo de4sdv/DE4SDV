@@ -198,7 +198,7 @@ package DE4SDV_AEBSNeedsRequirements {
     attribute :>> verificationStatus = VVStatus::NotStarted;
   }
 
-  // The controlled trace matrix names the parent of each candidate. The need is the first end.
+  // Each connection runs from the parent need to the draft requirement.
   connection reqDetectForwardCollisionRiskDerivedFromCommonAEBSCapability : DerivesFromNeed connect needCommonAEBSCapability to reqDetectForwardCollisionRisk;
   connection reqProvideCollisionWarningDerivedFromCommonAEBSCapability : DerivesFromNeed connect needCommonAEBSCapability to reqProvideCollisionWarning;
   connection reqCommandEmergencyBrakingDerivedFromCommonAEBSCapability : DerivesFromNeed connect needCommonAEBSCapability to reqCommandEmergencyBraking;
@@ -254,27 +254,42 @@ package DE4SDV_AEBSNeedsRequirements {
     to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.monitorFailure;
 
   occurrence commonCapabilityValidationPlan : ValidationPlanningScenario {
-    doc /* VAL-AEBS-001, N-AEBS-001: planned stakeholder scenario review from aebs-needs-requirements.yaml. Do draft requirements preserve vehicle-target collision-risk mitigation intent within the operational slice? No execution, result or acceptance. */
+    doc /* VAL-AEBS-001, N-AEBS-001: planned stakeholder scenario review.
+     * Do the draft requirements preserve the stakeholder-visible vehicle-target collision-risk mitigation
+     * intent without exceeding the operational slice?
+     * Output: planned requirements review record. No execution, result or acceptance. */
   }
   connection commonCapabilityValidationPlanning : ValidationPlanningAssociation
     connect needCommonAEBSCapability to commonCapabilityValidationPlan;
   occurrence pedestrianCandidateValidationPlan : ValidationPlanningScenario {
-    doc /* VAL-AEBS-006, N-AEBS-006: planned pedestrian stakeholder and applicability review from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
+    doc /* VAL-AEBS-006, N-AEBS-006: planned pedestrian stakeholder and applicability review.
+     * Does the pedestrian-target candidate preserve distinct stakeholder intent without importing
+     * vehicle-target criteria or implying regulatory acceptance?
+     * Output: planned pedestrian candidate review record. No execution, result or acceptance. */
   }
   connection pedestrianCandidateValidationPlanning : ValidationPlanningAssociation
     connect needPedestrianCollisionRiskReduction to pedestrianCandidateValidationPlan;
   occurrence bicycleCandidateValidationPlan : ValidationPlanningScenario {
-    doc /* VAL-AEBS-007, N-AEBS-007: planned cyclist stakeholder and applicability review from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
+    doc /* VAL-AEBS-007, N-AEBS-007: planned cyclist stakeholder and applicability review.
+     * Does the bicycle-target candidate preserve distinct stakeholder intent without importing
+     * vehicle-target criteria or implying regulatory acceptance?
+     * Output: planned bicycle candidate review record. No execution, result or acceptance. */
   }
   connection bicycleCandidateValidationPlanning : ValidationPlanningAssociation
     connect needBicycleCollisionRiskReduction to bicycleCandidateValidationPlan;
   occurrence degradedStateValidationPlan : ValidationPlanningScenario {
-    doc /* VAL-AEBS-008, N-AEBS-008: planned road-user and vehicle-occupant safety/availability review from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
+    doc /* VAL-AEBS-008, N-AEBS-008: planned road-user and vehicle-occupant safety/availability review.
+     * Do the degraded-state and status-indication candidates preserve the System 1 safety and availability
+     * intent without importing System 2 evidence-governance concerns?
+     * Output: planned degraded-state stakeholder review record. No execution, result or acceptance. */
   }
   connection degradedStateValidationPlanning : ValidationPlanningAssociation
     connect needBoundedDegradationAndAvailability to degradedStateValidationPlan;
   occurrence falseReactionValidationPlan : ValidationPlanningScenario {
-    doc /* VAL-AEBS-014, N-AEBS-014: planned road-user and vehicle-occupant false-reaction review from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
+    doc /* VAL-AEBS-014, N-AEBS-014: planned road-user and vehicle-occupant false-reaction review.
+     * Do the non-activation silence candidates preserve the trustworthy-intervention intent without
+     * weakening the collision-risk mitigation obligation of N-AEBS-001?
+     * Output: planned false-reaction stakeholder review record. No execution, result or acceptance. */
   }
   connection falseReactionValidationPlanning : ValidationPlanningAssociation
     connect needTrustworthyInterventionDecisions to falseReactionValidationPlan;
@@ -291,19 +306,23 @@ package DE4SDV_AEBSNeedsRequirements {
     connect reqBicycleTargetResponse to controlledR152Revision2Source;
 
   item operatingConditionsGap : IncrementGap {
-    doc /* GAP-AEBS-REQ-001: Selected operating conditions remain undefined. */
+    doc /* GAP-AEBS-REQ-001: The operating conditions for the vehicle target and the applicable conditions for
+     * each proposed target remain open. */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item detectionCriteriaGap : IncrementGap {
-    doc /* GAP-AEBS-REQ-002: Vehicle-target detection criteria remain undefined. */
+    doc /* GAP-AEBS-REQ-002: The vehicle target conditions and the criteria for detecting imminent collision
+     * risk remain open. */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item warningCriteriaGap : IncrementGap {
-    doc /* GAP-AEBS-REQ-003: Collision-warning timing, modality, and observability criteria remain undefined. */
+    doc /* GAP-AEBS-REQ-003: The warning conditions, timing, modality and criteria for what the driver can
+     * observe remain open. */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item brakingActivationGap : IncrementGap {
-    doc /* GAP-AEBS-REQ-004: Emergency-braking activation conditions and braking demand profile remain undefined. */
+    doc /* GAP-AEBS-REQ-004: The activation conditions, braking command, demand profile and override
+     * exclusions remain open. */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item nonActivationGap : IncrementGap {
@@ -311,11 +330,13 @@ package DE4SDV_AEBSNeedsRequirements {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item overrideCriteriaGap : IncrementGap {
-    doc /* GAP-AEBS-REQ-006: Conscious driver override inputs and resulting behavior remain undefined. */
+    doc /* GAP-AEBS-REQ-006: The allowed driver inputs and the mapping from a conscious override to an
+     * intervention response remain open. */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item failureDetectionGap : IncrementGap {
-    doc /* GAP-AEBS-REQ-007: AEBS failure detection, indication, and safe-operation criteria remain undefined. */
+    doc /* GAP-AEBS-REQ-007: The failure modes, detection criteria, warning behavior and criteria for safe
+     * operation remain open. */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item variationModelingGap : IncrementGap {
@@ -335,7 +356,8 @@ package DE4SDV_AEBSNeedsRequirements {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item degradedStateOwnershipGap : IncrementGap {
-    doc /* GAP-AEBS-REQ-012: Degraded/unavailable state ownership, transition timing, indication behavior, and safe-operation response remain undefined. */
+    doc /* GAP-AEBS-REQ-012: Input health criteria, state ownership, transition timing, indication and the
+     * response for safe operation remain open. */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item regulatoryApplicabilityGap : IncrementGap {
@@ -343,17 +365,81 @@ package DE4SDV_AEBSNeedsRequirements {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item quantifiedThresholdGap : IncrementGap {
-    doc /* GAP-AEBS-REQ-014: Promotion of quantified thresholds into System 1 obligations remains deferred. */
+    doc /* GAP-AEBS-REQ-014: Quantitative product thresholds remain deferred. The treatment of tolerances,
+     * measurement uncertainty and repeated trials is incomplete. */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item pedestrianTargetGap : IncrementGap {
-    doc /* GAP-AEBS-REQ-015: Pedestrian target definition, operating conditions, response criteria, and applicability remain unresolved. */
+    doc /* GAP-AEBS-REQ-015: The pedestrian target definition, applicability, operating conditions, detection
+     * and response criteria, tolerances and measurement uncertainty remain open. */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item bicycleTargetGap : IncrementGap {
-    doc /* GAP-AEBS-REQ-016: Bicycle target definition, operating conditions, response criteria, and applicability remain unresolved. */
+    doc /* GAP-AEBS-REQ-016: The bicycle target definition, applicability, operating conditions, detection and
+     * response criteria, tolerances and measurement uncertainty remain open. */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
+
+  // Open criteria limit the product verification plan. These links do not select a
+  // response, establish applicability or turn a bench observation into a product result.
+  dependency detectForwardCollisionRiskNeedsOperatingConditions
+    from reqDetectForwardCollisionRisk to operatingConditionsGap;
+  dependency detectForwardCollisionRiskNeedsDetectionCriteria
+    from reqDetectForwardCollisionRisk to detectionCriteriaGap;
+  dependency provideCollisionWarningNeedsOperatingConditions
+    from reqProvideCollisionWarning to operatingConditionsGap;
+  dependency provideCollisionWarningNeedsWarningCriteria
+    from reqProvideCollisionWarning to warningCriteriaGap;
+  dependency commandEmergencyBrakingNeedsOperatingConditions
+    from reqCommandEmergencyBraking to operatingConditionsGap;
+  dependency commandEmergencyBrakingNeedsBrakingActivation
+    from reqCommandEmergencyBraking to brakingActivationGap;
+  dependency commandEmergencyBrakingNeedsOverrideCriteria
+    from reqCommandEmergencyBraking to overrideCriteriaGap;
+  dependency allowDriverOverrideNeedsOverrideCriteria
+    from reqAllowDriverOverride to overrideCriteriaGap;
+  dependency detectAEBSFailureConditionNeedsFailureDetection
+    from reqDetectAEBSFailureCondition to failureDetectionGap;
+  dependency resistFalseReactionNeedsOperatingConditions
+    from reqResistFalseReaction to operatingConditionsGap;
+  dependency resistFalseReactionNeedsNonActivation
+    from reqResistFalseReaction to nonActivationGap;
+  dependency resistFalseReactionNeedsNonActivationScenario
+    from reqResistFalseReaction to nonActivationScenarioGap;
+  dependency handleDegradedUnavailableInputsNeedsDegradedStateOwnership
+    from reqHandleDegradedUnavailableInputs to degradedStateOwnershipGap;
+  dependency pedestrianTargetResponseNeedsOperatingConditions
+    from reqPedestrianTargetResponse to operatingConditionsGap;
+  dependency pedestrianTargetResponseNeedsRegulatoryApplicability
+    from reqPedestrianTargetResponse to regulatoryApplicabilityGap;
+  dependency pedestrianTargetResponseNeedsPedestrianTarget
+    from reqPedestrianTargetResponse to pedestrianTargetGap;
+  dependency bicycleTargetResponseNeedsOperatingConditions
+    from reqBicycleTargetResponse to operatingConditionsGap;
+  dependency bicycleTargetResponseNeedsRegulatoryApplicability
+    from reqBicycleTargetResponse to regulatoryApplicabilityGap;
+  dependency bicycleTargetResponseNeedsBicycleTarget
+    from reqBicycleTargetResponse to bicycleTargetGap;
+  dependency resistFalseBrakingCommandNeedsOperatingConditions
+    from reqResistFalseBrakingCommand to operatingConditionsGap;
+  dependency resistFalseBrakingCommandNeedsNonActivation
+    from reqResistFalseBrakingCommand to nonActivationGap;
+  dependency resistFalseBrakingCommandNeedsNonActivationScenario
+    from reqResistFalseBrakingCommand to nonActivationScenarioGap;
+  dependency indicateDegradedUnavailableStatusNeedsDegradedStateOwnership
+    from reqIndicateDegradedUnavailableStatus to degradedStateOwnershipGap;
+  dependency pedestrianTargetControlledResponseNeedsOperatingConditions
+    from reqPedestrianTargetControlledResponse to operatingConditionsGap;
+  dependency pedestrianTargetControlledResponseNeedsRegulatoryApplicability
+    from reqPedestrianTargetControlledResponse to regulatoryApplicabilityGap;
+  dependency pedestrianTargetControlledResponseNeedsPedestrianTarget
+    from reqPedestrianTargetControlledResponse to pedestrianTargetGap;
+  dependency bicycleTargetControlledResponseNeedsOperatingConditions
+    from reqBicycleTargetControlledResponse to operatingConditionsGap;
+  dependency bicycleTargetControlledResponseNeedsRegulatoryApplicability
+    from reqBicycleTargetControlledResponse to regulatoryApplicabilityGap;
+  dependency bicycleTargetControlledResponseNeedsBicycleTarget
+    from reqBicycleTargetControlledResponse to bicycleTargetGap;
 
   concern aebsStakeholderNeedsConcern : StakeholderNeedsConcern {
     subject;

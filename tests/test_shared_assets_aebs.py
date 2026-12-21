@@ -733,11 +733,11 @@ def test_aebs_partitions_keep_one_authority_per_controlled_statement():
         assurance.with_name("aebs_visualization_needs_requirements.sysml")
     }
     assert not (PACKAGES / "features/aebs").exists()
-    pilot = REPO_ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
-    index = yaml.safe_load(pilot.read_text(encoding="utf-8"))
     assurance_ids = {"N-AEBS-002", "N-AEBS-003", "N-AEBS-004", "N-AEBS-005",
                      "REQ-AEBS-006", "REQ-AEBS-007", "REQ-AEBS-S2-001"}
-    population = set(index["need_ids"] + index["requirement_ids"])
+    population = {f"N-AEBS-{n:03}" for n in (*range(1, 9), 14)}
+    population.update(f"REQ-AEBS-{n:03}" for n in range(1, 16))
+    population.add("REQ-AEBS-S2-001")
     assert len(population) == 25
     for path, expected, stem in ((product, population - assurance_ids, "aebs"),
                                  (assurance, assurance_ids, "aebsAssurance")):
@@ -778,18 +778,19 @@ def test_aebs_partitions_keep_one_authority_per_controlled_statement():
     ).read_text(encoding="utf-8")
 
 
-def test_aebs_native_derivations_match_the_controlled_trace_matrix_by_owner():
-    matrix = (REPO_ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md").read_text(encoding="utf-8")
-    rows = re.findall(r"^\| `(N-AEBS-\d+)` \| System ([12]) \| ([^|]+) \| `VAL-AEBS-\d+` \|$", matrix, re.M)
-    assert len(rows) == 9
-    for system, filename, count in (("1", "aebs_needs_requirements.sysml", 13),
-                                    ("2", "aebs_assurance_needs_requirements.sysml", 4)):
+def test_aebs_native_derivations_keep_the_reviewed_parents_by_owner():
+    # Independent regression expectations, indexed by need suffix. The two
+    # parents of 007 are intentional. A total alone misses swapped ends.
+    product = {1: (1, 2, 3, 4), 6: (10, 14), 7: (11, 15), 8: (5, 9, 13), 14: (8, 12)}
+    assurance = {2: ("S2-001",), 3: (6,), 4: (7,), 5: (7,)}
+    for filename, groups, count in (("aebs_needs_requirements.sysml", product, 13),
+                                    ("aebs_assurance_needs_requirements.sysml", assurance, 4)):
         code = _code(filename)
         names = re.findall(r"\brequirement <'([^']+)'> (\w+) :", code)
         ids = {name: identity for identity, name in names}
         assert len(names) == len(ids)
-        parents = Counter((need, req) for need, owner, reqs in rows if owner == system
-                          for req in re.findall(r"`(REQ-AEBS-(?:S2-)?\d+)`", reqs))
+        parents = Counter((f"N-AEBS-{need:03}", f"REQ-AEBS-{str(req).zfill(3)}")
+                          for need, children in groups.items() for req in children)
         links = re.findall(r"\bconnection \w+ : DerivesFromNeed connect (\w+) to (\w+);", code)
         assert len(links) == code.count(": DerivesFromNeed") == count
         assert Counter((ids[need], ids[req]) for need, req in links) == parents
@@ -804,13 +805,19 @@ def test_aebs_open_criteria_and_scope_stay_visible_after_charter_retirement():
     raw = (ADAS / filename).read_text(encoding="utf-8")
     gaps = re.findall(r"\bitem (\w+) : IncrementGap \{", code)
     assert len(gaps) == len(set(gaps)) == 16
-    identities = []
-    for name in gaps:
+    by_number = (
+        "operatingConditionsGap", "detectionCriteriaGap", "warningCriteriaGap", "brakingActivationGap",
+        "nonActivationGap", "overrideCriteriaGap", "failureDetectionGap", "variationModelingGap",
+        "vssSignalGap", "satisfactionGap", "nonActivationScenarioGap", "degradedStateOwnershipGap",
+        "regulatoryApplicabilityGap", "quantifiedThresholdGap", "pedestrianTargetGap", "bicycleTargetGap",
+    )
+    assert set(gaps) == set(by_number)
+    for number, name in enumerate(by_number, 1):
         head = f"item {name} : IncrementGap"
         assert _body(code, head) == "attribute :>> disposition = LifecycleDisposition::deferred;"
-        identities.extend(re.findall(r"doc\s*/\*\s*(GAP-AEBS-REQ-\d+):", braced_body(raw, head)))
-    pilot = REPO_ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
-    assert Counter(identities) == Counter(yaml.safe_load(pilot.read_text(encoding="utf-8"))["gap_ids"])
+        assert re.findall(r"doc\s*/\*\s*(GAP-AEBS-REQ-\d+):", braced_body(raw, head)) == [
+            f"GAP-AEBS-REQ-{number:03}"
+        ], name
     for target in ("pedestrian", "bicycle"):
         assert (f"connection {target}ResponseSourceProvenance : RegulatorySourceAssociation "
                 f"connect req{target.title()}TargetResponse to controlledR152Revision2Source;") in code

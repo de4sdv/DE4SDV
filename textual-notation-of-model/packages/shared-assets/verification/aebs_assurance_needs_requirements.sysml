@@ -86,7 +86,7 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
     attribute :>> verificationStatus = VVStatus::NotStarted;
   }
 
-  // The controlled trace matrix names the parent of each candidate. The need is the first end.
+  // Each connection runs from the parent need to the draft requirement.
   connection reqKeepProductLineClassificationExplicitDerivedFromProductLineClassification : DerivesFromNeed connect needProductLineClassification to reqKeepProductLineClassificationExplicit;
   connection reqTraceRequirementVVAndGapsDerivedFromVisibleRegulatoryAssumptions : DerivesFromNeed connect needVisibleRegulatoryAssumptions to reqTraceRequirementVVAndGaps;
   connection reqTraceRequirementVVAndGapsDerivedFromRequirementVVPlanning : DerivesFromNeed connect needRequirementVVPlanning to reqTraceRequirementVVAndGaps;
@@ -128,22 +128,32 @@ package DE4SDV_AEBSAssuranceNeedsRequirements {
     to assuranceContext.engineeringTeam.traceStewardship;
 
   occurrence operationalBoundaryValidationPlan : ValidationPlanningScenario {
-    doc /* VAL-AEBS-002, N-AEBS-002: planned inspection from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
+    doc /* VAL-AEBS-002, N-AEBS-002: planned inspection.
+     * Are assumptions and out-of-scope cases still visible after requirements are derived?
+     * Output: planned boundary/assumption review checklist. No execution, result or acceptance. */
   }
   connection operationalBoundaryValidationPlanning : ValidationPlanningAssociation
     connect needExplicitOperationalBoundary to operationalBoundaryValidationPlan;
   occurrence productLineClassificationValidationPlan : ValidationPlanningScenario {
-    doc /* VAL-AEBS-003, N-AEBS-003: planned inspection from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
+    doc /* VAL-AEBS-003, N-AEBS-003: planned inspection.
+     * Does the requirement set keep AEBS framed as product-line common capability while deferring variable
+     * realization choices to native SysML v2 variation and variant modeling?
+     * Output: planned product-line classification review note. No execution, result or acceptance. */
   }
   connection productLineClassificationValidationPlanning : ValidationPlanningAssociation
     connect needProductLineClassification to productLineClassificationValidationPlan;
   occurrence regulatoryAssumptionValidationPlan : ValidationPlanningScenario {
-    doc /* VAL-AEBS-004, N-AEBS-004: planned inspection from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
+    doc /* VAL-AEBS-004, N-AEBS-004: planned inspection.
+     * Are regulatory assumptions traceable without compliance wording or copied source text?
+     * Output: planned regulatory-assumption review note. No execution, result or acceptance. */
   }
   connection regulatoryAssumptionValidationPlanning : ValidationPlanningAssociation
     connect needVisibleRegulatoryAssumptions to regulatoryAssumptionValidationPlan;
   occurrence requirementVVPlanningValidationPlan : ValidationPlanningScenario {
-    doc /* VAL-AEBS-005, N-AEBS-005: planned inspection from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
+    doc /* VAL-AEBS-005, N-AEBS-005: planned inspection.
+     * Does every requirement have a separate controlled V&V planning attachment and visible unresolved
+     * criteria gaps?
+     * Output: planned requirements V&V inspection record. No execution, result or acceptance. */
   }
   connection requirementVVPlanningValidationPlanning : ValidationPlanningAssociation
     connect needRequirementVVPlanning to requirementVVPlanningValidationPlan;

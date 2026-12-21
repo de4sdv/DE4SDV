@@ -188,5 +188,5 @@ enforces the objective rules via `scripts/check_naming.py`.
 - Read the [project charter](../project-goals/project-charter.md) for the
   full vision and scope.
 - Browse the [roadmap](../../ROADMAP.md) to see what is in flight.
-- Look at the [AEBS pilot](../../methodologies/sysmod-sysmlv2/pilots/aebs-pilot-charter.md)
-  to see a complete increment chain in action.
+- [Follow an AEBS requirement](../../methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md)
+  from a stakeholder need to the questions that still need answers.

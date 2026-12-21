@@ -11,8 +11,7 @@ import re
 from pathlib import Path
 
 import pytest
-import yaml
-from sysml_shapes import strip_comments
+from sysml_shapes import code_with_offsets, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 FEATURES = ROOT / "textual-notation-of-model/packages/features"
@@ -40,7 +39,6 @@ AEBS_SIM = SHARED_ASSETS / "verification/aebs_simulation_deployment.sysml"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 AEBS_NEEDS = SHARED_ASSETS / "adas-ad/aebs_needs_requirements.sysml"
 AEBS_ASSURANCE = SHARED_ASSETS / "verification/aebs_assurance_needs_requirements.sysml"
-AEBS_YAML = ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
 SCORE_P = SHARED_ASSETS / "platform-software/platform_score_software_realization.sysml"
 DRIVING_N = FEATURES / "driving/closed_loop_driving_needs_requirements.sysml"
 DRIVING_F = FEATURES / "driving/closed_loop_driving_functional_architecture.sysml"
@@ -604,46 +602,53 @@ def test_signal_mapping_allocation_stays_outside_the_allocated_to_pairs():
     assert rows[0][3].endswith("aaosSignal::vehicleSpeed")
 
 
-def validation_plan_population():
-    raw = "\n".join(path.read_text(encoding="utf-8") for path in (AEBS_NEEDS, AEBS_ASSURANCE))
-    code = strip_comments(raw)
-    plans = {}
-    for match in re.finditer(r"\boccurrence\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", raw):
-        body = block(raw, match.end() - 1)
-        ids = re.match(r"\s*doc\s*/\*\s*(VAL-AEBS-\d{3}),\s*(N-AEBS-\d{3}):", body)
-        assert ids, (match[1], "planning doc must start with the VAL and need identifiers")
-        assert match[1] not in plans
-        plans[match[1]] = (ids[1], ids[2])
-    links = re.findall(r"\bconnection\s+(\w+)\s*:\s*ValidationPlanningAssociation\s+connect\s+(\w+)\s+to\s+(\w+)\s*;", code)
-    assert len(links) == len(re.findall(r"\bValidationPlanningAssociation\b", code))
-    needs = {}
-    for match in re.finditer(r"\brequirement\s+<'(N-AEBS-\d{3})'>\s*(need\w+)\s*:\s*\w+\s*\{", raw):
-        ident = re.match(r"\s*doc\s*/\*\s*(N-AEBS-\d{3})\b", block(raw, match.end() - 1))
-        assert ident and match[1] == ident[1] and match[2] not in needs
-        needs[match[2]] = ident[1]
-    return plans, links, needs
+# Identify the review by its topic and expected output, not by a second
+# copy of the full question. Each association stays in the need's package.
+VALIDATION_TOPICS = {
+    1: ("stakeholder scenario review", "vehicle-target", "requirements review record"),
+    2: ("inspection", "out-of-scope cases", "boundary/assumption review checklist"),
+    3: ("inspection", "common capability", "product-line classification review note"),
+    4: ("inspection", "regulatory assumptions", "regulatory-assumption review note"),
+    5: ("inspection", "V&V planning", "requirements V&V inspection record"),
+    6: ("pedestrian stakeholder and applicability review", "pedestrian-target", "pedestrian candidate review record"),
+    7: ("cyclist stakeholder and applicability review", "bicycle-target", "bicycle candidate review record"),
+    8: ("road-user and vehicle-occupant safety/availability review", "degraded-state", "degraded-state stakeholder review record"),
+    14: ("road-user and vehicle-occupant false-reaction review", "trustworthy-intervention", "false-reaction stakeholder review record"),
+}
 
 
-def test_every_yaml_validation_scenario_has_one_model_planning_association():
-    plans, links, needs = validation_plan_population()
-    rows = yaml.safe_load(AEBS_YAML.read_text(encoding="utf-8"))["validation_scenarios"]
-    expected = {(row["id"], row["validates_need"]) for row in rows}
-    assert len(expected) == len(rows) == 9
-    assert set(plans.values()) == expected and len(plans) == len(expected)
-    connected = {}
-    for _, need, plan in links:
-        assert plan in plans and need in needs, (need, plan)
-        assert needs[need] == plans[plan][1], (need, plan, "association must target the planned need")
-        connected.setdefault(plan, []).append(need)
-    assert set(connected) == set(plans) and all(len(v) == 1 for v in connected.values())
-
-
-def test_validation_planning_docs_claim_no_execution_result_or_acceptance():
-    raw = "\n".join(path.read_text(encoding="utf-8") for path in (AEBS_NEEDS, AEBS_ASSURANCE))
-    for match in re.finditer(r"\boccurrence\s+\w+\s*:\s*ValidationPlanningScenario\s*\{", raw):
-        body = block(raw, match.end() - 1)
-        assert "No execution, result or acceptance." in body
-        assert not re.search(r"\b(passed|validated|accepted|verdict)\b", body, re.I), body
+@pytest.mark.parametrize("path, numbers", [(AEBS_NEEDS, (1, 6, 7, 8, 14)), (AEBS_ASSURANCE, (2, 3, 4, 5))])
+def test_every_need_has_its_own_validation_question_and_planned_record(path, numbers):
+    raw = path.read_text(encoding="utf-8")
+    code = code_with_offsets(raw)
+    plans, needs = {}, {}
+    for match in re.finditer(r"\boccurrence\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", code):
+        start = match.end()
+        body = raw[start:start + len(block(code, start - 1))]
+        plan = re.fullmatch(r"\s*doc\s*/\*\s*VAL-AEBS-(\d{3}),\s*N-AEBS-\1:(.*?)\*/\s*", body, re.S)
+        assert plan and match[1] not in plans, match[1]
+        number = int(plan[1])
+        plans[match[1]] = number
+        method, topic, record = VALIDATION_TOPICS[number]
+        text = " ".join(re.sub(r"(?m)^\s*\*\s?", "", plan[2]).split())
+        question, sep, output = text.partition("?")
+        assert sep and question.startswith(f"planned {method}. "), (number, text)
+        review = re.search(r"[.][ ]+((?:Do|Does|Are) .+)$", question)
+        assert review and topic in review[1], (number, text)
+        assert output == f" Output: planned {record}. No execution, result or acceptance.", number
+        assert not re.search(r"\b(passed|validated|accepted|verdict)\b", text, re.I), text
+    assert sorted(plans.values()) == list(numbers)
+    assert len(plans) == code.count("ValidationPlanningScenario")
+    for match in re.finditer(r"\brequirement\s+<[^>]+>\s*(need\w+)\s*:\s*\w+\s*\{", code):
+        header = raw[match.start():match.end()]
+        ident = re.search(r"<'N-AEBS-(\d{3})'>", header)
+        assert ident and match[1] not in needs
+        assert re.match(rf"\s*doc\s*/\*\s*N-AEBS-{ident[1]}\b", raw[match.end():])
+        needs[match[1]] = int(ident[1])
+    assert sorted(needs.values()) == list(numbers)
+    links = re.findall(r"\bconnection\s+\w+\s*:\s*ValidationPlanningAssociation\s+connect\s+(\w+)\s+to\s+(\w+)\s*;", code)
+    assert len(links) == code.count("ValidationPlanningAssociation") == len(numbers)
+    assert sorted((needs[need], plans[plan]) for need, plan in links) == [(n, n) for n in numbers]
 
 
 def _trace_vocabulary_code():

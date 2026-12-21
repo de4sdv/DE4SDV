@@ -741,7 +741,12 @@ If a link is intentionally missing, record the gap instead of hiding it.
 
 ### Trace links live in SysML, not in historical pilot YAML
 
-The living model files express the trace chain as native SysML relationships (`DerivesFromNeed`, `allocatedTo`, `verify`, `dependency`). Historical pilot YAML files carry legacy framing indexes only; new engineering increments under ADR 0029 do not create pilot YAML files. Provenance for external sources lives in `upstream.md` and in the source element's `doc` block.
+Use native SysML relationships for the trace chain. Review the links in model views or query them through the API.
+Do not maintain a second table of statements, parents or gaps. New increments under ADR 0029 do not create pilot YAML files.
+
+Some files in `pilots/` supply executable inputs, external source identities or evidence references.
+Check their consumers before removing a legacy index. Preserve original evidence at its recorded revision.
+See [upstream sources](upstream.md) and the source element's `doc` block for provenance.
 
 Consequences:
 

@@ -48,14 +48,7 @@ model artifacts and creates no compliance claims.
 - [`saf-viewpoint-map`](saf-viewpoint-map.md) maps GfSE SAF viewpoint families to DE4SDV increment outputs.
 - [`artifact-map`](artifact-map.md) maps method concepts to DE4SDV repository artifacts.
 - [`review-checklist`](review-checklist.md) provides a checklist for future method/model contributions.
-- [`pilots/aebs-pilot-charter`](pilots/aebs-pilot-charter.md) applies the method to an AEBS regulatory-aligned feature pilot without claiming compliance.
-- [`pilots/aebs-increment-framing.yaml`](pilots/aebs-increment-framing.yaml) records the first machine-readable AEBS increment framing baseline before operational and functional modeling starts.
-- [`pilots/aebs-operational-context.yaml`](pilots/aebs-operational-context.yaml) defines the first structured AEBS operational-domain slice.
-- [`pilots/aebs-operational-story`](pilots/aebs-operational-story.md) presents the same operational slice in reviewer-facing narrative form.
-- [`pilots/aebs-needs-requirements.yaml`](pilots/aebs-needs-requirements.yaml) records the AEBS needs, draft requirements, traceability, V&V planning, gaps, and acceptance criteria.
-- [`pilots/aebs-needs-requirements`](pilots/aebs-needs-requirements.md) presents the same needs/requirements slice in reviewer-facing form.
-- [`pilots/aebs-functional-architecture.yaml`](pilots/aebs-functional-architecture.yaml) records the AEBS functional responsibilities, functional items, draft requirement trace, candidate VSS mappings, and gaps.
-- [`pilots/aebs-functional-architecture`](pilots/aebs-functional-architecture.md) presents the same functional behavior and candidate signal slice in reviewer-facing form.
+- [Review an AEBS requirement](pilots/aebs-needs-requirements.md) follows a need to its draft requirement, open criteria and planned review.
 - The [AEBS and HMI snapshot](../../configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md) identifies the original AEBS framing record.
 - [`../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml`](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml) binds the driver, vehicle target and road environment to the same vehicle context.
 - [AEBS product needs and requirements](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml) describe the product line and its members.

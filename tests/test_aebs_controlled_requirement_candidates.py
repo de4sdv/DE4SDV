@@ -1,44 +1,17 @@
-"""AEBS needs/requirements controlled-artifact alignment tests.
-
-Since the pilot-YAML deduplication refactor, the YAML is the framing/index
-control artifact (need/requirement/gap ID indexes, V&V planning, quality
-findings) while the SysML slice is the statement source of truth and the
-Markdown renders the reviewer baseline. These tests assert the alignment
-across all three artifacts, including the requirement re-parenting and
-controlled-terminology decisions recorded as quality findings.
-"""
+"""Check AEBS candidates at the owning model, not a second list of statements."""
 
 import re
 import unittest
-
-import yaml
+from pathlib import Path
 
 from sysml_shapes import braced_body, code_with_offsets
 
-ROOT = Path = __import__("pathlib").Path(__file__).parents[1]
-YAML_PATH = ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
-MARKDOWN_PATH = ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md"
+ROOT = Path(__file__).parents[1]
+GUIDE = ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md"
 MODEL_PATHS = (
     ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml",
     ROOT / "textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_needs_requirements.sysml",
 )
-
-EXPECTED_SYSTEM1_MEMBER_NEEDS = {"N-AEBS-008", "N-AEBS-014"}
-EXPECTED_SYSTEM1_REQUIREMENTS = {
-    "REQ-AEBS-001",
-    "REQ-AEBS-002",
-    "REQ-AEBS-003",
-    "REQ-AEBS-004",
-    "REQ-AEBS-005",
-    "REQ-AEBS-008",
-    "REQ-AEBS-009",
-    "REQ-AEBS-010",
-    "REQ-AEBS-011",
-    "REQ-AEBS-012",
-    "REQ-AEBS-013",
-    "REQ-AEBS-014",
-    "REQ-AEBS-015",
-}
 
 _FORBIDDEN_CLAIM = re.compile(
     r"\b(?:compliant|certified|homologated|type[- ]approved)\b", re.IGNORECASE
@@ -56,10 +29,6 @@ _WRONG_PARENT = re.compile(
 )
 
 
-def _load_yaml():
-    return yaml.safe_load(YAML_PATH.read_text(encoding="utf-8"))
-
-
 def _load_model():
     return "\n".join(path.read_text(encoding="utf-8") for path in MODEL_PATHS)
 
@@ -71,39 +40,20 @@ def _model_derivations(model):
     }
 
 
-class TestControlArtifactsAlign(unittest.TestCase):
-    def test_yaml_indexes_list_every_controlled_id(self):
-        data = _load_yaml()
-        model = _load_model()
-        for need_id in data["need_ids"]:
-            self.assertIn(need_id, model)
-        for req_id in data["requirement_ids"]:
-            self.assertIn(req_id, model)
-        for gap_id in data["gap_ids"]:
-            self.assertIn(gap_id, model)
-
-    def test_markdown_renders_every_controlled_id(self):
-        data = _load_yaml()
-        markdown = MARKDOWN_PATH.read_text(encoding="utf-8")
-        for record_id in data["need_ids"] + data["requirement_ids"]:
-            self.assertIn(f"`{record_id}`", markdown)
-
-    def test_markdown_member_set_row_lists_new_need(self):
-        data = _load_yaml()
-        markdown = MARKDOWN_PATH.read_text(encoding="utf-8")
-        self.assertIn("N-AEBS-014", data["need_ids"])
-        member_row = re.search(r"`SET-AEBS-S1-MEMBER-NEEDS`.*?\n", markdown)
-        assert member_row is not None
-        self.assertIn("N-AEBS-014", member_row.group(0))
+class TestControlledSources(unittest.TestCase):
+    def test_review_guide_points_to_native_views_without_repeating_the_records(self):
+        guide = GUIDE.read_text(encoding="utf-8")
+        for path, prefix in zip(MODEL_PATHS, ("aebs", "aebsAssurance")):
+            self.assertIn(f"(../../../{path.relative_to(ROOT).as_posix()})", guide)
+            for table in ("StakeholderNeedsView", "RequirementsView"):
+                self.assertIn(f"`{prefix}{table}`", guide)
+        self.assertNotRegex(guide, r"(?m)^\s*\|.*\b(?:N|REQ|VAL|GAP|SET)-AEBS-")
+        self.assertFalse(GUIDE.with_suffix(".yaml").exists())
 
     def test_model_keeps_system_partition_packages(self):
         model = _load_model()
         self.assertIn("package DE4SDV_AEBSNeedsRequirements {", model)
         self.assertIn("package DE4SDV_AEBSAssuranceNeedsRequirements {", model)
-
-    def test_new_member_need_is_registered_as_member_set_member(self):
-        data = _load_yaml()
-        self.assertIn("N-AEBS-014", data["need_ids"])
 
 
 class TestRequirementParentage(unittest.TestCase):
@@ -146,19 +96,6 @@ class TestRequirementParentage(unittest.TestCase):
             deps["reqResistFalseBrakingCommandDerivedFromTrustworthyInterventionDecisions"][1],
             "needTrustworthyInterventionDecisions",
         )
-
-    def test_markdown_trace_matrix_matches_reparenting(self):
-        markdown = MARKDOWN_PATH.read_text(encoding="utf-8")
-        row_001 = re.search(r"^\| `N-AEBS-001` \| System 1 \|.*$", markdown, re.M)
-        assert row_001 is not None
-        row_001 = row_001.group(0)
-        self.assertNotIn("REQ-AEBS-008", row_001)
-        self.assertNotIn("REQ-AEBS-012", row_001)
-        row_014 = re.search(r"^\| `N-AEBS-014` \| System 1 \|.*$", markdown, re.M)
-        assert row_014 is not None
-        row_014 = row_014.group(0)
-        self.assertIn("REQ-AEBS-008", row_014)
-        self.assertIn("REQ-AEBS-012", row_014)
 
     def test_degraded_candidates_keep_member_need_parent(self):
         deps = _model_derivations(_load_model())
