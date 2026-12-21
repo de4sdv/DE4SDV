@@ -71,7 +71,7 @@ PRODUCT_DEF = "ODDMonitoringVisionPilotSCOREConfiguredProduct"
 IDENTITY = "ODD-CONFIG-001"
 CONFIGURATION_NAME = "driverAssistanceVisionPilotSCOREReference"
 PROJECTION = "DriverAssistanceVisionPilotSCOREReference"
-DIGEST = "4a50edab63256cfc7f29a6191133dfbedade8ed37a7cc3de1f14e4e733902ee5"
+DIGEST = "d6948c57fec4f288772290218b6bc8eca3f5d811186e3906adabd63217b7fbef"
 FEATURE = "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::"
 
 LAYERS = {

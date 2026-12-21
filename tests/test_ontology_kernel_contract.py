@@ -343,7 +343,7 @@ class ContractSliceGuard(unittest.TestCase):
 
     def test_catches_slice_redeclaration_of_mapped_kernel_name(self):
         slice_path = ROOT / (
-            "textual-notation-of-model/packages/features/aebs/"
+            "textual-notation-of-model/packages/shared-assets/adas-ad/"
             "aebs_needs_requirements.sysml"
         )
         original = slice_path.read_text(encoding="utf-8")

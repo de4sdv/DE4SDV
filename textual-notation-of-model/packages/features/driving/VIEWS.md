@@ -30,11 +30,16 @@ Product-line engineers and systems engineers need the driving stack identified a
 
 ### `closedLoopDrivingFramingView`
 
-Shows the model elements selected to address the closed loop driving boundary concern.
-
 - **Source:** `closed_loop_driving_framing.sysml`
 - **Viewpoint:** `closedLoopDrivingFramingViewpoint` (`IncrementFramingViewpoint`)
-- **Concern:** `closedLoopDrivingBoundary`
+- **Concern:** `closedLoopDrivingBoundary` — Systems engineers and verification engineers need the owner-selected closed loop kept distinct from a trajectory preview.
+- **Concern:** `drivenAlongTheRouteConcern` — Vehicle occupants need the vehicle to take them along the route to the destination the driver chose on navigation.
+- **Concern:** `checkpointCommandAuthorityConcern` — Systems engineers, verification engineers, and open-source reviewers need to see that the pinned AutoE2E checkpoint's planning output determines steering and acceleration in CARLA.
+- **Concern:** `scoreCommandPathConcern` — System architects, software developers, and maintainers need to see plan and command items pass through Eclipse S-CORE elements between planner and actuation.
+- **Concern:** `aaosObservationFidelityConcern` — The driver, a vehicle occupant, needs the plan, vehicle state and health shown on AAOS SDV to be those of the running loop.
+- **Concern:** `degradedInputBehaviorConcern` — Vehicle occupants and road users need the vehicle to stop or the function to disable in a defined way.
+- **Concern:** `timeDomainHonestyConcern` — Verification engineers and systems engineers need each timing claim to name its time domain.
+- **Concern:** `reproducibleClosedLoopEvidenceConcern` — Verification engineers, maintainers, and open-source reviewers need closed-loop claims tied to evidence another engineer can rerun.
 - **Exposes:** `ClosedLoopDrivingIncrement`, `closedLoopDrivingIncrement`, `closedLoopDrivingProblem`, `closedLoopDrivingQuestion`, `closedLoopDrivingDecision`, `closedLoopDrivingBaselineDecision`, `candidateDrivingSystem`, `closedLoopDrivingScope`, `closedLoopDrivingBoundary`, `drivenAlongTheRouteConcern`, `checkpointCommandAuthorityConcern`, `scoreCommandPathConcern`, `aaosObservationFidelityConcern`, `degradedInputBehaviorConcern`, `timeDomainHonestyConcern`, `reproducibleClosedLoopEvidenceConcern`, `learnedDrivingInScope`, `integrationAndObservationInScope`, `feedbackAndTimingInScope`, `closedLoopEvidenceInScope`, `roadDeploymentOutOfScope`, `existingAEBSBehaviorOutOfScope`, `modelTrainingOutOfScope`, `closedLoopDrivingCharter`, `closedLoopVerificationEnvironment`, `asmEngineeringUse`, `asmSourceAuthenticity`, `asmCandidateReuse`, `gapClosedLoopPerformance`, `gapModelInputAndFeedback`, `gapTransportAndControl`, `gapProductLineAdmission`, `gapAdoptionAndRights`, `gapBoundedCloudCampaign`
 - **Render:** `asTreeDiagram`
 
@@ -62,12 +67,11 @@ System architects and verification engineers need the functions of the driving s
 
 ### `closedLoopDrivingRequirementFunctionMappingView`
 
-System architects and verification engineers need the functions of the driving system and each phase 5 requirement mapped to its carrying functions.
-
 - **Source:** `closed_loop_driving_functional_architecture.sysml`
 - **Viewpoint:** `selectedRequirementFunctionViewpoint` (`SystemRequirementTraceabilityViewpoint`)
 - **View type:** `MVD::MatrixView`
-- **Concern:** `closedLoopDrivingFunctionsConcern`
+- **Concern:** `closedLoopDrivingFunctionsConcern` — System architects and verification engineers need the functions of the driving system and each phase 5 requirement mapped to its carrying functions.
+- **Concern:** `degradedInputBehaviorConcern` — Vehicle occupants and road users need the vehicle to stop or the function to disable in a defined way.
 - **Exposes:** `reqPlanEachStep`, `reqPlansByCheckpointInference`, `reqCameraImagesInCheckpointForm`, `reqCameraHistory`, `reqProjectionOperators`, `reqMapContextRaster`, `reqRouteMaskRaster`, `reqEgoMotionHistory`, `reqHoldUntilHistoriesComplete`, `reqHistoriesFromCapturedInputs`, `reqCommandsFromNewestValidPlan`, `reqCommandsWithinActuationLimits`, `reqPlanWithinPlanningPeriod`, `reqPlansAndCommandsOverSCORE`, `reqPublishPlans`, `reqPublishVehicleState`, `reqPublishHealthPeriodically`, `reqPlansIndependentOfObservation`, `reqPlanningTimeIndependentOfObservation`, `reqStopResponseDeceleration`, `reqStopResponseSteeringHeld`, `reqStandstillAfterStop`, `reqStopOnDegradedCameraImages`, `reqStopOnDegradedMotion`, `reqStopOnDegradedRoute`, `reqStopOnStalePlan`, `reqStopOnInvalidPlan`, `reqStopOnLostCommands`, `reqPublishStop`, `reqStampInputs`, `reqStampPlans`, `reqStampCommands`, `reqRecordRunIdentity`, `reqPlansNameRunRecord`, `reqRefuseUnpinnedCheckpoint`, `closedLoopDrivingFunctionalFlow::identifyRun`, `closedLoopDrivingFunctionalFlow::assembleInputs`, `closedLoopDrivingFunctionalFlow::planTrajectory`, `closedLoopDrivingFunctionalFlow::superviseLoop`, `closedLoopDrivingFunctionalFlow::commandVehicle`, `closedLoopDrivingFunctionalFlow::applyCommands`, `closedLoopDrivingFunctionalFlow::publishState`, `DE4SDV_ClosedLoopDrivingFunctionalArchitecture::*`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
@@ -90,12 +94,11 @@ System architects and systems engineers need the loop shown as a process: - the 
 
 ### `closedLoopDrivingModeDependenceTableView`
 
-System architects and software developers need the modes of the driving system and each function whose behavior differs by mode.
-
 - **Source:** `closed_loop_driving_functional_architecture.sysml`
 - **Viewpoint:** `selectedSystemStateTableViewpoint` (`SystemStateViewpoint`)
 - **View type:** `TVD::TableView`
-- **Concern:** `closedLoopDrivingModeDependenceConcern`
+- **Concern:** `closedLoopDrivingModeDependenceConcern` — System architects and software developers need the modes of the driving system and each function whose behavior differs by mode.
+- **Concern:** `degradedInputBehaviorConcern` — Vehicle occupants and road users need the vehicle to stop or the function to disable in a defined way.
 - **Exposes:** `ClosedLoopDrivingModes::priming`, `ClosedLoopDrivingModes::driving`, `ClosedLoopDrivingModes::stopped`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
@@ -241,11 +244,10 @@ System architects, systems engineers, and open-source reviewers need to see what
 
 ### `closedLoopDrivingOperationalStoryView`
 
-Systems engineers, verification engineers, and open-source reviewers need the loop told in stakeholder language: - driving on the checkpoint's plans; - the live state on AAOS SDV; - the response to degraded input or plan; - the loop without AAOS SDV.
-
 - **Source:** `closed_loop_driving_operational_context.sysml`
 - **Viewpoint:** `closedLoopDrivingStoryViewpoint` (`OperationalStoryViewpoint`)
-- **Concern:** `closedLoopDrivingStoryConcern`
+- **Concern:** `closedLoopDrivingStoryConcern` — Systems engineers, verification engineers, and open-source reviewers need the loop told in stakeholder language: - driving on the checkpoint's plans; - the live state on AAOS SDV; - the response to degraded input or plan; - the loop without AAOS SDV.
+- **Concern:** `drivenAlongTheRouteConcern` — Vehicle occupants need the vehicle to take them along the route to the destination the driver chose on navigation.
 - **Exposes:** `driveBoundedScenarioClosedLoop`, `driveBoundedScenarioClosedLoop::*`
 - **Depth:** `1`
 - **Render:** `asTreeDiagram`
@@ -287,11 +289,10 @@ System architects, verification engineers, and open-source reviewers need each p
 
 ### `closedLoopDrivingSCOREPathExchangeView`
 
-Shows the model elements selected to address the score command path concern.
-
 - **Source:** `closed_loop_driving_physical_software_realization.sysml`
 - **Viewpoint:** `selectedPhysicalInternalExchangeViewpoint` (`PhysicalInternalExchangeViewpoint`)
-- **Concern:** `scoreCommandPathConcern`
+- **Concern:** `scoreCommandPathConcern` — System architects, software developers, and maintainers need to see plan and command items pass through Eclipse S-CORE elements between planner and actuation.
+- **Concern:** `checkpointCommandAuthorityConcern` — Systems engineers, verification engineers, and open-source reviewers need to see that the pinned AutoE2E checkpoint's planning output determines steering and acceleration in CARLA.
 - **Exposes:** `closedLoopDrivingSoftware`, `closedLoopDrivingSoftware::**`
 - **Depth:** `-1`
 - **Render:** `asInterconnectionDiagram`
@@ -303,11 +304,10 @@ Shows the model elements selected to address the score command path concern.
 
 ### `closedLoopDrivingPhysicalContextExchangeView`
 
-Shows the model elements selected to address the aaos observation fidelity concern.
-
 - **Source:** `closed_loop_driving_physical_software_realization.sysml`
 - **Viewpoint:** `selectedPhysicalContextExchangeViewpoint` (`PhysicalContextExchangeViewpoint`)
-- **Concern:** `aaosObservationFidelityConcern`
+- **Concern:** `aaosObservationFidelityConcern` — The driver, a vehicle occupant, needs the plan, vehicle state and health shown on AAOS SDV to be those of the running loop.
+- **Concern:** `checkpointCommandAuthorityConcern` — Systems engineers, verification engineers, and open-source reviewers need to see that the pinned AutoE2E checkpoint's planning output determines steering and acceleration in CARLA.
 - **Exposes:** `closedLoopDrivingPhysicalSystem`, `closedLoopDrivingPhysicalSystem::linuxHost`, `closedLoopDrivingPhysicalSystem::linuxHost::cameraImagesIn`, `closedLoopDrivingPhysicalSystem::linuxHost::egoMotionIn`, `closedLoopDrivingPhysicalSystem::linuxHost::simulationClockIn`, `closedLoopDrivingPhysicalSystem::linuxHost::vehicleControlOut`, `closedLoopDrivingPhysicalSystem::linuxHost::operationalStateOut`, `closedLoopDrivingPhysicalSystem::linuxHost::drivingSoftware`, `closedLoopDrivingPhysicalSystem::linuxHost::drivingSoftware::cameraImagesIn`, `closedLoopDrivingPhysicalSystem::linuxHost::drivingSoftware::egoMotionIn`, `closedLoopDrivingPhysicalSystem::linuxHost::drivingSoftware::routeIn`, `closedLoopDrivingPhysicalSystem::linuxHost::drivingSoftware::simulationClockIn`, `closedLoopDrivingPhysicalSystem::linuxHost::drivingSoftware::vehicleControlOut`, `closedLoopDrivingPhysicalSystem::linuxHost::drivingSoftware::operationalStateOut`, `closedLoopDrivingPhysicalSystem::linuxHost::routeProvider`, `closedLoopDrivingPhysicalSystem::linuxHost::routeProvider::routeOut`, `closedLoopDrivingPhysicalSystem::linuxHost::cameraImagesDelegation`, `closedLoopDrivingPhysicalSystem::linuxHost::egoMotionDelegation`, `closedLoopDrivingPhysicalSystem::linuxHost::simulationClockDelegation`, `closedLoopDrivingPhysicalSystem::linuxHost::routeFromScenario`, `closedLoopDrivingPhysicalSystem::linuxHost::vehicleControlDelegation`, `closedLoopDrivingPhysicalSystem::linuxHost::operationalStateDelegation`, `closedLoopDrivingPhysicalSystem::simulatorHost`, `closedLoopDrivingPhysicalSystem::simulatorHost::cameraStreamOut`, `closedLoopDrivingPhysicalSystem::simulatorHost::egoMotionOut`, `closedLoopDrivingPhysicalSystem::simulatorHost::simulationClockOut`, `closedLoopDrivingPhysicalSystem::simulatorHost::vehicleControlIn`, `closedLoopDrivingPhysicalSystem::simulatorHost::carlaServer`, `closedLoopDrivingPhysicalSystem::simulatorHost::carlaServer::cameraStreamOut`, `closedLoopDrivingPhysicalSystem::simulatorHost::carlaServer::egoMotionOut`, `closedLoopDrivingPhysicalSystem::simulatorHost::carlaServer::simulationClockOut`, `closedLoopDrivingPhysicalSystem::simulatorHost::carlaServer::vehicleControlIn`, `closedLoopDrivingPhysicalSystem::simulatorHost::cameraStreamDelegation`, `closedLoopDrivingPhysicalSystem::simulatorHost::egoMotionDelegation`, `closedLoopDrivingPhysicalSystem::simulatorHost::simulationClockDelegation`, `closedLoopDrivingPhysicalSystem::simulatorHost::vehicleControlDelegation`, `closedLoopDrivingPhysicalSystem::sdvCoreGuest`, `closedLoopDrivingPhysicalSystem::sdvCoreGuest::someIpIn`, `closedLoopDrivingPhysicalSystem::sdvCoreGuest::topicOut`, `closedLoopDrivingPhysicalSystem::hmiGuest`, `closedLoopDrivingPhysicalSystem::hmiGuest::topicIn`, `closedLoopDrivingPhysicalSystem::cameraStreamOverBenchNetwork`, `closedLoopDrivingPhysicalSystem::egoMotionOverBenchNetwork`, `closedLoopDrivingPhysicalSystem::simulationClockOverBenchNetwork`, `closedLoopDrivingPhysicalSystem::vehicleControlOverBenchNetwork`, `closedLoopDrivingPhysicalSystem::operationalStateOverSOMEIPAcrossVXLANSegment`, `closedLoopDrivingPhysicalSystem::operationalStateTopicOverDataTunnelAcrossVMs`
 - **Depth:** `-1`
 - **Render:** `asInterconnectionDiagram`
@@ -351,11 +351,11 @@ System architects, verification engineers, and open-source reviewers need the as
 
 ### `closedLoopDrivingAssuranceView`
 
-Systems engineers, verification engineers and open-source reviewers need the increment's claims stated before any run.
-
 - **Source:** `closed_loop_driving_verification_evidence.sysml`
 - **Viewpoint:** `selectedAssuranceViewpoint` (`ArgumentationAssuranceViewpoint`)
-- **Concern:** `drivingArgumentationAssuranceConcern`
+- **Concern:** `drivingArgumentationAssuranceConcern` — Systems engineers, verification engineers and open-source reviewers need the increment's claims stated before any run.
+- **Concern:** `timeDomainHonestyConcern` — Verification engineers and systems engineers need each timing claim to name its time domain.
+- **Concern:** `reproducibleClosedLoopEvidenceConcern` — Verification engineers, maintainers, and open-source reviewers need closed-loop claims tied to evidence another engineer can rerun.
 - **Exposes:** `drivenAlongTheRouteClaim`, `checkpointCommandAuthorityClaim`, `scoreCommandPathClaim`, `observationFidelityClaim`, `degradedInputBehaviorClaim`, `timeDomainHonestyClaim`, `reproducibleClosedLoopEvidenceClaim`, `drivenAlongTheRouteArgument`, `checkpointCommandAuthorityArgument`, `scoreCommandPathArgument`, `observationFidelityArgument`, `degradedInputBehaviorArgument`, `timeDomainHonestyArgument`, `reproducibleClosedLoopEvidenceArgument`, `counterClaimSimulatedSensorsAndDynamics`, `counterClaimNoRealTimeOnTarget`, `counterClaimNoSafetyOrCertification`, `counterClaimNoMembership`, `counterClaimCheckpointRightsAndTransfer`, `counterClaimBoundedFaults`, `counterClaimEnvironmentOpenNoVerdict`, `planPerStepVerification`, `planByCheckpointInferenceVerification`, `cameraImagesInCheckpointFormVerification`, `cameraHistoryVerification`, `projectionOperatorsVerification`, `mapContextRasterVerification`, `routeMaskRasterVerification`, `egoMotionHistoryVerification`, `holdUntilHistoriesCompleteVerification`, `historiesFromCapturedInputsVerification`, `commandsFromNewestValidPlanVerification`, `commandsWithinActuationLimitsVerification`, `planWithinPlanningPeriodVerification`, `plansAndCommandsOverSCOREVerification`, `publishPlansVerification`, `publishVehicleStateVerification`, `publishHealthPeriodicallyVerification`, `plansIndependentOfObservationVerification`, `planningTimeIndependentOfObservationVerification`, `stopResponseDecelerationVerification`, `stopResponseSteeringHeldVerification`, `standstillAfterStopVerification`, `stopOnDegradedCameraImagesVerification`, `stopOnDegradedMotionVerification`, `stopOnDegradedRouteVerification`, `stopOnStalePlanVerification`, `stopOnInvalidPlanVerification`, `stopOnLostCommandsVerification`, `publishStopVerification`, `stampInputsVerification`, `stampPlansVerification`, `stampCommandsVerification`, `recordRunIdentityVerification`, `plansNameRunRecordVerification`, `refuseUnpinnedCheckpointVerification`, `RetainedDrivingRunEvidence`, `ClosedLoopDrivingVerificationBench`, `gapDrivingVerificationEnvironmentOpen`, `asmSimulatedSensorsStandForTheVehicles`, `gapClosedLoopPerformance`, `roadDeploymentOutOfScope`, `gapProductLineAdmission`, `gapAdoptionAndRights`, `gapModelInputAndFeedback`, `claimSupportedByDrivenAlongTheRouteArgument`, `claimSupportedByCheckpointCommandAuthorityArgument`, `claimSupportedByScoreCommandPathArgument`, `claimSupportedByObservationFidelityArgument`, `claimSupportedByDegradedInputBehaviorArgument`, `claimSupportedByTimeDomainHonestyArgument`, `claimSupportedByReproducibleClosedLoopEvidenceArgument`, `drivenAlongTheRouteArgumentCitesCases`, `checkpointCommandAuthorityArgumentCitesCases`, `scoreCommandPathArgumentCitesCases`, `observationFidelityArgumentCitesCases`, `degradedInputBehaviorArgumentCitesCases`, `timeDomainHonestyArgumentCitesCases`, `reproducibleClosedLoopEvidenceArgumentCitesCases`, `counterClaimSimulatedSensorsAndDynamicsBoundTo`, `counterClaimNoRealTimeOnTargetBoundTo`, `counterClaimNoSafetyOrCertificationBoundTo`, `counterClaimNoMembershipBoundTo`, `counterClaimCheckpointRightsAndTransferBoundTo`, `counterClaimBoundedFaultsBoundTo`, `counterClaimEnvironmentOpenNoVerdictBoundTo`
 - **Render:** `asTreeDiagram`
 
@@ -384,11 +384,15 @@ Product-line engineers and systems engineers need VisionPilot identified as the 
 
 ### `driverAssistanceFramingView`
 
-Shows the model elements selected to address the driver assistance boundary concern.
-
 - **Source:** `driver_assistance_framing.sysml`
 - **Viewpoint:** `driverAssistanceFramingViewpoint` (`IncrementFramingViewpoint`)
-- **Concern:** `driverAssistanceBoundary`
+- **Concern:** `driverAssistanceBoundary` — Systems engineers and verification engineers need the candidate's judged behavior kept distinct from a demonstration recording.
+- **Concern:** `vehicleTargetResponseConcern` — Vehicle occupants and road users need the vehicle to warn its driver and brake when a forward collision is imminent.
+- **Concern:** `emergencyBrakingIndependenceConcern` — Safety experts and product-line engineers need to see which software element of the candidate realizes the emergency braking.
+- **Concern:** `driverWarningSequenceConcern` — The driver, a vehicle occupant, needs a warning of an imminent collision on the display and as a sound.
+- **Concern:** `scoreCommandAndWarningPathConcern` — Systems engineers and product-line engineers need to see the driving command pass from the candidate through Eclipse S-CORE elements to the actuation.
+- **Concern:** `vehicleTargetCriteriaConcern` — Compliance engineers and verification engineers need each criterion for a vehicle target traced to the UNECE R152 provision it derives from (gapVehicleTargetCriteria).
+- **Concern:** `candidateVerdictConcern` — Product-line engineers and verification engineers need the lifecycle decision to rest on a pass or fail for each requirement and scenario.
 - **Exposes:** `DriverAssistanceIncrement`, `driverAssistanceIncrement`, `driverAssistanceProblem`, `driverAssistanceQuestion`, `driverAssistanceDecision`, `driverAssistanceBaselineDecision`, `candidateDriverAssistanceSystem`, `driverAssistanceScope`, `driverAssistanceBoundary`, `vehicleTargetResponseConcern`, `emergencyBrakingIndependenceConcern`, `driverWarningSequenceConcern`, `scoreCommandAndWarningPathConcern`, `vehicleTargetCriteriaConcern`, `candidateVerdictConcern`, `vehicleTargetResponseInScope`, `driverWarningInScope`, `noReactionInScope`, `vehicleTargetCriteriaInScope`, `scoreCommandPathInScope`, `verdictEvidenceInScope`, `pedestrianAndBicycleTargetsOutOfScope`, `cruiseAndLaneKeepingQualityOutOfScope`, `laneDepartureFunctionsOutOfScope`, `speedAssistanceOutOfScope`, `handsFreeModeOutOfScope`, `driverInteractionOutOfScope`, `furtherWarningProvisionsOutOfScope`, `existingAEBSOutOfScope`, `candidateTuningOutOfScope`, `onRoadOperationOutOfScope`, `driverAssistanceCharter`, `driverAssistanceVerificationEnvironment`, `asmSimulatorPathUsable`, `asmProcessorInferenceSufficient`, `asmBenchReuse`, `asmSimulatedConfigurationStandsIn`, `gapVehicleTargetCriteria`, `gapNoSeparateEmergencyFunction`, `gapWarningOutput`, `gapCandidateBehaviorUnverified`, `gapScoreIntegration`, `gapCameraImageAndGeometry`, `gapDeclaredOperatingConditions`, `gapCandidateAdmission`, `gapUpstreamContactAndRights`, `gapDriverHmiInProductLine`
 - **Render:** `asTreeDiagram`
 
@@ -430,12 +434,11 @@ System architects and verification engineers need the functions of the driver-as
 
 ### `driverAssistanceSystemProcessView`
 
-System architects and systems engineers need the driver-assistance system in operation as a process: - the functions that the vehicle, the command and warning path, the warning presentation, and the driver perform; - which of those functions are outside the scope of the system; - what the system provides and what it expects from each context element; - which items cross its boundary and in which direction.
-
 - **Source:** `driver_assistance_functional_architecture.sysml`
 - **Viewpoint:** `selectedSystemProcessViewpoint` (`SystemProcessViewpoint`)
 - **View type:** `ActionFlowView`
-- **Concern:** `driverAssistanceProcessConcern`
+- **Concern:** `driverAssistanceProcessConcern` — System architects and systems engineers need the driver-assistance system in operation as a process: - the functions that the vehicle, the command and warning path, the warning presentation, and the driver perform; - which of those functions are outside the scope of the system; - what the system provides and what it expects from each context element; - which items cross its boundary and in which direction.
+- **Concern:** `driverWarningSequenceConcern` — The driver, a vehicle occupant, needs a warning of an imminent collision on the display and as a sound.
 - **Exposes:** `DriverAssistanceSystemProcess::*`, `DriverAssistanceSystemProcess::vehicle::*`, `DriverAssistanceSystemProcess::candidateSystem::*`, `DriverAssistanceSystemProcess::scorePath::*`, `DriverAssistanceSystemProcess::warningPresentation::*`, `DriverAssistanceSystemProcess::driver::*`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
@@ -578,11 +581,10 @@ System architects, systems engineers, and open-source reviewers need to see what
 
 ### `driverAssistanceOperationalStoryView`
 
-Systems engineers, verification engineers, and open-source reviewers need the candidate told in stakeholder language.
-
 - **Source:** `driver_assistance_operational_context.sysml`
 - **Viewpoint:** `driverAssistanceStoryViewpoint` (`OperationalStoryViewpoint`)
-- **Concern:** `driverAssistanceStoryConcern`
+- **Concern:** `driverAssistanceStoryConcern` — Systems engineers, verification engineers, and open-source reviewers need the candidate told in stakeholder language.
+- **Concern:** `vehicleTargetResponseConcern` — Vehicle occupants and road users need the vehicle to warn its driver and brake when a forward collision is imminent.
 - **Exposes:** `driverAssistanceStory`, `driverAssistanceStory::*`
 - **Depth:** `1`
 - **Render:** `asTreeDiagram`
@@ -610,12 +612,11 @@ System architects and software developers need the nested software and platform 
 
 ### `driverAssistancePhysicalLogicalMappingView`
 
-System architects and verification engineers need each phase 7 logical element allocated to the software elements carrying it, and each software element carrying one: - the identity recording application; - the candidate process's camera interface and perception and fusion; - its planner, carrying both the warning requester and the driving commander; - its vehicle interface and warning request publisher.
-
 - **Source:** `driver_assistance_physical_software_realization.sysml`
 - **Viewpoint:** `selectedPhysicalLogicalMappingViewpoint` (`PhysicalLogicalMappingViewpoint`)
 - **View type:** `MVD::MatrixView`
-- **Concern:** `driverAssistancePhysicalAllocationConcern`
+- **Concern:** `driverAssistancePhysicalAllocationConcern` — System architects and verification engineers need each phase 7 logical element allocated to the software elements carrying it, and each software element carrying one: - the identity recording application; - the candidate process's camera interface and perception and fusion; - its planner, carrying both the warning requester and the driving commander; - its vehicle interface and warning request publisher.
+- **Concern:** `emergencyBrakingIndependenceConcern` — Safety experts and product-line engineers need to see which software element of the candidate realizes the emergency braking.
 - **Exposes:** `DriverAssistanceLogicalSystem::identityRecorder`, `DriverAssistanceLogicalSystem::vehicleAheadAssessor`, `DriverAssistanceLogicalSystem::warningRequester`, `DriverAssistanceLogicalSystem::drivingCommander`, `driverAssistancePhysicalSystem::scoreHost::assistanceSoftware::identityRecording`, `driverAssistancePhysicalSystem::scoreHost::assistanceSoftware::visionPilotApplication::cameraInterface`, `driverAssistancePhysicalSystem::scoreHost::assistanceSoftware::visionPilotApplication::perceptionAndFusion`, `driverAssistancePhysicalSystem::scoreHost::assistanceSoftware::visionPilotApplication::safetyGuardianPlanner`, `driverAssistancePhysicalSystem::scoreHost::assistanceSoftware::visionPilotApplication::vehicleInterface`, `driverAssistancePhysicalSystem::scoreHost::assistanceSoftware::visionPilotApplication::warningRequestPublisher`, `DE4SDV_DriverAssistancePhysicalSoftwareRealization::*`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
@@ -624,11 +625,10 @@ System architects and verification engineers need each phase 7 logical element a
 
 ### `driverAssistanceSCOREPathExchangeView`
 
-Shows the model elements selected to address the score command and warning path concern.
-
 - **Source:** `driver_assistance_physical_software_realization.sysml`
 - **Viewpoint:** `selectedPhysicalInternalExchangeViewpoint` (`PhysicalInternalExchangeViewpoint`)
-- **Concern:** `scoreCommandAndWarningPathConcern`
+- **Concern:** `scoreCommandAndWarningPathConcern` — Systems engineers and product-line engineers need to see the driving command pass from the candidate through Eclipse S-CORE elements to the actuation.
+- **Concern:** `emergencyBrakingIndependenceConcern` — Safety experts and product-line engineers need to see which software element of the candidate realizes the emergency braking.
 - **Exposes:** `driverAssistanceSCOREHost`, `driverAssistanceSCOREHost::**`
 - **Depth:** `-1`
 - **Render:** `asInterconnectionDiagram`
@@ -672,11 +672,10 @@ System architects, verification engineers, and open-source reviewers need the as
 
 ### `driverAssistanceAssuranceView`
 
-Product-line engineers, verification engineers and open-source reviewers need the claims of the increment stated before any run, each with the argument that will support it and the cases that argument cites, the record each run retains, and the limits the counter-claims disclose, so that the lifecycle decision rests on verdicts judged against claims written first and not fitted to results.
-
 - **Source:** `driver_assistance_verification_evidence.sysml`
 - **Viewpoint:** `selectedAssuranceViewpoint` (`ArgumentationAssuranceViewpoint`)
-- **Concern:** `driverAssistanceArgumentationAssuranceConcern`
+- **Concern:** `driverAssistanceArgumentationAssuranceConcern` — Product-line engineers, verification engineers and open-source reviewers need the claims of the increment stated before any run, each with the argument that will support it and the cases that argument cites, the record each run retains, and the limits the counter-claims disclose, so that the lifecycle decision rests on verdicts judged against claims written first and not fitted to results.
+- **Concern:** `candidateVerdictConcern` — Product-line engineers and verification engineers need the lifecycle decision to rest on a pass or fail for each requirement and scenario.
 - **Exposes:** `vehicleTargetResponseClaim`, `emergencyBrakingIndependenceClaim`, `driverWarningSequenceClaim`, `scoreCommandAndWarningPathClaim`, `candidateVerdictClaim`, `vehicleTargetResponseArgument`, `emergencyBrakingIndependenceArgument`, `driverWarningSequenceArgument`, `scoreCommandAndWarningPathArgument`, `candidateVerdictArgument`, `counterClaimSimulatedConfigurationOnly`, `counterClaimRenderedCameraImages`, `counterClaimNoComplianceOrApproval`, `counterClaimOutsideDeclaredConditions`, `counterClaimNoIndependentEmergencyPath`, `counterClaimBuildWithUnmergedChanges`, `counterClaimWarningModesNotJudgedHere`, `counterClaimNoMemberProduct`, `counterClaimNoUpstreamEndorsementOrRights`, `counterClaimNoTuningToPass`, `counterClaimReusedBenchNotEvidence`, `counterClaimBenchOpenNoVerdict`, `emergencyBrakingDemandVerification`, `impactSpeedWithinLimitVerification`, `drivingCommandOverSCOREVerification`, `detectableDrivingCommandVerification`, `withholdWarningRequestVerification`, `withholdEmergencyBrakingVerification`, `warningRequestBeforeEmergencyBrakingVerification`, `warningRequestOverSCOREVerification`, `recordCandidateIdentityVerification`, `RetainedAssistanceRunEvidence`, `RetainedCommandFormAnalysis`, `stationaryAt20FirstRunEvidence`, `stationaryAt20SecondRunEvidence`, `stationaryAt42FirstRunEvidence`, `stationaryAt42SecondRunEvidence`, `stationaryAt60FirstRunEvidence`, `stationaryAt60SecondRunEvidence`, `slowerAt30FirstRunEvidence`, `slowerAt30SecondRunEvidence`, `slowerAt60FirstRunEvidence`, `slowerAt60SecondRunEvidence`, `curveAt30FirstRunEvidence`, `curveAt30SecondRunEvidence`, `turningOffAt40FirstRunEvidence`, `turningOffAt40SecondRunEvidence`, `pathStoppedRunEvidence`, `commandFormAnalysisEvidence`, `DriverAssistanceVerificationBench`, `gapAssistanceVerificationEnvironmentOpen`, `asmSimulatedConfigurationStandsIn`, `gapCameraImageAndGeometry`, `onRoadOperationOutOfScope`, `gapVehicleTargetCriteria`, `gapDeclaredOperatingConditions`, `gapNoSeparateEmergencyFunction`, `gapCandidateBehaviorUnverified`, `furtherWarningProvisionsOutOfScope`, `gapCandidateAdmission`, `gapUpstreamContactAndRights`, `candidateTuningOutOfScope`, `asmBenchReuse`, `claimSupportedByVehicleTargetResponseArgument`, `claimSupportedByEmergencyBrakingIndependenceArgument`, `claimSupportedByDriverWarningSequenceArgument`, `claimSupportedByScoreCommandAndWarningPathArgument`, `claimSupportedByCandidateVerdictArgument`, `vehicleTargetResponseArgumentCitesCases`, `emergencyBrakingIndependenceArgumentCitesCases`, `driverWarningSequenceArgumentCitesCases`, `scoreCommandAndWarningPathArgumentCitesCases`, `candidateVerdictArgumentCitesCases`, `counterClaimSimulatedConfigurationOnlyBoundTo`, `counterClaimRenderedCameraImagesBoundTo`, `counterClaimNoComplianceOrApprovalBoundTo`, `counterClaimNoComplianceOrApprovalBoundToCriteria`, `counterClaimOutsideDeclaredConditionsBoundTo`, `counterClaimNoIndependentEmergencyPathBoundTo`, `counterClaimBuildWithUnmergedChangesBoundTo`, `counterClaimWarningModesNotJudgedHereBoundTo`, `counterClaimNoMemberProductBoundTo`, `counterClaimNoUpstreamEndorsementOrRightsBoundTo`, `counterClaimNoTuningToPassBoundTo`, `counterClaimReusedBenchNotEvidenceBoundTo`, `counterClaimBenchOpenNoVerdictBoundTo`
 - **Render:** `asTreeDiagram`
 

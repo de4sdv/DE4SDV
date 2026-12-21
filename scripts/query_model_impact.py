@@ -41,14 +41,17 @@ from typing import Dict, List, Optional, Tuple
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-AEBS_DIR = ROOT / "textual-notation-of-model" / "packages" / "features" / "aebs"
-REQUIREMENTS_FILE = AEBS_DIR / "aebs_needs_requirements.sysml"
+VERIFICATION_DIR = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
+AEBS_REQUIREMENT_FILES = (
+    VERIFICATION_DIR.parent / "adas-ad/aebs_needs_requirements.sysml",
+    VERIFICATION_DIR / "aebs_assurance_needs_requirements.sysml",
+)
 
 # --- Regexes ---------------------------------------------------------------
 
 # ``requirement reqXxx`` and ``requirement needXxx`` usages.
 REQUIREMENT_RE = re.compile(
-    r"\brequirement\s+(req[A-Za-z_]\w*|need[A-Za-z_]\w*)\b"
+    r"\brequirement\s+(?:<[^>]+>\s*)?(req[A-Za-z_]\w*|need[A-Za-z_]\w*)\b"
 )
 
 # ``requirement <name>`` usages that declare evidence contracts
@@ -235,22 +238,19 @@ def _annotate_edges_with_verification(
 
 
 def list_requirements() -> List[str]:
-    """Return every ``reqXxx``/``needXxx`` name declared in the requirements file."""
-    code = _strip_comments(REQUIREMENTS_FILE.read_text(encoding="utf-8"))
-    names: List[str] = []
-    seen: set = set()
-    for m in REQUIREMENT_RE.finditer(code):
-        name = m.group(1)
-        if name not in seen:
-            seen.add(name)
-            names.append(name)
-    return names
+    """Return every ``reqXxx``/``needXxx`` name declared by the AEBS product and assurance owners."""
+    names = (
+        name
+        for path in AEBS_REQUIREMENT_FILES
+        for name in REQUIREMENT_RE.findall(_strip_comments(path.read_text(encoding="utf-8")))
+    )
+    return list(dict.fromkeys(names))
 
 
 def _verification_and_evidence_files() -> List[Path]:
     """Return sorted verification + nominal-evidence ``.sysml`` files."""
-    files = sorted(AEBS_DIR.glob("*_verification.sysml"))
-    nominal = AEBS_DIR / "aebs_evidence.sysml"
+    files = sorted(VERIFICATION_DIR.glob("aebs_*_verification.sysml"))
+    nominal = VERIFICATION_DIR / "aebs_evidence.sysml"
     if nominal.exists() and nominal not in files:
         files.append(nominal)
     return files
@@ -408,7 +408,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument(
         "--list-requirements",
         action="store_true",
-        help="Print every requirement/need name found in aebs_needs_requirements.sysml.",
+        help="Print every requirement/need name in the AEBS product and assurance sources.",
     )
     parser.add_argument(
         "--list-evidence-contracts",

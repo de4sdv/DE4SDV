@@ -36,7 +36,7 @@ FORMER_RECORD = DRIVING / "driver-assistance-upstream.md"
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 INDEX = ROOT / "UPSTREAM.md"
 GLOSSARY = ROOT / "docs/terminology/glossary.md"
-AEBS_REQUIREMENTS = ROOT / "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml"
+AEBS_REQUIREMENTS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml"
 PACKAGE = "DE4SDV_DriverAssistanceFraming"
 IDENTITY = "INC-DRIVING-002"
 PIN = "014e0e7a56ee8e597c2cab8175233f74edd9b856"
@@ -419,9 +419,9 @@ def test_scope_items_are_the_agreed_closed_sets():
         "REQ-AEBS-012": "shall not command AEBS emergency braking",
     }
     for identity in named:
-        declared = re.findall(rf"requirement\s+(\w+)\s*:\s*\w+\s*\{{\s*doc\s*/\*\s*{identity}\b", aebs)
+        declared = re.findall(rf"requirement\s+<'{identity}'>\s*(\w+)\s*:\s*\w+\s*\{{\s*doc\s*/\*\s*{identity}\b", aebs)
         assert len(declared) == 1, f"{identity} is one requirement of the AEBS model: {declared}"
-        assert statements[identity] in _flat(braced_body(aebs, f"requirement {declared[0]} :")), identity
+        assert statements[identity] in _flat(braced_body(aebs, f"requirement <'{identity}'> {declared[0]} :")), identity
 
 
 def test_assumptions_are_premises_and_gaps_are_open_points():

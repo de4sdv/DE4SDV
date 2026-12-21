@@ -10,13 +10,13 @@ metadata owners, disposition vocabulary, and provenance fields.
 
 | Role | Identity | Verified basis |
 |---|---|---|
-| Verification case definition (model) | `ConsciousOverrideVerification` (verification def) | `textual-notation-of-model/packages/features/aebs/aebs_override_verification.sysml:71` (package `DE4SDV_AEBSOverrideVerification`) |
-| Evaluation population (exact usages) | `overrideFalseControlVerification`, `overrideTrueVerification`, `overrideStaleVerification`, `overrideMissingVerification`, `overrideMalformedVerification`, `overrideFutureStampedVerification` — six `verification` usages specializing the shared definition | same file, lines 95–117; performed by `part verificationSystem` (lines 119–125) |
+| Verification case definition (model) | `ConsciousOverrideVerification` (verification def) | `textual-notation-of-model/packages/shared-assets/verification/aebs_override_verification.sysml` (package `DE4SDV_AEBSOverrideVerification`) |
+| Evaluation population (exact usages) | `overrideFalseControlVerification`, `overrideTrueVerification`, `overrideStaleVerification`, `overrideMissingVerification`, `overrideMalformedVerification`, `overrideFutureStampedVerification` — six `verification` usages specializing the shared definition | same file, performed by `part verificationSystem` |
 | Phase identity | `phase10_vvEvidence` (exact `MethodPhase` literal) | `textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_process.sysml:56` |
 | Subject role per usage | `verifiedBench :> override<Scenario>Bench` (native verification-subject membership) | same file, per-usage subject lines |
 | Subject type | `OverrideMatrixBench` specializations (`overrideFalseControlBench` … `overrideFutureStampedBench`) | same file |
 | Objective | `evidenceObjective` on the shared definition verifying three evidence-contract requirements | `verify` memberships: `evidenceContractClosedOverrideScenario`, `evidenceContractOverrideFreshnessReplay`, `evidenceContractIndependentVerdict` |
-| Method metadata owners | usage level: `@VerificationMethod{ kind = (test, analyze); }` on each of the six usages; definition level: `@VerificationMethod{ kind = test; }` on `collectData`, `kind = analyze;` on `processData` and `evaluateData` | same file, lines 96–116 (usages) and 79/83/89 (definition actions) |
+| Method metadata owners | usage level: `@VerificationMethod{ kind = (test, analyze); }` on each of the six usages; definition level: `@VerificationMethod{ kind = test; }` on `collectData`, `kind = analyze;` on `processData` and `evaluateData` | same file, on each usage and the three named definition actions |
 | Increment | INC-AEBS-009D conscious-override matrix | same file header; `config/contract-009d.yaml` (`increment_id`) |
 | Admitted configuration | `AEBSAutowareLinuxLidarCamera` (Standalone Autoware AEBS Reference Member) | `model-based-product-line-engineering/feature-configurations/aebs-autoware-linux-lidar-camera.yaml` at the basis revision; since step S7 of ADR 0022, its PLEML feature configuration `model-based-product-line-engineering/feature-configurations/aebs_autoware_linux_lidar_camera.sysml`; ADR 0014 |
 | Tested subject state | runtime pinned at repo head `01d9f586865bf7fb4bc0b3f76be2b5a916451da4` | `campaign-manifest.json` (`execution_head`), `evidence/009d/STATUS.md` |

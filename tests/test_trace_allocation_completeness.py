@@ -11,8 +11,7 @@ import re
 from pathlib import Path
 
 import pytest
-import yaml
-from sysml_shapes import strip_comments
+from sysml_shapes import code_with_offsets, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 FEATURES = ROOT / "textual-notation-of-model/packages/features"
@@ -24,21 +23,22 @@ TRACE_CONTRACT_DATA = KERNEL / "de4sdv_trace_contract_data.sysml"
 #: derivation predicates and its own kernel class pin, not through a relation record.
 DERIVATION_CONNECTION = "DerivesFromNeed"
 
-VIS_F = FEATURES / "aebs/aebs_visualization_functional_architecture.sysml"
-VIS_L = FEATURES / "aebs/aebs_visualization_logical_architecture.sysml"
-VIS_P = FEATURES / "aebs/aebs_visualization_physical_software_realization.sysml"
-VIS_N = FEATURES / "aebs/aebs_visualization_needs_requirements.sysml"
+VIS_F = SHARED_ASSETS / "verification/aebs_visualization_functional_architecture.sysml"
+VIS_L = SHARED_ASSETS / "verification/aebs_visualization_logical_architecture.sysml"
+VIS_P = SHARED_ASSETS / "verification/aebs_visualization_physical_software_realization.sysml"
+VIS_N = SHARED_ASSETS / "verification/aebs_visualization_needs_requirements.sysml"
 MW_N = SHARED_ASSETS / "platform-software/platform_software_needs_requirements.sysml"
 MW_F = SHARED_ASSETS / "platform-software/platform_software_functional_architecture.sysml"
 MW_L = SHARED_ASSETS / "platform-software/platform_software_logical_architecture.sysml"
 MW_P = SHARED_ASSETS / "platform-software/platform_aaos_sdv_software_realization.sysml"
-AEBS_P = FEATURES / "aebs/aebs_physical_software_realization.sysml"
-AEBS_F = FEATURES / "aebs/aebs_functional_architecture.sysml"
-AEBS_L = FEATURES / "aebs/aebs_logical_architecture.sysml"
-AEBS_SIM = FEATURES / "aebs/aebs_simulation_deployment.sysml"
+AEBS_P = SHARED_ASSETS / "adas-ad/aebs_physical_software_realization.sysml"
+AEBS_F = SHARED_ASSETS / "adas-ad/aebs_functional_architecture.sysml"
+AEBS_L = SHARED_ASSETS / "adas-ad/aebs_logical_architecture.sysml"
+AEBS_NOMINAL = SHARED_ASSETS / "adas-ad/aebs_nominal_physical_software_realization.sysml"
+AEBS_SIM = SHARED_ASSETS / "verification/aebs_simulation_deployment.sysml"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
-AEBS_NEEDS = FEATURES / "aebs/aebs_needs_requirements.sysml"
-AEBS_YAML = ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
+AEBS_NEEDS = SHARED_ASSETS / "adas-ad/aebs_needs_requirements.sysml"
+AEBS_ASSURANCE = SHARED_ASSETS / "verification/aebs_assurance_needs_requirements.sysml"
 SCORE_P = SHARED_ASSETS / "platform-software/platform_score_software_realization.sysml"
 DRIVING_N = FEATURES / "driving/closed_loop_driving_needs_requirements.sysml"
 DRIVING_F = FEATURES / "driving/closed_loop_driving_functional_architecture.sysml"
@@ -81,12 +81,14 @@ REQUIREMENT = "RequirementCandidate"
 # Governed root-only architectural layer anchors per file (ADR 0028).
 LAYER_ANCHORS = {
     VIS_L: ("LogicalArchitecture", {"AEBSVisualizationLogicalSystem"}),
-    VIS_P: ("PhysicalSoftwareRealization", {"AEBSVisualizationPhysicalSystem"}),
+    VIS_P: ("PhysicalSoftwareRealization", {"AEBSVisualizationSoftwareRealization"}),
     MW_L: ("LogicalArchitecture", {"VehicleBaseServicesLogicalSystem"}),
     MW_P: ("PhysicalSoftwareRealization", {"AAOSSDVIntegrationSoftwareRealization"}),
-    AEBS_L: ("LogicalArchitecture", {"VehicleTargetAEBSSystem"}),
-    AEBS_P: ("PhysicalSoftwareRealization", {"VehicleTargetAEBSPhysicalSoftwareBoundary"}),
-    AEBS_SIM: ("PhysicalSoftwareRealization", {"AEBSystem1CandidateDeployment"}),
+    AEBS_L: ("LogicalArchitecture", {"VehicleTargetAEBSLogicalSystem"}),
+    AEBS_ASSURANCE: ("LogicalArchitecture", {"AEBSTraceStewardshipLogicalSystem"}),
+    AEBS_P: ("PhysicalSoftwareRealization", {"VehicleTargetAEBSSoftwareRealization"}),
+    AEBS_NOMINAL: ("PhysicalSoftwareRealization", {"nominalCoordinator"}),
+    AEBS_SIM: ("PhysicalSoftwareRealization", {"AEBSCandidateSoftwareRealization"}),
     SCORE_P: ("PhysicalSoftwareRealization", {"SCOREIntegrationSoftwareRealization", "adapter", "scoreServices"}),
     DRIVING_L: ("LogicalArchitecture", {"ClosedLoopDrivingLogicalSystem"}),
     DRIVING_P: ("PhysicalSoftwareRealization", {"ClosedLoopDrivingSoftwareRealization"}),
@@ -104,6 +106,7 @@ LAYER_ANCHORS = {
 }
 # Governed plain SysML v2 definitions per file: zero marker bases on any definition.
 GOVERNED = {
+    AEBS_NOMINAL: {"NominalAEBSCoordinatorRole"},
     VIS_F: {"ObserveAEBSSources", "AssembleVisualizationFrame", "ValidateFrame", "SuperviseHealth",
             "TransportFrame", "PublishToDisplayService", "RenderAEBSState",
             "RecordVisualizationEvidence"},
@@ -186,7 +189,7 @@ EXCLUDED_ALLOCATION_DEFS = {
     "SoftwareToNodeAssignment",
 }
 # Allocation file -> (files searched for endpoint heads, expected counts by pair,
-# expected excluded-definition counts, end pair of untyped allocations or None).
+# expected excluded-definition counts, untyped pair or pairs by name, or None).
 # This table must name EVERY model file that contains a native allocation:
 # test_every_model_allocation_file_is_governed derives the file set.
 ALLOCATION_FILES = {
@@ -196,9 +199,15 @@ ALLOCATION_FILES = {
     MW_F: ((MW_F, MW_N), {(REQUIREMENT, FUNCTION): 17}, {}, (REQUIREMENT, FUNCTION)),
     MW_L: ((MW_L, MW_F), {(FUNCTION, LOGICAL): 8}, {}, (FUNCTION, LOGICAL)),
     MW_P: ((MW_P, MW_L), {(LOGICAL, PHYSICAL): 6}, {"SystemToSoftwareSignalMappingCandidate": 6}, None),
-    AEBS_NEEDS: ((AEBS_NEEDS, AEBS_L, AEBS_F), {(REQUIREMENT, FUNCTION): 7}, {}, (REQUIREMENT, FUNCTION)),
+    AEBS_NEEDS: ((AEBS_NEEDS, AEBS_L, AEBS_F), {(REQUIREMENT, FUNCTION): 6}, {}, (REQUIREMENT, FUNCTION)),
+    AEBS_ASSURANCE: ((AEBS_ASSURANCE,), {(REQUIREMENT, FUNCTION): 1, (FUNCTION, LOGICAL): 1}, {}, {
+        "reqEvidenceResponsibility": (REQUIREMENT, FUNCTION),
+        "traceMaintenanceResponsibility": (FUNCTION, LOGICAL),
+    }),
     AEBS_L: ((AEBS_L, AEBS_F), {(FUNCTION, LOGICAL): 10}, {}, None),
-    AEBS_P: ((AEBS_P, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {}, None),
+    AEBS_P: ((AEBS_P, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 13}, None),
+    AEBS_NOMINAL: ((AEBS_NOMINAL, AEBS_L), {(LOGICAL, PHYSICAL): 3},
+                   {"SystemToSoftwareSignalMappingCandidate": 13}, None),
     AEBS_SIM: ((AEBS_SIM, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {"LogicalToPhysicalItemRealization": 4}, None),
     SCORE_P: ((SCORE_P, MW_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 3},
               (LOGICAL, PHYSICAL)),
@@ -227,11 +236,11 @@ ALLOCATION_FILES = {
     ODD_P: ((ODD_P, ODD_L), {(LOGICAL, PHYSICAL): 5}, {"SystemToSoftwareSignalMappingCandidate": 7},
             (LOGICAL, PHYSICAL)),
 }
-LINEAGE_FILES = (VIS_F, VIS_L, VIS_P, VIS_N, MW_F, MW_L, MW_P, AEBS_P, AEBS_F, AEBS_L, AEBS_SIM, AEBS_NEEDS,
+LINEAGE_FILES = (VIS_F, VIS_L, VIS_P, VIS_N, MW_F, MW_L, MW_P, AEBS_P, AEBS_F, AEBS_L, AEBS_NOMINAL, AEBS_SIM, AEBS_NEEDS, AEBS_ASSURANCE,
                  DRIVING_F, DRIVING_L, DRIVING_P, ASSIST_F, ASSIST_L, ASSIST_P, HMI_F, HMI_L, HMI_P, EE_F,
                  EE_L, EE_P, EE_SW, ODD_F, ODD_L, ODD_P,
                  KERNEL / "de4sdv_requirements_kernel.sysml")
-AEBS_CORE_COMPOSITE_DEVIATIONS = {"VehicleTargetAEBSFunctionalFlow", "VehicleTargetAEBSSystem"}
+AEBS_CORE_COMPOSITE_DEVIATIONS = {"VehicleTargetAEBSFunctionalFlow", "VehicleTargetAEBSLogicalSystem"}
 
 
 def code_of(path: Path) -> str:
@@ -297,7 +306,8 @@ def lineage(codes, name, seen=None):
 # may precede the declared name, and a usage may have more than one type (``part adapter : A, B``).
 USAGE = (
     r"\b(?:ref\s+)?(?:#(?:LogicalArchitecture|PhysicalEERealization|PhysicalSoftwareRealization)\s+)?"
-    r"(?:part|action|requirement)\s+(?:(?::>>|redefines)\s+)?(?:<'[^']*'>\s*)?{name}(?:\s*:\s*(\w+(?:\s*,\s*\w+)*))?\s*([{{;])"
+    r"(?:part|action|requirement)\s+(?:(?::>>|redefines)\s+)?(?:<'[^']*'>\s*)?{name}"
+    r"(?:\s*:\s*(\w+(?:\s*,\s*\w+)*)(?:\s*:>>\s*systemOfInterest\b)?)?\s*([{{;])"
 )
 
 
@@ -388,7 +398,7 @@ def test_retired_markers_and_phantom_carriers_have_no_model_usage():
 
 
 @pytest.mark.parametrize("path", sorted(LAYER_ANCHORS, key=str), ids=lambda p: p.stem)
-def test_every_architecture_slice_anchors_its_system1_root(path):
+def test_every_architecture_slice_anchors_its_own_root(path):
     assert path.is_file(), f"missing architecture slice: {path.name}"
     code = code_of(path)
     spec = LAYER_ANCHORS[path]
@@ -406,7 +416,10 @@ def test_governed_definitions_are_plain_sysml_without_marker_bases(path):
     for name in names:
         header, _ = definition([code], name)
         bases = set(re.findall(r"[A-Za-z_]\w*", header.replace(":>", " ")))
-        assert bases <= allowed_bases, (path.stem, name, header)
+        if path == VIS_P and name == "De4sdv009bCoordinatorExecution":
+            assert header == ":> NominalAEBSCoordinatorRole"
+        else:
+            assert bases <= allowed_bases, (path.stem, name, header)
     for header in re.findall(r"\b(?:item|port)\s+def\s+\w+\b([^{;]*)", code):
         assert not set(re.findall(r"\w+", header)) & set(RETIRED_MARKERS), header
 
@@ -422,7 +435,7 @@ def test_every_native_allocation_grounds_one_governed_end_pair(path):
             continue
         if not kind:
             assert untyped, (name, "untyped allocation outside a file with a governed untyped end pair")
-            pair = untyped
+            pair = untyped[name] if isinstance(untyped, dict) else untyped
         else:
             assert kind in PAIRS, (name, kind, "allocation definition outside the governed profile")
             pair = PAIRS[kind]
@@ -436,6 +449,19 @@ def test_every_native_allocation_grounds_one_governed_end_pair(path):
         counts[pair] = counts.get(pair, 0) + 1
     assert counts == expected
     assert excluded == expected_excluded
+
+
+def test_assurance_allocation_resolves_the_typed_system_context_role():
+    path = "assuranceContext.engineeringTeam.maintainTraces"
+    owner = "assuranceContext.engineeringTeam.traceStewardship"
+    assert sorted(allocations(code_of(AEBS_ASSURANCE))) == [
+        ("reqEvidenceResponsibility", "", "reqTraceRequirementVVAndGaps", path),
+        ("traceMaintenanceResponsibility", "", path, owner),
+    ]
+    assert resolve(path, (AEBS_ASSURANCE,)) == "MaintainAEBSRequirementTraces"
+    assert resolve(owner, (AEBS_ASSURANCE,)) == "AEBSTraceStewardshipLogicalSystem"
+    with pytest.raises(AssertionError, match="recordEvidence"):
+        resolve("assuranceContext.engineeringTeam.recordEvidence", (AEBS_ASSURANCE, AEBS_F))
 
 
 def test_vehicle_assigns_platform_services_and_application_to_their_own_nodes():
@@ -576,45 +602,53 @@ def test_signal_mapping_allocation_stays_outside_the_allocated_to_pairs():
     assert rows[0][3].endswith("aaosSignal::vehicleSpeed")
 
 
-def validation_plan_population():
-    raw = AEBS_NEEDS.read_text(encoding="utf-8")
-    code = strip_comments(raw)
-    plans = {}
-    for match in re.finditer(r"\boccurrence\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", raw):
-        body = block(raw, match.end() - 1)
-        ids = re.match(r"\s*doc\s*/\*\s*(VAL-AEBS-\d{3}),\s*(N-AEBS-\d{3}):", body)
-        assert ids, (match[1], "planning doc must start with the VAL and need identifiers")
-        plans[match[1]] = (ids[1], ids[2])
-    links = re.findall(r"\bconnection\s+(\w+)\s*:\s*ValidationPlanningAssociation\s+connect\s+(\w+)\s+to\s+(\w+)\s*;", code)
-    assert len(links) == len(re.findall(r"\bValidationPlanningAssociation\b", code))
-    needs = {}
-    for match in re.finditer(r"\brequirement\s+(need\w+)\s*:\s*\w+\s*\{", raw):
-        ident = re.match(r"\s*doc\s*/\*\s*(N-AEBS-\d{3})\b", block(raw, match.end() - 1))
-        if ident:
-            needs[match[1]] = ident[1]
-    return plans, links, needs
+# Identify the review by its topic and expected output, not by a second
+# copy of the full question. Each association stays in the need's package.
+VALIDATION_TOPICS = {
+    1: ("stakeholder scenario review", "vehicle-target", "requirements review record"),
+    2: ("inspection", "out-of-scope cases", "boundary/assumption review checklist"),
+    3: ("inspection", "common capability", "product-line classification review note"),
+    4: ("inspection", "regulatory assumptions", "regulatory-assumption review note"),
+    5: ("inspection", "V&V planning", "requirements V&V inspection record"),
+    6: ("pedestrian stakeholder and applicability review", "pedestrian-target", "pedestrian candidate review record"),
+    7: ("cyclist stakeholder and applicability review", "bicycle-target", "bicycle candidate review record"),
+    8: ("road-user and vehicle-occupant safety/availability review", "degraded-state", "degraded-state stakeholder review record"),
+    14: ("road-user and vehicle-occupant false-reaction review", "trustworthy-intervention", "false-reaction stakeholder review record"),
+}
 
 
-def test_every_yaml_validation_scenario_has_one_model_planning_association():
-    plans, links, needs = validation_plan_population()
-    rows = yaml.safe_load(AEBS_YAML.read_text(encoding="utf-8"))["validation_scenarios"]
-    expected = {(row["id"], row["validates_need"]) for row in rows}
-    assert len(expected) == len(rows) == 9
-    assert set(plans.values()) == expected and len(plans) == len(expected)
-    connected = {}
-    for _, need, plan in links:
-        assert plan in plans and need in needs, (need, plan)
-        assert needs[need] == plans[plan][1], (need, plan, "association must target the planned need")
-        connected.setdefault(plan, []).append(need)
-    assert set(connected) == set(plans) and all(len(v) == 1 for v in connected.values())
-
-
-def test_validation_planning_docs_claim_no_execution_result_or_acceptance():
-    raw = AEBS_NEEDS.read_text(encoding="utf-8")
-    for match in re.finditer(r"\boccurrence\s+\w+\s*:\s*ValidationPlanningScenario\s*\{", raw):
-        body = block(raw, match.end() - 1)
-        assert "No execution, result or acceptance." in body
-        assert not re.search(r"\b(passed|validated|accepted|verdict)\b", body, re.I), body
+@pytest.mark.parametrize("path, numbers", [(AEBS_NEEDS, (1, 6, 7, 8, 14)), (AEBS_ASSURANCE, (2, 3, 4, 5))])
+def test_every_need_has_its_own_validation_question_and_planned_record(path, numbers):
+    raw = path.read_text(encoding="utf-8")
+    code = code_with_offsets(raw)
+    plans, needs = {}, {}
+    for match in re.finditer(r"\boccurrence\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", code):
+        start = match.end()
+        body = raw[start:start + len(block(code, start - 1))]
+        plan = re.fullmatch(r"\s*doc\s*/\*\s*VAL-AEBS-(\d{3}),\s*N-AEBS-\1:(.*?)\*/\s*", body, re.S)
+        assert plan and match[1] not in plans, match[1]
+        number = int(plan[1])
+        plans[match[1]] = number
+        method, topic, record = VALIDATION_TOPICS[number]
+        text = " ".join(re.sub(r"(?m)^\s*\*\s?", "", plan[2]).split())
+        question, sep, output = text.partition("?")
+        assert sep and question.startswith(f"planned {method}. "), (number, text)
+        review = re.search(r"[.][ ]+((?:Do|Does|Are) .+)$", question)
+        assert review and topic in review[1], (number, text)
+        assert output == f" Output: planned {record}. No execution, result or acceptance.", number
+        assert not re.search(r"\b(passed|validated|accepted|verdict)\b", text, re.I), text
+    assert sorted(plans.values()) == list(numbers)
+    assert len(plans) == code.count("ValidationPlanningScenario")
+    for match in re.finditer(r"\brequirement\s+<[^>]+>\s*(need\w+)\s*:\s*\w+\s*\{", code):
+        header = raw[match.start():match.end()]
+        ident = re.search(r"<'N-AEBS-(\d{3})'>", header)
+        assert ident and match[1] not in needs
+        assert re.match(rf"\s*doc\s*/\*\s*N-AEBS-{ident[1]}\b", raw[match.end():])
+        needs[match[1]] = int(ident[1])
+    assert sorted(needs.values()) == list(numbers)
+    links = re.findall(r"\bconnection\s+\w+\s*:\s*ValidationPlanningAssociation\s+connect\s+(\w+)\s+to\s+(\w+)\s*;", code)
+    assert len(links) == code.count("ValidationPlanningAssociation") == len(numbers)
+    assert sorted((needs[need], plans[plan]) for need, plan in links) == [(n, n) for n in numbers]
 
 
 def _trace_vocabulary_code():
@@ -739,9 +773,20 @@ def test_relationship_and_trace_redesign_elements_stay_in_place():
     workflow = (KERNEL / "de4sdv_increment_workflow.sysml").read_text(encoding="utf-8")
     assert re.search(r"\bitem\s+def\s+IncrementTraceObligations\b", workflow)
     assert re.search(r"\bitem\s+def\s+IncrementCharter\s*:>\s*IncrementTraceObligations\b", workflow)
-    for usage, framing in (("visualizationTraceObligations", "aebs/aebs_visualization_framing.sysml"),):
+    # Only the transitional increments still have charters. A living
+    # instrument traces directly to the decision without a parallel charter.
+    for usage, framing in (
+        ("closedLoopDrivingCharter", "driving/closed_loop_driving_framing.sysml"),
+        ("driverAssistanceCharter", "driving/driver_assistance_framing.sysml"),
+        ("hmiDisplayCharter", "hmi/hmi_display_framing.sysml"),
+        ("oddMonitoringCharter", "odd/odd_monitoring_framing.sysml"),
+    ):
         assert re.search(rf"\bitem\s+{usage}\s*:\s*(?:IncrementTraceObligations|IncrementCharter)\b",
-                         (FEATURES / framing).read_text())
+                         code_of(FEATURES / framing))
+    assurance = code_of(SHARED_ASSETS / "verification/aebs_visualization_assurance.sysml")
+    assert "visualizationTraceObligations" not in assurance
+    assert re.search(r"\bdependency\s+successorMandate\s+from\s+system2VisualizationInstrument\s+"
+                     r"to\s+successorIncrementDecision010\s*;", assurance)
 
 
 def test_retired_trace_vocabulary_has_no_model_usage():

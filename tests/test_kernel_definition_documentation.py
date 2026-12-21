@@ -109,11 +109,11 @@ REALIZATION_RECORD_USAGES = {
     "model-based-product-line-engineering/product-models/middleware_autoware_aaos_sdv_configured_member.sysml": [
         "item directVSIDLToROS2Realization : MissingRealizationRecord {",
     ],
-    "textual-notation-of-model/packages/features/aebs/aebs_physical_software_realization.sysml": [
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml": [
         "item def MissingPhysicalRealizationRecord :> MissingRealizationRecord;",
         "item def BlockedPhysicalRealizationBranchRecord :> BlockedRealizationBranchRecord;",
     ],
-    "textual-notation-of-model/packages/features/aebs/aebs_visualization_physical_software_realization.sysml": [
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_physical_software_realization.sysml": [
         "item blockedPredictedTrajectoryRemainsDeferred : BlockedRealizationBranchRecord {",
     ],
 }
@@ -129,8 +129,8 @@ PRODUCT_LINE_USAGES = {
     "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml": [
         "part def GovernedDE4SDVAEBSReferenceProductLineScope :> SDVProductLine {",
     ],
-    "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml": [
-        "part memberProduct : ProductLineMemberProduct;",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml": [
+        "subject memberProduct : ProductLineMemberProduct;",
     ],
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml": [
         "part safetyPathDecision : DeferredProductLineScope {",
@@ -154,13 +154,10 @@ EXTERNAL_BOUNDARY_USAGES = {
     "scripts/check_model_sync.py": [
         "(Need, RegulatoryConstraint, ArchitectureDecisionRecord)",
     ],
-    "textual-notation-of-model/packages/features/aebs/aebs_operational_context.sysml": [
-        "ref item evidenceBaseline : DE4SDVEvidenceBaseline;",
-        "item de4sdvEvidenceBaseline : DE4SDVEvidenceBaseline;",
-    ],
-    "textual-notation-of-model/packages/features/aebs/aebs_visualization_operational_context.sysml": [
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_operational_context.sysml": [
         "ref item evidenceBaseline : DE4SDVEvidenceBaseline;",
         "item visualizationEvidenceBaseline : DE4SDVEvidenceBaseline;",
+        "ref item :>> evidenceBaseline = aebsVisualizationOperationalContext::visualizationEvidenceBaseline;",
     ],
 }
 
@@ -172,16 +169,16 @@ SCENARIO_IDENTITY_ENUMS = {
     "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml": (
         "MiddlewareScenarioIdentity"
     ),
-    "textual-notation-of-model/packages/features/aebs/aebs_override_verification.sysml": (
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_override_verification.sysml": (
         "OverrideScenarioIdentity"
     ),
-    "textual-notation-of-model/packages/features/aebs/aebs_non_activation_verification.sysml": (
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_non_activation_verification.sysml": (
         "NonActivationScenarioIdentity"
     ),
-    "textual-notation-of-model/packages/features/aebs/aebs_degraded_input_verification.sysml": (
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_degraded_input_verification.sysml": (
         "DegradedInputScenarioIdentity"
     ),
-    "textual-notation-of-model/packages/features/aebs/aebs_regulatory_criterion_verification.sysml": (
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_regulatory_criterion_verification.sysml": (
         "RegulatoryCriterionScenarioIdentity"
     ),
 }

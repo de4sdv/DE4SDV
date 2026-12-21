@@ -200,9 +200,9 @@ def aebs_impact_fixture() -> ImpactFixture:
         elements=elements,
         source_files=(
             "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
-            "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml",
-            "textual-notation-of-model/packages/features/aebs/aebs_evidence.sysml",
-            "textual-notation-of-model/packages/features/aebs/aebs_partial_intervention_verification.sysml",
+            "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml",
+            "textual-notation-of-model/packages/shared-assets/verification/aebs_evidence.sysml",
+            "textual-notation-of-model/packages/shared-assets/verification/aebs_partial_intervention_verification.sysml",
         ),
     )
 

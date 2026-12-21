@@ -2,7 +2,7 @@
 """Generate a documented view inventory for a SysML v2 package folder.
 
 Scans every .sysml file under the given folder, extracts each declared
-`view` block (viewpoint, framed concern, expose targets, depth, render
+`view` block (viewpoint, framed concerns, expose targets, depth, render
 hint), and writes a human-readable index that explains the view and maps it
 to the rendered artifact used by the privileged Syside validation workflow
 (`syside viz view`).
@@ -29,14 +29,26 @@ class ViewSpec:
     view_type: str = ""
     viewpoint: str = ""
     viewpoint_type: str = ""
-    concern: str = ""
+    concerns: dict[str, str] = field(default_factory=dict)
     exposes: list[str] = field(default_factory=list)
     depth: str = ""
     render: str = ""
-    explanation: str = ""
+
+    @property
+    def concern(self) -> str:
+        """First own frame, for parity with the HTML viewer's singular field."""
+        return next(iter(self.concerns), "")
+
+    @property
+    def explanation(self) -> str:
+        return next(iter(self.concerns.values()), "Shows the model elements selected by this view.")
 
 
 CONCERN_EXPLANATIONS = {
+    "aebsAssuranceStakeholderNeedsConcern": (
+        "Lists AEBS stakeholder needs for operational boundaries, product-line "
+        "classification, regulatory assumptions and verification and validation planning."
+    ),
     "conceptualFunctionMappingConcern": (
         "Maps functional responsibilities to the conceptual system elements "
         "that perform them."
@@ -100,7 +112,9 @@ CONCERN_EXPLANATIONS = {
         "chain."
     ),
     "visualizationLogicalExchangeConcern": (
-        "Shows the typed exchanges between the logical visualization roles."
+        "Shows the six exchanges inside the visualization instrument. "
+        "The source connections from the native AEB and the coordinator "
+        "belong to the enclosing observation context."
     ),
     "visualizationLogicalStructureConcern": (
         "Shows the logical roles that collect, transport, present, and retain "
@@ -130,10 +144,6 @@ CONCERN_EXPLANATIONS = {
 
 
 DIAGRAM_PUBLICATION_GAPS = {
-    "aebsVisualizationFramingView": (
-        "Withheld because the validated SVG contains only the view frame and "
-        "expose row; no model elements materialized."
-    ),
     "aebsVisualizationFunctionInternalExchangeView": (
         "Withheld because the validated SVG contains only the view frame and "
         "expose rows; no exchange topology or endpoints materialized."
@@ -147,6 +157,33 @@ DIAGRAM_PUBLICATION_GAPS = {
 
 
 KNOWN_PRESENTATION_NOTES = {
+    "aebsPhysicalSoftwareDelegationView": (
+        "Read each pair of `«end»` labels under `=` as one port binding. "
+        "The thirteen pairs link the boundary ports to `aebNode`. "
+        "They are not additional message paths."
+    ),
+    "aebsSystemInternalExchangeView": (
+        "The nine pairs of `«end»` labels under `=` identify boundary "
+        "delegations. They do not show the internal flows. For their "
+        "direction and endpoints, read the `flow` statements in "
+        "`VehicleTargetAEBSLogicalSystem`."
+    ),
+    "aebsSimulationPhysicalStructureView": (
+        "The tree lists some ports without their types. Repeated rows within a part "
+        "show the same declared port, not additional interfaces. The tree omits connections, "
+        "port bindings and allocation boxes. Use the internal exchange view for "
+        "candidate wiring, the context exchange view for bench crossings and "
+        "the two matrices for mappings."
+    ),
+    "aebsSimulationPhysicalInternalExchangeView": (
+        "Follow the ten internal connections between the six parts. The boundary ports "
+        "on the outer frame do not show connections to System 2. Read the `flow` "
+        "statements for direction and payload."
+    ),
+    "aebsExecutionEnvironmentAssuranceView": (
+        "The tree omits the host binding. The source binds `candidateVehicleSystem1.host` "
+        "to `executionEnvironment`. The later inspection is separate from the historical run."
+    ),
     "aaosSdvBoundaryView": (
         "The parts compartment of `SDVCoreBoundary` lists `platformSoftware` "
         "like the other parts, without the `ref` keyword. In the source it is a "
@@ -197,9 +234,7 @@ KNOWN_PRESENTATION_NOTES = {
     ),
     "eeVehicleNetworkSystemProcessView": (
         "The diagram draws the six lanes, the vehicle-network action, and the "
-        "five boundary flows between them. It frames both "
-        "`eeClockBehaviorConcern` and `eeCompetingLoadExchangeConcern` "
-        "(this index prints the first). The timing, clock-offset, and "
+        "five boundary flows between them. The timing, clock-offset, and "
         "stop-response sequence lives in `VehicleNetworkSystemProcess` "
         "documentation, whose rows the diagram hides."
     ),
@@ -271,22 +306,46 @@ KNOWN_PRESENTATION_NOTES = {
 
 
 QUALIFIED_NAME = r"[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*"
+# Quoted short names have already become underscores in _mask_non_code.
+SHORT_NAME = r"(?:<\s*\w+\s*>\s*)?"
 VIEW_RE = re.compile(
-    rf"\bview\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*({QUALIFIED_NAME}))?\s*\{{"
+    rf"\bview\s+{SHORT_NAME}([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*({QUALIFIED_NAME}))?\s*\{{"
 )
 VIEWPOINT_RE = re.compile(
-    r"viewpoint\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([A-Za-z_][A-Za-z0-9_]*)\s*\{"
+    rf"\bviewpoint\s+{SHORT_NAME}([A-Za-z_]\w*)\s*:\s*({QUALIFIED_NAME})\s*\{{"
 )
-FRAME_RE = re.compile(r"frame\s+([A-Za-z_][A-Za-z0-9_.]*)")
+FRAME_RE = re.compile(
+    rf"\bframe\s+(?:concern\s+)?({QUALIFIED_NAME}(?:\.\w+)*)\s*(?::\s*{QUALIFIED_NAME}\s*)?[;{{]"
+)
+PACKAGE_RE = re.compile(rf"\bpackage\s+({QUALIFIED_NAME})\s*\{{")
+IMPORT_RE = re.compile(rf"\bimport\s+({QUALIFIED_NAME})::(\w+|\*)\s*;")
+CONCERN_RE = re.compile(r"\bconcern\s+(\w+)\b[^;{}]*\{")
+DOC_RE = re.compile(r"\bdoc\b")
+NON_CODE_RE = re.compile(r"""//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""", re.S)
 EXPOSE_RE = re.compile(r"\bexpose\s+([^;\n]+?)\s*;")
 DEPTH_RE = re.compile(r"attribute\s+depth\s*=\s*(-?\d+)")
 RENDER_RE = re.compile(r"render\s+([A-Za-z_][A-Za-z0-9_]*)")
 
 
-def _strip_comments(text: str) -> str:
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    text = re.sub(r"//[^\n]*", "", text)
-    return text
+def _mask_non_code(text: str) -> str:
+    """Keep offsets so declarations can be paired with the original prose."""
+    return NON_CODE_RE.sub(lambda m: (" " if m[0].startswith("/") else "_") * len(m[0]), text)
+
+
+def _body(code: str, start: int) -> str:
+    """Body after an opening brace, stopping at its matching close."""
+    depth = 1
+    for token in re.finditer(r"[{}]", code[start:]):
+        depth += 1 if token[0] == "{" else -1
+        if not depth:
+            return code[start : start + token.start()]
+    return ""
+
+
+def _direct(pattern: re.Pattern, body: str):
+    for match in pattern.finditer(body):
+        if body.count("{", 0, match.start()) == body.count("}", 0, match.start()):
+            yield match
 
 
 def _clean_doc(text: str) -> str:
@@ -299,64 +358,99 @@ def _first_sentence(text: str) -> str:
     return match.group(1) if match else text
 
 
-def _concern_explanation(model_text: str, concern: str) -> str:
-    if concern:
-        match = re.search(
-            rf"\bconcern\s+{re.escape(concern)}\b[^{{]*\{{\s*"
-            r"doc\s*/\*(.*?)\*/",
-            model_text,
-            flags=re.S,
-        )
+def _concern_doc(text: str, code: str, start: int) -> str:
+    # A concern's doc can follow its subject and stakeholders.
+    doc = next(_direct(DOC_RE, _body(code, start)), None)
+    if doc:
+        match = re.match(r"\s*/\*(.*?)\*/", text[start + doc.end():], re.S)
         if match:
-            return _first_sentence(_clean_doc(match.group(1)))
-        if concern in CONCERN_EXPLANATIONS:
-            return CONCERN_EXPLANATIONS[concern]
-        words = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", concern)
-        words = re.sub(r"Concern$", "", words).lower().strip()
-        return f"Shows the model elements selected to address the {words} concern."
-    return "Shows the model elements selected by this view."
+            prose = _clean_doc(match[1])
+            # Some framing docs open with scope-item IDs, not the question.
+            prose = re.sub(r"^\w+InScope\b[^.]*\.\s+", "", prose)
+            return _first_sentence(prose)
+    return ""
 
 
-def _find_block(text: str, decl: str, name: str) -> str | None:
-    match = re.search(rf"\b{decl}\s+{name}\b[^{{]*\{{", text)
-    if not match:
-        return None
-    start = match.end() - 1
-    depth = 1
-    for i in range(start + 1, len(text)):
-        if text[i] == "{":
-            depth += 1
-        elif text[i] == "}":
-            depth -= 1
-            if depth == 0:
-                return text[match.start() : i + 1]
-    return None
+def _concern_docs(text: str, code: str) -> dict[str, str]:
+    package = PACKAGE_RE.search(code)
+    start = package.end() if package else 0
+    body = _body(code, start) if package else code
+    return {
+        m[1]: _concern_doc(text, code, start + m.end())
+        for m in _direct(CONCERN_RE, body)
+    }
 
 
-def parse_view_spec(model_text: str, name: str) -> ViewSpec | None:
-    block = _find_block(_strip_comments(model_text), "view", name)
-    if not block:
-        return None
-    header = re.search(
-        rf"\bview\s+{re.escape(name)}\s*(?::\s*({QUALIFIED_NAME}))?\s*\{{",
-        block,
-    )
-    spec = ViewSpec(name=name, view_type=header.group(1) if header and header.group(1) else "")
-    vp = VIEWPOINT_RE.search(block)
-    if vp:
-        spec.viewpoint, spec.viewpoint_type = vp.group(1), vp.group(2)
-    frame = FRAME_RE.search(block)
-    if frame:
-        spec.concern = frame.group(1)
-    spec.exposes = [e for e in EXPOSE_RE.findall(block) if e != name]
+def _fallback(concern: str) -> str:
+    if concern in CONCERN_EXPLANATIONS:
+        return CONCERN_EXPLANATIONS[concern]
+    words = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", concern)
+    words = re.sub(r"Concern$", "", words).lower().strip()
+    return f"Shows the model elements selected to address the {words} concern."
+
+
+def _visible_docs(text: str, code: str, packages: dict[str, dict[str, str]]) -> dict[str, str]:
+    """Use local concerns and unambiguous imports from sibling model files."""
+    package = PACKAGE_RE.search(code)
+    body = _body(code, package.end()) if package else code
+    local = packages[package[1]] if package and package[1] in packages else _concern_docs(text, code)
+    visible = dict(local)
+    for match in _direct(IMPORT_RE, body):
+        owner, member = match.groups()
+        for name, doc in packages.get(owner, {}).items():
+            if member in (name, "*") and name not in local:
+                visible[name] = doc if name not in visible else ""
+    return visible
+
+
+def _single_explanation(text: str, code: str, name: str) -> str:
+    # Preserve the single-concern index's local opening-doc convention.
+    declaration = re.search(rf"\bconcern\s+{re.escape(name)}\b[^;{{}}]*\{{\s*doc\b", code)
+    if declaration:
+        match = re.match(r"\s*/\*(.*?)\*/", text[declaration.end():], re.S)
+        if match:
+            return _first_sentence(_clean_doc(match[1]))
+    return _fallback(name)
+
+
+def _parse_view(text: str, code: str, view: re.Match, docs: dict[str, str]) -> ViewSpec:
+    block = _body(code, view.end())
+    spec = ViewSpec(name=view[1], view_type=view[2] or "")
+    # Keep both view-level frames and the frames of its own viewpoints in
+    # source order, without borrowing frames from nested views.
+    frames = [(frame.end(), frame) for frame in _direct(FRAME_RE, block)]
+    for vp in _direct(VIEWPOINT_RE, block):
+        if not spec.viewpoint:
+            spec.viewpoint, spec.viewpoint_type = vp[1], vp[2]
+        frames.extend(
+            (vp.end() + frame.end(), frame)
+            for frame in _direct(FRAME_RE, _body(block, vp.end()))
+        )
+    for end, frame in sorted(frames):
+        name = frame[1]
+        doc = docs.get(name)
+        if frame[0].endswith("{"):
+            doc = _concern_doc(text, code, view.end() + end)
+        spec.concerns.setdefault(name, doc or _fallback(name))
+    if len(spec.concerns) == 1:
+        spec.concerns[spec.concern] = _single_explanation(text, code, spec.concern)
+    spec.exposes = [
+        text[view.end() + m.start(1) : view.end() + m.end(1)]
+        for m in EXPOSE_RE.finditer(block) if m[1] != spec.name
+    ]
     depth = DEPTH_RE.search(block)
     if depth:
         spec.depth = depth.group(1)
     render = RENDER_RE.search(block)
     if render:
         spec.render = render.group(1)
-    spec.explanation = _concern_explanation(model_text, spec.concern)
     return spec
+
+
+def parse_view_spec(model_text: str, name: str) -> ViewSpec | None:
+    code = _mask_non_code(model_text)
+    view = next((m for m in VIEW_RE.finditer(code) if m[1] == name), None)
+    return _parse_view(model_text, code, view, _concern_docs(model_text, code)) if view else None
 
 
 def artifact_filename(view_name: str, view_type: str) -> str:
@@ -369,17 +463,21 @@ def artifact_filename(view_name: str, view_type: str) -> str:
 
 
 def collect_views(folder: Path) -> list[tuple[Path, list[ViewSpec]]]:
-    out = []
+    sources = []
+    packages = {}
     for path in sorted(folder.glob("*.sysml")):
         text = path.read_text(encoding="utf-8")
-        views = []
-        for match in VIEW_RE.finditer(text):
-            name = match.group(1)
-            spec = parse_view_spec(text, name)
-            if spec is not None:
-                views.append(spec)
+        code = _mask_non_code(text)
+        sources.append((path, text, code))
+        package = PACKAGE_RE.search(code)
+        if package and "concern" in code:
+            packages[package[1]] = _concern_docs(text, code)
+    out = []
+    for path, text, code in sources:
+        views = list(VIEW_RE.finditer(code))
         if views:
-            out.append((path, views))
+            docs = _visible_docs(text, code, packages)
+            out.append((path, [_parse_view(text, code, view, docs) for view in views]))
     return out
 
 
@@ -506,8 +604,9 @@ def render_markdown(folder: Path) -> str:
         for spec in views:
             lines.append(f"### `{spec.name}`")
             lines.append("")
-            lines.append(spec.explanation)
-            lines.append("")
+            if len(spec.concerns) <= 1:
+                lines.append(spec.explanation)
+                lines.append("")
             lines.append(f"- **Source:** `{path.name}`")
             if spec.viewpoint:
                 lines.append(
@@ -515,8 +614,9 @@ def render_markdown(folder: Path) -> str:
                 )
             if spec.view_type:
                 lines.append(f"- **View type:** `{spec.view_type}`")
-            if spec.concern:
-                lines.append(f"- **Concern:** `{spec.concern}`")
+            for concern, explanation in spec.concerns.items():
+                detail = f" — {explanation}" if len(spec.concerns) > 1 else ""
+                lines.append(f"- **Concern:** `{concern}`{detail}")
             if spec.exposes:
                 lines.append(
                     "- **Exposes:** " + ", ".join(f"`{e}`" for e in spec.exposes)

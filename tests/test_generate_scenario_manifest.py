@@ -16,13 +16,14 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = (
-    ROOT / "textual-notation-of-model/packages/features/aebs/scenario-manifest.json"
+    ROOT / "textual-notation-of-model/packages/shared-assets/verification/scenario-manifest.json"
 )
 SCRIPT = ROOT / "scripts/generate_scenario_manifest.py"
 
 # Import the generator module for direct unit-style assertions.
 sys.path.insert(0, str(ROOT))
 from scripts import generate_scenario_manifest as gen  # noqa: E402
+from sysml_shapes import load_model, performed_usages, verification_usages  # noqa: E402
 
 ALL_INCREMENTS = ["009B", "009C", "009D", "009E", "009F", "009G", "009H", "009I"]
 
@@ -49,8 +50,25 @@ def test_manifest_schema_is_v1(manifest: dict) -> None:
     assert manifest["schema"] == "de4sdv.scenario-manifest.v1"
 
 
-def test_generated_from_points_at_aebs_dir(manifest: dict) -> None:
-    assert manifest["generated_from"] == "textual-notation-of-model/packages/features/aebs/"
+def test_generated_from_points_at_verification(manifest: dict) -> None:
+    assert manifest["generated_from"] == "textual-notation-of-model/packages/shared-assets/verification/"
+
+
+def test_scenario_sources_are_unique_and_all_cases_are_performed(manifest: dict) -> None:
+    packages = ROOT / "textual-notation-of-model/packages"
+    verification = packages / "shared-assets/verification"
+    assert list(packages.rglob("scenario-manifest.json")) == [verification / "scenario-manifest.json"]
+    seen = set()
+    for row in manifest["increments"].values():
+        path = verification / row["sysml_file"]
+        assert list(packages.rglob(path.name)) == [path]
+        _, code = load_model(path)
+        names = [name for name, _ in verification_usages(code)]
+        assert names == row["verification_usages"]
+        assert sorted(performed_usages(code)) == sorted(names)
+        assert len(names) == len(set(names)) and not seen.intersection(names)
+        seen.update(names)
+    assert len(seen) == 21
 
 
 def test_manifest_has_entries_for_all_eight_increments(manifest: dict) -> None:
@@ -70,7 +88,7 @@ def test_each_increment_declares_core_fields(manifest: dict) -> None:
     for inc, entry in manifest["increments"].items():
         missing = core - set(entry)
         assert not missing, (inc, missing)
-        assert (ROOT / "textual-notation-of-model/packages/features/aebs" / entry["sysml_file"]).exists(), inc
+        assert (ROOT / "textual-notation-of-model/packages/shared-assets/verification" / entry["sysml_file"]).exists(), inc
 
 
 # ---------------------------------------------------------------------------

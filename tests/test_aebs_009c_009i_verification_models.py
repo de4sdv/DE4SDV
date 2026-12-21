@@ -17,7 +17,7 @@ from pathlib import Path
 from sysml_shapes import braced_body, load_model, strip_comments
 
 ROOT = Path(__file__).parents[1]
-MODEL_DIR = ROOT / "textual-notation-of-model/packages/features/aebs"
+MODEL_DIR = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
 MODELS = {
     "009C": MODEL_DIR / "aebs_partial_intervention_verification.sysml",
     "009D": MODEL_DIR / "aebs_override_verification.sysml",

@@ -468,6 +468,6 @@ This ADR does not:
 - [Platform-software living root (consolidated INC-MW-011)](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml)
 - [BL-MW-011-P12 historical baseline record](../../configuration-management/baselines/bl-mw-011-p12.md)
 - [S-CORE physical/software realization](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_score_software_realization.sysml)
-- [INC-AEBS-010 variability and configuration](../../textual-notation-of-model/packages/features/aebs/aebs_visualization_variability_configuration.sysml)
+- [INC-AEBS-010 variability and configuration](../../textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_variability_configuration.sysml)
 - [Increment workflow, rule 5](../../methodologies/sysmod-sysmlv2/increment-workflow.md#method-rules-and-the-increment-workflow-model)
 - [Migration plan, INC-MW-011 phase 9](../plans/2026-10-19-pleml-product-line-authority.md#10-inc-mw-011-phase-9)

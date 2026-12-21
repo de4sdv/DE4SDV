@@ -21,7 +21,7 @@
 package DE4SDV_AEBSProductLineScope {
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_AEBSNeedsRequirements::Features::AEBS::NeedsRequirements::System1Product::*;
+  private import DE4SDV_AEBSNeedsRequirements::needCommonAEBSCapability;
   private import DE4SDV_PlatformSoftwareNeedsRequirements::*;
 
   part def ProductLineScopeDecisionRecord :> ProductLineCharacteristic {

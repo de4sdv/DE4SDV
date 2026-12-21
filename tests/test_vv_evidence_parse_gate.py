@@ -29,12 +29,9 @@ import yaml
 ROOT = Path(__file__).parents[1]
 EVIDENCE_010 = ROOT / "implementation/aebs-aaos-sdv-visualization-bench/evidence/010"
 EXTERNAL_MEDIA_MANIFEST = EVIDENCE_010 / "external-media.yaml"
-PILOTS = [
-    ROOT / "methodologies/sysmod-sysmlv2/pilots/middleware-v-and-v-evidence.yaml",
-    ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml",
-    ROOT
-    / "methodologies/sysmod-sysmlv2/pilots/aebs-010-visualization-evidence.yaml",
-]
+PILOT_DIR = ROOT / "methodologies/sysmod-sysmlv2/pilots"
+VISUALIZATION = PILOT_DIR / "aebs-010-visualization-evidence.yaml"
+PILOTS = [PILOT_DIR / "middleware-v-and-v-evidence.yaml", VISUALIZATION]
 
 EVIDENCE_PREFIX = "implementation/"
 EVIDENCE_MARKER = "evidence/"
@@ -99,7 +96,15 @@ def _external_media_identity(rel: str) -> dict | None:
 
 
 def test_every_referenced_evidence_artifact_parses_and_exists():
-    seen = set()
+    # The requirements guide links to the original records, not copied
+    # verdicts. Check these too: the old YAML collector skipped prose fields.
+    guide = (PILOT_DIR / "aebs-needs-requirements.md").read_text(encoding="utf-8")
+    seen = set(re.findall(r"\]\(\.\./\.\./\.\./(implementation/[^)]+/evidence/[^)]+)\)", guide))
+    assert {
+        "implementation/aebs-autoware-nominal-vehicle-target-bench/evidence/009b/scenario-evidence.json",
+        "implementation/aebs-autoware-stationary-target-bench/evidence/009c/scenario-evidence.json",
+        "implementation/aebs-autoware-nominal-vehicle-target-bench/evidence/009d/campaign-manifest.json",
+    } <= seen
     for pilot in PILOTS:
         data = yaml.safe_load(pilot.read_text(encoding="utf-8"))
         seen |= _referenced_evidence(data, set())
@@ -179,11 +184,11 @@ def test_external_media_manifest_records_v21_raw_take():
 def test_counterclaims_trace_to_modeled_gaps():
     """Every pilot counterclaim-bearing gap must be modeled (added by #177)."""
     pilot = yaml.safe_load(
-        PILOTS[2].read_text(encoding="utf-8")
+        VISUALIZATION.read_text(encoding="utf-8")
     )
     model = (
         ROOT
-        / "textual-notation-of-model/packages/features/aebs/"
+        / "textual-notation-of-model/packages/shared-assets/verification/"
         "aebs_visualization_verification_evidence.sysml"
     ).read_text(encoding="utf-8")
     for gap in pilot.get("runtime_evidence_gaps", []):
@@ -225,7 +230,7 @@ def test_model_raw_observation_artifact_references_resolve():
     #3: model strings were previously unguarded)."""
     model_text = (
         ROOT
-        / "textual-notation-of-model/packages/features/aebs/"
+        / "textual-notation-of-model/packages/shared-assets/verification/"
         "aebs_visualization_verification_evidence.sysml"
     ).read_text(encoding="utf-8")
     artifacts = re.findall(
@@ -245,7 +250,7 @@ def test_model_raw_observation_artifact_references_resolve():
 def test_pilot_model_artifact_paths_exist():
     """Pilot model_artifacts.configured_test_article / evidence_index
     references must exist in-tree (reviewer minor #3)."""
-    pilot = yaml.safe_load(PILOTS[2].read_text(encoding="utf-8"))
+    pilot = yaml.safe_load(VISUALIZATION.read_text(encoding="utf-8"))
     model_artifacts = pilot.get("model_artifacts", {})
     for key in ("configured_test_article", "evidence_index"):
         rel = model_artifacts.get(key)

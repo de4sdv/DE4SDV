@@ -36,7 +36,7 @@ DRIVING_REALIZATION = FEATURES / "driving/driver_assistance_physical_software_re
 MIDDLEWARE_FRAMING = ROOT / "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml"
 MIDDLEWARE_CONFIGURATION = ROOT / "model-based-product-line-engineering/product-models/middleware_autoware_aaos_sdv_configured_member.sysml"
 ADR_0025 = ROOT / "docs/architecture-decisions/0025-end-someip-in-an-sdv-core-vm.md"
-AEBS_REQUIREMENTS = FEATURES / "aebs/aebs_needs_requirements.sysml"
+AEBS_REQUIREMENTS = FEATURES.parent / "shared-assets/adas-ad/aebs_needs_requirements.sysml"
 DE4SDV_CATALOGUE = ROOT / \
     "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml"
 GUIDE = ROOT / "docs/guides/hmi-display-increment.md"
@@ -546,9 +546,9 @@ def test_scope_items_are_the_agreed_closed_sets():
         "REQ-AEBS-013": "shall provide the status indication",
     }
     for identity in named:
-        declared = re.findall(rf"requirement\s+(\w+)\s*:\s*\w+\s*\{{\s*doc\s*/\*\s*{identity}\b", aebs)
+        declared = re.findall(rf"requirement\s+<'{identity}'>\s*(\w+)\s*:\s*\w+\s*\{{\s*doc\s*/\*\s*{identity}\b", aebs)
         assert len(declared) == 1, f"{identity} is one requirement of the AEBS model: {declared}"
-        assert statements[identity] in _flat(braced_body(aebs, f"requirement {declared[0]} :")), identity
+        assert statements[identity] in _flat(braced_body(aebs, f"requirement <'{identity}'> {declared[0]} :")), identity
 
 
 def test_assumptions_are_premises_and_gaps_are_open_points():
@@ -806,7 +806,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
                    "#questions-requiring-upstream-engagement",
                    "driver-assistance-increment.md",
                    "../architecture-decisions/0026-hmi-display-in-every-member-product.md",
-                   "../../textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml"):
+                   "../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml"):
         assert f"]({target})" in guide, target
     flat = _flat(guide)
     for phrase in ("No implementation, run, result, product-line admission or compliance is claimed.",
@@ -1065,10 +1065,10 @@ def test_the_split_rests_on_android_and_on_the_aebs_status_need_not_on_an_end_of
     assert "Android is alive" in _concern_doc("hmiRendererPathConcern", "PhysicalInternalExchangeConcern")
     # the need and the requirement are those of the AEBS model, with the text the concerns rely on
     aebs = AEBS_REQUIREMENTS.read_text(encoding="utf-8")
-    need = braced_body(aebs, "requirement needBoundedDegradationAndAvailability : StakeholderNeedCandidate")
+    need = braced_body(aebs, "requirement <'N-AEBS-008'> needBoundedDegradationAndAvailability : StakeholderNeedCandidate")
     assert "N-AEBS-008" in need and "AEBS availability is apparent when required inputs or AEBS functions are not " \
         "healthy" in _flat(need)
-    requirement = braced_body(aebs, "requirement reqIndicateDegradedUnavailableStatus :")
+    requirement = braced_body(aebs, "requirement <'REQ-AEBS-013'> reqIndicateDegradedUnavailableStatus :")
     assert "REQ-AEBS-013" in requirement and "shall provide the status indication" in _flat(requirement)
     for name, (kind, *_rest) in PHASE1_CONCERNS.items():
         assert not re.search(r"(?i)\bcrash\w*\b", _concern_doc(name, kind)), \

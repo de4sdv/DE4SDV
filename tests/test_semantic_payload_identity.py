@@ -21,8 +21,8 @@ PIN_INPUT = "synthetic/projection.json"
 INCIDENTAL_FILES = (
     "de4sdv/semantic/model_contract.py",
     "de4sdv/semantic/query.py",
-    "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml",
-    "textual-notation-of-model/packages/features/aebs/aebs_logical_architecture.sysml",
+    "methodologies/sysmod-sysmlv2/pilots/aebs-regulatory-source.yaml",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml",
 )
 CLASS_PINS = {
     "Origin": {"file": PIN_FILE, "declaration": "part def Origin"},
@@ -408,8 +408,8 @@ def test_incidental_changes_preserve_both_identities_and_cache_key(synthetic_lay
     else:
         relative = {
             "python": "de4sdv/semantic/model_contract.py",
-            "pilot": "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml",
-            "aebs": "textual-notation-of-model/packages/features/aebs/aebs_logical_architecture.sysml",
+            "pilot": "methodologies/sysmod-sysmlv2/pilots/aebs-regulatory-source.yaml",
+            "aebs": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml",
             "pin-comment": PIN_FILE,
         }[change]
         _write(root, relative, (root / relative).read_text() + "\n// synthetic nonsemantic comment\n")

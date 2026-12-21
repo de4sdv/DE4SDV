@@ -32,9 +32,7 @@ inherits_product_configuration:
 system2_instrumentation:
   visualization_chain:
     architecture_slice: INC-AEBS-010 Phase 8
-    sysml_owner: >-
-      textual-notation-of-model/packages/features/aebs/
-      aebs_visualization_physical_software_realization.sysml
+    sysml_owner: textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_physical_software_realization.sysml
     notes:
       - Read-only ROS 2 source adapter over the 009B bench.
       - New bounded transport; the INC-MW-010 port is not reused.
@@ -79,9 +77,7 @@ runtime_bindings:
 
 preflight_gates:
   owner: INC-AEBS-010 Phase 8 slice
-  sysml_owner: >-
-    textual-notation-of-model/packages/features/aebs/
-    aebs_visualization_physical_software_realization.sysml
+  sysml_owner: textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_physical_software_realization.sysml
   status: planned_not_executed
   gates:
     - PF-AEBS-010-001 gateIviBuildBoot

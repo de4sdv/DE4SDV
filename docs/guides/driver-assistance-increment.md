@@ -1221,7 +1221,7 @@ Each point is a gap of the model, in the model's own words.
   revision of the governed scope is made outside this increment.
 
 The gaps refer to the
-[AEBS requirements](../../textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml)
+[AEBS requirements](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml)
 and to the
 [governed scope](../architecture-decisions/0014-ratify-initial-aebs-product-line-scope.md).
 

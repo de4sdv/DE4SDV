@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1772" height="494" viewBox="0 0 1772 494" role="img" aria-labelledby="title description">
+  <title id="title">AEBS assurance draft requirements</title>
+  <desc id="description">Lists the obligations on engineering work, not the vehicle or the visualization instrument.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="1772" height="54" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">AEBS assurance draft requirements</text>
+  <rect x="0" y="54" width="144" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">ID</tspan>
+  </text>
+  <rect x="144" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="156" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="156" dy="0">Requirement</tspan>
+  </text>
+  <rect x="504" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="516" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="516" dy="0">Statement</tspan>
+  </text>
+  <rect x="864" y="54" width="328" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="876" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="876" dy="0">Source</tspan>
+  </text>
+  <rect x="1192" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Rationale</tspan>
+  </text>
+  <rect x="1552" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">Method</tspan>
+  </text>
+  <rect x="1662" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Status</tspan>
+  </text>
+  <rect x="0" y="94" width="144" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-AEBS-006</tspan>
+  </text>
+  <rect x="144" y="94" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="156" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="156" dy="0">reqKeepProductLineClassificationExplicit</tspan>
+  </text>
+  <rect x="504" y="94" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="516" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="516" dy="0">The DE4SDV AEBS increment shall keep</tspan>
+    <tspan x="516" dy="20">common-capability, feature, and native</tspan>
+    <tspan x="516" dy="20">SysML v2 variation and variant</tspan>
+    <tspan x="516" dy="20">classifications explicit for each AEBS</tspan>
+    <tspan x="516" dy="20">behavior or scope element in its model</tspan>
+    <tspan x="516" dy="20">baseline.</tspan>
+  </text>
+  <rect x="864" y="94" width="328" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="876" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="876" dy="0">Derived from N-AEBS-003</tspan>
+  </text>
+  <rect x="1192" y="94" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Makes the classification need enforceable</tspan>
+    <tspan x="1204" dy="20">on the increment baseline.</tspan>
+  </text>
+  <rect x="1552" y="94" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">inspect</tspan>
+  </text>
+  <rect x="1662" y="94" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">NotStarted</tspan>
+  </text>
+  <rect x="0" y="234" width="144" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-AEBS-007</tspan>
+  </text>
+  <rect x="144" y="234" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="156" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="156" dy="0">reqTraceRequirementVVAndGaps</tspan>
+  </text>
+  <rect x="504" y="234" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="516" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="516" dy="0">The DE4SDV AEBS increment shall maintain</tspan>
+    <tspan x="516" dy="20">separate trace links from each draft AEBS</tspan>
+    <tspan x="516" dy="20">requirement to its source, stakeholder</tspan>
+    <tspan x="516" dy="20">need, unresolved gaps, validation</tspan>
+    <tspan x="516" dy="20">reference, and controlled V&amp;V planning</tspan>
+    <tspan x="516" dy="20">attachment.</tspan>
+  </text>
+  <rect x="864" y="234" width="328" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="876" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="876" dy="0">Derived from N-AEBS-004 and N-AEBS-005</tspan>
+  </text>
+  <rect x="1192" y="234" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Traceability is the mechanism that keeps</tspan>
+    <tspan x="1204" dy="20">regulatory assumptions and V&amp;V planning</tspan>
+    <tspan x="1204" dy="20">visible.</tspan>
+  </text>
+  <rect x="1552" y="234" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">inspect</tspan>
+  </text>
+  <rect x="1662" y="234" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">NotStarted</tspan>
+  </text>
+  <rect x="0" y="374" width="144" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-AEBS-S2-001</tspan>
+  </text>
+  <rect x="144" y="374" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="156" y="398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="156" dy="0">reqTraceEvidenceContractsToControlled</tspan>
+    <tspan x="156" dy="20">Boundary</tspan>
+  </text>
+  <rect x="504" y="374" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="516" y="398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="516" dy="0">The DE4SDV AEBS increment shall maintain</tspan>
+    <tspan x="516" dy="20">trace links from each AEBS evidence</tspan>
+    <tspan x="516" dy="20">contract to its controlled operational</tspan>
+    <tspan x="516" dy="20">boundary, assumptions, source constraints,</tspan>
+    <tspan x="516" dy="20">and exclusions.</tspan>
+  </text>
+  <rect x="864" y="374" width="328" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="876" y="398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="876" dy="0">Derived from N-AEBS-002</tspan>
+  </text>
+  <rect x="1192" y="374" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Evidence contracts are only reviewable</tspan>
+    <tspan x="1204" dy="20">against their controlled operational</tspan>
+    <tspan x="1204" dy="20">boundary.</tspan>
+  </text>
+  <rect x="1552" y="374" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">inspect</tspan>
+  </text>
+  <rect x="1662" y="374" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">NotStarted</tspan>
+  </text>
+</svg>

@@ -206,7 +206,7 @@ def test_the_trace_carrier_pins_are_projected_not_listed():
 
 def test_catches_slice_redeclaration_of_projected_kernel_name():
     slice_path = ROOT / (
-        "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml"
+        "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml"
     )
     original = slice_path.read_text(encoding="utf-8")
     with _served({slice_path: original + "\npart def RequirementCandidate {}\n"}):

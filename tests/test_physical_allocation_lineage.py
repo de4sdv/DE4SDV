@@ -6,22 +6,23 @@ import pytest
 from sysml_shapes import strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_DIR = ROOT / "textual-notation-of-model/packages/features/aebs"
-PHYSICAL = MODEL_DIR / "aebs_physical_software_realization.sysml"
-SIMULATION = MODEL_DIR / "aebs_simulation_deployment.sysml"
+VERIFICATION = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+PHYSICAL = ADAS / "aebs_physical_software_realization.sysml"
+SIMULATION = VERIFICATION / "aebs_simulation_deployment.sysml"
 IMPORT = "private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;"
 ANCHOR_ROOTS = {
-    PHYSICAL: "VehicleTargetAEBSPhysicalSoftwareBoundary",
-    SIMULATION: "AEBSystem1CandidateDeployment",
+    PHYSICAL: "VehicleTargetAEBSSoftwareRealization",
+    SIMULATION: "AEBSCandidateSoftwareRealization",
 }
 ENDPOINTS = (
-    (PHYSICAL, "VehicleTargetAEBSPhysicalSoftwareBoundary", "aebNode", "AutowareAutonomousEmergencyBrakingNode"),
-    (SIMULATION, "AEBSystem1CandidateDeployment", "aeb", "DeployedAEBNode"),
-    (SIMULATION, "AEBSystem1CandidateDeployment", "aggregator", "DiagnosticGraphAggregatorNode"),
-    (SIMULATION, "AEBSystem1CandidateDeployment", "commandModeToOperationModeAvailabilityConverter", "CommandModeToOperationModeAvailabilityConverterNode"),
-    (SIMULATION, "AEBSystem1CandidateDeployment", "mrmHandler", "MrmHandlerNode"),
-    (SIMULATION, "AEBSystem1CandidateDeployment", "emergencyStopOperator", "EmergencyStopOperatorNode"),
-    (SIMULATION, "AEBSystem1CandidateDeployment", "legacyVehicleCommandGate", "LegacyVehicleCommandGateNode"),
+    (PHYSICAL, "VehicleTargetAEBSSoftwareRealization", "aebNode", "AutowareAutonomousEmergencyBrakingNode"),
+    (SIMULATION, "AEBSCandidateSoftwareRealization", "aeb", "DeployedAEBNode"),
+    (SIMULATION, "AEBSCandidateSoftwareRealization", "aggregator", "DiagnosticGraphAggregatorNode"),
+    (SIMULATION, "AEBSCandidateSoftwareRealization", "commandModeToOperationModeAvailabilityConverter", "CommandModeToOperationModeAvailabilityConverterNode"),
+    (SIMULATION, "AEBSCandidateSoftwareRealization", "mrmHandler", "MrmHandlerNode"),
+    (SIMULATION, "AEBSCandidateSoftwareRealization", "emergencyStopOperator", "EmergencyStopOperatorNode"),
+    (SIMULATION, "AEBSCandidateSoftwareRealization", "legacyVehicleCommandGate", "LegacyVehicleCommandGateNode"),
 )
 
 
@@ -100,10 +101,17 @@ SIMULATION_ITEM_ALLOCATIONS = (
 )
 
 
-def allocations(code):
-    rows = re.findall(r"\ballocation\s+(\w+)\s*:\s*(\w+)\s+allocate\s+(\S+)\s+to\s+([^\s;]+)\s*;", code)
+def allocations(code, expected_signal_mappings):
+    code = re.sub(r'"(?:[^"\\]|\\.)*"', '""', code)
+    rows = re.findall(r"\ballocation\s+(\w+)\s*:\s*(\w+)\s+allocate\s+(\S+)\s+to\s+([^\s;{]+)\s*([;{])", code)
     assert len(rows) == len(re.findall(r"\ballocate\b", code)), "unrecognized allocation"
-    return tuple(rows)
+    # The per-port signal contracts are not component realizations. Their exact
+    # endpoints and record content are checked in test_shared_assets_aebs.py.
+    mappings = [row for row in rows if row[1] == "SystemToSoftwareSignalMappingCandidate"]
+    assert len(mappings) == expected_signal_mappings
+    assert all(row[4] == "{" and row[3].startswith("physicalSoftware.aebNode.") for row in mappings)
+    assert all(row[4] == ";" for row in rows if row not in mappings)
+    return tuple(row[:4] for row in rows if row not in mappings)
 
 
 @pytest.mark.parametrize("path,expected", (
@@ -111,7 +119,8 @@ def allocations(code):
     (SIMULATION, SIMULATION_COMPONENT_ALLOCATIONS + SIMULATION_ITEM_ALLOCATIONS),
 ), ids=("software-seven", "deployment-seven-plus-four-items"))
 def test_exact_native_allocation_population_and_coverage_types_are_unchanged(path, expected):
-    assert allocations(strip_comments(path.read_text(encoding="utf-8"))) == expected
+    code = strip_comments(path.read_text(encoding="utf-8"))
+    assert allocations(code, 13 if path == PHYSICAL else 0) == expected
 
 
 @pytest.mark.parametrize("path", (PHYSICAL, SIMULATION), ids=("software", "deployment"))
@@ -127,9 +136,9 @@ def test_existing_root_usages_reach_the_actual_system1_endpoint_owners():
     code = strip_comments(SIMULATION.read_text(encoding="utf-8"))
     assert re.search(r"\bpart\s+deployment\s*:\s*AEBTwoSystemSimulationDeployment\s*;", code)
     _, deployment = declaration(code, "part def", "AEBTwoSystemSimulationDeployment")
-    assert "part candidateVehicleSystem1 : AEBSystem1CandidateDeployment;" in direct_body(deployment)
+    assert "part candidateVehicleSystem1 : AEBSCandidateSoftwareRealization;" in direct_body(deployment)
     code = strip_comments(PHYSICAL.read_text(encoding="utf-8"))
-    assert re.search(r"\bpart\s+physicalSoftware\s*:\s*VehicleTargetAEBSPhysicalSoftwareBoundary\s*;", code)
+    assert re.search(r"\bpart\s+physicalSoftware\s*:\s*VehicleTargetAEBSSoftwareRealization\s*;", code)
 
 
 @pytest.mark.parametrize("usage,definition", (
@@ -141,13 +150,14 @@ def test_existing_root_usages_reach_the_actual_system1_endpoint_owners():
     ("healthSupervision", "HealthAndDegradationSupervision"),
     ("evidenceRecording", "EvidenceRecording"),
     ("emergencyCoordination", "EmergencyInterventionCoordination"),
+    ("warningManagement", "DriverWarningManagement"),
 ))
 def test_existing_component_allocation_sources_compose_under_logical_anchor(usage, definition):
-    code = strip_comments((MODEL_DIR / "aebs_logical_architecture.sysml").read_text(encoding="utf-8"))
+    code = strip_comments((ADAS / "aebs_logical_architecture.sysml").read_text(encoding="utf-8"))
     assert "private import DE4SDV_TraceVocabulary::LogicalArchitecture;" in code
-    assert re.search(r"#LogicalArchitecture\s+part\s+def\s+VehicleTargetAEBSSystem\b", code)
-    assert re.search(r"\bpart\s+system\s*:\s*VehicleTargetAEBSSystem\s*;", code)
-    _, system = declaration(code, "part def", "VehicleTargetAEBSSystem")
+    assert re.search(r"#LogicalArchitecture\s+part\s+def\s+VehicleTargetAEBSLogicalSystem\b", code)
+    assert re.search(r"\bpart\s+system\s*:\s*VehicleTargetAEBSLogicalSystem\s*;", code)
+    _, system = declaration(code, "part def", "VehicleTargetAEBSLogicalSystem")
     assert re.search(rf"\bpart\s+{usage}\s*:\s*{definition}\b", direct_body(system))
     header, _ = declaration(code, "part def", definition)
     assert header == ""
@@ -198,7 +208,7 @@ def test_required_external_boundaries_are_not_promoted_to_implemented_lineage(de
     code = strip_comments(PHYSICAL.read_text(encoding="utf-8"))
     header, _ = declaration(code, "part def", definition)
     assert header == ""
-    _, software = declaration(code, "part def", "VehicleTargetAEBSPhysicalSoftwareBoundary")
+    _, software = declaration(code, "part def", "VehicleTargetAEBSSoftwareRealization")
     assert not re.search(rf"\bpart\s+\w+\s*:\s*{definition}\b", direct_body(software))
 
 

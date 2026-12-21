@@ -1,4 +1,4 @@
-"""The doc of every concern of a live increment names the parties that hold it.
+"""Concern documentation names the parties that hold the concern.
 
 Owner decision of 2026-11-02: a concern names as its stakeholders the parties
 whose interest it states, and a need is held by those it serves. The doc of a
@@ -13,9 +13,8 @@ A concern without a doc shows no text that could name the wrong party, so it is
 not checked; the count of documented concerns is pinned so that deleting a doc
 cannot make the check pass.
 
-The scope is the live increments, read from the packages their charters list
-in ``expectedArtifacts``. The earlier increments INC-AEBS-003 and INC-MW-004
-wait for their own cleanup.
+Charters identify the transitional packages. The shared visualization bench
+has no charter; discover its sources directly under verification.
 """
 
 from __future__ import annotations
@@ -36,8 +35,6 @@ CHARTERS = {
                         "driverAssistanceCharter", "DRIVING002", 7),
     "INC-HMI-001": ("features/hmi/hmi_display_framing.sysml",
                     "hmiDisplayCharter", "HMI001", 12),
-    "INC-AEBS-010": ("features/aebs/aebs_visualization_framing.sysml",
-                     "visualizationTraceObligations", "AEBS010", 7),
     "INC-ODD-001": ("features/odd/odd_monitoring_framing.sysml",
                     "oddMonitoringCharter", "ODD001", 22),
 }
@@ -99,18 +96,25 @@ def _doc_text(raw: str) -> str:
     return " ".join(line.strip().lstrip("*").strip() for line in raw.splitlines()).strip()
 
 
-def _concerns() -> list[tuple[str, str, Path, list[str], str | None]]:
+def _sources():
     package_files = _package_files()
-    found = []
     for increment, (charter_file, charter, _prefix, _least) in CHARTERS.items():
         for package in _expected_artifacts(charter_file, charter):
-            path = package_files[package]
-            text = path.read_text(encoding="utf-8")
-            for match in CONCERN_WITH_BODY.finditer(text):
-                body = _body(text, match.end() - 1)
-                holders = [role.split("::")[-1] for role in STAKEHOLDER.findall(body)]
-                doc = DOC.search(body)
-                found.append((increment, match.group(1), path, holders, _doc_text(doc.group(1)) if doc else None))
+            yield increment, package_files[package]
+    folder = PACKAGES / "shared-assets/verification"
+    for path in sorted(folder.glob("aebs_visualization_*.sysml")):
+        yield "AEBSVisualization", path
+
+
+def _concerns() -> list[tuple[str, str, Path, list[str], str | None]]:
+    found = []
+    for scope, path in _sources():
+        text = path.read_text(encoding="utf-8")
+        for match in CONCERN_WITH_BODY.finditer(text):
+            body = _body(text, match.end() - 1)
+            holders = [role.split("::")[-1] for role in STAKEHOLDER.findall(body)]
+            doc = DOC.search(body)
+            found.append((scope, match.group(1), path, holders, _doc_text(doc.group(1)) if doc else None))
     return found
 
 
@@ -127,24 +131,26 @@ def test_every_charter_package_resolves_to_one_file():
         assert not missing, f"{increment}: packages declared in no single file: {missing}"
 
 
-def test_every_live_increment_keeps_its_documented_concerns_in_scope():
-    for increment, (_file, _charter, _prefix, least) in CHARTERS.items():
-        names = [name for inc, name, *_rest in DOCUMENTED if inc == increment]
-        assert len(names) >= least, f"{increment}: {len(names)} documented concerns, expected at least {least}"
+PREFIXES = {key: entry[2] for key, entry in CHARTERS.items()} | {"AEBSVisualization": "AEBS010"}
+
+
+def test_every_scope_keeps_its_documented_concerns():
+    minimum = {key: entry[3] for key, entry in CHARTERS.items()} | {"AEBSVisualization": 7}
+    for scope, least in minimum.items():
+        names = [name for key, name, *_rest in DOCUMENTED if key == scope]
+        assert len(names) >= least, f"{scope}: {len(names)} documented concerns, expected at least {least}"
 
 
 def test_every_concern_usage_has_a_body():
-    package_files = _package_files()
-    for increment, (charter_file, charter, _prefix, _least) in CHARTERS.items():
-        for package in _expected_artifacts(charter_file, charter):
-            text = package_files[package].read_text(encoding="utf-8")
-            assert not CONCERN_WITHOUT_BODY.findall(text), f"{increment}: a concern usage without holders or doc"
+    for scope, path in _sources():
+        text = path.read_text(encoding="utf-8")
+        assert not CONCERN_WITHOUT_BODY.findall(text), f"{scope}: a concern usage without holders or doc"
 
 
 @pytest.mark.parametrize(
     "increment,name,path,holders,doc",
     DOCUMENTED,
-    ids=[f"{CHARTERS[inc][2]}__{name}" for inc, name, *_rest in DOCUMENTED],
+    ids=[f"{PREFIXES[inc]}__{name}" for inc, name, *_rest in DOCUMENTED],
 )
 def test_the_concern_doc_names_its_holders(increment, name, path, holders, doc):
     where = f"{increment} {name} ({path.relative_to(ROOT)})"

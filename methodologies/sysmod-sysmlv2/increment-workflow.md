@@ -140,9 +140,10 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
    context parts around it. Use standard SysML v2 subject and actor binding on
    each use case usage. Bind its subject to the system-of-interest usage
    (`subject s = <usage>;`). Bind each actor to a context part
-   (`actor a = <part>;`). INC-AEBS-002's vehicle-target story
-   (`aebs_operational_context.sysml`) shows the complete binding form,
-   although two of its actors are System 2 roles. INC-MW-011's two-domain
+   (`actor a = <part>;`). The vehicle-target story in
+   `shared-assets/adas-ad/aebs_operational_context.sysml` binds the vehicle
+   and all three actors to one context. The visualization test system has
+   its own reviewer and evidence baseline. INC-MW-011's two-domain
    story (consolidated into `shared-assets/platform-software/platform_software_operational_context.sysml`;
    historical slice at `baseline/pre-mbple-consolidation-2026-12`) binds every
    use case to the parts of its `SystemContext`.
@@ -740,7 +741,12 @@ If a link is intentionally missing, record the gap instead of hiding it.
 
 ### Trace links live in SysML, not in historical pilot YAML
 
-The living model files express the trace chain as native SysML relationships (`DerivesFromNeed`, `allocatedTo`, `verify`, `dependency`). Historical pilot YAML files carry legacy framing indexes only; new engineering increments under ADR 0029 do not create pilot YAML files. Provenance for external sources lives in `upstream.md` and in the source element's `doc` block.
+Use native SysML relationships for the trace chain. Review the links in model views or query them through the API.
+Do not maintain a second table of statements, parents or gaps. New increments under ADR 0029 do not create pilot YAML files.
+
+Some files in `pilots/` supply executable inputs, external source identities or evidence references.
+Check their consumers before removing a legacy index. Preserve original evidence at its recorded revision.
+See [upstream sources](upstream.md) and the source element's `doc` block for provenance.
 
 Consequences:
 

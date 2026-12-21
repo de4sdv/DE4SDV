@@ -46,6 +46,12 @@ The static repository viewer renders the local adapter source and seam
 documentation, but does not publish the generated `.sysand` dependency tree.
 Review upstream declarations through the registry source view linked above.
 
+## AEBS problem statement
+
+The [original AEBS problem](https://github.com/de4sdv/DE4SDV/blob/b0ac2668f02af74117e9341fc2021931fbb972c9/methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md#L24-L30)
+adapted the [MBSE4U example](https://mbse4u.com/2024/12/01/sysmod-with-sysml-v2-problem-statement/).
+The example informed the framing, not the vehicle requirements or their acceptance criteria.
+
 ## Relevant upstream concepts
 
 The package includes concepts that are directly relevant to DE4SDV:

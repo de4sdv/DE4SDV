@@ -72,7 +72,7 @@ METHOD_ADMITTED = METHOD_ADMITTED_CLASSES | METHOD_ADMITTED_RELATIONSHIPS
 #: Rows whose manifest-held fields were proven equal to the authored ontology.
 ONTOLOGY_COMPARED_HELD_ROWS = 45
 #: Owner decision 2026-10-06 (ADR 0020 D4 follow-up): the closure is exactly these.
-AEBS = "textual-notation-of-model/packages/features/aebs/"
+AEBS = "textual-notation-of-model/packages/shared-assets/verification/"
 EC_CLOSURE = {
     (AEBS + "aebs_bicycle_verification.sysml", "requirement def BicycleEvidenceContract"),
     (AEBS + "aebs_degraded_input_verification.sysml", "requirement def DegradedInputEvidenceContract"),

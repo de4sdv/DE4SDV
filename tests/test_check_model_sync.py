@@ -11,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/check_model_sync.py"
-MODEL_DIR = ROOT / "textual-notation-of-model/packages/features/aebs"
+MODEL_DIR = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
 
 # Make scripts importable for unit-level checks.
 sys.path.insert(0, str(ROOT))
@@ -731,3 +731,26 @@ def test_r003_contract_grounding_drift_fails_closed(mutate, needle):
     assert all(error.startswith("[SP6]") for error in errors), errors
     if needle:
         assert any(needle in error for error in errors), errors
+
+
+def test_sp3_short_named_requirements_include_product_and_assurance_targets():
+    sample = """
+      requirement <'REQ-X-1'>reqFirst : FunctionalRequirementCandidate {}
+      requirement <'N-X-2'> needSecond : StakeholderNeedCandidate {}
+      requirement reqPlain : RequirementCandidate {}
+      // requirement <'N-X-3'> needComment : StakeholderNeedCandidate {}
+    """
+    assert check_model_sync._extract_requirement_names(sample) == {"reqFirst", "needSecond", "reqPlain"}
+    for path, target in ((MODEL_DIR.parent / "adas-ad/aebs_needs_requirements.sysml", "reqCommandEmergencyBraking"),
+                         (MODEL_DIR / "aebs_assurance_needs_requirements.sysml", "needVisibleRegulatoryAssumptions")):
+        assert path in check_model_sync._REQUIREMENT_SLICES
+        original_read = check_model_sync._read
+
+        def without_target(source):
+            value = original_read(source)
+            return value.replace(target, "removedUsage") if source == path else value
+
+        with mock.patch.object(check_model_sync, "_read", side_effect=without_target):
+            errors = []
+            check_model_sync.check_dependency_targets(errors)
+        assert errors and all("[SP3]" in error and target in error for error in errors), errors

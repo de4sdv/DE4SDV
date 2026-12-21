@@ -170,7 +170,7 @@ override and failure handling are separate paths that also need defined
 conditions and evidence.
 
 This is the vehicle-target **Advanced Emergency Braking System (AEBS)** case.
-The [operational story](../../methodologies/sysmod-sysmlv2/pilots/aebs-operational-story.md)
+The [operational story](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml)
 records the situation; it is not a report that a real vehicle passed a test.
 
 The case tests whether we can follow one connected thread:
@@ -186,14 +186,15 @@ One concrete example is the emergency-braking request:
 | Candidate requirement | `REQ-AEBS-003`: command emergency braking under defined activation and override conditions. |
 | Modeled responsibility | `requestBraking`: the functional action to which that candidate requirement traces. |
 
-Read the [needs and requirements](../../methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md),
+Read the [requirement review guide](../../methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md),
 then find `reqCommandEmergencyBraking` in the
-[requirements model](../../textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml).
-Its link to the need is a governed `DerivesFromNeed` connection; its link to
+[requirements model](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml).
+Its link to the need is a governed `DerivesFromNeed` connection; the link to
 `requestBraking` in the
-[functional model](../../textual-notation-of-model/packages/features/aebs/aebs_functional_architecture.sysml)
-is a candidate trace. Both record design intent, not requirement satisfaction
-or verification; the candidate's verification status is `NotStarted`.
+[functional model](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml)
+includes an allocation of responsibility. The additional dependency records
+design intent. Neither link proves satisfaction or verification. The
+candidate's verification status is `NotStarted`.
 
 The
 [nominal moving-target bench](../../implementation/aebs-autoware-nominal-vehicle-target-bench/README.md)
@@ -239,7 +240,7 @@ In the repository today:
   boundary. An AEBS status display in an AAOS SDV guest was observed on a build
   that lacks exact identification. Its verification verdicts therefore stay
   inconclusive
-  ([evidence model](../../textual-notation-of-model/packages/features/aebs/aebs_visualization_verification_evidence.sysml));
+  ([evidence model](../../textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_verification_evidence.sysml));
 - public CI, licensed model validation, the Method Check, and a public viewer
   and SysML v2 API that serve one reviewed revision.
 
@@ -301,7 +302,7 @@ published revision, so the **Method Check** evaluates work on a branch. It
 exports the pull-request head and evaluates every increment the model declares.
 That export can also be re-evaluated offline.
 INC-AEBS-010 was walked this way, push by push
-([framing model](../../textual-notation-of-model/packages/features/aebs/aebs_visualization_framing.sysml)),
+([instrument boundary](../../textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_assurance.sysml)),
 and INC-MW-011 followed the same loop to BL-MW-011-P12
 ([platform-software root](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml)).
 
@@ -420,14 +421,14 @@ the model by the licensed validation run; none is drawn by hand. The
 [viewer guide](../guides/model-viewer.md) explains how to use it. Good next
 views:
 
-- the [AEBS functional architecture](../../textual-notation-of-model/packages/features/aebs/diagrams/diagram-aebsFunctionalArchitectureView.svg),
+- the [AEBS functional architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/diagrams/diagram-aebsFunctionalArchitectureView.svg),
   which lists `assessRisk`, `requestWarning`, and `requestBraking`; it lists
   responsibilities, not their execution order;
 - the [platform stack structure view](../../textual-notation-of-model/packages/architecture/diagrams/diagram-sdvPlatformStackStructureView.svg),
   a dense reference diagram best viewed at full size;
 - the [standalone member's product structure view](../../model-based-product-line-engineering/product-models/diagrams/diagram-productStructureView.svg);
-- the [AEBS view index](../../textual-notation-of-model/packages/features/aebs/VIEWS.md),
-  which covers structure, exchanges, and evidence separately.
+- the [AEBS vehicle views](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md)
+  and the [bench and evidence views](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md).
 
 ## 3. Pick a bounded contribution
 

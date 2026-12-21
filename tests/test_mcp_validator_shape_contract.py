@@ -386,10 +386,13 @@ def _kernel_bindings() -> list[dict[str, str]]:
 def integration_service():
     """The production model-authority service assembly over the fixture API
     (O4 Wave C2: the model authority is the only runtime)."""
+    return _service_for(_service_elements())
+
+
+def _service_for(elements):
     from de4sdv.sysml_api.revisions import RevisionBinding
     from model_contract_fixtures import binding_dict, model_service
 
-    elements = _service_elements()
     repository = FixtureRepository(elements)
     binding = RevisionBinding.from_dict(binding_dict(
         git_repository="de4sdv/DE4SDV", sysml_project_id="project-1",
@@ -493,6 +496,31 @@ def test_coverage_carries_the_resolved_evidence_contracts(integration_service) -
     assert coverage["semantic_status"] == "complete"
     assert coverage["unsupported_predicates"] == []
     assert [item["element_id"] for item in coverage["evidence_contracts"]] == ["evidence-1"]
+
+
+def test_contract_case_is_not_a_direct_case_of_the_related_requirement() -> None:
+    # Model the two kernel levels and move only the native membership off the root.
+    elements = _service_elements()
+    elements.append({
+        "@id": "contract-base", "@type": "Subclassification",
+        "owningRelatedElement": ref("kernel-evidence-contract"),
+        "subclassifier": ref("kernel-evidence-contract"), "superclassifier": ref("kernel-requirement"),
+    })
+    membership = next(item for item in elements if item["@id"] == "rvm-1")
+    membership["memberElement"] = ref("evidence-1")
+    service, _, _, _ = _service_for(elements)
+    coverage = service.verification_coverage("req-1")
+    assert coverage["semantic_status"] == "complete"
+    assert coverage["requirement"]["element_id"] == "req-1"
+    assert [item["element_id"] for item in coverage["evidence_contracts"]] == ["evidence-1"]
+    assert [item["element_id"] for item in coverage["verification_cases"]] == ["verification-1"]
+    assert [(edge["source"], edge["target"]) for edge in coverage["verification_edges"]] == [
+        ("evidence-1", "verification-1")
+    ]
+    neighbors = service.semantic_neighbors("req-1")["edges"]
+    assert not any(edge["predicate"] == "verifiedBy" for edge in neighbors)
+    assert any(edge["predicate"] == "hasRelevantEvidenceContract" and edge["target"] == "evidence-1"
+               for edge in neighbors)
 
 
 def test_native_verification_remains_independently_queryable(

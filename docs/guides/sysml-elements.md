@@ -28,10 +28,22 @@ Every increment produces one or more **packages** (files) that live under
   `ee-vehicle-network/`, `platform-software/`, `vehicle/`, and `verification/`),
   one file per architectural level or concern (`platform_software_needs_requirements.sysml`,
   `platform_software_verification.sysml`, ...).
-- `features/` — the remaining increment slices (`aebs/`, `driving/`, `hmi/`,
+- `features/` — the remaining increment slices (`driving/`, `hmi/`,
   and `odd/`; historical middleware slices are archived at
-  `baseline/pre-mbple-consolidation-2026-12`), one file per increment slice
-  (`aebs_logical_architecture.sysml`, ...).
+  `baseline/pre-mbple-consolidation-2026-12`).
+
+For AEBS, start with the [vehicle functions and software](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md).
+The [verification views](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md)
+show the simulation deployment, its host and its evidence. The candidate runs
+beside a simulator on the bench. That arrangement does not put the simulator
+or the engineering host in the vehicle.
+
+In the [simulation deployment](../../textual-notation-of-model/packages/shared-assets/verification/aebs_simulation_deployment.sysml),
+use `aebsSimulationPhysicalInternalExchangeView` to inspect the candidate's
+port connections. Follow the `flow` statements for direction and payload.
+For example, the gate sends gear back to the handler and the initial command
+back to the stop operator. Use `aebsSimulationPhysicalContextExchangeView`
+for the separate exchanges with the simulator and evidence collector.
 
 Packages import only what they need (`private import`) and define their own
 element names. **Why:** a contributor can review one slice (one engineering
@@ -238,9 +250,12 @@ part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember {
 
 ## Verification, evidence, and verdicts
 
-The verification/evidence slices (`platform_software_verification.sysml`,
-`aebs_*_verification.sysml`, `aebs_evidence.sysml`) contain the
-richest element set. The pattern, in order:
+The [shared verification models](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md)
+keep the bench and its evidence contracts separate from the vehicle. The
+[AEBS scenario manifest](../../textual-notation-of-model/packages/shared-assets/verification/scenario-manifest.json)
+identifies the cases in `aebs_evidence.sysml` and `aebs_*_verification.sysml`.
+The model records the test design. Only the recorded run supports its verdict.
+The pattern, in order:
 
 1. **Observation items** — `item def` types that capture what was observed
    (`VehicleSpeedTranslationObservation` with input/expected/observed

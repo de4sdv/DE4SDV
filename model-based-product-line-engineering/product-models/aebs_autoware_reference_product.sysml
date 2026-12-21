@@ -81,10 +81,10 @@ package DE4SDV_AEBSAutowareReferenceProduct {
     part perceptionSoftware : PerceptionSoftwareRealization;
 
     /* AEBS physical software — the Autoware AEB node and its required boundaries. */
-    part aebsSoftware : VehicleTargetAEBSPhysicalSoftwareBoundary;
+    part aebsSoftware : VehicleTargetAEBSSoftwareRealization;
 
     /* AEBS logical system — the technology-neutral logical architecture. */
-    part aebsLogicalSystem : VehicleTargetAEBSSystem;
+    part aebsLogicalSystem : VehicleTargetAEBSLogicalSystem;
 
     /*
      * These dependencies trace application inputs. They do not place sensors
@@ -187,8 +187,8 @@ package DE4SDV_AEBSAutowareReferenceProduct {
     expose MotionSensorsEERealization;
     expose PerceptionSensorsEERealization;
     expose PerceptionSoftwareRealization;
-    expose VehicleTargetAEBSPhysicalSoftwareBoundary;
-    expose VehicleTargetAEBSSystem;
+    expose VehicleTargetAEBSSoftwareRealization;
+    expose VehicleTargetAEBSLogicalSystem;
     expose AEBSAutowareLinuxLidarCamera;
     render asTreeDiagram;
   }

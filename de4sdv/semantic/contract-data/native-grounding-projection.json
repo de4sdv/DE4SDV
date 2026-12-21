@@ -141,7 +141,7 @@
         "exact_fit": "retained: SysML view construct (representation produced per viewpoint).",
         "standard_construct": "SysML v2 view usage",
         "witness": {
-          "file": "textual-notation-of-model/packages/features/aebs/aebs_visualization_operational_context.sysml",
+          "file": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_operational_context.sysml",
           "contains": "view aebsVisualizationOperationalContextView {",
           "found": true
         }
@@ -166,7 +166,7 @@
         "exact_fit": "retained: native SysML VerificationMethod metadata; the ODE4HERA verificationMethod attribute (NRM A8, ADR 0009 amendment) is the application mapping carrier populated with the standard VerificationMethodKind values.",
         "standard_construct": "SysML VerificationMethod metadata + normative VerificationMethodKind vocabulary",
         "witness": {
-          "file": "textual-notation-of-model/packages/features/aebs/aebs_degraded_input_verification.sysml",
+          "file": "textual-notation-of-model/packages/shared-assets/verification/aebs_degraded_input_verification.sysml",
           "contains": "@VerificationMethod{ kind = test; }",
           "found": true
         }
@@ -191,7 +191,7 @@
         "exact_fit": "retained: the relationship is a projection of native VerificationMethod metadata (annotated verification usages) \u2014 not an attribute redefinition.",
         "standard_construct": "VerificationMethod metadata annotation on verification usages",
         "witness": {
-          "file": "textual-notation-of-model/packages/features/aebs/aebs_degraded_input_verification.sysml",
+          "file": "textual-notation-of-model/packages/shared-assets/verification/aebs_degraded_input_verification.sysml",
           "contains": "@VerificationMethod{ kind = (test, analyze); }",
           "found": true
         }

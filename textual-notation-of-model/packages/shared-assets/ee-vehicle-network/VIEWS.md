@@ -43,16 +43,15 @@ System architects and verification engineers need the functions of the timed veh
 
 ### `eeVehicleNetworkSystemProcessView`
 
-Shows the model elements selected to address the ee clock behavior concern.
-
 - **Source:** `ee_vehicle_network_functional_architecture.sysml`
 - **Viewpoint:** `eeSystemProcessViewpoint` (`SystemProcessViewpoint`)
 - **View type:** `ActionFlowView`
-- **Concern:** `eeClockBehaviorConcern`
+- **Concern:** `eeClockBehaviorConcern` — Safety experts and systems engineers need the temporal sequence from command issue through loaded transit, arrival checks, and actuation response.
+- **Concern:** `eeCompetingLoadExchangeConcern` — Systems engineers and safety experts need visibility of external vehicle-domain background traffic entering alongside the driving command.
 - **Exposes:** `VehicleNetworkSystemProcess::*`, `VehicleNetworkSystemProcess::commandSource::*`, `VehicleNetworkSystemProcess::scorePath::*`, `VehicleNetworkSystemProcess::backgroundTrafficSource::*`, `VehicleNetworkSystemProcess::vehicleNetwork::*`, `VehicleNetworkSystemProcess::vehicle::*`, `VehicleNetworkSystemProcess::nonActuationDestination::*`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
-- **Presentation note:** The diagram draws the six lanes, the vehicle-network action, and the five boundary flows between them. It frames both `eeClockBehaviorConcern` and `eeCompetingLoadExchangeConcern` (this index prints the first). The timing, clock-offset, and stop-response sequence lives in `VehicleNetworkSystemProcess` documentation, whose rows the diagram hides.
+- **Presentation note:** The diagram draws the six lanes, the vehicle-network action, and the five boundary flows between them. The timing, clock-offset, and stop-response sequence lives in `VehicleNetworkSystemProcess` documentation, whose rows the diagram hides.
 
 ![eeVehicleNetworkSystemProcessView](diagrams/diagram-eeVehicleNetworkSystemProcessView.svg)
 
@@ -192,11 +191,10 @@ System architects, systems engineers and open-source reviewers need to identify 
 
 ### `eeVehicleNetworkOperationalStoryView`
 
-Systems engineers, verification engineers and open-source reviewers need the timed zonal vehicle network told in stakeholder language.
-
 - **Source:** `ee_vehicle_network_operational_context.sysml`
 - **Viewpoint:** `eeVehicleNetworkStoryViewpoint` (`OperationalStoryViewpoint`)
-- **Concern:** `eeVehicleNetworkStoryConcern`
+- **Concern:** `eeVehicleNetworkStoryConcern` — Systems engineers, verification engineers and open-source reviewers need the timed zonal vehicle network told in stakeholder language.
+- **Concern:** `eeVehicleCommandConcern` — Vehicle occupants and road users need timely actuation on central-computer driving commands across every route under competing background traffic.
 - **Exposes:** `vehicleNetworkStory`, `vehicleNetworkStory::*`
 - **Depth:** `1`
 - **Render:** `asTreeDiagram`

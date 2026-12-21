@@ -115,7 +115,7 @@ package DE4SDV_ODDMonitoringVariabilityConfiguration {
      * gate, gateway, presentation, or platform behavior and no requirement
      * satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "4a50edab63256cfc7f29a6191133dfbedade8ed37a7cc3de1f14e4e733902ee5";
+    attribute receiptSha256 : ScalarValues::String = "d6948c57fec4f288772290218b6bc8eca3f5d811186e3906adabd63217b7fbef";
   }
 
   dependency oddConfiguredRealizationTrace

@@ -98,7 +98,7 @@ scenario or a criterion until the display passes.
 The scope is one configuration and at most ten requirements. Phase 5 derives
 those requirements from the needs of Phase 4. It also derives them from the
 product line's
-[AEBS requirements](../../textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml)
+[AEBS requirements](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml)
 on the collision warning and on the indication of the AEBS status.
 
 ## Concerns (Phase 1)

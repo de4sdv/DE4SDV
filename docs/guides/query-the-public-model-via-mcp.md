@@ -149,7 +149,7 @@ treat anything less as a gap, not a fact.
 | `semantic_neighbors` | Ontology-mapped neighbors of an element |
 | `impact` | Revision-bound requirement impact with strengths and gaps |
 | `trace` | Bounded path between two elements, ontology-mapped edges only |
-| `verification_coverage` | Verification cases covering a requirement, or explicit gaps |
+| `verification_coverage` | Case links for a requirement and its related evidence contracts, plus gaps |
 | `domain_status` | Living `shared-assets/` domain readiness, per-phase status, assumptions, open gaps, and verification coverage ([ADR 0029](../architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md)) |
 | `product_status` | Product-model configuration validity, governed admission, PLEML binding parity, and System 2 isolation ([ADR 0029](../architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md)) |
 | `next_obligation`, `method_gaps` | Actionable blocking gates and advisory notes for one living `domain`, configured `product`, or legacy transition `increment`; see [drive an increment with the method tools](drive-an-increment-with-the-method-tools.md) |
@@ -160,10 +160,23 @@ All tools are read-only and deterministic; results carry exact element and
 relationship UUIDs and provenance URIs of the form
 `sysml://<project>/<commit>/<element>`.
 
+## Read the source of a verification link
+
+`verification_coverage` lists cases for the requirement and for relevant evidence contracts.
+Check `semantic_status` and the revision before interpreting the result.
+Then compare the `source` of each `verifiedBy` edge in `verification_edges` with `requirement.element_id`.
+Only a match links the case directly to that requirement.
+
+For example, the nominal AEBS bench checks `evidenceContractWarningLead`.
+The contract relates to `REQ-AEBS-002` through `hasRelevantEvidenceContract`.
+The case can appear in the coverage report even though its objective checks the contract, not the product requirement.
+Neither the case list nor `status` alone answers the direct-link question.
+A link does not establish execution, a passing verdict or acceptance.
+
 ## Name an element, describe a definition
 
 A tool that takes an identifier accepts an element UUID, a declared short name
-(`INC-AEBS-010`), a unique bare name, or a qualified name. For example,
+(`INC-DRIVING-001`), a unique bare name, or a qualified name. For example,
 `DE4SDV_IncrementGovernance::EngineeringIncrement` is the qualified-name form
 that `phase_contract` and the Method Check print. A qualified name is computed
 from the model's ownership (the package, then each owning element). It is

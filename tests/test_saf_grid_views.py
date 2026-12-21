@@ -4,13 +4,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 MATRIX_VIEWS = {
-    "textual-notation-of-model/packages/features/aebs/aebs_logical_architecture.sysml": (
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml": (
         "aebsSystemFunctionMappingView",
     ),
-    "textual-notation-of-model/packages/features/aebs/aebs_physical_software_realization.sysml": (
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml": (
         "aebsPhysicalLogicalMappingView",
     ),
-    "textual-notation-of-model/packages/features/aebs/aebs_simulation_deployment.sysml": (
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_simulation_deployment.sysml": (
         "aebsSimulationPhysicalLogicalMappingView",
         "aebsSimulationPhysicalLogicalItemMappingView",
     ),
@@ -28,8 +28,13 @@ MATRIX_VIEWS = {
     ),
 }
 TABLE_VIEWS = {
-    "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml": (
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml": (
         "aebsStakeholderNeedsView",
+        "aebsRequirementsView",
+    ),
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_needs_requirements.sysml": (
+        "aebsAssuranceStakeholderNeedsView",
+        "aebsAssuranceRequirementsView",
     ),
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_needs_requirements.sysml": (
         "platformSoftwareNeedsView",
@@ -101,7 +106,7 @@ def test_saf_mapping_views_are_native_allocation_matrices() -> None:
 
     simulation = (
         ROOT
-        / "textual-notation-of-model/packages/features/aebs/"
+        / "textual-notation-of-model/packages/shared-assets/verification/"
         "aebs_simulation_deployment.sysml"
     ).read_text(encoding="utf-8")
     item_mapping = _block(
@@ -172,7 +177,7 @@ def test_operational_story_and_capability_are_focused_presentations() -> None:
 
 def test_function_and_interface_views_do_not_dump_packages() -> None:
     cases = {
-        "textual-notation-of-model/packages/features/aebs/aebs_functional_architecture.sysml": (
+        "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml": (
             "aebsFunctionalArchitectureView",
             "VehicleTargetAEBSFunctionalFlow",
             "aebsFunctionalInterfaceView",

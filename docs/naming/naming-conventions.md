@@ -272,6 +272,9 @@ In the Class column, **CANONICAL** means a project-owned grammar that new
 identities may use. **EXTERNAL** means an identity owned outside DE4SDV,
 registered only so it is never mistaken for a project ID.
 
+“Pilot index” identifies the historical source of a name. Do not recreate an index to use a name.
+Look up current engineering relationships in SysML and past decisions at their recorded revision.
+
 | Code | Meaning | Where used | Example | Class |
 |---|---|---|---|---|
 | `AO` | Acceptance objective | increment pilot index | `AO-AEBS-010-004` | CANONICAL |
@@ -320,7 +323,7 @@ registered only so it is never mistaken for a project ID.
 | `SYSML` | External spec anchor (pinned spec/release) | pilots | `SYSML-V2-RELEASE-3f895b7` | EXTERNAL |
 | `SAF` | External SAF anchor | pilots | `SAF-CONCEPTUAL-DOMAIN` | EXTERNAL |
 | `UNECE` | External regulation anchor | pilots/docs | `UNECE-R152` | EXTERNAL |
-| `VAL` | Validation scenario (pilot table index) | pilot index | `VAL-AEBS-001` | CANONICAL |
+| `VAL` | Validation planning scenario | SysML `ValidationPlanningScenario` documentation | `VAL-AEBS-001` | CANONICAL |
 | `VP` | Viewpoint selection | pilot index | `VP-AEBS-SENSOR-PACKAGE` | CANONICAL |
 | `VSS` | VSS source/simulation mapping record | model + pilots | `VSS-SIM-AEBS-001` | CANONICAL (records *about* the external VSS domain; VSS paths themselves are external identifiers and are never renamed) |
 | `DE4SDV` | DE4SDV project artifact reference | pilots/docs | `DE4SDV-VSS-EXT` | CANONICAL |

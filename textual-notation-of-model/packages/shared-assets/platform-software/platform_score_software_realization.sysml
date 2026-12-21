@@ -22,7 +22,7 @@ package DE4SDV_PlatformSCOREPhysicalSoftwareRealization {
   private import DE4SDV_PlatformAAOSSDVPhysicalSoftwareRealization::COVESAVehicleSpeedSemanticSource;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::VelocityReportSubscription;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::DiagnosticPublication;
-  private import DE4SDV_AEBSPhysicalSoftwareRealization::VehicleTargetAEBSPhysicalSoftwareBoundary;
+  private import DE4SDV_AEBSPhysicalSoftwareRealization::VehicleTargetAEBSSoftwareRealization;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::PartialLogicalToPhysicalSoftwareRealization;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
@@ -205,7 +205,7 @@ package DE4SDV_PlatformSCOREPhysicalSoftwareRealization {
         doc /* Autoware vehicle velocity converter consuming /de4sdv/middleware/velocity_status. */
         port velocityIn : VelocityReportSubscription;
       }
-      part aebsStack : VehicleTargetAEBSPhysicalSoftwareBoundary {
+      part aebsStack : VehicleTargetAEBSSoftwareRealization {
         doc /*
          * Autoware-based AEBS stack on the host. Its AEB velocity input stays
          * separate from the middleware speed path (REQ-MW-020, GAP-MW-033).

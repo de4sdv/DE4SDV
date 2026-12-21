@@ -2,7 +2,7 @@
 
 Status: implemented and evidenced (INC-AEBS-010 Phases 0–10; Phase 11 baseline pending)
 Owner: implementation/aebs-aaos-sdv-visualization-bench
-Authority: SysML packages under `textual-notation-of-model/packages/features/aebs/`
+Authority: SysML packages under `textual-notation-of-model/packages/shared-assets/verification/`
 
 ## 1. Purpose
 

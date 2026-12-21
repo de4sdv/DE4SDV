@@ -1,44 +1,30 @@
-"""ADR 0009 verification-attribute migration consistency.
-
-The ODE4HERA ``NeedsRequirementsAttributes`` base (adopted via ADR 0009 and
-extended by its amendment) carries ``verificationMethod`` (NRM A8) and
-``verificationStatus`` (NRM A13+A14) natively on every requirement usage.
-The AEBS pilot YAML therefore no longer duplicates ``method`` or
-``evidence_status`` columns; its records keep only criterion gaps and
-bounded-evidence locations.
-
-This gate keeps the migration honest in both directions:
-
-- every controlled AEBS requirement usage states both attributes in SysML,
-  with ``verificationMethod`` drawn from the standard VerificationMethodKind
-  vocabulary (upstream types it String, so the vocabulary is test-enforced);
-- the pilot YAML verification_planning records no longer carry ``method`` or
-  ``evidence_status`` keys (no duplicated planning data), and every
-  requirement ID in a YAML record exists in the model.
-"""
+"""Check native AEBS verification plans without treating gaps as success criteria."""
 
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
-import yaml
+from sysml_shapes import code_with_offsets
 
 ROOT = Path(__file__).parents[1]
-MODEL = (
-    ROOT
-    / "textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml"
-)
-YAML_PATH = (
-    ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.yaml"
+MODEL_PATHS = (
+    ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml",
+    ROOT / "textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_needs_requirements.sysml",
 )
 MD_PATH = (
     ROOT / "methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md"
 )
 
-METHOD_VOCABULARY = {"inspect", "demo", "test", "analyze"}
+# A valid method on the wrong obligation is still a change to the review plan.
+METHODS = {
+    "analyze": ("001",),
+    "demo": ("002", "004"),
+    "inspect": ("005", "006", "007", "S2-001"),
+    "test": ("003", "008", "009", "010", "011", "012", "013", "014", "015"),
+}
 
-# REQ ID -> usage name (from the model's doc comments).
+# Regression anchors: a short name must still identify the same usage.
 REQ_TO_USAGE = {
     "REQ-AEBS-001": "reqDetectForwardCollisionRisk",
     "REQ-AEBS-002": "reqProvideCollisionWarning",
@@ -59,54 +45,110 @@ REQ_TO_USAGE = {
 }
 
 
-def _requirement_blocks(model: str) -> dict[str, str]:
-    """Map usage name -> block text for every controlled requirement usage."""
-    blocks = {}
-    for req_id, usage in REQ_TO_USAGE.items():
-        m = re.search(
-            rf"requirement {re.escape(usage)} : \w+ \{{.*?\n          \}}",
-            model,
-            re.S,
-        )
-        assert m, f"model block for {req_id} ({usage}) not found"
-        blocks[req_id] = m.group(0)
-    return blocks
-
-
 def test_every_aebs_requirement_states_native_verification_attributes():
-    model = MODEL.read_text(encoding="utf-8")
-    blocks = _requirement_blocks(model)
-    for req_id, block in blocks.items():
-        method = re.search(
-            r'attribute :>> verificationMethod = "(\w+)";', block
-        )
-        assert method, f"{req_id}: no verificationMethod attribute"
-        assert method.group(1) in METHOD_VOCABULARY, (
-            f"{req_id}: verificationMethod '{method.group(1)}' outside the "
-            "VerificationMethodKind vocabulary {inspect, demo, test, analyze}"
-        )
-        assert re.search(
-            r"attribute :>> verificationStatus = VVStatus::\w+;", block
-        ), f"{req_id}: no verificationStatus attribute"
+    seen = set()
+    for path in MODEL_PATHS:
+        raw = path.read_text(encoding="utf-8")
+        code = code_with_offsets(raw)
+        for match in re.finditer(r"\brequirement\s+<[^>]+>\s+(req\w+)\s*:\s*\w+\s*\{", code):
+            header = raw[match.start():match.end()]
+            [req_id] = re.findall(r"<'([^']+)'>", header)
+            assert req_id not in seen and REQ_TO_USAGE[req_id] == match[1]
+            seen.add(req_id)
+            # Inspect direct attributes only, not examples in doc blocks or nested constraints.
+            start = match.end()
+            depth = 1
+            fields = []
+            for token in re.finditer(r"[{}]|\battribute\b", code[start:]):
+                if depth == 1 and token[0] == "attribute":
+                    offset = start + token.start()
+                    fields.append(raw[offset:code.index(";", offset) + 1])
+                depth += (token[0] == "{") - (token[0] == "}")
+                if not depth:
+                    break
+            assert not depth, req_id
+            [method] = [field for field in fields if "verificationMethod" in field]
+            [kind] = [key for key, ids in METHODS.items() if req_id.removeprefix("REQ-AEBS-") in ids]
+            assert method == f'attribute :>> verificationMethod = "{kind}";', req_id
+            assert [field for field in fields if "verificationStatus" in field] == [
+                "attribute :>> verificationStatus = VVStatus::NotStarted;"
+            ], req_id
+            criteria = [field for field in fields if "successCriteria" in field]
+            if path == MODEL_PATHS[0]:
+                assert not criteria, f"{req_id}: open product criteria need review before promotion"
+            else:
+                assert len(criteria) == 1 and re.search(r'= "[^\"]+";', criteria[0]), req_id
+    assert seen == set(REQ_TO_USAGE)
 
 
-def test_yaml_verification_planning_no_longer_duplicates_attributes():
-    data = yaml.safe_load(YAML_PATH.read_text(encoding="utf-8"))
-    for record in data["verification_planning"]["records"]:
-        assert "method" not in record, record["requirements"]
-        assert "evidence_status" not in record, record["requirements"]
-        for req_id in record["requirements"]:
-            assert req_id in REQ_TO_USAGE, req_id
-
-
-def test_yaml_records_still_cover_every_controlled_requirement():
-    data = yaml.safe_load(YAML_PATH.read_text(encoding="utf-8"))
-    covered = {
-        req_id
-        for record in data["verification_planning"]["records"]
-        for req_id in record["requirements"]
+def test_each_requirement_owns_one_identifiable_verification_plan():
+    classes = {
+        "REQ-AEBS-006": "product-line model constraint",
+        "REQ-AEBS-007": "assurance traceability constraint",
+        "REQ-AEBS-S2-001": "evidence-contract traceability constraint",
     }
-    assert covered == set(REQ_TO_USAGE), covered ^ set(REQ_TO_USAGE)
+    safety = {f"REQ-AEBS-{n:03}" for n in (5, 8, 9, 12, 13)}
+    seen = set()
+    for path in MODEL_PATHS:
+        raw = path.read_text(encoding="utf-8")
+        code = code_with_offsets(raw)
+        owners = list(re.finditer(r"\brequirement\s+<[^>]+>\s+(req\w+)\s*:\s*\w+\s*\{", code))
+        assert owners and len(owners) == len(re.findall(r"\bdoc\s+verificationPlan\b", code)), path
+        for owner in owners:
+            [key] = re.findall(r"<'([^']+)'>", raw[owner.start():owner.end()])
+            assert key not in seen and REQ_TO_USAGE[key] == owner[1]
+            seen.add(key)
+            docs = re.match(r"\s*doc\s*/\*.*?\*/\s*doc\s+verificationPlan\s*/\*(.*?)\*/",
+                            raw[owner.end():], re.DOTALL)
+            assert docs, key
+            plan = " ".join(docs[1].replace("*", "").split())
+            category = classes.get(key, "safety constraint" if key in safety else "functional")
+            state = "none" if key in classes else "open"
+            assert plan.startswith(f"{key}: {category}. Criterion gap: {state}. "), key
+    assert seen == set(REQ_TO_USAGE)
+
+
+def test_failure_indication_is_not_covered_by_a_warning_alone():
+    raw = MODEL_PATHS[0].read_text(encoding="utf-8")
+    [owner] = re.finditer(r"\bitem failureDetectionGap : IncrementGap \{", code_with_offsets(raw))
+    doc = re.match(r"\s*doc\s*/\*(.*?)\*/", raw[owner.end():], re.DOTALL)
+    assert doc and all(term in doc[1] for term in ("GAP-AEBS-REQ-007:", "indication", "warning", "remain open"))
+
+
+def test_product_planning_traces_each_candidate_to_its_own_open_criteria():
+    # The second set of ends matters: shared conditions cannot replace a
+    # target's criteria. Two similar plans must not authorize one another.
+    expected = {
+        "operatingConditionsGap": (1, 2, 3, 8, 10, 11, 12, 14, 15),
+        "detectionCriteriaGap": (1,), "warningCriteriaGap": (2,), "brakingActivationGap": (3,),
+        "nonActivationGap": (8, 12), "overrideCriteriaGap": (3, 4), "failureDetectionGap": (5,),
+        "nonActivationScenarioGap": (8, 12), "degradedStateOwnershipGap": (9, 13),
+        "regulatoryApplicabilityGap": (10, 11, 14, 15),
+        "pedestrianTargetGap": (10, 14), "bicycleTargetGap": (11, 15),
+    }
+    code = code_with_offsets(MODEL_PATHS[0].read_text(encoding="utf-8"))
+    gaps = set(re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\b", code))
+    assert expected.keys() <= gaps
+    pairs = [(REQ_TO_USAGE[f"REQ-AEBS-{n:03}"], gap) for gap, numbers in expected.items() for n in numbers]
+    # Account for every dependency. Do not silently drop extra qualified or multi-end links.
+    links = re.findall(r"\bdependency\s+\w+\s+from\s+(\w+)\s+to\s+([\w:]+)\s*;", code)
+    assert len(links) == len(re.findall(r"\bdependency\b", code))
+    actual = []
+    for source, target in links:
+        if target.startswith("vehicleTargetAEBSFunctionalFlow::"):
+            assert target.split("::")[-1] not in gaps
+            continue
+        assert target in gaps, target
+        actual.append((source, target))
+    # These are reviewed source and need dependencies, not product verification plans.
+    context = [
+        ("needPedestrianCollisionRiskReduction", "operatingConditionsGap"),
+        ("needBicycleCollisionRiskReduction", "operatingConditionsGap"),
+        ("controlledR152Revision2Source", "regulatoryApplicabilityGap"),
+        ("controlledR152Revision2Source", "quantifiedThresholdGap"),
+    ]
+    assert sorted(actual) == sorted(pairs + context)
+    assert {source for source, _ in pairs} == set(re.findall(r"\brequirement\s+<[^>]+>\s+(req\w+)\s*:", code))
 
 
 def test_markdown_planning_section_documents_the_migration():

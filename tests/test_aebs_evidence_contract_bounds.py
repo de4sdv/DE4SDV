@@ -20,7 +20,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).parents[1]
-MODEL_DIR = ROOT / "textual-notation-of-model/packages/features/aebs"
+MODEL_DIR = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
 CONFIG_DIR = (
     ROOT
     / "implementation/aebs-autoware-nominal-vehicle-target-bench/config"

@@ -221,7 +221,7 @@ jobs:
           python scripts/check_svg_view_materialization.py \
             diagrams/diagram-aebsSimulationPhysicalContextExchangeView.svg \
             --view-name aebsSimulationPhysicalContextExchangeView \
-            --require-label "candidateVehicleSystem1 : AEBSystem1CandidateDeployment" \
+            --require-label "candidateVehicleSystem1 : AEBSCandidateSoftwareRealization" \
             --require-label "simulationEvidenceSystem2 : AEBSystem2SimulationAssets" \
             --min-flow-count 21 \
             --max-flow-count 21

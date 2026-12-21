@@ -67,7 +67,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 PILOT_MODEL = (
     REPO_ROOT
-    / "textual-notation-of-model/packages/features/aebs/aebs_override_verification.sysml"
+    / "textual-notation-of-model/packages/shared-assets/verification/aebs_override_verification.sysml"
 )
 
 #: The c2 batch is exactly these two identities — no third entry.

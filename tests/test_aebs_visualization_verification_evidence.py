@@ -16,13 +16,16 @@ lifecycle-owned and unchanged.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from pathlib import Path
 
 import yaml
 
-MODEL_DIR = Path("textual-notation-of-model/packages/features/aebs")
+from sysml_shapes import braced_body, code_with_offsets
+
+MODEL_DIR = Path("textual-notation-of-model/packages/shared-assets/verification")
 MODEL = MODEL_DIR / "aebs_visualization_verification_evidence.sysml"
-FRAMING = MODEL_DIR / "aebs_visualization_framing.sysml"
+ASSURANCE = MODEL_DIR / "aebs_visualization_assurance.sysml"
 PILOT = Path(
     "methodologies/sysmod-sysmlv2/pilots/aebs-010-visualization-evidence.yaml"
 )
@@ -93,13 +96,22 @@ def test_phase10_artifacts_exist_and_are_indexed() -> None:
     assert pilot["id"] == "INC-AEBS-010"
 
 
+def test_visualization_retains_only_the_evidence_record_in_pilots() -> None:
+    assert set(PILOT.parent.glob("aebs-010-visualization*.yaml")) == {PILOT}
+    pilot = _pilot()
+    assert pilot["status"] == "evidence_recorded_bounded"
+    assert pilot["schema"] == "de4sdv.aebs-010-visualization-evidence.v0"
+    assert "product_line_classification" not in pilot
+    for disposition in ("observed_bounded", "deferred_not_proven", "not_claimed"):
+        assert disposition in _model()
+
+
 def test_canonical_model_identity_is_used() -> None:
     model = _model()
     assert "package DE4SDV_AEBSVisualizationVerificationEvidence {" in model
     assert "DE4SDV_AEBS010VisualizationVerificationEvidence" not in model
-    # The pseudo phase-increment must not exist; the framing increment
-    # `incAEBS010` is the only INC-AEBS-010 increment identity.
-    assert "incAEBS010VerificationEvidence" not in model
+    # No phase-local or charter identity survives in the living bench.
+    assert "incAEBS010" not in model
 
 
 def test_no_old_package_imports_remain() -> None:
@@ -112,7 +124,7 @@ def test_no_old_package_imports_remain() -> None:
     ):
         assert old_import not in model, f"stale import: {old_import}"
     for canonical_import in (
-        "DE4SDV_AEBSVisualizationFraming",
+        "DE4SDV_AEBSVisualizationAssurance",
         "DE4SDV_AEBSVisualizationNeedsRequirements",
         "DE4SDV_AEBSVisualizationPhysicalSoftwareRealization",
         "DE4SDV_AEBSVisualizationVariabilityConfiguration",
@@ -606,16 +618,37 @@ def test_evidence_index_classifies_publication_and_forensic_sets() -> None:
 
 
 def test_gap_records_are_modeled_with_owner() -> None:
-    model = _model()
-    for gap in (
-        "gap010RestorationUnexercised",
-        "gap010LiveDegradationUnproven",
-        "gap010InterVmRouteDeferred",
-    ):
-        assert gap in model
+    code = code_with_offsets(_model())
     pilot = _pilot()
     for gap in pilot["runtime_evidence_gaps"]:
         assert gap["owner"] == "successor_increment"
+        assert re.search(rf"\b(?:item|part) {gap['model_element']} : (?:IncrementGap|DeferredProductLineScope) \{{", code)
+
+
+def test_open_counterclaims_bound_the_instrument_claim_and_expose_their_evidence_gaps() -> None:
+    model = _model()
+    code = code_with_offsets(model, keep_identifiers=True)
+    view = braced_body(code, "view aebsVisualizationOpenCounterclaimAssuranceView")
+    exposed = Counter(re.findall(r"\bexpose\s+(\w+);", view))
+    claim = "visualizationInstrumentationClaim"
+    assert exposed[claim] == 1
+    gaps = {}
+    for usage in re.finditer(rf"\bitem {SHORT_NAME}(\w+) : VisualizationCounterClaim \{{", code):
+        counter = usage[1]
+        identity = re.match(r"\s*doc\s*/\*\s*(CCM-AEBS-S2-\d{2}):", model[usage.end():])
+        assert identity and identity[1] not in gaps, counter
+        links = re.findall(rf"\bdependency\s+(\w+)\s+from\s+{counter}\s+to\s+(\w+);", code)
+        assert [target for _, target in links].count(claim) == 1, counter
+        [(trace, gap)] = [(name, target) for name, target in links if target != claim]
+        assert exposed[counter] == exposed[trace] == exposed[gap] == 1, counter
+        gaps[identity[1]] = gap
+    assert sorted(gaps) == [f"CCM-AEBS-S2-{n:02d}" for n in range(1, 6)]
+    assert Counter(row["model_element"] for row in _pilot()["runtime_evidence_gaps"]) == Counter(set(gaps.values()))
+    assert gaps["CCM-AEBS-S2-01"] == "gap010RestorationUnexercised"
+    assert gaps["CCM-AEBS-S2-02"] == "gap010LiveDegradationUnproven"
+    assert gaps["CCM-AEBS-S2-03"] == "gap010InterVmRouteDeferred"
+    # Both the unidentified build and the contradicted record limit evidence integrity.
+    assert gaps["CCM-AEBS-S2-04"] == gaps["CCM-AEBS-S2-05"] == "gapRetainedEvidenceIntegrity"
 
 
 def test_cross_increment_traces_use_accepted_chain_elements() -> None:
@@ -631,7 +664,7 @@ def test_cross_increment_traces_use_accepted_chain_elements() -> None:
     # Phase 8 decomposition.
     assert "to physicalSystem" not in model
     # MW-010 predecessor decision must be referenced, never restated.
-    framing = _read(FRAMING)
+    framing = _read(ASSURANCE)
     assert "successorIncrementDecision010" in framing
 
 

@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pytest
 import yaml
 
 from scripts.generate_view_index import (
@@ -93,8 +94,112 @@ def test_view_explanation_uses_framed_concern_doc(tmp_path: Path) -> None:
     markdown = render_markdown(folder)
 
     assert "# AEBS Views" in markdown
-    assert "Reviewers need the selected boundary visible." in markdown
+    assert "\n\nReviewers need the selected boundary visible.\n\n" in markdown
+    assert "- **Concern:** `reviewConcern`\n" in markdown
     assert "More detail." not in markdown
+
+
+def _concern_rows(markdown: str, view: str) -> list[str]:
+    section = markdown.split(f"### `{view}`\n", 1)[1].split("\n##", 1)[0]
+    return [line for line in section.splitlines() if line.startswith("- **Concern:")]
+
+
+@pytest.mark.parametrize("view_id, viewpoint_id", [("", "<'VP-1'>"), ("<v>", "<vp>")])
+def test_short_names_preserve_the_viewpoint_and_its_frames(view_id, viewpoint_id):
+    spec = parse_view_spec(f"""
+        view {view_id} reviewView {{
+          viewpoint {viewpoint_id} selected : GeneralViewpoint {{ frame a; frame b; }}
+        }}
+    """, "reviewView")
+    assert spec is not None
+    assert (spec.viewpoint, spec.viewpoint_type) == ("selected", "GeneralViewpoint")
+    assert list(spec.concerns) == ["a", "b"]
+
+
+def test_multiple_concerns_keep_viewpoint_order_and_own_explanations(tmp_path: Path) -> None:
+    (tmp_path / "context.sysml").write_text(
+        """
+        package Context {
+          concern pathConcern : Concern {
+            doc /* motionInScope, path part. Drivers need to see the route. More detail. */
+          }
+        }
+        """, encoding="utf-8",
+    )
+    (tmp_path / "review.sysml").write_text(
+        """
+        package Review {
+          private import Context::pathConcern;
+          // concern stopConcern : Concern { doc /* Not the explanation. */ }
+          concern stopConcern : Concern {
+            subject;
+            doc /* Riders need a safe stop. More detail. */
+          }
+          view reviewView {
+            viewpoint selected : GeneralViewpoint {
+              doc /* frame noteConcern; */
+              // frame unusedConcern;
+              attribute label = "frame labelConcern;";
+              frame stopConcern;
+              frame pathConcern;
+              frame stopConcern;
+              frame concern alertConcern : Concern { doc /* Drivers need a warning. */ }
+            }
+            view nested :> columnViews {
+              viewpoint other : GeneralViewpoint { frame nestedConcern; }
+            }
+          }
+        }
+        """, encoding="utf-8",
+    )
+
+    markdown = render_markdown(tmp_path)
+
+    assert _concern_rows(markdown, "reviewView") == [
+        "- **Concern:** `stopConcern` — Riders need a safe stop.",
+        "- **Concern:** `pathConcern` — Drivers need to see the route.",
+        "- **Concern:** `alertConcern` — Drivers need a warning.",
+    ]
+
+
+@pytest.mark.parametrize(("view", "expected"), [
+    ("aebsAssuranceStakeholderNeedsView", [
+        ("aebsAssuranceStakeholderNeedsConcern", "verification and validation planning"),
+        ("productLineCapabilityClassificationConcern", "distinguish common behavior from deferred choices"),
+        ("regulatoryScopeWithoutComplianceClaimConcern", "regulatory source and limits without a compliance claim"),
+    ]),
+    ("aebsVisualizationBoundaryAssuranceView", [
+        ("visualizationProvenanceConcern", "distinguish the test instrument from a product feature"),
+        ("visualizationBoundaryConcern", "which sources the instrument observes without commanding them"),
+        ("predecessorIndependenceConcern", "keep INC-MW-010 closed"),
+    ]),
+])
+def test_aebs_assurance_view_explains_each_frame(view, expected) -> None:
+    folder = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
+    rows = _concern_rows(render_markdown(folder), view)
+    assert [row.split("`")[1] for row in rows] == [name for name, _ in expected]
+    for row, (_, explanation) in zip(rows, expected):
+        assert explanation in row
+
+
+def _simulation_view_notes(view: str) -> str:
+    folder = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
+    markdown = render_markdown(folder)
+    entry = markdown.split(f"### `{view}`", 1)[1].split("\n##", 1)[0]
+    return " ".join(line for line in entry.splitlines() if line.startswith("- **Presentation note:**"))
+
+
+def test_candidate_structure_note_explains_repeated_port_rows() -> None:
+    note = _simulation_view_notes("aebsSimulationPhysicalStructureView")
+    assert "without their types" in note
+    assert "same declared port" in note and "not additional interfaces" in note
+
+
+def test_candidate_wiring_note_distinguishes_boundary_ports_from_connections() -> None:
+    note = _simulation_view_notes("aebsSimulationPhysicalInternalExchangeView")
+    assert "ten internal connections" in note
+    assert "boundary ports" in note and "System 2" in note
+    assert "`flow` statements" in note
 
 
 def test_view_explanation_and_status_have_honest_fallbacks(tmp_path: Path) -> None:

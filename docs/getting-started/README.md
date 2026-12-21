@@ -89,8 +89,8 @@ If you prefer the source, start here:
   GfSE SAF viewpoints used by DE4SDV
 - `textual-notation-of-model/packages/methods/de4sdv/` — DE4SDV method
   packages (context, stakeholders, product line, viewpoints)
-- `textual-notation-of-model/packages/features/aebs/` — the AEBS pilot
-  model slices, one per increment phase
+- [ADAS/AD](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md) — the AEBS product needs, requirements and vehicle behavior
+- [Verification](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md) — the engineering obligations, simulation and read-only instrument
 - `textual-notation-of-model/packages/shared-assets/platform-software/` — the
   living platform-software shared-asset model slices
 
@@ -188,5 +188,5 @@ enforces the objective rules via `scripts/check_naming.py`.
 - Read the [project charter](../project-goals/project-charter.md) for the
   full vision and scope.
 - Browse the [roadmap](../../ROADMAP.md) to see what is in flight.
-- Look at the [AEBS pilot](../../methodologies/sysmod-sysmlv2/pilots/aebs-pilot-charter.md)
-  to see a complete increment chain in action.
+- [Follow an AEBS requirement](../../methodologies/sysmod-sysmlv2/pilots/aebs-needs-requirements.md)
+  from a stakeholder need to the questions that still need answers.
