@@ -1,4 +1,4 @@
-package DE4SDV_AEBSAssuranceVerification {
+package DE4SDV_AEBSAssuranceInspections {
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
   private import ScalarValues::*;

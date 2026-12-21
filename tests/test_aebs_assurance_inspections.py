@@ -13,23 +13,26 @@ from sysml_shapes import (
 
 ROOT = MODEL_ROOT / "packages/shared-assets/verification"
 ASSURANCE = ROOT / "aebs_assurance_needs_requirements.sysml"
-INSPECTIONS = ROOT / "aebs_assurance_verification.sysml"
+INSPECTIONS = ROOT / "aebs_assurance_inspections.sysml"
 TEAM = "assuranceContext.engineeringTeam"
 CASES = {
     "classification": (
         "011", "reqKeepProductLineClassificationExplicit",
         "every AEBS behavior and scope element", "common capability, feature, variation and variant",
+        "list all aebs behaviors and scope elements from the model at this revision.",
         "compare the classifications with the governed scope and feature model",
     ),
     "requirementTrace": (
         "012", "reqTraceRequirementVVAndGaps",
         "every draft AEBS requirement",
         "source, stakeholder need, unresolved gaps, validation reference and controlled V&V planning attachment",
+        "enumerate draft aebs requirements from the product and assurance baselines.",
         "compare both endpoints of each link with the controlled trace matrix",
     ),
     "contractBoundary": (
         "013", "reqTraceEvidenceContractsToControlledBoundary",
         "every AEBS evidence contract", "operational boundary, assumptions, source constraints and exclusions",
+        "enumerate aebs evidence contracts from their declarations, including contracts without runs.",
         "resolve each contract link against its own controlled boundary",
     ),
 }
@@ -42,6 +45,13 @@ def _code(source):
 def _body(code, header):
     assert code.count(header + " {") == 1, header
     return braced_body(code, header + " ").strip()
+
+
+def _instruction(source, start, declaration):
+    body = braced_body(source[start:], declaration)
+    doc = re.match(r"\s*doc\s*/\*(.*?)\*/", body, re.DOTALL)
+    assert doc, declaration
+    return " ".join(re.sub(r"(?m)^\s*\*\s?", "", doc[1]).lower().split())
 
 
 def test_trace_maintenance_is_allocated_to_the_teams_logical_stewardship():
@@ -73,7 +83,7 @@ def _inspection_source():
 
 @pytest.mark.parametrize("name", CASES)
 def test_inspection_targets_the_controlled_work_and_checks_its_own_criterion(name):
-    number, requirement, population, fields, comparison = CASES[name]
+    number, requirement, population, fields, inventory, comparison = CASES[name]
     definition = name[0].upper() + name[1:] + "Inspection"
     source = _inspection_source()
     code = _code(source)
@@ -120,13 +130,22 @@ def test_inspection_targets_the_controlled_work_and_checks_its_own_criterion(nam
     assert len(criteria) == 1 and population in criteria[0] and fields in criteria[0]
     masked = code_with_offsets(source)
     case = braced_body(masked, f"verification def {definition}")
-    start = masked.index(case) + case.index("action processData")
-    procedure = braced_body(source[start:], "action processData")
-    assert comparison in " ".join(re.sub(r"(?m)^\s*\*\s?", "", procedure).lower().split())
+    for action, instruction in (("action collectData", inventory), ("action processData", comparison)):
+        start = masked.index(case) + case.index(action)
+        assert _instruction(source, start, action).startswith(instruction)
 
 
 def test_inspections_share_one_revision_and_fail_closed_on_incomplete_reviews():
-    code = _code(_inspection_source())
+    source = _inspection_source()
+    code = _code(source)
+    record = "item def AEBSInspectionRecord"
+    assert _body(code, record) == (
+        "attribute caseId : String; attribute reviewer : String; attribute revision : String; "
+        "attribute expectedIds : String[*]; attribute observations : String[*];"
+    )
+    instruction = _instruction(source, code_with_offsets(source).index(record), record)
+    assert "build the expected list from the controlled sources independently of the register." in instruction
+    assert "each observed entry with its source location, including missing entries." in instruction
     assert Counter(verification_usages(code)) == Counter(
         (name + "Inspection", name[0].upper() + name[1:] + "Inspection") for name in CASES
     )

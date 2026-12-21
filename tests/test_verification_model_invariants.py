@@ -74,6 +74,7 @@ def test_model_discovers_at_least_the_known_verification_models():
     paths = verification_model_paths()
     names = {p.name for p in paths}
     assert "aebs_evidence.sysml" in names
+    assert "aebs_assurance_inspections.sysml" in names
     assert "aebs_override_verification.sysml" in names
     assert "platform_software_verification.sysml" in names
     assert len(paths) >= 9
@@ -250,17 +251,21 @@ def _bench_members(code: str, bench_type: str) -> dict[str, list[tuple[str, str]
     body = braced_body(code, header[0][:-1])
     members: dict[str, list[tuple[str, str]]] = {}
     depth = 0
-    # A bench part may subset an existing usage (:>); that is not an explicit
-    # type for a reference occurrence. Preserve the operator in the match.
-    pattern = (rf"[{{}}]|\b(part|ref\s+occurrence|occurrence)\s+{SHORT_NAME}(\w+)"
-               r"\s*:(>?)\s*(\w+(?:::\w+)*)(?=\s*[;={])")
+    # Discover names before checking types. Multiplicity and subsetting must
+    # not hide a direct part or a second member with the same name.
+    pattern = rf"[{{}}]|\b(part|ref\s+occurrence|occurrence)\s+{SHORT_NAME}(\w+)\b"
     for token in re.finditer(pattern, body):
         if token[0] == "{":
             depth += 1
         elif token[0] == "}":
             depth -= 1
         elif depth == 0:
-            members.setdefault(token[2], []).append((" ".join(token[1].split()), token[3] + token[4]))
+            kind = " ".join(token[1].split())
+            tail = body[token.end():].lstrip()
+            typed = re.match(r":\s*(\w+(?:::\w+)*)(?:\s*\[\s*1\s*\])?\s*(?=[;={])", tail)
+            if kind == "part" and not tail.startswith(":"):
+                kind = "untyped part"
+            members.setdefault(token[2], []).append((kind, typed[1] if typed else ""))
     return members
 
 
@@ -338,6 +343,7 @@ def test_reviewed_work_requires_a_direct_increment_reference_and_matching_subjec
         case.replace(reference, "part inner { " + reference + " }"),
         case.replace(reference, "") + reference,
         case.replace(reference, reference + " ref occurrence unitUnderTest : Other;"),
+        case.replace(reference, reference + " ref occurrence unitUnderTest : Other[1];"),
     ):
         assert _bound_verification_violations(wrong, facts, set()), wrong
     for wrong_type in ("ProductLineMemberProduct", "Other"):
@@ -348,6 +354,8 @@ def test_reviewed_work_requires_a_direct_increment_reference_and_matching_subjec
 def test_bound_requirement_verification_rule_rejects_violations():
     stated = {"reqA": _facts(True)}
     assert not _bound_verification_violations(_SYNTHETIC_CASE % "unitUnderTest", stated, set())
+    explicit = (_SYNTHETIC_CASE % "unitUnderTest").replace("Unit;", "Unit[1];")
+    assert not _bound_verification_violations(explicit, stated, set())
     unstated = {"reqA": _facts(False)}
     assert [v[2] for v in _bound_verification_violations(_SYNTHETIC_CASE % "unitUnderTest", unstated, set())] == [
         "target states no successCriteria and no recorded gap lists it"]

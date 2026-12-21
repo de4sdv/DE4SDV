@@ -222,7 +222,7 @@ The bench cases check evidence contracts. They do not establish that the product
 
 All sixteen core requirements retain `NotStarted`.
 The engineering team maintains the links through `traceStewardship`.
-Three planned [inspections](../../../textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_verification.sysml) check the same revision of the engineering work:
+Three planned [inspections](../../../textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_inspections.sysml) check the same revision of the engineering work:
 
 | Inspection | Requirement | What the reviewer checks |
 | --- | --- | --- |
