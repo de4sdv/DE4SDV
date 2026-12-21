@@ -71,7 +71,11 @@ package DE4SDV_AEBSFunctionalArchitecture {
   }
 
   item def DriverOverrideDecision {
-    doc /* Functional decision describing whether conscious driver override prevents or modifies AEBS intervention. */
+    doc /*
+     * Decide whether conscious driver override prevents or modifies intervention.
+     * The derived decision semantics remain open. Review them with the threshold,
+     * duration and extension questions on DriverOverrideInput.
+     */
     attribute driverOverrideActive : ScalarValues::Boolean;
   }
 
@@ -80,9 +84,10 @@ package DE4SDV_AEBSFunctionalArchitecture {
      * Functional command expectation for emergency braking when activation conditions are met and no override prevents intervention.
      * GAP-AEBS-FUNC-005 and GAP-AEBS-INT-005: Review authority, priority and
      * arbitration for the proposed command extension before proposing it upstream.
-     * The command targets the braking subsystem. Engagement and brake-light status
-     * are observations for braking, lighting and recording. Neither status is the
-     * command. This chain does not actuate the brakes.
+     * The command targets the braking subsystem. ebaEngaged reports status to
+     * braking and recording. brakeLightActive reports status to lighting and
+     * recording. Neither observation is the command. This chain does not actuate
+     * the brakes.
      */
     attribute ebaEngaged : ScalarValues::Boolean;
     attribute brakeLightActive : ScalarValues::Boolean;

@@ -49,6 +49,11 @@ def test_vehicle_story_keeps_the_scope_of_the_original_encounter():
     assert "STORY-AEBS-VEHICLE-TARGET-001" in scope
     assert "passenger car in the same lane" in scope
     assert "excludes pedestrian and bicycle targets and traffic that cuts in or out" in scope
+    assert "GAP-AEBS-OP-001: Speed, distance, road adhesion, weather and target conditions remain open" in scope
+    assert "GAP-AEBS-OP-002: Activation, warning, braking, override and non-activation criteria remain open" in scope
+    assert "ALT-AEBS-NO-ACTIVATION: If the risk does not meet the activation conditions" in scope
+    assert "no emergency braking command, even without an override" in scope
+    assert "Explain action or non-action against the selected assumptions" in scope
 
 
 def test_vehicle_story_binds_only_the_subject_and_its_operational_partners():
@@ -417,7 +422,8 @@ def test_pinned_source_matches_the_bench_without_accepting_the_blocked_launch():
     baseline = source["source_baseline"]
     assert baseline["commit"] == pin["commit"] and baseline["repository"] == pin["repository"].removesuffix(".git")
     assert baseline["inspection_status"] == "inspected"
-    assert baseline["commit"] in (ADAS / "aebs_physical_software_realization.sysml").read_text(encoding="utf-8")
+    artifact = _definition_note(ADAS / "aebs_physical_software_realization.sysml", "AutowareAEBSourceArtifact")
+    assert re.findall(r"Autoware Universe commit ([0-9a-f]{40})\.", artifact) == [pin["commit"]]
     defects = source["source_defects"]
     assert Counter(row["id"] for row in defects) == Counter(["DEF-AEBS-PHY-001", "DEF-AEBS-PHY-002"])
     for defect in defects:
@@ -433,6 +439,22 @@ def test_pinned_source_matches_the_bench_without_accepting_the_blocked_launch():
               and any(isinstance(t, ast.Name) and t.id == "aeb" for t in a.targets)]
     assert isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "Node"
     args = {kw.arg: kw.value for kw in node.keywords}
+    assert not node.args and set(args) == {
+        "package", "executable", "namespace", "name", "output", "parameters", "remappings",
+    }
+    # Pin the complete source list: an appended inline override can undo the locked selectors.
+    assert (launch.parent.parent / "config/aebs.param.yaml").read_bytes() == params.read_bytes()
+    sources = args["parameters"]
+    assert isinstance(sources, ast.List) and len(sources.elts) == 2
+    for value, share, package, filename in (
+        (sources.elts[0], "package_share", "de4sdv_aebs_bench", "aebs.param.yaml"),
+        (sources.elts[1], "vehicle_info_share", "autoware_vehicle_info_utils", "vehicle_info.param.yaml"),
+    ):
+        [binding] = [a.value for a in ast.walk(tree) if isinstance(a, ast.Assign)
+                     and any(isinstance(t, ast.Name) and t.id == share for t in a.targets)]
+        assert ast.dump(binding) == ast.dump(ast.parse(f"get_package_share_directory({package!r})", mode="eval").body)
+        expected = ast.parse(f'f"{{{share}}}/config/{filename}"', mode="eval").body
+        assert ast.dump(value) == ast.dump(expected)
     for key, field in (("package", "package"), ("executable", "executable"), ("name", "launch_node_name")):
         assert ast.literal_eval(args[key]) == source["physical_software_element"][field]
     remaps = [(row["private_name"], row["default_remap"]) for row in source["input_contracts"]
@@ -862,16 +884,21 @@ def test_aebs_native_derivations_keep_the_reviewed_parents_by_owner():
         assert not re.search(r"\b(?:verify|satisfy)\b", code)
 
 
+def _definition_note(path, owner):
+    raw = path.read_text(encoding="utf-8")
+    [head] = re.finditer(rf"\b(?:part|item|action)\s+def\s+{owner}\s*\{{\s*doc\b", code_with_offsets(raw))
+    doc = re.match(r"\s*/\*(.*?)\*/", raw[head.end():], re.DOTALL)
+    assert doc, owner
+    return " ".join(doc[1].replace("*", "").split())
+
+
 def _review_notes(path, family, owners, start=1):
     """Check the leading owned documentation, not a mention in a port or guide."""
     raw = path.read_text(encoding="utf-8")
-    code = code_with_offsets(raw)
     expected = [f"{family}-{i:03}" for i in range(start, start + len(owners))]
     assert Counter(re.findall(rf"\b{family}-\d+\b", raw)) == Counter(expected), path
     for identifier, owner in zip(expected, owners):
-        [head] = re.finditer(rf"\b(?:part|item|action)\s+def\s+{owner}\s*\{{\s*doc\b", code)
-        doc = re.match(r"\s*/\*(.*?)\*/", raw[head.end():], re.DOTALL)
-        assert doc and identifier in doc[1], (owner, identifier)
+        assert identifier in _definition_note(path, owner), (owner, identifier)
 
 
 def test_functional_review_follows_the_information_and_acquisition_owners():
@@ -882,6 +909,12 @@ def test_functional_review_follows_the_information_and_acquisition_owners():
     ]
     _review_notes(path, "GAP-AEBS-FUNC", ["VehicleMotionState", "ForwardTargetState", *shared])
     _review_notes(path, "GAP-AEBS-INT", [*shared, "AcquireVehicleAndTargetState"], start=3)
+    decision = _definition_note(path, "DriverOverrideDecision")
+    assert "decision semantics remain open" in decision and "DriverOverrideInput" in decision
+    command = _definition_note(path, "EmergencyBrakingCommand")
+    assert "ebaEngaged reports status to braking and recording" in command
+    assert "brakeLightActive reports status to lighting and recording" in command
+    assert "Neither observation is the command" in command
 
 
 def test_logical_gaps_and_alternatives_stay_with_the_responsible_design_elements():
@@ -894,6 +927,9 @@ def test_logical_gaps_and_alternatives_stay_with_the_responsible_design_elements
         system, "InterventionDecisionAndArbitration", "EgoPathPrediction", "EgoPathPrediction",
         "TargetProcessing", system, "StateAcquisitionAndNormalization",
     ])
+    prediction = _definition_note(path, "EgoPathPrediction")
+    assert "Resolve pose, frame, timestamp and validity for VehicleMotionState." in prediction
+    assert "Provide heading or curvature, or justify a straight-line assumption." in prediction
     body = braced_body(path.read_text(encoding="utf-8"), f"part def {system}")
     doc = " ".join(body.split("*/", 1)[0].replace("*", "").split())
     assert "GAP-AEBS-LOG-007 (deferred" in doc
@@ -912,6 +948,34 @@ def test_source_and_simulation_blockers_remain_separate():
         "AEBParameterSelection", "DiagnosticGraphSelection", "DiagnosticGraphSelection",
         "DeferredControlCommandGateAlternative", "SimplePlanningSimulatorTestDouble", "AEBTwoSystemSimulationDeployment",
     ])
+    path = VERIFICATION / "aebs_simulation_deployment.sysml"
+    graph = _definition_note(path, "DiagnosticGraphSelection")
+    assert "BLK-AEBS-SIM-002: The readiness run retained no independent proof of graph parsing" in graph
+    assert "BLK-AEBS-SIM-003: Timeout and hysteresis remain provisional" in graph
+    simulator = _definition_note(path, "SimplePlanningSimulatorTestDouble")
+    assert "009C" in simulator and "only to the exact replay-validated fixture" in simulator
+    assert "does not establish a simulated braking response or physical braking performance" in simulator
+
+
+def test_scenario_harness_requires_capture_before_transition_injection():
+    path = VERIFICATION / "aebs_simulation_deployment.sysml"
+    plan = _definition_note(path, "PlannedAEBScenarioHarness")
+    assert "Before 009B or 009C injects an AEB transition, establish and capture" in plan
+    for topic, value in (
+        ("/autoware/state", "DRIVING"),
+        ("/api/operation_mode/state", "AUTONOMOUS"),
+        ("/system/operation_mode/state", "AUTONOMOUS"),
+        ("/vehicle/status/control_mode", "AUTONOMOUS"),
+    ):
+        assert f"{topic} = {value}" in plan
+    for condition in (
+        "fresh odometry on /localization/kinematic_state", "fresh acceleration on /localization/acceleration",
+        "current steering report on /vehicle/status/steering_status", "current gear command on /control/command/gear_cmd",
+        "available emergency operator status on /system/mrm/emergency_stop/status",
+        "load the intended map, set an initial pose, provide a trajectory and complete the engage sequence",
+        "not evidence of trajectory initialization in 009A",
+    ):
+        assert condition in plan
 
 
 def test_aebs_open_criteria_and_scope_stay_visible_after_charter_retirement():

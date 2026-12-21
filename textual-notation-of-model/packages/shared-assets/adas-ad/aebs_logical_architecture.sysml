@@ -225,8 +225,8 @@ package DE4SDV_AEBSLogicalArchitecture {
      * GAP-AEBS-LOG-009: The opaque PredictedEgoPath needs a horizon, frame,
      * validity, timing, uncertainty and representation.
      * GAP-AEBS-LOG-010: Speed and longitudinal acceleration alone do not justify
-     * prediction. Resolve pose, frame, timestamp, validity and heading or curvature
-     * for VehicleMotionState, or justify a straight-line assumption.
+     * prediction. Resolve pose, frame, timestamp and validity for VehicleMotionState.
+     * Provide heading or curvature, or justify a straight-line assumption.
      */
     port vehicleMotionIn : VehicleMotionInput;
     port predictedEgoPathOut : PredictedEgoPathOutput;

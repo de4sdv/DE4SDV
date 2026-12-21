@@ -138,6 +138,10 @@ package DE4SDV_AEBSOperationalContext {
      * STORY-AEBS-VEHICLE-TARGET-001 (draft): The subject vehicle follows a
      * passenger car in the same lane. This encounter excludes pedestrian and
      * bicycle targets and traffic that cuts in or out of the lane.
+     * ALT-AEBS-NO-ACTIVATION: If the risk does not meet the activation conditions,
+     * the nominal trigger is absent. Expect no emergency braking command, even
+     * without an override. Explain action or non-action against the selected
+     * assumptions. Keep the evidence needed for review and any gaps visible.
      * GAP-AEBS-OP-001: Speed, distance, road adhesion, weather and target
      * conditions remain open. This story does not model sensor physics,
      * infrastructure degradation or detailed false-reaction scenarios.

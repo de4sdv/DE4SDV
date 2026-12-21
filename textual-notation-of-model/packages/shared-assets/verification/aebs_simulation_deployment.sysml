@@ -428,7 +428,23 @@ package DE4SDV_AEBSSimulationDeployment {
   }
   /* PlannedAEBScenarioHarness: introduced by INC-AEBS-009B/009C planning. */
   part def PlannedAEBScenarioHarness {
-    doc /* Planned scenario-control and trajectory source; no 009A execution claim. */
+    doc /*
+     * Planned scenario control, not evidence of trajectory initialization in 009A.
+     * For simulator setup, load the intended map, set an initial pose, provide a
+     * trajectory and complete the engage sequence.
+     * Before 009B or 009C injects an AEB transition, establish and capture:
+     * /autoware/state = DRIVING,
+     * /api/operation_mode/state = AUTONOMOUS,
+     * /system/operation_mode/state = AUTONOMOUS for the selected legacy gate,
+     * /vehicle/status/control_mode = AUTONOMOUS.
+     * Establish the first three through Autoware interfaces, not the simulator.
+     * Also capture fresh odometry on /localization/kinematic_state and fresh
+     * acceleration on /localization/acceleration before injection.
+     * Capture the current steering report on /vehicle/status/steering_status and
+     * current gear command on /control/command/gear_cmd before injection.
+     * Confirm and capture available emergency operator status on
+     * /system/mrm/emergency_stop/status before injection.
+     */
     port scenarioControlIn : ScenarioControlIn;
     port plannedTrajectoryOut : PlannedTrajectoryOut;
   }
@@ -448,9 +464,10 @@ package DE4SDV_AEBSSimulationDeployment {
      * IMU, but does not publish /autoware/state, /api/operation_mode/state, or
      * /system/operation_mode/state.
      * BLK-AEBS-SIM-005: Readiness does not show diagnostic-driven MRM selection,
-     * gate arbitration or a braking response. Check the separate INC-AEBS-009C
-     * observations for the partial intervention chain. They do not establish
-     * physical braking performance.
+     * gate arbitration or a braking response. The partial INC-AEBS-009C observation
+     * of the diagnostic-driven MRM and gate path applies only to the exact
+     * replay-validated fixture. It does not establish a simulated braking response
+     * or physical braking performance.
      */
     port ackermannControlCommandIn : ControlCommandIn {
       doc /* input/ackermann_control_command consumes /control/command/control_cmd. */
