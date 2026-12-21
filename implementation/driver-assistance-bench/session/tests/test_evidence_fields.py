@@ -224,6 +224,41 @@ def test_session_commit_rejects_a_second_doc_or_named_definition(from_doc, extra
     assert result["configuration_receipt"]["equal_to_model"] is True
 
 
+@pytest.mark.parametrize("header", [
+    "item def // second package's evidence\n    RetainedAssistanceRunEvidence",
+    "item //* second package's\n    evidence */ def <other> RetainedAssistanceRunEvidence",
+], ids=["line-note", "block-note"])
+def test_session_commit_notes_cannot_hide_a_second_definition(from_doc, header):
+    first = SAMPLE_ITEM.replace("RetainedAssistanceRunEvidence", "'RetainedAssistanceRunEvidence'")
+    second = SAMPLE_ITEM.replace("item def RetainedAssistanceRunEvidence", header).replace("2.0 ms", "8.0 ms")
+    result = from_doc(f"package One {{\n{first}}}\npackage Two {{\n{second}}}\n")
+    assert "absent" in result["configuration_identity"]
+    assert "absent" in result["model_delay"]
+    assert "evidence_binding" not in result["configuration_receipt"]["sources"]
+    assert result["configuration_receipt_sha256"] == hashlib.sha256((REPO / RECEIPT).read_bytes()).hexdigest()
+
+
+def test_session_commit_notes_preserve_the_real_doc_lines(from_doc):
+    item = SAMPLE_ITEM.replace("item def ", "item def // the run\n    ")
+    item = item.replace("doc /*", "doc //* } doc item def RetainedAssistanceRunEvidence */\n    /*")
+    result = from_doc(item)
+    assert result["configuration_identity"] == "DRIVING-CONFIG-002"
+    assert result["configuration_receipt"]["sources"]["evidence_binding"] == f"{EVIDENCE_SYSML}:5 at {COMMIT}"
+    assert result["model_delay"]["source"] == f"{EVIDENCE_SYSML}:6-7 at {COMMIT} (RetainedAssistanceRunEvidence)"
+
+
+def test_session_commit_delay_citation_does_not_end_at_a_decimal_point(from_doc):
+    result = from_doc(SAMPLE_ITEM.replace("L4;", "L4; above 1.5 ms,"))
+    assert result["model_delay"]["source"] == f"{EVIDENCE_SYSML}:4-5 at {COMMIT} (RetainedAssistanceRunEvidence)"
+    assert result["model_delay"]["text"] == DELAY
+
+
+def test_session_commit_delay_cannot_borrow_a_second_sentence(from_doc):
+    result = from_doc(SAMPLE_ITEM.replace("2.0 ms", "nothing. A separate probe measured 2.0 ms"))
+    assert "absent" in result["model_delay"]
+    assert result["configuration_identity"] == "DRIVING-CONFIG-002"
+
+
 def test_session_commit_ignores_local_git_replacements(session_commit, tmp_path):
     snapshot, preflight = session_commit
     commit = snapshot(EVIDENCE_SYSML)

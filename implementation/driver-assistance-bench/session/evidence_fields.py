@@ -111,18 +111,30 @@ def _evidence_doc(read, commit: str) -> tuple[str, int, list[str]]:
         source = data.decode("utf-8")
     except UnicodeDecodeError:
         raise NotCommitted(f"{path} at {commit} is not UTF-8") from None
-    # Read the bench's flat item form, not arbitrary SysML. Skip comments and quoted text when finding declarations.
-    tokens = re.compile(
-        r'''//\*.*?\*/|//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|'''
-        r"(?P<item>\bitem\s+def\s+(?:<[^>]+>\s*)?(?:'RetainedAssistanceRunEvidence'|RetainedAssistanceRunEvidence\b))|"
-        r"(?P<boundary>\bdoc\b|[{}])", re.DOTALL)
-    items = [m for m in tokens.finditer(source) if m.group("item")]
+    # Notes separate tokens just like whitespace. Keep quoted names, strings and comment bodies intact so their
+    # contents cannot look like declarations. Match offsets still refer to the unmodified source.
+    token = re.compile(r'''(?P<note>//\*.*?\*/|//[^\r\n]*)|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\w+|\S''',
+                       re.DOTALL)
+    tokens = [m for m in token.finditer(source) if not m.group("note")]
+    words = [m[0] for m in tokens]
+    items = []
+    for i, word in enumerate(words):
+        if word != "item" or words[i + 1:i + 2] != ["def"]:
+            continue
+        name = i + 2
+        if words[name:name + 1] == ["<"] and words[name + 2:name + 3] == [">"]:
+            name += 3  # optional short name
+        if name < len(words) and words[name] in ("RetainedAssistanceRunEvidence", "'RetainedAssistanceRunEvidence'"):
+            items.append(name)
     if len(items) != 1:
         raise NotCommitted(f"{path} at {commit}: expected one RetainedAssistanceRunEvidence definition")
-    doc = re.compile(r"\s*\{\s*doc\s*/\*(.*?)\*/", re.DOTALL).match(source, items[0].end())
-    if not doc or next((m[0] for m in tokens.finditer(source, doc.end()) if m.group("boundary")), None) != "}":
+    # The bench's flat item has a leading doc, then attributes, but no second doc or nested body.
+    body = items[0] + 1
+    doc = body + 2
+    if (words[body:doc] != ["{", "doc"] or doc >= len(words) or not words[doc].startswith("/*")
+            or next((w for w in words[doc + 1:] if w in ("doc", "{", "}")), None) != "}"):
         raise NotCommitted(f"{path} at {commit}: expected one leading doc in the flat evidence item")
-    return path, source.count("\n", 0, doc.start(1)) + 1, doc.group(1).splitlines()
+    return path, source.count("\n", 0, tokens[doc].start()) + 1, words[doc][2:-2].splitlines()
 
 
 def _configured_product(read, commit: str) -> dict:
@@ -209,14 +221,16 @@ def model_fields(read, commit: str) -> dict:
         else:
             sources["evidence_binding"] = f"{path}:{line_at(bindings[0].start())} at {commit}"
 
-    delay = re.search(r"\bvisualizationRecorderDelay is the delay of the recorder "
-                      r"that every verdict of the run states: "
-                      r"(the readiness probe of the recorder on \d{4}-\d{2}-\d{2} measured .+? from an image to its "
-                      r"command, on an S-CORE host with an? (NVIDIA [A-Za-z0-9 ]+?));[^.]*\.", text)
-    if delay is None or text.count("visualizationRecorderDelay is") != 1:
+    # Bound the match to one sentence before reading its measurement. A decimal point does not end a sentence.
+    sentence = re.search(r"\bvisualizationRecorderDelay is\b.*?\.(?=\s|$)", text)
+    delay = re.match(r"visualizationRecorderDelay is the delay of the recorder "
+                     r"that every verdict of the run states: "
+                     r"(the readiness probe of the recorder on \d{4}-\d{2}-\d{2} measured .+? from an image to its "
+                     r"command, on an S-CORE host with an? (NVIDIA [A-Za-z0-9 ]+?));", sentence[0] if sentence else "")
+    if not sentence or not delay or text.count("visualizationRecorderDelay is") != 1:
         out["model_delay"] = _absent(f"{path} at {commit}: expected one visualizationRecorderDelay sentence")
     else:
-        first, last = line_at(delay.start()), line_at(delay.end() - 1)
+        first, last = line_at(sentence.start()), line_at(sentence.end() - 1)
         out["model_delay"] = {"text": delay[1], "host_gpu": delay[2],
                               "source": f"{path}:{first}-{last} at {commit} (RetainedAssistanceRunEvidence)"}
     return out
