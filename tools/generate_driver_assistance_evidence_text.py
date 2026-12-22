@@ -9,8 +9,10 @@ Usage::
 The inputs are the outputs of the case evaluators of the driver-assistance bench
 (``implementation/driver-assistance-bench/case-evaluators/``): ``evaluate_da_campaign.py``
 writes ``verdicts.json`` and ``evidence_record.py`` writes ``records.json`` for the same
-session. ``analysis_039.json`` is the desk analysis of REQ-DRIVING-039: the six attributes
-of ``RetainedCommandFormAnalysis``, an ``outcome`` (a literal of
+session. The supplied records must match ``records.json`` beside the verdicts.
+For the repository model they must also match the retained S1 records in this checkout,
+even when the inputs come from a copy. ``analysis_039.json`` is the desk analysis of
+REQ-DRIVING-039: the six attributes of ``RetainedCommandFormAnalysis``, an ``outcome`` (a literal of
 ``AssistanceEvidenceOutcome``) and optionally a ``reason``.
 
 The Ackermann gains that VC-DRIVING-036 and VC-DRIVING-037 record are named by identity: their requested name,
@@ -18,13 +20,14 @@ The Ackermann gains that VC-DRIVING-036 and VC-DRIVING-037 record are named by i
 and its SHA-256; the generator refuses when that file is missing or holds other bytes.
 
 The script patches
-``textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml``
+``textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml``
 in place and changes nothing else in the package:
 
 - one ``item`` usage of ``RetainedAssistanceRunEvidence`` per run, after ``item def
   RetainedCommandFormAnalysis``, binding every attribute of the definition in its order
   (``attribute :>> <name> = "<value>";``; the two enumeration-typed attributes bind the
-  model's literals), with a doc that starts with its ``EVID-DRIVING-NNN`` identity and
+  model's literals; the three host-specific strings reference their values in ``records.json``
+  by run, attribute and SHA-256), with a doc that starts with its ``EVID-DRIVING-NNN`` identity and
   names every empty attribute, which stays unbound (``attribute :>> <name>;``);
 - one ``item`` usage of ``RetainedCommandFormAnalysis`` when the analysis is given;
 - in the doc of each case usage VC-DRIVING-036 to VC-DRIVING-044, a status paragraph in
@@ -48,6 +51,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import textwrap
@@ -55,7 +59,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-MODEL = (REPO / "textual-notation-of-model" / "packages" / "features" / "driving"
+MODEL = (REPO / "textual-notation-of-model" / "packages" / "shared-assets" / "verification"
          / "driver_assistance_verification_evidence.sysml")
 SCAN_ROOTS = ("textual-notation-of-model", "tests")
 PREFIX = "EVID-" + "DRIVING-"          # split so that this file holds no identity
@@ -68,6 +72,7 @@ OUTCOME_ENUM = "AssistanceEvidenceOutcome"
 VERDICT_CALC = "MapAssistanceEvidenceOutcomeToVerdict"
 VERDICTS_SCHEMA = "de4sdv.driving.da-campaign-verdicts.v1"
 RECORDS_SCHEMA = "de4sdv.driving.retained-assistance-run-evidence.v1"
+RECORD_REFERENCES = {"executionEnvironmentIdentity", "rawObservationArtifact", "benchRecordingArtifact"}
 RECORD_COMPLETE = "complete"
 INCONCLUSIVE = "inconclusiveMissingEvidence"
 CASES = tuple(f"VC-DRIVING-{n:03d}" for n in range(36, 45))
@@ -601,6 +606,10 @@ def run_usage(model: Model, info: RunInfo, rec: dict, identity: str, session: st
         elif name == "setting":
             lines.append(f"    attribute :>> setting = {SETTING_ENUM}::{SETTING_LITERALS[value]};")
         else:
+            if name in RECORD_REFERENCES:
+                # Bind the original field, not the contents of the file it may name.
+                digest = hashlib.sha256(value.encode("utf-8")).hexdigest()
+                value = f"records.json#/records/{info.label}/attributes/{name} sha256:{digest}"
             lines.append(f"    attribute :>> {name} = {sysml_string(value)};")
     return lines + ["  }"]
 
@@ -746,10 +755,23 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     old = a.model.read_text(encoding="utf-8")
     try:
-        result = generate(old, load(a.verdicts), load(a.records),
+        records = a.records.read_bytes()
+        result = generate(old, load(a.verdicts), json.loads(records.decode("utf-8")),
                           load(a.analysis_039) if a.analysis_039 else None, repo=a.repo, model_path=a.model,
                           evidence_dir=a.verdicts.parent)
-    except InputError as exc:
+        _check((a.verdicts.parent / "records.json").read_bytes() == records,
+               "the supplied records differ from records.json beside the verdicts")
+        # An explicit target can stand alone. Check aliases by file identity
+        # when the repository model exists, even with a different --repo.
+        try:
+            repository_model = MODEL.stat()
+        except FileNotFoundError:
+            repository_model = None
+        if repository_model is not None and os.path.samestat(a.model.stat(), repository_model):
+            retained = REPO / "implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/records.json"
+            _check(retained.read_bytes() == records,
+                   "the supplied records differ from the repository's retained S1 records")
+    except (InputError, OSError) as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 3
     print(result.allocation)

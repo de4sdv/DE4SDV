@@ -38,7 +38,7 @@ sys.path.insert(0, str(SESSION_DIR))
 import evidence_fields as ef  # noqa: E402
 
 CONFIG_SYSML = "textual-notation-of-model/packages/features/driving/driver_assistance_variability_configuration.sysml"
-EVIDENCE_SYSML = "textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml"
+LEGACY_EVIDENCE = "textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml"
 SHARED_EVIDENCE = ("textual-notation-of-model/packages/shared-assets/verification/"
                    "driver_assistance_verification_evidence.sysml")
 RECEIPT = "model-based-product-line-engineering/feature-models/receipts/sdv_product_line.receipt.json"
@@ -58,7 +58,7 @@ def disk_reader(overrides: dict | None = None):
     def read(path: str) -> bytes:
         if overrides and path in overrides:
             if overrides[path] is None:
-                raise ef.NotCommitted(f"{path} is not in commit {COMMIT}")
+                raise ef.MissingPath(f"{path} is not in commit {COMMIT}")
             return overrides[path]
         try:
             return (REPO / path).read_bytes()
@@ -121,7 +121,7 @@ def session_commit(tmp_path, monkeypatch):
         f'    attribute receiptSha256 : ScalarValues::String = "{hashlib.sha256(b"{}").hexdigest()}";\n  }}\n')
 
     def snapshot(*paths, evidence=None, link=False):
-        for path in (EVIDENCE_SYSML, SHARED_EVIDENCE):
+        for path in (LEGACY_EVIDENCE, SHARED_EVIDENCE):
             (tmp_path / path).unlink(missing_ok=True)
         for path in paths:
             put(path, evidence if evidence is not None else SAMPLE_ITEM)
@@ -149,10 +149,10 @@ SAMPLE_ITEM = ("  item def RetainedAssistanceRunEvidence {\n"
 
 def test_session_commit_selects_its_own_layout_even_when_the_checkout_disagrees(session_commit):
     snapshot, preflight = session_commit
-    old = snapshot(EVIDENCE_SYSML)
+    old = snapshot(LEGACY_EVIDENCE)
     moved = snapshot(SHARED_EVIDENCE, evidence="\n" + SAMPLE_ITEM.replace("2.0 ms", "3.0 ms"))
-    snapshot(EVIDENCE_SYSML, SHARED_EVIDENCE)
-    for commit, path, line, text in [(old, EVIDENCE_SYSML, 3, DELAY),
+    snapshot(LEGACY_EVIDENCE, SHARED_EVIDENCE)
+    for commit, path, line, text in [(old, LEGACY_EVIDENCE, 3, DELAY),
                                      (moved, SHARED_EVIDENCE, 4, DELAY.replace("2.0 ms", "3.0 ms"))]:
         result = preflight(commit)
         assert result["configuration_identity"] == "DRIVING-CONFIG-002"
@@ -163,7 +163,7 @@ def test_session_commit_selects_its_own_layout_even_when_the_checkout_disagrees(
         assert result["model_delay"] == {"text": text, "host_gpu": "NVIDIA L4", "source": source}
 
 
-@pytest.mark.parametrize("paths", [(), (EVIDENCE_SYSML, SHARED_EVIDENCE)])
+@pytest.mark.parametrize("paths", [(), (LEGACY_EVIDENCE, SHARED_EVIDENCE)])
 def test_session_commit_needs_one_evidence_source_even_if_both_would_agree(session_commit, paths):
     snapshot, preflight = session_commit
     commit = snapshot(*paths)
@@ -171,7 +171,7 @@ def test_session_commit_needs_one_evidence_source_even_if_both_would_agree(sessi
     for key in ("configuration_identity", "model_delay"):
         assert "absent" in result[key], result[key]
         reason = result[key]["absent"]
-        assert all(value in reason for value in (commit, EVIDENCE_SYSML, SHARED_EVIDENCE))
+        assert all(value in reason for value in (commit, LEGACY_EVIDENCE, SHARED_EVIDENCE))
     assert "evidence_binding" not in result["configuration_receipt"]["sources"]
     assert result["configuration_receipt_sha256"] == hashlib.sha256(b"{}").hexdigest()
 
@@ -180,7 +180,7 @@ def test_session_commit_needs_one_evidence_source_even_if_both_would_agree(sessi
 def from_doc(tmp_path, monkeypatch):
     """Exercise the same CLI on invalid model text, also in the image without Git."""
     def run(evidence):
-        read = disk_reader({EVIDENCE_SYSML: evidence.encode()})
+        read = disk_reader({LEGACY_EVIDENCE: evidence.encode(), SHARED_EVIDENCE: None})
         monkeypatch.setattr(ef, "git_reader", lambda tree, commit: read)
         return _preflight(tmp_path, COMMIT)
     return run
@@ -200,7 +200,7 @@ def test_session_commit_never_borrows_a_sibling_doc_or_picks_the_first_item(from
 
 def test_session_commit_does_not_treat_a_symlink_as_a_missing_alternative(session_commit):
     snapshot, preflight = session_commit
-    result = preflight(snapshot(EVIDENCE_SYSML, link=True))
+    result = preflight(snapshot(LEGACY_EVIDENCE, link=True))
     for key in ("configuration_identity", "model_delay"):
         assert "absent" in result[key] and SHARED_EVIDENCE in result[key]["absent"]
 
@@ -243,13 +243,13 @@ def test_session_commit_notes_preserve_the_real_doc_lines(from_doc):
     item = item.replace("doc /*", "doc //* } doc item def RetainedAssistanceRunEvidence */\n    /*")
     result = from_doc(item)
     assert result["configuration_identity"] == "DRIVING-CONFIG-002"
-    assert result["configuration_receipt"]["sources"]["evidence_binding"] == f"{EVIDENCE_SYSML}:5 at {COMMIT}"
-    assert result["model_delay"]["source"] == f"{EVIDENCE_SYSML}:6-7 at {COMMIT} (RetainedAssistanceRunEvidence)"
+    assert result["configuration_receipt"]["sources"]["evidence_binding"] == f"{LEGACY_EVIDENCE}:5 at {COMMIT}"
+    assert result["model_delay"]["source"] == f"{LEGACY_EVIDENCE}:6-7 at {COMMIT} (RetainedAssistanceRunEvidence)"
 
 
 def test_session_commit_delay_citation_does_not_end_at_a_decimal_point(from_doc):
     result = from_doc(SAMPLE_ITEM.replace("L4;", "L4; above 1.5 ms,"))
-    assert result["model_delay"]["source"] == f"{EVIDENCE_SYSML}:4-5 at {COMMIT} (RetainedAssistanceRunEvidence)"
+    assert result["model_delay"]["source"] == f"{LEGACY_EVIDENCE}:4-5 at {COMMIT} (RetainedAssistanceRunEvidence)"
     assert result["model_delay"]["text"] == DELAY
 
 
@@ -259,10 +259,23 @@ def test_session_commit_delay_cannot_borrow_a_second_sentence(from_doc):
     assert result["configuration_identity"] == "DRIVING-CONFIG-002"
 
 
+@pytest.mark.parametrize("line_end", ["\n", "\r\n", "\r"], ids=["lf", "crlf", "cr"])
+def test_session_commit_cites_the_same_lines_for_each_line_ending(from_doc, line_end):
+    result = from_doc(SAMPLE_ITEM.replace("\n", line_end))
+    assert result["configuration_receipt"]["sources"]["evidence_binding"] == f"{LEGACY_EVIDENCE}:3 at {COMMIT}"
+    assert result["model_delay"]["source"] == f"{LEGACY_EVIDENCE}:4-5 at {COMMIT} (RetainedAssistanceRunEvidence)"
+
+
+def test_session_commit_distinguishes_delay_prose_from_a_second_measurement(from_doc):
+    result = from_doc(SAMPLE_ITEM.replace("delay.", "delay. Track visualizationRecorderDelay issues."))
+    assert result["model_delay"].get("text") == DELAY, result["model_delay"]
+    assert result["model_delay"]["source"] == f"{LEGACY_EVIDENCE}:4-5 at {COMMIT} (RetainedAssistanceRunEvidence)"
+
+
 def test_session_commit_ignores_local_git_replacements(session_commit, tmp_path):
     snapshot, preflight = session_commit
-    commit = snapshot(EVIDENCE_SYSML)
-    other = snapshot(EVIDENCE_SYSML, evidence=SAMPLE_ITEM.replace("2.0 ms", "8.0 ms"))
+    commit = snapshot(LEGACY_EVIDENCE)
+    other = snapshot(LEGACY_EVIDENCE, evidence=SAMPLE_ITEM.replace("2.0 ms", "8.0 ms"))
     subprocess.run(["git", "-C", str(tmp_path), "replace", commit, other], check=True)
     assert preflight(commit)["model_delay"]["text"] == DELAY
 
@@ -277,13 +290,13 @@ def test_the_receipt_sha256_is_that_of_the_committed_receipt_the_configuration_n
     assert c["configuration_receipt_sha256"] == hashlib.sha256((REPO / RECEIPT).read_bytes()).hexdigest()
     rec = c["configuration_receipt"]
     assert rec["path"] == RECEIPT and rec["commit"] == COMMIT
-    assert rec["model_bound_sha256"] == "d6948c57fec4f288772290218b6bc8eca3f5d811186e3906adabd63217b7fbef"
+    assert rec["model_bound_sha256"] == "20c2d0027663864b9cf80ba796dd13e6a954ca37e029219522ed73e3374f71bf"
     assert rec["equal_to_model"] is (rec["model_bound_sha256"] == c["configuration_receipt_sha256"])
     # each value names its source, file and line, at the commit
     assert f"{CONFIG_SYSML}:110" in rec["sources"]["configuration_identity"]
     assert f"{CONFIG_SYSML}:147" in rec["sources"]["model_bound_sha256"]
-    binds, _ = _sentence_lines(_text(EVIDENCE_SYSML), "It binds DRIVING-CONFIG-002 as its configurationIdentity")
-    assert rec["sources"]["evidence_binding"] == f"{EVIDENCE_SYSML}:{binds} at {COMMIT}"
+    binds, _ = _sentence_lines(_text(SHARED_EVIDENCE), "It binds DRIVING-CONFIG-002 as its configurationIdentity")
+    assert rec["sources"]["evidence_binding"] == f"{SHARED_EVIDENCE}:{binds} at {COMMIT}"
 
 
 def test_a_receipt_other_than_the_models_bound_one_is_recorded_as_it_is_with_the_difference_named() -> None:
@@ -299,7 +312,7 @@ def test_a_receipt_other_than_the_models_bound_one_is_recorded_as_it_is_with_the
     ({CONFIG_SYSML: _text(CONFIG_SYSML).replace("part <'DRIVING-CONFIG-002'> configuredProduct",
                                                 "part configuredProduct").encode()},
      "configuration_identity", "no part <'DRIVING-CONFIG-"),
-    ({EVIDENCE_SYSML: _text(EVIDENCE_SYSML).replace("It binds\n     * DRIVING-CONFIG-002 as its",
+    ({SHARED_EVIDENCE: _text(SHARED_EVIDENCE).replace("It binds\n     * DRIVING-CONFIG-002 as its",
                                                     "It binds\n     * DRIVING-CONFIG-009 as its").encode()},
      "configuration_identity", "DRIVING-CONFIG-009"),
     ({CONFIG_SYSML: _text(CONFIG_SYSML).replace("receiptSha256 is the SHA-256 of", "receiptSha256 is a digest of")
@@ -324,8 +337,8 @@ def test_the_recorder_delay_is_the_models_sentence_verbatim_with_its_source() ->
     d = ef.model_fields(disk_reader(), COMMIT)["model_delay"]
     assert d["text"] == DELAY
     assert d["host_gpu"] == "NVIDIA L4"
-    first, last = _sentence_lines(_text(EVIDENCE_SYSML), DELAY_OPENING)
-    assert d["source"] == f"{EVIDENCE_SYSML}:{first}-{last} at {COMMIT} (RetainedAssistanceRunEvidence)"
+    first, last = _sentence_lines(_text(SHARED_EVIDENCE), DELAY_OPENING)
+    assert d["source"] == f"{SHARED_EVIDENCE}:{first}-{last} at {COMMIT} (RetainedAssistanceRunEvidence)"
 
 
 def test_the_delay_holds_only_for_the_gpu_the_model_names() -> None:
@@ -338,8 +351,8 @@ def test_the_delay_holds_only_for_the_gpu_the_model_names() -> None:
 
 
 def test_a_model_without_the_sentence_gives_an_absent_delay() -> None:
-    text = _text(EVIDENCE_SYSML).replace("visualizationRecorderDelay is", "visualizationRecorderDelay was")
-    d = ef.model_fields(disk_reader({EVIDENCE_SYSML: text.encode()}), COMMIT)["model_delay"]
+    text = _text(SHARED_EVIDENCE).replace("visualizationRecorderDelay is", "visualizationRecorderDelay was")
+    d = ef.model_fields(disk_reader({SHARED_EVIDENCE: text.encode()}), COMMIT)["model_delay"]
     assert isinstance(d, dict) and "absent" in d and "visualizationRecorderDelay" in d["absent"]
 
 
@@ -494,12 +507,12 @@ def test_an_s1_session_records_each_starts_platform_and_gpu(s1_default) -> None:
         assert rec["score_runs"][w]["score_gpu"]["gpus"] == [{"name": "NVIDIA L4", "driver_version": "580.178.04"}]
     assert {k: rec["score_platform"][k] for k in PLATFORM} == PLATFORM
     assert rec["execution_environment"]["score_gpu"] == "NVIDIA L4, driver 580.178.04"
-    committed = _committed(EVIDENCE_SYSML)
+    committed = _committed(SHARED_EVIDENCE)
     if committed is None:   # a tree without git (the GCC 13 gate image): absent with the reason
         assert "commit" in rec["visualization_recorder_delay"]["absent"], rec["visualization_recorder_delay"]
     else:   # the session read the model at its commit: the sentence's lines there
         first, last = _sentence_lines(committed.decode("utf-8"), DELAY_OPENING)
-        assert rec["visualization_recorder_delay"].startswith(f"{DELAY} ({EVIDENCE_SYSML}:{first}-{last} at ")
+        assert rec["visualization_recorder_delay"].startswith(f"{DELAY} ({SHARED_EVIDENCE}:{first}-{last} at ")
     assert "S-CORE platform of 012_20_r1: score_lifecycle@0.10.0, score_communication@0.6.0, gateway d9eac670" in r.log
 
 
@@ -536,7 +549,7 @@ def test_a_gpu_other_than_the_models_and_no_guest_host_give_absent_fields(tmp_pa
     assert r.rc == 0, r.log[-3000:]
     assert rec["execution_environment"]["score_gpu"] == "Tesla T4, driver 535.104.05"
     d = rec["visualization_recorder_delay"]
-    if _committed(EVIDENCE_SYSML) is None:   # a tree without git (the GCC 13 gate image): absent for the commit
+    if _committed(SHARED_EVIDENCE) is None:   # a tree without git (the GCC 13 gate image): absent for the commit
         assert isinstance(d, dict) and "commit" in d["absent"], d
     else:
         assert isinstance(d, dict) and "NVIDIA L4" in d["absent"] and "Tesla T4" in d["absent"]

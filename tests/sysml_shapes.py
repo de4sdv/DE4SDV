@@ -18,7 +18,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MODEL_ROOT = REPO_ROOT / "textual-notation-of-model"
 
-_COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
+# Match multiline notes (//* ... */) before ordinary // line notes.
+_COMMENT_RE = re.compile(r"//?\*.*?\*/|//[^\n]*", re.DOTALL)
 
 # An optional SysML short name, such as <'VC-MW-011'>: the registered ID of a
 # new model element (docs/naming/naming-conventions.md, section 8).
@@ -45,7 +46,7 @@ _OBJECTIVE_RE = re.compile(rf"\bobjective\s+{SHORT_NAME}(\w+)\s*\{{")
 
 # Match whole strings before comment markers, including URLs inside metadata.
 _VERIFICATION_NON_CODE = re.compile(
-    r"'(?:\\.|[^'\\])*'|" r'"(?:\\.|[^"\\])*"|/\*.*?\*/|//[^\n]*', re.DOTALL
+    r"'(?:\\.|[^'\\])*'|" r'"(?:\\.|[^"\\])*"|' + _COMMENT_RE.pattern, re.DOTALL
 )
 
 
@@ -93,9 +94,7 @@ def braced_body(source: str, declaration: str) -> str:
     raise AssertionError(f"unclosed declaration: {declaration}")
 
 
-#: a package at the top level of a file: the method allows one global package per file, so a nested package is
-#: not a package that a charter can name
-_PACKAGE_RE = re.compile(r"(?m)^package\s+(\w+)\s*\{")
+_PACKAGE_RE = re.compile(r"\bpackage\s+(\w+)\s*\{")
 _SHORT_NAME_RE = re.compile(r"<'([^']+)'>")
 
 
@@ -104,25 +103,43 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
 
     An increment's packages are the ones its charter names. A features folder
     can hold more than one increment, so a test of one increment reads this
-    list and not every file of the folder. The packages are looked up in the
-    charter's folder, each as the top-level package of exactly one file; the
-    files come back sorted. A value that is not a plain package name is
-    refused, not skipped.
+    list and not every file of the folder. During consolidation, only a named
+    verification package can also resolve in shared verification. Look for
+    exactly one top-level declaration, including across both folders.
+    Return the files sorted. Reject values other than plain package names.
     """
-    code = strip_comments(charter_file.read_text(encoding="utf-8"))
-    body = braced_body(code, f"item {charter} : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", body, re.DOTALL)
+    source = charter_file.read_text(encoding="utf-8")
+    # Find the list in code, but validate each literal exactly as written.
+    # A note marker inside a string must not turn it into a different name.
+    code = code_with_offsets(source)
+    declaration = f"item {charter} : IncrementCharter"
+    body = braced_body(code, declaration)
+    start = code.index("{", code.index(declaration) + len(declaration)) + 1
+    # Masked notes can separate ')' from ';'. Never read into the next attribute.
+    artifacts = re.search(r"\bexpectedArtifacts\s*=\s*\(([^;]*)\)\s*;", body)
     assert artifacts, f"charter {charter} lists no expectedArtifacts"
-    named = re.findall(r'"([^"]*)"', artifacts.group(1))
+    tokens = _VERIFICATION_NON_CODE.finditer(source, start + artifacts.start(1), start + artifacts.end(1))
+    named = [token[0][1:-1] for token in tokens if token[0].startswith('"')]
     assert named, f"charter {charter} names no package"
     not_plain = [value for value in named if not re.fullmatch(r"\w+", value)]
     assert not not_plain, f"charter {charter} names values that are not plain package names: {not_plain}"
     declared: dict[str, list[Path]] = {}
-    for path in sorted(charter_file.parent.glob("*.sysml")):
-        for package in _PACKAGE_RE.findall(strip_comments(path.read_text(encoding="utf-8"))):
-            declared.setdefault(package, []).append(path)
+    local = charter_file.parent.resolve()
+    folders = {local: set(named)}
+    assurance = {name for name in named if name.endswith("VerificationEvidence")}
+    if local.parent.name == "features" and assurance:
+        folders[local.parent.parent / "shared-assets/verification"] = assurance
+    for folder, expected in folders.items():
+        for path in sorted(folder.glob("*.sysml")):
+            # A charter names global packages. Indentation does not determine ownership.
+            code = verification_code(path.read_text(encoding="utf-8"))
+            for match in _PACKAGE_RE.finditer(code):
+                package = match[1]
+                if package in expected and code.count("{", 0, match.start()) == code.count("}", 0, match.start()):
+                    declared.setdefault(package, []).append(path)
     unresolved = [package for package in named if len(declared.get(package, [])) != 1]
-    assert not unresolved, f"charter {charter} names packages without exactly one file in its folder: {unresolved}"
+    scope = "its folder" if len(folders) == 1 else "the permitted folders"
+    assert not unresolved, f"charter {charter} names packages without exactly one file in {scope}: {unresolved}"
     return tuple(sorted({declared[package][0] for package in named}))
 
 

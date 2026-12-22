@@ -13,6 +13,7 @@ the environment gap as S1 leaves it. The invariants of every verification model 
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import re
@@ -23,7 +24,7 @@ from sysml_shapes import charter_package_files, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
-SLICE = DRIVING / "driver_assistance_verification_evidence.sysml"
+SLICE = ROOT / "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml"
 REQUIREMENTS = DRIVING / "driver_assistance_needs_requirements.sysml"
 FRAMING = DRIVING / "driver_assistance_framing.sysml"
 PHYSICAL = DRIVING / "driver_assistance_physical_software_realization.sysml"
@@ -504,6 +505,43 @@ def _definition_docs() -> dict[str, str]:
 # -- the cases ------------------------------------------------------------------------------------
 
 
+def test_s1_references_reconstruct_the_tagged_source_byte_for_byte() -> None:
+    # Pin the frozen input, not a feature branch revision or a second model copy.
+    source = (EVIDENCE / "records.json").read_bytes()
+    assert hashlib.sha256(source).hexdigest() == \
+        "3379c254527e2101fc73b8b5b41a50d2d89ddea359b8c88cf6c0e9d9cf48b297"
+    records = json.loads(source)["records"]
+    assert list(records) == [*RUN_LABELS, "stop"]
+    restored = SLICE.read_bytes()
+    for label, record in records.items():
+        for field in ("executionEnvironmentIdentity", "rawObservationArtifact", "benchRecordingArtifact"):
+            value = record["attributes"][field]
+            digest = hashlib.sha256(value.encode("utf-8")).hexdigest()
+            reference = f'"records.json#/records/{label}/attributes/{field} sha256:{digest}"'.encode()
+            count = restored.count(reference)
+            assert count == 1, (label, field)
+            restored = restored.replace(reference, json.dumps(value, ensure_ascii=False).encode())
+    assert hashlib.sha256(restored).hexdigest() == \
+        "2b8ba055c6d0bc2c8044999c33ec61296c08e1d0b28ceb402df14cff0a135771"
+
+
+def test_shared_assurance_keeps_the_s1_provenance() -> None:
+    # The source at baseline/pre-mbple-consolidation-2026-12 is frozen. It records
+    # BL-DRIVING-002-P11, not a campaign against the current application.
+    packages = ROOT / "textual-notation-of-model/packages"
+    owner = packages / "shared-assets/verification/driver_assistance_verification_evidence.sysml"
+    assert list(packages.rglob(owner.name)) == [owner]
+    assert SLICE == owner
+    paths = charter_package_files(FRAMING, "driverAssistanceCharter")
+    assert [path for path in paths if path.parent == owner.parent] == [owner]
+    for path in (packages / "shared-assets/adas-ad").glob("*.sysml"):
+        assert PACKAGE not in _code(path), path
+    guide = GUIDE.read_text(encoding="utf-8")
+    assert "baseline/pre-mbple-consolidation-2026-12" in guide
+    assert "configuration-management/baselines/bl-driving-002-p11.md" in guide
+    assert "shared-assets/verification/VIEWS.md#driverassistanceassuranceview" in guide
+
+
 def test_each_requirement_of_the_increment_is_verified_by_exactly_one_case() -> None:
     """Nine requirements, nine cases VC-DRIVING-036 to -044, each objective verifying the requirement of its own
     number with its subject bound to the realization on the bench, by the evidence decisions of 2026-11-18 (one
@@ -680,7 +718,7 @@ def test_the_cases_of_036_037_and_039_state_what_their_outcomes_rest_on() -> Non
         assert expected in _flat(usages[number][2]), number
     # the precise fact replaces every "no braking" (the correction of 2026-11-21)
     texts = {path.name: _flat(re.sub(r"(?m)^\s*\*\s?", "", path.read_text(encoding="utf-8")))
-             for path in DRIVING.glob("driver_assistance_*.sysml")}
+             for path in charter_package_files(FRAMING, "driverAssistanceCharter")}
     texts["guide"] = _flat(GUIDE.read_text(encoding="utf-8"))
     texts["README"] = _flat((ROOT / "implementation" / "driver-assistance-bench" / "evidence" / "s1-20261121T014447Z"
                              / "README.md").read_text(encoding="utf-8"))
@@ -988,10 +1026,12 @@ def test_the_environment_gap_records_what_s1_shows_of_the_readiness_items_and_st
                    "run in CARLA: then the VisionPilot maintainers are shown a draft of the warning output and the "
                    "interface seam"):
         assert source in physical, source
+    driving_files = [*DRIVING.glob("*.sysml"), *SLICE.parent.glob("driver_assistance_*.sysml"),
+                     *SLICE.parent.glob("closed_loop_driving_*.sysml")]
     ids = sorted(set(re.findall(r"GAP-DRIVING-\d{3}", "".join(
-        p.read_text(encoding="utf-8") for p in DRIVING.glob("*.sysml")))))
+        p.read_text(encoding="utf-8") for p in driving_files))))
     assert max(ids) == GAP and raw.count(f"<'{GAP}'>") == 1, "the next free gap number of the driving series"
-    assert sum(p.read_text(encoding="utf-8").count(f"<'{GAP}'>") for p in DRIVING.glob("*.sysml")) == 1
+    assert sum(p.read_text(encoding="utf-8").count(f"<'{GAP}'>") for p in driving_files) == 1
 
 
 # -- the assurance structure ----------------------------------------------------------------------
@@ -1224,7 +1264,7 @@ def test_the_guide_describes_the_first_phase_10_slice() -> None:
                  f"Under the Phase 5 terms amended by {STOP_RUN_DECISION}, it is neither a setting run nor a judged "
                  "run. Only the stop clauses of those two requirements read it, in VC-DRIVING-038 and VC-DRIVING-043. "
                  "The next slice chooses its approach speed.",
-                 "(../../textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml)"):
+                 "(../../textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml)"):
         assert text in section, text
     # the settings and their count, from the enum literals, as the guide and the enum doc state them
     speeds: dict[str, list[str]] = {}

@@ -118,12 +118,13 @@ def test_policy_exclusions_match_agents_md() -> None:
         "textual-notation-of-model/snapshots/de4sdv-context-spike.sysml",
         "implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/README.md",
         "model-based-product-line-engineering/feature-configurations/fixtures/README.md",
-        "textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml",
+        "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
         "scripts/check_prose_clarity.py",
     ):
         assert cpc.is_excluded_path(excluded), excluded
 
     for included in (
+        "textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml",
         "AGENTS.md",
         "CONTRIBUTING.md",
         "docs/guides/odd-monitoring-increment.md",

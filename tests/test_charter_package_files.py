@@ -48,6 +48,47 @@ def test_a_value_that_is_not_a_plain_package_name_is_refused_and_not_skipped(tmp
         charter_package_files(charter_file, "theCharter")
 
 
+@pytest.mark.parametrize("value", ["Nee//*x*/ds", "Route//*x*/VerificationEvidence"])
+def test_note_markers_in_a_package_name_cannot_create_a_match(tmp_path: Path, value: str):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    shared = tmp_path / "shared-assets/verification"
+    shared.mkdir(parents=True)
+    (shared / "cases.sysml").write_text("package RouteVerificationEvidence {}", encoding="utf-8")
+    charter = _folder(domain, f'("Framing", "{value}")', needs="package Needs {}")
+    with pytest.raises(AssertionError, match="not plain package names") as error:
+        charter_package_files(charter, "theCharter")
+    assert value in str(error.value)
+
+
+def test_charter_reads_the_real_list_and_ignores_notes_between_its_values(tmp_path: Path):
+    charter = _folder(tmp_path, '("Framing", //* "Other" */ "Needs")', needs="package Needs {}")
+    text = charter.read_text(encoding="utf-8").replace(
+        "attribute :>>", 'attribute note = "https://example.org/}"; attribute :>>')
+    charter.write_text(text, encoding="utf-8")
+    assert charter_package_files(charter, "theCharter") == (charter, tmp_path / "needs.sysml")
+
+
+@pytest.mark.parametrize("gap", ["//* end */", "/* end */", "// end\n", " \n"],
+                         ids=["note", "block", "line", "whitespace"])
+@pytest.mark.parametrize("following", ["", '; attribute label = ("RouteVerificationEvidence")'],
+                         ids=["last", "before-label"])
+def test_charter_list_ends_at_its_own_semicolon(tmp_path: Path, gap: str, following: str):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    shared = tmp_path / "shared-assets/verification"
+    shared.mkdir(parents=True)
+    (shared / "cases.sysml").write_text("package RouteVerificationEvidence {}", encoding="utf-8")
+    charter = _folder(domain, '("Framing")' + gap + following)
+    assert charter_package_files(charter, "theCharter") == (charter,)
+
+
+def test_unclosed_charter_list_cannot_borrow_a_later_closing_parenthesis(tmp_path: Path):
+    charter = _folder(tmp_path, '("Framing"; attribute label = ("Other")', other="package Other {}")
+    with pytest.raises(AssertionError, match="lists no expectedArtifacts"):
+        charter_package_files(charter, "theCharter")
+
+
 def test_a_package_in_two_files_is_refused(tmp_path: Path):
     charter_file = _folder(tmp_path, '("Framing", "Needs")', needs="package Needs {\n}\n",
                            needs_again="package Needs {\n}\n")
@@ -62,6 +103,67 @@ def test_a_package_of_another_folder_is_refused(tmp_path: Path):
     (other / "elsewhere.sysml").write_text("package Elsewhere {\n}\n", encoding="utf-8")
     with pytest.raises(AssertionError, match=r"without exactly one file in its folder: \['Elsewhere'\]"):
         charter_package_files(charter_file, "theCharter")
+
+
+def test_relative_charter_keeps_the_shared_verification_folder(tmp_path: Path, monkeypatch):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    shared = tmp_path / "shared-assets/verification"
+    shared.mkdir(parents=True)
+    charter = _folder(domain, '("Framing", "RouteVerificationEvidence")')
+    cases = shared / "cases.sysml"
+    cases.write_text("package RouteVerificationEvidence {}", encoding="utf-8")
+    monkeypatch.chdir(domain.parent)
+    paths = charter_package_files(charter.relative_to(domain.parent), "theCharter")
+    assert {path.resolve() for path in paths} == {charter.resolve(), cases.resolve()}
+
+
+def test_transitional_charter_finds_only_its_named_verification_package(tmp_path: Path):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    shared = tmp_path / "shared-assets/verification"
+    shared.mkdir(parents=True)
+    charter = _folder(domain, '("Framing", "RouteVerificationEvidence")')
+    cases = shared / "cases.sysml"
+    cases.write_text("//*\npackage RouteVerificationEvidence {}\n*/\npackage Other {}", encoding="utf-8")
+    with pytest.raises(AssertionError, match=r"in the permitted folders: \['RouteVerificationEvidence'\]"):
+        charter_package_files(charter, "theCharter")
+    cases.write_text("package RouteVerificationEvidence {}", encoding="utf-8")
+    (shared / "other.sysml").write_text("package OtherVerificationEvidence {}", encoding="utf-8")
+    assert charter_package_files(charter, "theCharter") == (charter, cases)
+    (domain / "copy.sysml").write_text("package RouteVerificationEvidence {}", encoding="utf-8")
+    with pytest.raises(AssertionError, match="RouteVerificationEvidence"):
+        charter_package_files(charter, "theCharter")
+
+
+@pytest.mark.parametrize("decoy", [
+    'package Other { attribute url : ScalarValues::String = "https://example.org"; //*\n'
+    'package RouteVerificationEvidence {}\n*/\n}',
+    'package Other {\npackage RouteVerificationEvidence {}\n}',
+    'package Other { attribute example : ScalarValues::String = "}\npackage RouteVerificationEvidence {}\n"; }',
+], ids=["url-before-note", "unindented-nested", "quoted"])
+def test_shared_verification_must_be_a_top_level_declaration(tmp_path: Path, decoy: str):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    shared = tmp_path / "shared-assets/verification"
+    shared.mkdir(parents=True)
+    charter = _folder(domain, '("Framing", "RouteVerificationEvidence")')
+    cases = shared / "cases.sysml"
+    cases.write_text(decoy, encoding="utf-8")
+    with pytest.raises(AssertionError, match=r"in the permitted folders: \['RouteVerificationEvidence'\]"):
+        charter_package_files(charter, "theCharter")
+
+
+def test_verification_folder_cannot_supply_a_missing_product_package(tmp_path: Path):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    shared = tmp_path / "shared-assets/verification"
+    shared.mkdir(parents=True)
+    charter = _folder(domain, '("Framing", "RouteVerificationEvidence", "RouteNeedsRequirements")')
+    (shared / "cases.sysml").write_text("package RouteVerificationEvidence {}", encoding="utf-8")
+    (shared / "wrong.sysml").write_text("package RouteNeedsRequirements {}", encoding="utf-8")
+    with pytest.raises(AssertionError, match=r"in the permitted folders: \['RouteNeedsRequirements'\]"):
+        charter_package_files(charter, "theCharter")
 
 
 def test_a_package_that_only_a_comment_declares_is_refused(tmp_path: Path):

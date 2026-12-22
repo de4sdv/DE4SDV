@@ -4,7 +4,7 @@ This directory holds the small machine-readable records of the judged session
 S1 of INC-DRIVING-002, session `20261121T014447Z`, and the identities of
 everything it leaves outside Git. The model reads these files: the evidence
 records and the case statuses of
-[`driver_assistance_verification_evidence.sysml`](../../../../textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml)
+[`driver_assistance_verification_evidence.sysml`](https://github.com/de4sdv/DE4SDV/blob/1ff71fdc0f48bb41aa18f00f38f8d5caf53c6735/textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml)
 are generated from them. Repository presence proves only that the records are
 controlled at a revision; the rules are in
 [Evidence Management](../../../../docs/evidence-management.md).

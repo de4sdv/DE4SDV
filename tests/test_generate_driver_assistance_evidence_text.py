@@ -45,7 +45,7 @@ from tools import generate_driver_assistance_evidence_text as gen
 from tools.sysml_html_viewer import model_parse
 
 REPO = Path(__file__).resolve().parents[1]
-MODEL = (REPO / "textual-notation-of-model" / "packages" / "features" / "driving"
+MODEL = (REPO / "textual-notation-of-model" / "packages" / "shared-assets" / "verification"
          / "driver_assistance_verification_evidence.sysml")
 FIX = Path(__file__).resolve().parent / "fixtures" / "driver_assistance_evidence_text"
 TOOL = REPO / "tools" / "generate_driver_assistance_evidence_text.py"
@@ -290,6 +290,9 @@ def test_one_record_usage_per_run_binds_every_attribute_of_the_model_in_order(tm
             if attribute in ("scenario", "setting"):
                 continue
             value = values[attribute]
+            if attribute in ("executionEnvironmentIdentity", "rawObservationArtifact", "benchRecordingArtifact"):
+                digest = hashlib.sha256(value.encode("utf-8")).hexdigest()
+                value = f"records.json#/records/{label}/attributes/{attribute} sha256:{digest}"
             escaped = value.replace("\\", "\\\\").replace('"', '\\"')
             assert f'    attribute :>> {attribute} = "{escaped}";' in found[name], (name, attribute)
 
@@ -343,6 +346,17 @@ def test_a_partial_record_names_every_empty_attribute_and_leaves_it_empty(tmp_pa
         assert " ".join(missing.split()) in text
         assert f"    attribute :>> {attribute};" in block
         assert f"attribute :>> {attribute} =" not in block
+
+
+def test_reference_hashes_the_decoded_value_not_its_string_literal(tmp_path):
+    verdicts, records = session()
+    value = 'recording "A" at 20 °C'
+    records["records"]["012_20_r1"]["attributes"]["benchRecordingArtifact"] = value
+    result = gen.generate(base_text(), verdicts, records, None, repo=empty_repo(tmp_path))
+    block = usage(result.text, RUN_DEF, "stationaryAt20FirstRunEvidence")
+    digest = hashlib.sha256(value.encode("utf-8")).hexdigest()
+    assert f'"records.json#/records/012_20_r1/attributes/benchRecordingArtifact sha256:{digest}"' in block
+    assert "20 °C" not in result.text
 
 
 def test_values_with_quotes_and_backslashes_are_escaped_as_sysml_strings(tmp_path):
@@ -683,6 +697,75 @@ def test_a_doc_text_that_would_close_the_comment_is_refused(tmp_path):
 
 
 # ---------------------------------------------------------------- the command line
+@pytest.mark.parametrize("mode", [[], ["--check"]], ids=["generate", "check"])
+@pytest.mark.parametrize("canonical", [None, b"{}"], ids=["missing", "different"])
+def test_command_line_requires_resolvable_session_records(tmp_path, mode, canonical):
+    verdicts, records = session()
+    v, r, model = tmp_path / "verdicts.json", tmp_path / "records.json", tmp_path / MODEL.name
+    v.write_text(json.dumps(verdicts))
+    r.write_text(json.dumps(records))
+    model.write_text(base_text(), encoding="utf-8")
+    args = ["--verdicts", str(v), "--model", str(model), "--repo", str(empty_repo(tmp_path))]
+    assert gen.main([*args, "--records", str(r)]) == 0
+    copy_path = tmp_path / "copy.json"
+    r.rename(copy_path)
+    if canonical is not None:
+        r.write_bytes(canonical)
+    before = model.read_bytes()
+    assert gen.main([*args, "--records", str(copy_path), *mode]) == 3
+    assert model.read_bytes() == before
+
+
+@pytest.mark.parametrize("mode", [[], ["--check"]], ids=["generate", "check"])
+@pytest.mark.parametrize("canonical", [None, b"{}"], ids=["missing", "different"])
+def test_copied_session_cannot_replace_the_default_models_records(tmp_path, monkeypatch, mode, canonical):
+    repo = empty_repo(tmp_path)
+    model = repo / MODEL.relative_to(REPO)
+    model.parent.mkdir(parents=True, exist_ok=True)
+    model.write_text(base_text(), encoding="utf-8")
+    monkeypatch.setattr(gen, "MODEL", model)
+    monkeypatch.setattr(gen, "REPO", repo)
+    retained = repo / "implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/records.json"
+    retained.parent.mkdir(parents=True)
+    verdicts, records = session()
+    v, r = tmp_path / "verdicts.json", tmp_path / "records.json"
+    v.write_text(json.dumps(verdicts))
+    r.write_text(json.dumps(records))
+    retained.write_bytes(r.read_bytes())
+    args = ["--verdicts", str(v), "--records", str(r)]
+    assert gen.main(args) == 0
+    assert gen.main([*args, "--check"]) == 0
+    if canonical is None:
+        retained.unlink()
+    else:
+        retained.write_bytes(canonical)
+    if not mode:
+        model.write_text(base_text(), encoding="utf-8")
+    before = model.read_bytes()
+    assert gen.main([*args, *mode]) == 3
+    assert model.read_bytes() == before
+    alias = tmp_path / "alias.sysml"
+    alias.symlink_to(model)
+    assert gen.main([*args, "--model", str(alias), "--repo", str(tmp_path), *mode]) == 3
+    assert model.read_bytes() == before
+
+
+def test_alternate_model_does_not_require_the_default_file(tmp_path, monkeypatch):
+    repo = empty_repo(tmp_path)
+    monkeypatch.setattr(gen, "MODEL", repo / MODEL.relative_to(REPO))
+    assert not gen.MODEL.exists()
+    verdicts, records = session()
+    v, r, model = tmp_path / "verdicts.json", tmp_path / "records.json", tmp_path / "alternate.sysml"
+    v.write_text(json.dumps(verdicts))
+    r.write_text(json.dumps(records))
+    model.write_text(base_text(), encoding="utf-8")
+    args = ["--verdicts", str(v), "--records", str(r), "--model", str(model), "--repo", str(repo)]
+    assert gen.main(args) == 0
+    assert model.read_text(encoding="utf-8") != base_text()
+    assert gen.main([*args, "--check"]) == 0
+    assert not gen.MODEL.exists()
+
+
 def test_the_command_line_patches_the_file_and_check_reports_a_stale_file(tmp_path):
     verdicts, records = session()
     v, r, model = tmp_path / "verdicts.json", tmp_path / "records.json", tmp_path / MODEL.name

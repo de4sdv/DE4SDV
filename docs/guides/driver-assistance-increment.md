@@ -23,10 +23,18 @@ compliance or type-approval claim follows; see
 - [SysML variability and configuration](../../textual-notation-of-model/packages/features/driving/driver_assistance_variability_configuration.sysml):
   the Phase 9 configured product DRIVING-CONFIG-002, bound to the receipt of
   its feature configuration.
-- [SysML verification and evidence](../../textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml):
+- [SysML verification and evidence](../../textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml):
   the Phase 10 cases, the evidence record of a run, and the claims. It also
   holds the evidence of record of the judged session S1 with the status of each
-  case.
+  case. The [assurance view](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md#driverassistanceassuranceview)
+  shows the supporting argument.
+  The tag `baseline/pre-mbple-consolidation-2026-12` preserves the original verification file.
+  The shared model references three fields in each [S1 record](../../implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/records.json)
+  instead of copying machine-specific values.
+  [BL-DRIVING-002-P11](../../configuration-management/baselines/bl-driving-002-p11.md)
+  records the limits of S1. The session reader uses the model at the requested
+  commit. It reports missing or ambiguous sources instead of guessing. The move
+  does not transfer a verdict to a new build.
 - [Syside framing review view](../../textual-notation-of-model/packages/features/driving/VIEWS.md):
   the generated model review artifact, not a runtime architecture claim.
 - [Upstream provenance](../../textual-notation-of-model/packages/features/driving/upstream.md#visionpilot)
@@ -889,7 +897,7 @@ lists the views.
 
 ## Verification and evidence (Phase 10)
 
-[`driver_assistance_verification_evidence.sysml`](../../textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml)
+[`driver_assistance_verification_evidence.sysml`](../../textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml)
 states how each requirement will be judged before any run, so that each verdict
 is read against a case written first. The first slice held the cases only. The
 second records the evidence of the judged session S1 ([Phase 10
@@ -1001,8 +1009,8 @@ question. It shows the claims with their arguments and cited cases, the
 evidence records, the counter-claims with their tied records, and the gaps. It
 frames `candidateVerdictConcern` beside the phase's own concern. Its diagram
 comes from the licensed Syside run;
-[`VIEWS.md`](../../textual-notation-of-model/packages/features/driving/VIEWS.md)
-lists the views.
+[`VIEWS.md`](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md#driverassistanceassuranceview)
+lists the verification views.
 
 ### Phase 10 evidence
 
@@ -1023,7 +1031,11 @@ simulation, and no statement about compliance or on-road behavior.
   Moving the verification model does not change the source or verdict of S1.
 - **Generated, not written.** `tools/generate_driver_assistance_evidence_text.py`
   writes the fifteen run records, the REQ-DRIVING-039 analysis record, and each
-  case doc's opening status from the evidence directory. When the evaluators or
+  case doc's opening status from the evidence directory. For `executionEnvironmentIdentity`,
+  `rawObservationArtifact` and `benchRecordingArtifact`, follow the pointer after
+  `records.json#` in the session's `records.json`. For each decoded field value,
+  check the SHA-256 of `value.encode("utf-8")`, not the file it names. Substituting those values restores
+  the tagged verification file byte for byte. When the evaluators or
   desk records change, `tools/refresh_driver_assistance_s1_evidence.py`
   refreshes the directory and model in one command. The baseline verdict table
   and the `verificationStatus` of the nine requirements are written by hand.

@@ -82,6 +82,10 @@ def test_host_metadata_rules_block_active_files_but_allow_frozen_evidence(
     assert any(f"[{rule_name}]" in err for err in active_errors), active_errors
     frozen_rel = "implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/records.json"
     assert hygiene.check_text(frozen_rel, payload) == []
+    owner = "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml"
+    for path in (owner, "textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml",
+                 "textual-notation-of-model/packages/shared-assets/verification/other.sysml"):
+        assert any(f"[{rule_name}]" in err for err in hygiene.check_text(path, payload)), path
 
 
 def test_generic_placeholders_are_allowed() -> None:

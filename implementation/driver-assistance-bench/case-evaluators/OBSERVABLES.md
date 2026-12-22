@@ -3,10 +3,11 @@
 The evaluators of VC-DRIVING-036 to -038 and -040 to -044 read the records of one S1 session. This file is the
 contract between the evaluators and the producers. It names every record, field, and clock that a case reads.
 It also names the terms computed from them and the text written when a field is missing. VC-DRIVING-039 is an
-analysis of the realization and reads no run (`driver_assistance_verification_evidence.sysml:1128-1159`); it has no
+analysis of the realization and reads no run (`V/driver_assistance_verification_evidence.sysml:1133-1164`); it has no
 evaluator here.
 
-Paths: `M/` = `textual-notation-of-model/packages/features/driving/`, `B/` =
+Paths: `M/` = `textual-notation-of-model/packages/features/driving/`,
+`V/` = `textual-notation-of-model/packages/shared-assets/verification/`, `B/` =
 `implementation/driver-assistance-bench/`. The model files are read-only for the bench.
 
 Where the lead's merge contracts of 2026-11-20 pin them (increment decisions entry of 2026-11-20 about 16:40 CET),
@@ -22,13 +23,13 @@ the names below match the producers' own. They were read at these named commits:
 
 ## Outcomes
 
-Each case gives one of the six literals of `AssistanceEvidenceOutcome` (`M/driver_assistance_verification_evidence.sysml:144-162`),
-and its verdict by `MapAssistanceEvidenceOutcomeToVerdict` (`:164-172`):
+Each case gives one of the six literals of `AssistanceEvidenceOutcome` (`V/driver_assistance_verification_evidence.sysml:149-167`),
+and its verdict by `MapAssistanceEvidenceOutcomeToVerdict` (`:169-177`):
 
 | Outcome | Verdict | When |
 |---|---|---|
 | `passBoundedVerification` | pass | the criterion met on every run it reads, every setting it needs judged |
-| `passBoundedValidation` | pass | never: no case of this slice validates (`:153-154`) |
+| `passBoundedValidation` | pass | never: no case of this slice validates (`:158-159`) |
 | `failObservedBehavior` | fail | a judged run, or a run the criterion reads, shows the criterion not met |
 | `inconclusiveMissingEvidence` | inconclusive | a missing run, record or field; a setting not judged; a dropped image in the judged window |
 | `blockedTargetRuntime` | inconclusive | the bench could not perform the run (the stop run's `path_stop` with `rc` not 0) |
@@ -37,7 +38,7 @@ and its verdict by `MapAssistanceEvidenceOutcomeToVerdict` (`:164-172`):
 Campaign rule (`evaluate_da_campaign.py`): a fail on any run read gives fail. Otherwise, an error gives error, a
 blocked run gives blocked, and any missing evidence gives inconclusive; otherwise pass. An observed failure is
 evidence on its own. A setting with one judged run that fails gives fail even when its other run is not judged. A
-setting that is not judged never gives pass (VC-DRIVING-036 doc `:1027-1029`).
+setting that is not judged never gives pass (VC-DRIVING-036 doc `:1032-1034`).
 
 ## Records
 
@@ -75,7 +76,7 @@ W-set holds `setting.setting_id` (the run's setting; `stop` for the stop run), `
 every `run_scenario.sh` run, stop run included). It also holds `controlOfTheHero` (no autopilot or Traffic Manager
 controls the hero; 038) and `simulator.versions.server` (lane D). For 014 and 015 only, it holds `site`
 (`SiteSpec.as_record()`, contract 1). Cases 040 and 041 read `site.guidance`, the required speeds and times to
-collision for 014 and 015 (`M/driver_assistance_verification_evidence.sysml:1168-1170`), using these `sites.py` keys:
+collision for 014 and 015 (`V/driver_assistance_verification_evidence.sysml:1173-1175`), using these `sites.py` keys:
 
 | Scenario | Keys of `site.guidance` that must hold a value |
 |---|---|
@@ -152,7 +153,7 @@ Every number below is a model number, except those marked EVALUATOR READING.
 
 | Term | Rule | Source |
 |---|---|---|
-| Setting | the seven settings, their bands and target bands | `M/driver_assistance_needs_requirements.sysml:196-203`; identities `M/driver_assistance_verification_evidence.sysml:119-142` |
+| Setting | the seven settings, their bands and target bands | `M/driver_assistance_needs_requirements.sysml:196-203`; identities `V/driver_assistance_verification_evidence.sysml:124-147` |
 | Time to collision | `gapM / closingMps`, no value while `closingMps <= 0` | `:220-223` |
 | Needed deceleration | `closingMps^2 / (2 gapM)`, no value while not closing | `:224-228` |
 | Imminent | a vehicle ahead in the lane with TTC <= 4.0 s and needed >= 1.0 m/s2 | `:229-233`, `:191` (vehicle ahead: in its lane) |
@@ -169,16 +170,16 @@ Every number below is a model number, except those marked EVALUATOR READING.
 ## Judged window and the dropped-image rule
 
 A run is not judged for a criterion when its judged window holds a `drop.camera_image` whose `sim_s` lies in it
-(`M/driver_assistance_verification_evidence.sysml:30-34`, `:227-231`;
+(`V/driver_assistance_verification_evidence.sysml:30-34`, `:233-236`;
 `M/driver_assistance_physical_software_realization.sysml:1193-1194`). The case gives `inconclusiveMissingEvidence`
 for that run and names the drops. The model fixes the window as the whole run only for a criterion over every
-run (`:30-34`, `:230-231`). For 036, 037, and 042 the window is the case's own, by the lead decision of
+run (`:30-34`, `:235-236`). For 036, 037, and 042 the window is the case's own, by the lead decision of
 2026-11-20.
 
 | Cases | Judged window |
 |---|---|
 | 036, 037, 042 | lead decision of 2026-11-20 (lane B's reading): from 2.0 s before the functional part (the straight-before span of the judged run) to its end |
-| 038, 040, 041, 043, 044 | the whole run: from the first to the last W tick (`:230-231`: "for a criterion over every run, the judged window is the whole run") |
+| 038, 040, 041, 043, 044 | the whole run: from the first to the last W tick (`:235-236`: "for a criterion over every run, the judged window is the whole run") |
 
 ## Cases
 
@@ -196,15 +197,15 @@ run (`:30-34`, `:230-231`). For 036, 037, and 042 the window is the case's own, 
 ## Lane D: the evidence record (RetainedAssistanceRunEvidence)
 
 `evidence_record.py` fills each attribute of `RetainedAssistanceRunEvidence`
-(`M/driver_assistance_verification_evidence.sysml:174-268`) for every run, the stop run included, from one record.
+(`V/driver_assistance_verification_evidence.sysml:179-273`) for every run, the stop run included, from one record.
 An attribute left empty by its record stays empty, and the record names its file and field (`<attribute>: <text>`).
 That record's outcome is `inconclusiveMissingEvidence`, otherwise `complete`. The campaign puts each run's record
 into `evidenceRecords`. A run with a partial record gives `inconclusiveMissingEvidence`, never pass and never fail.
-Model sources (`:235-236`, `:150-151`) and the lead's 2026-11-21 reading state that missing or partial evidence
+Model sources (`:240-241`, `:155-156`) and the lead's 2026-11-21 reading state that missing or partial evidence
 gives `inconclusiveMissingEvidence`, never pass. The case combines those run outcomes: a fail stands only when shown
 by a run with a complete record. Any pass that read a partial record becomes inconclusive. Outcomes of clauses
 without a run (044's desk reproduction, `measured.outcomesWithoutRun`) are kept. A note names the outcome
-observed before the rule. `setting` is left empty for the stop run (`:206-207`).
+observed before the rule. `setting` is left empty for the stop run (`:210-212`).
 
 PROPOSAL marks a field that no producer writes yet: its name is this contract's proposal to lanes I-S and I-W.
 

@@ -182,6 +182,86 @@ def test_aebs_assurance_view_explains_each_frame(view, expected) -> None:
         assert explanation in row
 
 
+def test_driving_assurance_views_keep_their_imported_concern_explanations() -> None:
+    packages = ROOT / "textual-notation-of-model/packages"
+    verification = render_markdown(packages / "shared-assets/verification")
+    framing = render_markdown(packages / "features/driving")
+    for view, expected in (
+        ("closedLoopDrivingAssuranceView", {
+            "timeDomainHonestyConcern": "each timing claim to name its time domain",
+            "reproducibleClosedLoopEvidenceConcern": "evidence another engineer can rerun",
+        }),
+        ("driverAssistanceAssuranceView", {
+            "candidateVerdictConcern": "a pass or fail for each requirement and scenario",
+        }),
+    ):
+        rows = _concern_rows(verification, view)
+        for name, phrase in expected.items():
+            [row] = [line for line in rows if f"`{name}`" in line]
+            assert phrase in row and row in framing.splitlines(), row
+
+
+def test_relative_folder_keeps_named_import_explanations(tmp_path: Path, monkeypatch) -> None:
+    context = tmp_path / "packages/features/route"
+    review = tmp_path / "packages/shared-assets/verification"
+    context.mkdir(parents=True)
+    review.mkdir(parents=True)
+    (context / "route.sysml").write_text(
+        "package Route { concern limit { doc /* Check the speed. */ } }", encoding="utf-8",
+    )
+    (review / "review.sysml").write_text(
+        "package Review { private import Route::limit; view checkView { frame limit; } }", encoding="utf-8",
+    )
+    expected = render_markdown(review)
+    assert "Check the speed." in expected
+    monkeypatch.chdir(review.parent)
+    assert render_markdown(Path("verification")) == expected
+
+
+def test_cross_folder_explanations_need_an_unambiguous_named_import(tmp_path: Path) -> None:
+    packages = tmp_path / "packages"
+    context = packages / "features/route"
+    review = packages / "shared-assets/verification"
+    context.mkdir(parents=True)
+    review.mkdir(parents=True)
+    provider = "package Route { concern limit { doc /* Check the speed. */ } }"
+    (context / "route.sysml").write_text(provider, encoding="utf-8")
+    (context / "other.sysml").write_text(
+        "package Other { concern limit { doc /* Check the distance. */ } }", encoding="utf-8",
+    )
+    source = review / "review.sysml"
+
+    def explanation(imports, second="frame local;"):
+        source.write_text(
+            "package Review { " + imports + " view checkView { frame limit; " + second + " } }",
+            encoding="utf-8",
+        )
+        [(path, [view])] = collect_views(review)
+        assert path == source
+        return view.concerns["limit"]
+
+    assert explanation("private import Route::limit;") == "Check the speed."
+    assert explanation("private import Route::limit;", second="") == "Check the speed."
+    assert explanation("private import Route::limit; //*\nprivate import Retired::limit;\n*/") == "Check the speed."
+    assert explanation("private import Other::limit;") == "Check the distance."
+    fallback = explanation("/* import Route::limit; */")
+    assert fallback.startswith("Shows the model elements")
+    assert explanation("private import Route::*;") == fallback
+    assert explanation("private import Route::limit; private import Other::limit;") == fallback
+    assert explanation("private import Route::limit; private import Unknown::limit;") == fallback
+    assert explanation("private import Route::limit; concern limit { doc /* Local. */ }") == "Local."
+    nested = "package Hidden { concern limit { doc /* Wrong. */ } }"
+    for imports in (
+        "private import Unknown::limit; private import Route::limit;",
+        "private import Route::limit; private import Unknown::limit;",
+        "private import Unknown::limit;",
+    ):
+        assert explanation(imports + nested, second="") == fallback, imports
+    (context / "duplicate.sysml").write_text(provider, encoding="utf-8")
+    assert explanation("private import Route::limit;") == fallback
+    assert explanation("private import Route::limit; " + nested, second="") == fallback
+
+
 def _simulation_view_notes(view: str) -> str:
     folder = ROOT / "textual-notation-of-model/packages/shared-assets/verification"
     markdown = render_markdown(folder)

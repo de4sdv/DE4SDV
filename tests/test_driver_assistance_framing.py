@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-from sysml_shapes import braced_body, strip_comments
+from sysml_shapes import braced_body, charter_package_files, strip_comments
 from test_saf_domains import SAF_FILE, _domains
 from test_views_per_phase import _canonical_list
 
@@ -970,8 +970,8 @@ def test_each_phase_one_concern_is_answered_by_a_view_of_its_phase_in_its_saf_do
 # -- phase 11: the baseline decision ------------------------------------------------------------------------------
 
 BASELINE = "item driverAssistanceBaselineDecision : IncrementBaselineDecision"
-#: the slice files of this increment; the driving folder holds INC-DRIVING-001's files too
-SLICES = sorted(DRIVING.glob("driver_assistance_*.sysml"))
+#: The charter includes the shared verification package, but not the closed-loop cases.
+SLICES = charter_package_files(MODEL, "driverAssistanceCharter")
 #: The disposition the baseline decision gives each gap record of the increment: the ten framing gaps by name, the
 #: gap of phase 10 by short name. An accepted gap stays open as a known limit; a deferred one moves to a later
 #: increment. gapCandidateBehaviorUnverified stays accepted because the judged session S1 is evidence of record;
@@ -994,7 +994,7 @@ GAP_DISPOSITIONS = {
 #: the gaps are written by hand; these tests derive each of them from its file here, so that a refresh that changes
 #: a verdict file fails the hand texts that restate it (review Q3 and Q7 of 2026-11-21).
 EVIDENCE = ROOT / "implementation" / "driver-assistance-bench" / "evidence" / "s1-20261121T014447Z"
-VERIFICATION = DRIVING / "driver_assistance_verification_evidence.sysml"
+VERIFICATION = ROOT / "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml"
 
 
 def _evidence(name: str) -> dict:
