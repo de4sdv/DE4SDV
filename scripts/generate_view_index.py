@@ -389,18 +389,49 @@ def _fallback(concern: str) -> str:
     return f"Shows the model elements selected to address the {words} concern."
 
 
-def _visible_docs(text: str, code: str, packages: dict[str, dict[str, str]]) -> dict[str, str]:
-    """Use local concerns and unambiguous imports from sibling model files."""
+def _external_concerns(folder: Path, owners: set[str]) -> dict[str, dict[str, str]]:
+    """Read concern definitions, not views, from the other product and assurance folders."""
+    roots = ("features", "shared-assets")
+    if not owners or folder.parent.name not in roots or folder.parent.parent.name != "packages":
+        return {}
+    found = {}
+    for root in roots:
+        for path in (folder.parent.parent / root).glob("*/*.sysml"):
+            if path.parent == folder or path.is_symlink() or path.parent.is_symlink():
+                continue
+            text = path.read_text(encoding="utf-8")
+            if not any(owner in text for owner in owners):
+                continue
+            code = _mask_non_code(text)
+            package = PACKAGE_RE.search(code)
+            if package and package[1] in owners:
+                # Never choose between duplicate package declarations by file order.
+                name = package[1]
+                found[name] = {} if name in found else _concern_docs(text, code)
+    return found
+
+
+def _visible_docs(
+    text: str, code: str, packages: dict[str, dict[str, str]], external: dict[str, dict[str, str]],
+) -> tuple[dict[str, str], set[str]]:
+    """Keep local precedence. Only named imports can cross folder boundaries."""
     package = PACKAGE_RE.search(code)
     body = _body(code, package.end()) if package else code
     local = packages[package[1]] if package and package[1] in packages else _concern_docs(text, code)
     visible = dict(local)
+    imported = set()
     for match in _direct(IMPORT_RE, body):
         owner, member = match.groups()
-        for name, doc in packages.get(owner, {}).items():
-            if member in (name, "*") and name not in local:
-                visible[name] = doc if name not in visible else ""
-    return visible
+        definitions = packages.get(owner, external.get(owner, {}))
+        names = packages.get(owner, {}) if member == "*" else (member,)
+        for name in names:
+            if name in local:
+                continue
+            # A second named import is ambiguous even if its owner is unavailable.
+            visible[name] = definitions.get(name, "") if name not in visible else ""
+            if owner in external and visible[name]:
+                imported.add(name)
+    return visible, imported
 
 
 def _single_explanation(text: str, code: str, name: str) -> str:
@@ -413,7 +444,9 @@ def _single_explanation(text: str, code: str, name: str) -> str:
     return _fallback(name)
 
 
-def _parse_view(text: str, code: str, view: re.Match, docs: dict[str, str]) -> ViewSpec:
+def _parse_view(
+    text: str, code: str, view: re.Match, docs: dict[str, str], cross_folder: set[str] | None = None,
+) -> ViewSpec:
     block = _body(code, view.end())
     spec = ViewSpec(name=view[1], view_type=view[2] or "")
     # Keep both view-level frames and the frames of its own viewpoints in
@@ -432,7 +465,9 @@ def _parse_view(text: str, code: str, view: re.Match, docs: dict[str, str]) -> V
         if frame[0].endswith("{"):
             doc = _concern_doc(text, code, view.end() + end)
         spec.concerns.setdefault(name, doc or _fallback(name))
-    if len(spec.concerns) == 1:
+    # Keep the existing opening-doc convention within a folder. A moved
+    # view can also name its framing concern explicitly in another folder.
+    if len(spec.concerns) == 1 and not (cross_folder and spec.concern in cross_folder):
         spec.concerns[spec.concern] = _single_explanation(text, code, spec.concern)
     spec.exposes = [
         text[view.end() + m.start(1) : view.end() + m.end(1)]
@@ -472,12 +507,17 @@ def collect_views(folder: Path) -> list[tuple[Path, list[ViewSpec]]]:
         package = PACKAGE_RE.search(code)
         if package and "concern" in code:
             packages[package[1]] = _concern_docs(text, code)
+    owners = set()
+    for _, _, code in sources:
+        framed = {frame[1] for frame in FRAME_RE.finditer(code)}
+        owners.update(m[1] for m in IMPORT_RE.finditer(code) if m[2] in framed and m[1] not in packages)
+    external = _external_concerns(folder, owners)
     out = []
     for path, text, code in sources:
         views = list(VIEW_RE.finditer(code))
         if views:
-            docs = _visible_docs(text, code, packages)
-            out.append((path, [_parse_view(text, code, view, docs) for view in views]))
+            docs, cross_folder = _visible_docs(text, code, packages, external)
+            out.append((path, [_parse_view(text, code, view, docs, cross_folder) for view in views]))
     return out
 
 

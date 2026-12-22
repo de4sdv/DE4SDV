@@ -84,9 +84,10 @@ def test_verification_folder_cannot_supply_a_missing_product_package(tmp_path: P
     domain.mkdir(parents=True)
     shared = tmp_path / "shared-assets/verification"
     shared.mkdir(parents=True)
-    charter = _folder(domain, '("Framing", "RouteNeedsRequirements")')
+    charter = _folder(domain, '("Framing", "RouteVerificationEvidence", "RouteNeedsRequirements")')
+    (shared / "cases.sysml").write_text("package RouteVerificationEvidence {}", encoding="utf-8")
     (shared / "wrong.sysml").write_text("package RouteNeedsRequirements {}", encoding="utf-8")
-    with pytest.raises(AssertionError, match="RouteNeedsRequirements"):
+    with pytest.raises(AssertionError, match=r"in the permitted folders: \['RouteNeedsRequirements'\]"):
         charter_package_files(charter, "theCharter")
 
 

@@ -4,8 +4,8 @@ Pattern: the INC-DRIVING-001 frame (`implementation/closed-loop-driving-bench/ca
 a `Result` per case, `ok`/`bad`/`inconclusive`, a registry of `@case` evaluators). Each case judges every run it
 reads (a run entry with its own outcome, measured values and missing-evidence texts), then combines the runs by the
 campaign rule (OBSERVABLES.md, "Outcomes"). The outcome literals are the six of `AssistanceEvidenceOutcome`
-(`driver_assistance_verification_evidence.sysml:144-162`), the verdict that of `MapAssistanceEvidenceOutcomeToVerdict`
-(`:164-172`).
+(`driver_assistance_verification_evidence.sysml:149-167`), the verdict that of `MapAssistanceEvidenceOutcomeToVerdict`
+(`:169-177`).
 """
 
 from __future__ import annotations

@@ -19,7 +19,7 @@ VCS = ("VC-DRIVING-036", "VC-DRIVING-037", "VC-DRIVING-038", "VC-DRIVING-040", "
 
 
 def test_the_six_outcome_literals_and_their_verdicts():
-    # driver_assistance_verification_evidence.sysml:156-161 and :164-172
+    # driver_assistance_verification_evidence.sysml:161-166 and :169-177
     text = VE.read_text()
     block = text[text.index("enum def AssistanceEvidenceOutcome"):text.index("calc def MapAssistanceEvidence")]
     literals = re.findall(r"^\s+(\w+);", block, re.M)

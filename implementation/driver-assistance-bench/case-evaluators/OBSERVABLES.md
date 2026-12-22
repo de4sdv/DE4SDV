@@ -24,12 +24,12 @@ the names below match the producers' own. They were read at these named commits:
 ## Outcomes
 
 Each case gives one of the six literals of `AssistanceEvidenceOutcome` (`V/driver_assistance_verification_evidence.sysml:149-167`),
-and its verdict by `MapAssistanceEvidenceOutcomeToVerdict` (`:164-172`):
+and its verdict by `MapAssistanceEvidenceOutcomeToVerdict` (`:169-177`):
 
 | Outcome | Verdict | When |
 |---|---|---|
 | `passBoundedVerification` | pass | the criterion met on every run it reads, every setting it needs judged |
-| `passBoundedValidation` | pass | never: no case of this slice validates (`:153-154`) |
+| `passBoundedValidation` | pass | never: no case of this slice validates (`:158-159`) |
 | `failObservedBehavior` | fail | a judged run, or a run the criterion reads, shows the criterion not met |
 | `inconclusiveMissingEvidence` | inconclusive | a missing run, record or field; a setting not judged; a dropped image in the judged window |
 | `blockedTargetRuntime` | inconclusive | the bench could not perform the run (the stop run's `path_stop` with `rc` not 0) |
@@ -38,7 +38,7 @@ and its verdict by `MapAssistanceEvidenceOutcomeToVerdict` (`:164-172`):
 Campaign rule (`evaluate_da_campaign.py`): a fail on any run read gives fail. Otherwise, an error gives error, a
 blocked run gives blocked, and any missing evidence gives inconclusive; otherwise pass. An observed failure is
 evidence on its own. A setting with one judged run that fails gives fail even when its other run is not judged. A
-setting that is not judged never gives pass (VC-DRIVING-036 doc `:1027-1029`).
+setting that is not judged never gives pass (VC-DRIVING-036 doc `:1032-1034`).
 
 ## Records
 
@@ -201,11 +201,11 @@ run (`:30-34`, `:235-236`). For 036, 037, and 042 the window is the case's own, 
 An attribute left empty by its record stays empty, and the record names its file and field (`<attribute>: <text>`).
 That record's outcome is `inconclusiveMissingEvidence`, otherwise `complete`. The campaign puts each run's record
 into `evidenceRecords`. A run with a partial record gives `inconclusiveMissingEvidence`, never pass and never fail.
-Model sources (`:235-236`, `:150-151`) and the lead's 2026-11-21 reading state that missing or partial evidence
+Model sources (`:240-241`, `:155-156`) and the lead's 2026-11-21 reading state that missing or partial evidence
 gives `inconclusiveMissingEvidence`, never pass. The case combines those run outcomes: a fail stands only when shown
 by a run with a complete record. Any pass that read a partial record becomes inconclusive. Outcomes of clauses
 without a run (044's desk reproduction, `measured.outcomesWithoutRun`) are kept. A note names the outcome
-observed before the rule. `setting` is left empty for the stop run (`:206-207`).
+observed before the rule. `setting` is left empty for the stop run (`:210-212`).
 
 PROPOSAL marks a field that no producer writes yet: its name is this contract's proposal to lanes I-S and I-W.
 
