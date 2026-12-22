@@ -69,6 +69,26 @@ def test_charter_reads_the_real_list_and_ignores_notes_between_its_values(tmp_pa
     assert charter_package_files(charter, "theCharter") == (charter, tmp_path / "needs.sysml")
 
 
+@pytest.mark.parametrize("gap", ["//* end */", "/* end */", "// end\n", " \n"],
+                         ids=["note", "block", "line", "whitespace"])
+@pytest.mark.parametrize("following", ["", '; attribute label = ("RouteVerificationEvidence")'],
+                         ids=["last", "before-label"])
+def test_charter_list_ends_at_its_own_semicolon(tmp_path: Path, gap: str, following: str):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    shared = tmp_path / "shared-assets/verification"
+    shared.mkdir(parents=True)
+    (shared / "cases.sysml").write_text("package RouteVerificationEvidence {}", encoding="utf-8")
+    charter = _folder(domain, '("Framing")' + gap + following)
+    assert charter_package_files(charter, "theCharter") == (charter,)
+
+
+def test_unclosed_charter_list_cannot_borrow_a_later_closing_parenthesis(tmp_path: Path):
+    charter = _folder(tmp_path, '("Framing"; attribute label = ("Other")', other="package Other {}")
+    with pytest.raises(AssertionError, match="lists no expectedArtifacts"):
+        charter_package_files(charter, "theCharter")
+
+
 def test_a_package_in_two_files_is_refused(tmp_path: Path):
     charter_file = _folder(tmp_path, '("Framing", "Needs")', needs="package Needs {\n}\n",
                            needs_again="package Needs {\n}\n")

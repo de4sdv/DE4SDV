@@ -115,7 +115,8 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     declaration = f"item {charter} : IncrementCharter"
     body = braced_body(code, declaration)
     start = code.index("{", code.index(declaration) + len(declaration)) + 1
-    artifacts = re.search(r"\bexpectedArtifacts\s*=\s*\((.*?)\);", body, re.DOTALL)
+    # Masked notes can separate ')' from ';'. Never read into the next attribute.
+    artifacts = re.search(r"\bexpectedArtifacts\s*=\s*\(([^;]*)\)\s*;", body)
     assert artifacts, f"charter {charter} lists no expectedArtifacts"
     tokens = _VERIFICATION_NON_CODE.finditer(source, start + artifacts.start(1), start + artifacts.end(1))
     named = [token[0][1:-1] for token in tokens if token[0].startswith('"')]
