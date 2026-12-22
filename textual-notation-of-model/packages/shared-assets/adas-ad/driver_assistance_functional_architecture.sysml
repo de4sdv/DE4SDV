@@ -21,7 +21,6 @@
  * only (allocatedTo). It asserts no satisfaction. This layer selects no
  * logical element, platform, transport or technology. It makes no safety
  * claim.
- * transport or technology is chosen, and no safety claim is made.
  *
  * The system in operation is a process, not a second architecture: the
  * vehicle's front camera and motion sensing give the image and the speed, the

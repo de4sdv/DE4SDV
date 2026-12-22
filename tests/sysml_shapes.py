@@ -118,7 +118,7 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     start = code.index("{", code.index(declaration) + len(declaration)) + 1
     # Use the masked text only to locate the statement. In the original
     # assignment, notes are whitespace but quoted values are never whitespace.
-    artifacts = re.search(r"\bexpectedArtifacts\b([^;]*);", body)
+    artifacts = re.search(r"\bexpectedArtifacts\b(\s*=[^;]*);", body)
     assert artifacts, f"charter {charter} lists no expectedArtifacts"
     assignment = source[start + artifacts.start(1) : start + artifacts.end(1)]
     named = []

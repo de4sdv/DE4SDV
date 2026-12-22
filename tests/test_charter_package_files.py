@@ -96,6 +96,16 @@ def test_charter_cannot_hide_a_literal_after_the_list(tmp_path: Path, extra: str
         charter_package_files(charter, "theCharter")
 
 
+def test_an_earlier_reference_is_not_the_artifact_assignment(tmp_path: Path):
+    charter = _folder(tmp_path, '("Framing")')
+    text = charter.read_text(encoding="utf-8").replace(
+        "attribute :>> expectedArtifacts",
+        "attribute artifactCopy = expectedArtifacts;\n    attribute :>> expectedArtifacts",
+    )
+    charter.write_text(text, encoding="utf-8")
+    assert charter_package_files(charter, "theCharter") == (charter,)
+
+
 def test_quoted_text_in_a_trailing_note_is_not_a_literal(tmp_path: Path):
     charter = _folder(tmp_path, '("Framing") //* "Missing"; */ // another note\n')
     assert charter_package_files(charter, "theCharter") == (charter,)

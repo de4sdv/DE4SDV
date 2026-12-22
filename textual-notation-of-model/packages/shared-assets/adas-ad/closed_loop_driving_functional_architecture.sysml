@@ -39,8 +39,10 @@
  *
  * Decision of 2026-11-06 (GAP-DRIVING-005): the actuation reports its state
  * to the publisher. The observer receives the cause of a stop even when the
- * actuation applies the stop itself. The same decision records what the
- * camera images and motion samples carry at the boundary.
+ * actuation applies the stop itself.
+ *
+ * On the same day, the model also described what the camera images and
+ * motion samples carry at the boundary.
  */
 
 package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
