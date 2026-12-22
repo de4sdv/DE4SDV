@@ -9,8 +9,9 @@ Usage::
 The inputs are the outputs of the case evaluators of the driver-assistance bench
 (``implementation/driver-assistance-bench/case-evaluators/``): ``evaluate_da_campaign.py``
 writes ``verdicts.json`` and ``evidence_record.py`` writes ``records.json`` for the same
-session. The supplied records must match ``records.json`` beside the verdicts so that
-the model's field references resolve. ``analysis_039.json`` is the desk analysis of
+session. The supplied records must match ``records.json`` beside the verdicts.
+For the repository model they must also match the retained S1 records in this checkout,
+even when the inputs come from a copy. ``analysis_039.json`` is the desk analysis of
 REQ-DRIVING-039: the six attributes of ``RetainedCommandFormAnalysis``, an ``outcome`` (a literal of
 ``AssistanceEvidenceOutcome``) and optionally a ``reason``.
 
@@ -759,6 +760,10 @@ def main(argv=None) -> int:
                           evidence_dir=a.verdicts.parent)
         _check((a.verdicts.parent / "records.json").read_bytes() == records,
                "the supplied records differ from records.json beside the verdicts")
+        if a.model.samefile(MODEL):
+            retained = REPO / "implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/records.json"
+            _check(retained.read_bytes() == records,
+                   "the supplied records differ from the repository's retained S1 records")
     except (InputError, OSError) as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 3

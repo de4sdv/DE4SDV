@@ -716,6 +716,40 @@ def test_command_line_requires_resolvable_session_records(tmp_path, mode, canoni
     assert model.read_bytes() == before
 
 
+@pytest.mark.parametrize("mode", [[], ["--check"]], ids=["generate", "check"])
+@pytest.mark.parametrize("canonical", [None, b"{}"], ids=["missing", "different"])
+def test_copied_session_cannot_replace_the_default_models_records(tmp_path, monkeypatch, mode, canonical):
+    repo = empty_repo(tmp_path)
+    model = repo / MODEL.relative_to(REPO)
+    model.parent.mkdir(parents=True, exist_ok=True)
+    model.write_text(base_text(), encoding="utf-8")
+    monkeypatch.setattr(gen, "MODEL", model)
+    monkeypatch.setattr(gen, "REPO", repo)
+    retained = repo / "implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/records.json"
+    retained.parent.mkdir(parents=True)
+    verdicts, records = session()
+    v, r = tmp_path / "verdicts.json", tmp_path / "records.json"
+    v.write_text(json.dumps(verdicts))
+    r.write_text(json.dumps(records))
+    retained.write_bytes(r.read_bytes())
+    args = ["--verdicts", str(v), "--records", str(r)]
+    assert gen.main(args) == 0
+    assert gen.main([*args, "--check"]) == 0
+    if canonical is None:
+        retained.unlink()
+    else:
+        retained.write_bytes(canonical)
+    if not mode:
+        model.write_text(base_text(), encoding="utf-8")
+    before = model.read_bytes()
+    assert gen.main([*args, *mode]) == 3
+    assert model.read_bytes() == before
+    alias = tmp_path / "alias.sysml"
+    alias.symlink_to(model)
+    assert gen.main([*args, "--model", str(alias), "--repo", str(tmp_path), *mode]) == 3
+    assert model.read_bytes() == before
+
+
 def test_the_command_line_patches_the_file_and_check_reports_a_stale_file(tmp_path):
     verdicts, records = session()
     v, r, model = tmp_path / "verdicts.json", tmp_path / "records.json", tmp_path / MODEL.name
