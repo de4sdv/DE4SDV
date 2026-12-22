@@ -360,7 +360,7 @@ def _in_order(statements, text: str, what: str) -> None:
 
 
 def test_the_checks_of_this_increment_read_the_nine_packages_its_charter_names():
-    assert [path.name for path in INCREMENT_FILES] == [
+    assert sorted(path.name for path in INCREMENT_FILES) == [
         "closed_loop_driving_capability_classification.sysml",
         "closed_loop_driving_framing.sysml",
         "closed_loop_driving_functional_architecture.sysml",

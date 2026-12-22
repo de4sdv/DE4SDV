@@ -37,7 +37,8 @@ from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
-MODEL = DRIVING / "driver_assistance_functional_architecture.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+MODEL = ADAS / "driver_assistance_functional_architecture.sysml"
 NEEDS_REQUIREMENTS = DRIVING / "driver_assistance_needs_requirements.sysml"
 FRAMING = DRIVING / "driver_assistance_framing.sysml"
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
@@ -466,7 +467,7 @@ def test_the_modes_follow_from_the_requirements():
     assert re.findall(r"\bstate\s+(\w+)\s*[;{]", machine) == MODES
     assert set(re.findall(r"\btransition\s+first\s+(\w+)\s+then\s+(\w+)\s*;", machine)) == TRANSITIONS
     assert len(re.findall(r"\btransition\b", machine)) == len(TRANSITIONS)
-    assert "The modes follow from the requirements, not from a term of phase 5." in _doc(
+    assert "The modes follow from the requirements, not from a definition of a term." in _doc(
         "state def DriverAssistanceModes")
 
 
@@ -485,9 +486,9 @@ def test_every_functional_requirement_is_allocated_and_every_function_carries_on
     assert set().union(*allocated.values()) == set(FUNCTIONS)
 
 
-def test_the_s_core_constraints_are_left_to_the_exchanges_of_phase_8():
+def test_the_s_core_constraints_are_left_to_the_software_exchanges():
     header = _header()
-    assert "REQ-DRIVING-038" in header and "REQ-DRIVING-043" in header and "phase 8" in header
+    assert "REQ-DRIVING-038" in header and "REQ-DRIVING-043" in header and "software realization places" in header
     assert not EXCHANGE_CONSTRAINTS & set(_allocations())
 
 
@@ -603,7 +604,7 @@ def test_the_process_binds_its_participants_to_the_context_parts_of_phase_2():
     assert re.search(rf"\baction\s+{PROCESS_USAGE}\s*:\s*{PROCESS}\s*;", code)
     assert "allocate" not in body, "the process assigns no responsibility"
     doc = _doc(f"action def {PROCESS}")
-    for phrase in ("the context parts of phase 2 themselves", "declares no part of its own",
+    for phrase in ("the operational context parts themselves", "declares no part of its own",
                    "outside the scope of the driver-assistance system", "Nothing flows back from the driver."):
         assert phrase in doc, phrase
 
@@ -620,7 +621,7 @@ def test_the_process_states_the_sequence_and_the_times_of_the_warning():
                    "of wall-clock time after the request.",
                    "While the simulation runs no faster than wall-clock time (System 2's obligation), each mode "
                    "therefore starts at least 0.8 s before emergency braking.",
-                   "Phase 8 divides the 0.2 s between the path and the warning presentation."):
+                   "The software realization divides the 0.2 s between the path and the warning presentation."):
         assert phrase in doc, phrase
     terms = _terms()
     assert "Of the 1.0 s, 0.2 s is allotted from the warning request to the start of each mode of the warning" in terms
@@ -763,7 +764,7 @@ def test_the_guide_has_a_phase_6_section_and_names_phase_7_next():
         < guide.index("## What the framing already records as open")
     raw_section = guide.split("## Functional architecture (Phase 6)", 1)[1].split("\n## ", 1)[0]
     section = " ".join(raw_section.split())
-    assert "](../../textual-notation-of-model/packages/features/driving/driver_assistance_functional_architecture.sysml)" \
+    assert "](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_functional_architecture.sysml)" \
         in raw_section
     for name in (*FUNCTIONS, FLOW, PROCESS, "DriverAssistanceModes", BOUNDARY, PHASE_1_CONCERN, *PUBLISHED_VIEWS,
                  "REQ-DRIVING-038", "REQ-DRIVING-043", "REQ-DRIVING-039", "REQ-DRIVING-042",

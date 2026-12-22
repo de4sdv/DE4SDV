@@ -36,8 +36,9 @@ from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 MODEL = DRIVING / "closed_loop_driving_physical_software_realization.sysml"
-LOGICAL = DRIVING / "closed_loop_driving_logical_architecture.sysml"
+LOGICAL = ADAS / "closed_loop_driving_logical_architecture.sysml"
 FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 EXTENSIONS = ROOT / "textual-notation-of-model/libraries/covesa-vss-sysmlv2/DE4SDV_VSS_Extensions.sysml"
 GUIDE = ROOT / "docs/guides/closed-loop-driving-increment.md"
@@ -1738,7 +1739,7 @@ def test_the_simulated_motion_source_names_the_pose_the_functional_sample_types(
     record = braced_body(_raw(), "item <'MAP-DRIVING-EGO-MOTION'>")
     assert "(its transform, velocity and acceleration vectors, angular velocity)" in record
     functional = strip_comments(
-        (DRIVING / "closed_loop_driving_functional_architecture.sysml").read_text(encoding="utf-8"))
+        (ADAS / "closed_loop_driving_functional_architecture.sysml").read_text(encoding="utf-8"))
     sample = braced_body(functional, "item def EgoMotionSample ")
     assert dict(re.findall(r"\battribute\s+(position\w*|heading)\s*:\s*([\w:]+)\s*;", sample)) == {
         "positionX": "ISQ::LengthValue", "positionY": "ISQ::LengthValue", "heading": "ISQ::AngularMeasureValue"}

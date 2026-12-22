@@ -517,3 +517,12 @@ def test_views_use_the_viewpoints_of_their_phase_except_the_pinned_ones(live_vie
 @pytest.mark.parametrize("increment", sorted(CHARTERS))
 def test_each_live_increment_is_in_scope(increment, live_views):
     assert any(view[0] == increment for view in live_views)
+
+
+@pytest.mark.parametrize("prefix", ["closedLoopDriving", "driverAssistance"])
+def test_adas_publishes_the_driving_function_and_logical_views(live_views, prefix):
+    for phase in (6, 7):
+        views = [(name, viewpoint) for scope, _, phases, name, viewpoint in live_views
+                 if scope == "shared-assets/adas-ad" and phases == (phase,) and name.startswith(prefix)]
+        assert len(views) == len({name for name, _ in views}) == len(CANONICAL[phase])
+        assert {viewpoint for _, viewpoint in views} == CANONICAL[phase]

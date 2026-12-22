@@ -36,8 +36,9 @@ from test_driver_assistance_functional_architecture import FORBIDDEN_IN_FUNCTION
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
-MODEL = DRIVING / "driver_assistance_logical_architecture.sysml"
-FUNCTIONAL = DRIVING / "driver_assistance_functional_architecture.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+MODEL = ADAS / "driver_assistance_logical_architecture.sysml"
+FUNCTIONAL = ADAS / "driver_assistance_functional_architecture.sysml"
 FRAMING = DRIVING / "driver_assistance_framing.sysml"
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 PACKAGE = "DE4SDV_DriverAssistanceLogicalArchitecture"
@@ -182,14 +183,14 @@ def test_the_charter_names_the_package_after_the_functional_architecture():
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
 
 
-def test_the_header_states_the_question_the_decision_and_what_phase_8_carries():
+def test_the_header_states_the_question_the_decision_and_the_software_boundary():
     header = _flat(_raw().split("package ", 1)[0].replace("/*", "").replace("*/", ""))
-    for phrase in ("INC-DRIVING-002, phase 7: the logical architecture of the candidate driver-assistance system. "
-                   "What technology-independent logical elements realize the four functions of phase 6?",
-                   "Four elements, one per function (owner decision of 2026-11-15).",
-                   "The context elements of phase 2 stay outside and undivided.",
+    for phrase in ("Which technology-independent logical elements carry the four functions of the candidate "
+                   "driver-assistance system?",
+                   "Four elements, one per function (decision of 2026-11-15).",
+                   "The context elements stay outside and undivided.",
                    "REQ-DRIVING-038 and REQ-DRIVING-043 constrain how the driving command and the warning request "
-                   "travel outside the system; phase 8 carries them by the elements it places on those exchanges.",
+                   "travel outside the system. The software realization places the elements that carry those exchanges.",
                    "Nothing here names a computer, a process, a transport or a signal catalogue."):
         assert phrase in header, phrase
 
@@ -326,15 +327,17 @@ def test_the_functions_allocated_are_the_four_of_phase_6():
 def test_each_element_says_why_it_stands_alone_and_keeps_its_gap_open():
     recorder = _element_doc("identityRecorder")
     assert "Before the first driving command of each run" in recorder
-    assert "Phase 8 realizes it beside the software that gives the commands, not inside it." in recorder
+    assert "The software realization places it beside the software that gives the commands, not inside it." in recorder
     assessor = _element_doc("vehicleAheadAssessor")
     assert "the one producer of the assessment that both decisions take" in assessor
     assert "(gapCameraImageAndGeometry)" in assessor
     requester = _element_doc("warningRequester")
     assert "It is the only source of the warning request." in requester
-    assert "(gapWarningOutput)" in requester
+    assert "The inspected candidate has no native warning output at this boundary." in requester
+    assert "Upstream adoption stays open (gapWarningOutput)." in requester
     commander = _element_doc("drivingCommander")
-    for phrase in ("It is the one command source of the system",
+    for phrase in ("The driving commander is the one command source of the system",
+                   "The candidate has no independent protected emergency command path.",
                    "Emergency braking is a mode of this one command function, not an element of its own",
                    "stays open (gapNoSeparateEmergencyFunction)"):
         assert phrase in commander, phrase
@@ -447,7 +450,7 @@ def test_the_guide_describes_phase_7_and_hands_its_exchanges_to_phase_8():
                                                   "## What the framing already records as open")]
     assert order == sorted(order)
     section = " ".join(guide.split("## Logical architecture (Phase 7)", 1)[1].split("\n## ", 1)[0].split())
-    for phrase in ("(../../textual-notation-of-model/packages/features/driving/driver_assistance_logical_architecture"
+    for phrase in ("(../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_logical_architecture"
                    ".sysml)",
                    "four logical elements, one per function (2026-11-15)",
                    "The warning state carries the order of REQ-DRIVING-042 across two elements, and the candidate "

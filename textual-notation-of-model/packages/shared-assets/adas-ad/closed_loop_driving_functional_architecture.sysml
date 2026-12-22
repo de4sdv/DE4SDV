@@ -1,20 +1,25 @@
 /*
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
+ * packages/features/driving/. Baseline record:
+ * configuration-management/baselines/bl-driving-001-p11.md.
+ * This move preserves the allocations and exchanges. It adds no run or verdict.
+ *
  * DE4SDV closed-loop driving functional architecture.
  *
- * INC-DRIVING-001, phase 6: the functions of the candidate driving system
- * and the requirements of phase 5 each carries. Seven functions identify
- * the run, assemble the inputs the checkpoint takes, plan by checkpoint
- * inference, supervise the inputs and the plans, command the vehicle, apply
- * the commands at the actuation and publish the operational state. The stop
- * response is a mode of the one command path, not a second command source;
- * the actuation applies it itself only when commands stop arriving there.
+ * Seven functions carry the requirements of the candidate driving system.
+ * They identify the run, assemble the inputs the checkpoint takes, plan by
+ * checkpoint inference, supervise the inputs and the plans, command the
+ * vehicle, apply the commands at the actuation and publish the operational
+ * state. The stop response is a mode of the one command path, not a second
+ * command source. The actuation applies it itself only when commands stop
+ * arriving there.
  * Every requirement but REQ-DRIVING-014 is allocated to a function.
- * REQ-DRIVING-014 constrains how the plan and the commands are carried
- * between the functions, over Eclipse S-CORE communication, not what a
- * function does: phase 8 carries it by the S-CORE elements it places on
- * those exchanges. An allocation assigns responsibility only (allocatedTo);
- * it asserts no satisfaction. No logical element, platform, transport or
- * technology is chosen, and no safety claim is made.
+ * REQ-DRIVING-014 constrains how Eclipse S-CORE carries the plan and the
+ * commands between functions, not what a function does. The software
+ * realization places the S-CORE elements on those exchanges. An allocation
+ * assigns responsibility only (allocatedTo). It asserts no satisfaction.
+ * This layer selects no logical element, platform, transport or technology.
+ * It makes no safety claim.
  *
  * The loop around the system is a process, not a second architecture:
  * navigation gives the route, the vehicle's cameras and motion sensing give
@@ -22,20 +27,20 @@
  * state observer presents the published state. Those are functions of the
  * context elements, outside the scope of the driving system, and
  * ClosedLoopDrivingSystemProcess runs the system as one action between them.
- * Its participants are the parts of the one operational context of phase 2,
+ * Its participants are the parts of the one operational context,
  * bound by reference: the process declares no context of its own.
  * The functions whose behavior differs by mode depend on the modes of
  * ClosedLoopDrivingModes, and the conceptual interfaces of the system are
  * the ports of ClosedLoopDrivingFunctionalBoundary, whose items specialize
- * the items of phase 2. No vehicle signal specification is imported or used
- * anywhere in this package: the interface items are conceptual, their
- * quantities are ISQ quantity values, and the signal typing of an interface
- * starts in phase 8, at the port where an item enters a software contract.
+ * operational context items. No vehicle signal specification is imported or
+ * used here. The interface items are conceptual and their quantities are
+ * ISQ quantity values. Signal typing starts in the software realization, at
+ * the port where an item enters a software contract.
  *
- * Amended on the owner's decision of 2026-11-06 (GAP-DRIVING-005 of phase
- * 8): the actuation reports its state to the publication, so the stop it
- * applies itself reaches the observer with its cause. Described the same
- * day: what the camera images and the motion samples carry at the boundary.
+ * Decision of 2026-11-06 (GAP-DRIVING-005): the actuation reports its state
+ * to the publisher. The observer receives the cause of a stop even when the
+ * actuation applies the stop itself. The same decision records what the
+ * camera images and motion samples carry at the boundary.
  */
 
 package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
@@ -112,13 +117,13 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
      */
   }
 
-  /* ────────────── The loop functions of the context elements of phase 2 ────────────── */
+  /* ────────────── The loop functions of the context elements ────────────── */
 
   action def ContextElementFunction {
     doc /*
-     * A behavior of a context element of phase 2 in the closed loop. It is
+     * A behavior of a context element in the closed loop. It is
      * outside the scope of the driving system: the system does not provide it
-     * and no requirement of phase 5 is allocated to it.
+     * and no requirement is allocated to it.
      */
   }
 
@@ -267,7 +272,7 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     doc /*
      * The driving system broken into its functions, and the items they
      * exchange in one step. The camera images, the ego-motion state, and the
-     * route come from the context of phase 2. The commands go to the
+     * route come from the context. The commands go to the
      * actuation of the vehicle, and the operational state goes to the state
      * observer. Only the commands of CommandVehicle reach the actuation, and
      * nothing the publication gives flows back into the loop.
@@ -345,11 +350,11 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   action def ClosedLoopDrivingSystemProcess {
     doc /*
-     * One cycle of the loop as a process. The participants are the context
-     * parts of phase 2 themselves and the system of interest, bound by
+     * One cycle of the loop as a process. The participants are the operational
+     * context parts themselves and the system of interest, bound by
      * reference as the story's actors are. The process declares no part of
-     * its own, so the increment has one context. Each participant owns and
-     * performs its loop functions as a swim lane:
+     * its own. The process and the story share one context. Each participant
+     * owns and performs its loop functions as a swim lane:
      * - navigation gives the route;
      * - the vehicle's cameras and motion sensing give the images and the ego
      *   motion;
@@ -367,12 +372,12 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
      * no timing claim is fixed here.
      */
     ref part navigation : NavigationSystem = closedLoopDrivingOperationalContext::navigation {
-      doc /* Navigation of phase 2: it gives the route, and nothing else. */
+      doc /* Navigation: it gives the route, and nothing else. */
       perform action giveRoute : GiveRoute;
     }
 
     ref part vehicle : SubjectVehicle = closedLoopDrivingOperationalContext::vehicle {
-      doc /* The vehicle of phase 2: its cameras and motion sensing give the input, and its actuation applies the commands. */
+      doc /* The vehicle: its cameras and motion sensing give the input, and its actuation applies the commands. */
       perform action captureImages : CaptureCameraImages;
       perform action sampleEgoMotion : SampleEgoMotion;
       perform action applyCommands : ApplyMotionCommands;
@@ -380,7 +385,7 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
     ref part drivingSystem : ClosedLoopDrivingSystem = closedLoopDrivingOperationalContext::drivingSystem {
       doc /*
-       * The system of interest of phase 2. It performs its whole functional
+       * The system of interest. It performs its whole functional
        * flow, the one usage its functional boundary performs. That flow runs
        * from the checkpoint inputs to the commands and the published state.
        */
@@ -388,7 +393,7 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     }
 
     ref part stateObserver : DrivingStateObserverApplication = closedLoopDrivingOperationalContext::aaosSDVGuest::stateObserver {
-      doc /* The state observer of phase 2: it presents the published state and sends nothing back. */
+      doc /* The state observer: it presents the published state and sends nothing back. */
       perform action presentState : PresentDrivingState;
     }
 
@@ -579,9 +584,10 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
      * The driving system at its functional boundary, the one place its
      * conceptual interfaces are stated. Context elements provide three input
      * ports and take two output ports. Each port carries one directed item
-     * typed by an item definition of this package that specializes the phase
-     * 2 item. It performs the functional flow and binds its inputs and
-     * outputs to the ports. It is not a logical element: neither it nor its
+     * typed by an item definition of this package that specializes the
+     * operational context item. It performs the functional flow and binds
+     * its inputs and outputs to the ports. It is not a logical element:
+     * neither it nor its
      * ports names a computer, a process, a transport or a technology.
      */
     port cameraImagesIn : CameraImagesInbound;
@@ -690,10 +696,11 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   concern closedLoopDrivingFunctionsConcern : FunctionalBehaviorConcern {
     doc /*
-     * System architects and verification engineers need the functions of the
-     * driving system and each phase 5 requirement mapped to its carrying
-     * functions. Phase 7 assigns those functions to logical elements, and
-     * phase 10 verifies each requirement on its functions.
+     * System architects and verification engineers need the functions of
+     * the driving system and each functional requirement mapped to the
+     * functions that carry it. They use the mapping to allocate functions
+     * to logical elements and to identify the functions each verification
+     * case must exercise.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -841,12 +848,12 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
   concern closedLoopDrivingInterfaceConcern : FunctionalInterfaceConcern {
     doc /*
      * Systems engineers and software developers need the driving system's
-     * conceptual interfaces before phase 7 allocates functions and phase 8
-     * places software. Specifically, they need:
+     * conceptual interfaces to allocate functions and place software.
+     * Specifically, they need:
      * - the port of the functional chain for each item crossing the boundary;
      * - the direction of that item;
-     * - the phase 2 item that the port's item specializes.
-     * Signal typing at a software contract belongs to phase 8.
+     * - the operational context item that the port's item specializes.
+     * The software contract defines the signal types.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

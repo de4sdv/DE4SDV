@@ -457,7 +457,7 @@ and has one verification method. Review judges whether they are the right ones.
 
 ## Functional architecture (Phase 6)
 
-The [functional architecture](../../textual-notation-of-model/packages/features/driving/driver_assistance_functional_architecture.sysml)
+The [functional architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_functional_architecture.sysml)
 breaks the candidate driver-assistance system down into four functions, in the
 order of one step:
 
@@ -538,7 +538,8 @@ are the image and the speed, each with its time, and the outputs are the
 driving command and warning request. Their items carry ISQ quantities; no
 vehicle signal specification is used, and the signal typing starts at Phase 8.
 
-Five views publish the architecture, one per SAF question:
+The [ADAS/AD index](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#driverassistancefunctionbreakdownview)
+lists five views, one per SAF question:
 
 - the breakdown `driverAssistanceFunctionBreakdownView`, which lists the items
   and the four functions of the flow but draws no item flows;
@@ -560,7 +561,7 @@ they are the right ones.
 ## Logical architecture (Phase 7)
 
 The
-[logical architecture](../../textual-notation-of-model/packages/features/driving/driver_assistance_logical_architecture.sysml)
+[logical architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_logical_architecture.sysml)
 answers what technology-independent logical elements realize the four
 functions. The decomposition subject is the system of interest itself.
 `DriverAssistanceLogicalSystem` specializes the functional boundary of Phase 6,
@@ -621,7 +622,7 @@ SAF System Structure Definition viewpoint. The mapping is a matrix of function
 by logical element of the System Function Mapping viewpoint. The exchanges are
 an interconnection of the System Internal Exchange viewpoint. The phase
 publishes three views, listed in
-[`VIEWS.md`](../../textual-notation-of-model/packages/features/driving/VIEWS.md).
+[`VIEWS.md`](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#driverassistancelogicalstructureview).
 
 `tests/test_driver_assistance_logical_architecture.py` pins the system, the
 elements and their ports, the exchanges, the allocations, the views and the

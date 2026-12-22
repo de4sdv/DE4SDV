@@ -1,18 +1,22 @@
 /*
- * INC-DRIVING-001, phase 7: the logical architecture of the closed-loop driving
- * system. What technology-independent logical elements realize the seven
- * functions of phase 6?
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
+ * packages/features/driving/. Baseline record:
+ * configuration-management/baselines/bl-driving-001-p11.md.
+ * This move preserves the allocations and exchanges. It adds no run or verdict.
+ *
+ * DE4SDV closed-loop driving logical architecture. Which
+ * technology-independent logical elements carry the seven functions?
  *
  * The decomposition subject is the system of interest itself, one level below
- * the functional boundary of phase 6: ClosedLoopDrivingLogicalSystem
+ * the functional boundary: ClosedLoopDrivingLogicalSystem
  * specializes ClosedLoopDrivingFunctionalBoundary, so it keeps the five
- * boundary ports and gives the system an inside of six logical elements. The
- * context elements of phase 2 stay outside and undivided. Functions stay where
- * phase 6 put them; each is allocated to the element that carries it by a
- * native allocation (allocatedTo), a responsibility assignment, not a
- * realization, deployment or runtime claim.
+ * boundary ports and adds six logical elements. The context elements stay
+ * outside and undivided. The functional architecture owns the functions.
+ * Each native allocation (allocatedTo) assigns responsibility for one
+ * function to a logical element. It asserts no realization, deployment or
+ * runtime result.
  *
- * Six elements, not seven (owner decision of 2026-11-06): functions share an
+ * Six elements, not seven (decision of 2026-11-06): functions share an
  * element when nothing requires them to be separately placeable, and split
  * where a requirement constrains the exchange between them or demands that one
  * keeps working when the other does not. Run identity and planning share the
@@ -21,16 +25,17 @@
  * response of REQ-DRIVING-028 must survive the command path failing. The
  * publisher is separate, since observation is one way and off the loop.
  *
- * REQ-DRIVING-014 constrains the plan and the command exchanges, planner to
- * supervisor to commander to actuation gateway; phase 8 places them on a
- * technology. Nothing here names a computer, a process, a transport or a
- * signal catalogue, and nothing is a vehicle signal specification.
+ * REQ-DRIVING-014 constrains the plan and command exchanges from planner to
+ * supervisor to commander to actuation gateway. The software realization
+ * assigns technology to those exchanges. Nothing here names a computer, a
+ * process, a transport or a signal catalogue. Nothing here is a vehicle
+ * signal specification.
  *
- * Amended on the owner's decision of 2026-11-06 (GAP-DRIVING-005 of phase
- * 8): the actuation gateway reports its actuation state to the publisher, so
- * the stop it applies itself (REQ-DRIVING-028) is published with its cause
- * (REQ-DRIVING-029) like the stop the supervisor decides. The publisher stays
- * off the loop; the new exchange is one way, like the ones it joins.
+ * Decision of 2026-11-06 (GAP-DRIVING-005): the actuation gateway reports
+ * its actuation state to the publisher. The publisher reports the cause of
+ * a stop (REQ-DRIVING-029) whether the gateway applies it itself
+ * (REQ-DRIVING-028) or the supervisor decides it. The publisher stays off
+ * the loop. This exchange is one way, like the others to the publisher.
  */
 package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
   private import DE4SDV_Stakeholders::*;
@@ -112,7 +117,7 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
      * images, the ego motion, and the route at the driving system boundary.
      * For each step, it provides the checkpoint inputs and the condition of
      * those inputs. It is the ingress of the driving system; the element that
-     * supplies it with the inputs of phase 2 stays outside.
+     * supplies it with the inputs stays outside.
      */
     port cameraImagesIn : CameraImagesInbound;
     port egoMotionIn : EgoMotionInbound;
@@ -199,16 +204,17 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
 
   #LogicalArchitecture part def ClosedLoopDrivingLogicalSystem :> ClosedLoopDrivingFunctionalBoundary {
     doc /*
-     * The driving system of phase 2, one level inside the functional boundary
-     * of phase 6. It is the same system, now with its six logical elements
+     * The driving system, one level inside the functional boundary.
+     * It is the same system, now with its six logical elements
      * and the exchanges between them. The boundary ports are inherited and
      * delegated to the elements that take or provide their items. The ego
      * motion goes to the input conditioner, the vehicle commander, and the
      * state publisher alike. Inside, the plan goes from the planner to the
      * loop supervisor and, as the newest valid plan, on to the vehicle
-     * commander. The command goes from the vehicle commander to the actuation
-     * gateway. Those are the exchanges REQ-DRIVING-014 constrains and phase 8
-     * places. No exchange runs from the state publisher or the actuation
+     * commander. The command goes from the vehicle commander to the
+     * actuation gateway. REQ-DRIVING-014 constrains these exchanges. The
+     * software realization places them. No exchange runs from the state
+     * publisher or the actuation
      * gateway back into the loop. This definition names no computer, process,
      * transport or technology. closedLoopDrivingLogicalSystem is its usage
      * for the views, which draw usages; it is the same system as the
@@ -221,7 +227,7 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
     part actuationGateway : ActuationGateway;
     part statePublisher : OperationalStatePublisher;
 
-    // The boundary items, delegated from the inherited ports of phase 6.
+    // The boundary items, delegated from the inherited ports.
     connection cameraImagesDelegation
       connect cameraImagesIn to inputConditioner.cameraImagesIn;
     connection egoMotionToConditioner
@@ -284,9 +290,9 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
   concern closedLoopDrivingLogicalStructureConcern : ConceptualStructureConcern {
     doc /*
      * System architects and software developers need the driving system's
-     * logical elements, one level inside its functional boundary, before
-     * phase 8 places software on them. They need to see which elements exist,
-     * why each stands alone, what responsibility each carries, and its ports.
+     * logical elements, one level inside its functional boundary, to place
+     * software. They need to see which elements exist, why each stands
+     * alone, what responsibility each carries, and its ports.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -310,10 +316,11 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
 
   concern closedLoopDrivingFunctionMappingConcern : ConceptualFunctionMappingConcern {
     doc /*
-     * System architects and verification engineers need each phase 6 function
-     * allocated to the logical element that carries it. They also need every
-     * element to carry at least one function. Phase 8 places the elements,
-     * and phase 10 verifies each requirement on its element's functions.
+     * System architects and verification engineers need each function
+     * allocated to the logical element that carries it. Each element must
+     * carry at least one function. This mapping guides software placement
+     * and identifies which functions to exercise when checking a
+     * requirement.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -361,7 +368,7 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
      * - the actuation state exchange timed by REQ-DRIVING-029;
      * - the boundary items delegated to the elements that take or provide
      *   them.
-     * Phase 8 places each exchange on a technology.
+     * The software realization selects a technology for each exchange.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

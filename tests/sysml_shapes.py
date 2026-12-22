@@ -103,9 +103,10 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
 
     An increment's packages are the ones its charter names. A features folder
     can hold more than one increment, so a test of one increment reads this
-    list and not every file of the folder. During consolidation, only a named
-    verification package can also resolve in shared verification. Look for
-    exactly one top-level declaration, including across both folders.
+    list and not every file of the folder. During consolidation, look for
+    verification packages in shared verification and the two driving
+    architectures in ADAS/AD. Require exactly one top-level declaration
+    across the permitted folders for each name.
     Return the files sorted. Reject values other than plain package names.
     """
     source = charter_file.read_text(encoding="utf-8")
@@ -115,12 +116,24 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     declaration = f"item {charter} : IncrementCharter"
     body = braced_body(code, declaration)
     start = code.index("{", code.index(declaration) + len(declaration)) + 1
-    # Masked notes can separate ')' from ';'. Never read into the next attribute.
-    artifacts = re.search(r"\bexpectedArtifacts\s*=\s*\(([^;]*)\)\s*;", body)
+    # Use the masked text only to locate the statement. In the original
+    # assignment, notes are whitespace but quoted values are never whitespace.
+    artifacts = re.search(r"\bexpectedArtifacts\b([^;]*);", body)
     assert artifacts, f"charter {charter} lists no expectedArtifacts"
-    tokens = _VERIFICATION_NON_CODE.finditer(source, start + artifacts.start(1), start + artifacts.end(1))
-    named = [token[0][1:-1] for token in tokens if token[0].startswith('"')]
-    assert named, f"charter {charter} names no package"
+    assignment = source[start + artifacts.start(1) : start + artifacts.end(1)]
+    named = []
+
+    def mark_literal(match):
+        token = match[0]
+        if token.startswith('"'):
+            named.append(token[1:-1])
+            return '""'
+        return " " if token.startswith("/") else token
+
+    shape = _VERIFICATION_NON_CODE.sub(mark_literal, assignment)
+    assert re.fullmatch(r'\s*=\s*\(\s*""(?:\s*,\s*"")*\s*\)\s*', shape), (
+        f"charter {charter} lists no expectedArtifacts in the supported form"
+    )
     not_plain = [value for value in named if not re.fullmatch(r"\w+", value)]
     assert not not_plain, f"charter {charter} names values that are not plain package names: {not_plain}"
     declared: dict[str, list[Path]] = {}
@@ -129,6 +142,15 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     assurance = {name for name in named if name.endswith("VerificationEvidence")}
     if local.parent.name == "features" and assurance:
         folders[local.parent.parent / "shared-assets/verification"] = assurance
+    if local.parts[-2:] == ("features", "driving"):
+        layers = set(named) & {
+            "DE4SDV_ClosedLoopDrivingFunctionalArchitecture",
+            "DE4SDV_ClosedLoopDrivingLogicalArchitecture",
+            "DE4SDV_DriverAssistanceFunctionalArchitecture",
+            "DE4SDV_DriverAssistanceLogicalArchitecture",
+        }
+        if layers:
+            folders[local.parent.parent / "shared-assets/adas-ad"] = layers
     for folder, expected in folders.items():
         for path in sorted(folder.glob("*.sysml")):
             # A charter names global packages. Indentation does not determine ownership.
