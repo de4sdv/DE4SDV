@@ -18,7 +18,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MODEL_ROOT = REPO_ROOT / "textual-notation-of-model"
 
-_COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
+# Match multiline notes (//* ... */) before ordinary // line notes.
+_COMMENT_RE = re.compile(r"//?\*.*?\*/|//[^\n]*", re.DOTALL)
 
 # An optional SysML short name, such as <'VC-MW-011'>: the registered ID of a
 # new model element (docs/naming/naming-conventions.md, section 8).
@@ -45,7 +46,7 @@ _OBJECTIVE_RE = re.compile(rf"\bobjective\s+{SHORT_NAME}(\w+)\s*\{{")
 
 # Match whole strings before comment markers, including URLs inside metadata.
 _VERIFICATION_NON_CODE = re.compile(
-    r"'(?:\\.|[^'\\])*'|" r'"(?:\\.|[^"\\])*"|/\*.*?\*/|//[^\n]*', re.DOTALL
+    r"'(?:\\.|[^'\\])*'|" r'"(?:\\.|[^"\\])*"|' + _COMMENT_RE.pattern, re.DOTALL
 )
 
 

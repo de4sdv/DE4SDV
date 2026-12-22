@@ -71,6 +71,9 @@ def test_transitional_charter_finds_only_its_named_verification_package(tmp_path
     shared.mkdir(parents=True)
     charter = _folder(domain, '("Framing", "RouteVerificationEvidence")')
     cases = shared / "cases.sysml"
+    cases.write_text("//*\npackage RouteVerificationEvidence {}\n*/\npackage Other {}", encoding="utf-8")
+    with pytest.raises(AssertionError, match=r"in the permitted folders: \['RouteVerificationEvidence'\]"):
+        charter_package_files(charter, "theCharter")
     cases.write_text("package RouteVerificationEvidence {}", encoding="utf-8")
     (shared / "other.sysml").write_text("package OtherVerificationEvidence {}", encoding="utf-8")
     assert charter_package_files(charter, "theCharter") == (charter, cases)

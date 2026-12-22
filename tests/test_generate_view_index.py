@@ -225,6 +225,7 @@ def test_cross_folder_explanations_need_an_unambiguous_named_import(tmp_path: Pa
 
     assert explanation("private import Route::limit;") == "Check the speed."
     assert explanation("private import Route::limit;", second="") == "Check the speed."
+    assert explanation("private import Route::limit; //*\nprivate import Retired::limit;\n*/") == "Check the speed."
     assert explanation("private import Other::limit;") == "Check the distance."
     fallback = explanation("/* import Route::limit; */")
     assert fallback.startswith("Shows the model elements")
