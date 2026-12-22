@@ -108,11 +108,17 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     exactly one top-level declaration, including across both folders.
     Return the files sorted. Reject values other than plain package names.
     """
-    code = strip_comments(charter_file.read_text(encoding="utf-8"))
-    body = braced_body(code, f"item {charter} : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", body, re.DOTALL)
+    source = charter_file.read_text(encoding="utf-8")
+    # Find the list in code, but validate each literal exactly as written.
+    # A note marker inside a string must not turn it into a different name.
+    code = code_with_offsets(source)
+    declaration = f"item {charter} : IncrementCharter"
+    body = braced_body(code, declaration)
+    start = code.index("{", code.index(declaration) + len(declaration)) + 1
+    artifacts = re.search(r"\bexpectedArtifacts\s*=\s*\((.*?)\);", body, re.DOTALL)
     assert artifacts, f"charter {charter} lists no expectedArtifacts"
-    named = re.findall(r'"([^"]*)"', artifacts.group(1))
+    tokens = _VERIFICATION_NON_CODE.finditer(source, start + artifacts.start(1), start + artifacts.end(1))
+    named = [token[0][1:-1] for token in tokens if token[0].startswith('"')]
     assert named, f"charter {charter} names no package"
     not_plain = [value for value in named if not re.fullmatch(r"\w+", value)]
     assert not not_plain, f"charter {charter} names values that are not plain package names: {not_plain}"

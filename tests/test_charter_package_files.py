@@ -48,6 +48,27 @@ def test_a_value_that_is_not_a_plain_package_name_is_refused_and_not_skipped(tmp
         charter_package_files(charter_file, "theCharter")
 
 
+@pytest.mark.parametrize("value", ["Nee//*x*/ds", "Route//*x*/VerificationEvidence"])
+def test_note_markers_in_a_package_name_cannot_create_a_match(tmp_path: Path, value: str):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    shared = tmp_path / "shared-assets/verification"
+    shared.mkdir(parents=True)
+    (shared / "cases.sysml").write_text("package RouteVerificationEvidence {}", encoding="utf-8")
+    charter = _folder(domain, f'("Framing", "{value}")', needs="package Needs {}")
+    with pytest.raises(AssertionError, match="not plain package names") as error:
+        charter_package_files(charter, "theCharter")
+    assert value in str(error.value)
+
+
+def test_charter_reads_the_real_list_and_ignores_notes_between_its_values(tmp_path: Path):
+    charter = _folder(tmp_path, '("Framing", //* "Other" */ "Needs")', needs="package Needs {}")
+    text = charter.read_text(encoding="utf-8").replace(
+        "attribute :>>", 'attribute note = "https://example.org/}"; attribute :>>')
+    charter.write_text(text, encoding="utf-8")
+    assert charter_package_files(charter, "theCharter") == (charter, tmp_path / "needs.sysml")
+
+
 def test_a_package_in_two_files_is_refused(tmp_path: Path):
     charter_file = _folder(tmp_path, '("Framing", "Needs")', needs="package Needs {\n}\n",
                            needs_again="package Needs {\n}\n")

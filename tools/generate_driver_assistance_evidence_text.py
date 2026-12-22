@@ -51,6 +51,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import textwrap
@@ -760,7 +761,13 @@ def main(argv=None) -> int:
                           evidence_dir=a.verdicts.parent)
         _check((a.verdicts.parent / "records.json").read_bytes() == records,
                "the supplied records differ from records.json beside the verdicts")
-        if a.model.samefile(MODEL):
+        # An explicit target can stand alone. Check aliases by file identity
+        # when the repository model exists, even with a different --repo.
+        try:
+            repository_model = MODEL.stat()
+        except FileNotFoundError:
+            repository_model = None
+        if repository_model is not None and os.path.samestat(a.model.stat(), repository_model):
             retained = REPO / "implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/records.json"
             _check(retained.read_bytes() == records,
                    "the supplied records differ from the repository's retained S1 records")

@@ -750,6 +750,22 @@ def test_copied_session_cannot_replace_the_default_models_records(tmp_path, monk
     assert model.read_bytes() == before
 
 
+def test_alternate_model_does_not_require_the_default_file(tmp_path, monkeypatch):
+    repo = empty_repo(tmp_path)
+    monkeypatch.setattr(gen, "MODEL", repo / MODEL.relative_to(REPO))
+    assert not gen.MODEL.exists()
+    verdicts, records = session()
+    v, r, model = tmp_path / "verdicts.json", tmp_path / "records.json", tmp_path / "alternate.sysml"
+    v.write_text(json.dumps(verdicts))
+    r.write_text(json.dumps(records))
+    model.write_text(base_text(), encoding="utf-8")
+    args = ["--verdicts", str(v), "--records", str(r), "--model", str(model), "--repo", str(repo)]
+    assert gen.main(args) == 0
+    assert model.read_text(encoding="utf-8") != base_text()
+    assert gen.main([*args, "--check"]) == 0
+    assert not gen.MODEL.exists()
+
+
 def test_the_command_line_patches_the_file_and_check_reports_a_stale_file(tmp_path):
     verdicts, records = session()
     v, r, model = tmp_path / "verdicts.json", tmp_path / "records.json", tmp_path / MODEL.name
