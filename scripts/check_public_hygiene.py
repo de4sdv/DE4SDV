@@ -150,7 +150,7 @@ FROZEN_EVIDENCE_PREFIXES: tuple[str, ...] = (
 FROZEN_EXACT_PATHS: frozenset[str] = frozenset(
     {
         "docs/method-evaluation/conformance-baseline.md",
-        "textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml",
+        "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
     }
 )
 

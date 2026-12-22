@@ -28,7 +28,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-EVIDENCE = "textual-notation-of-model/packages/features/driving/closed_loop_driving_verification_evidence.sysml"
+EVIDENCE = "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml"
 REQUIREMENTS = "textual-notation-of-model/packages/features/driving/closed_loop_driving_needs_requirements.sysml"
 EVALUATORS = ROOT / "implementation" / "closed-loop-driving-bench" / "case-evaluators"
 CATALOGUE = EVALUATORS / "driving_case_catalogue.json"

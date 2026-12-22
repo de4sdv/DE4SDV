@@ -64,6 +64,32 @@ def test_a_package_of_another_folder_is_refused(tmp_path: Path):
         charter_package_files(charter_file, "theCharter")
 
 
+def test_transitional_charter_finds_only_its_named_verification_package(tmp_path: Path):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    shared = tmp_path / "shared-assets/verification"
+    shared.mkdir(parents=True)
+    charter = _folder(domain, '("Framing", "RouteVerificationEvidence")')
+    cases = shared / "cases.sysml"
+    cases.write_text("package RouteVerificationEvidence {}", encoding="utf-8")
+    (shared / "other.sysml").write_text("package OtherVerificationEvidence {}", encoding="utf-8")
+    assert charter_package_files(charter, "theCharter") == (charter, cases)
+    (domain / "copy.sysml").write_text("package RouteVerificationEvidence {}", encoding="utf-8")
+    with pytest.raises(AssertionError, match="RouteVerificationEvidence"):
+        charter_package_files(charter, "theCharter")
+
+
+def test_verification_folder_cannot_supply_a_missing_product_package(tmp_path: Path):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    shared = tmp_path / "shared-assets/verification"
+    shared.mkdir(parents=True)
+    charter = _folder(domain, '("Framing", "RouteNeedsRequirements")')
+    (shared / "wrong.sysml").write_text("package RouteNeedsRequirements {}", encoding="utf-8")
+    with pytest.raises(AssertionError, match="RouteNeedsRequirements"):
+        charter_package_files(charter, "theCharter")
+
+
 def test_a_package_that_only_a_comment_declares_is_refused(tmp_path: Path):
     charter_file = _folder(tmp_path, '("Framing", "Needs")', needs="/*\npackage Needs {\n}\n*/\npackage Later {\n}\n")
     with pytest.raises(AssertionError, match=r"without exactly one file in its folder: \['Needs'\]"):

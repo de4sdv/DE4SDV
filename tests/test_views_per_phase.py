@@ -485,6 +485,9 @@ def test_living_views_are_covered_without_a_charter(live_views):
     assert "eeVehicleNetworkOperationalContextView" in live
     assert live["eeVehicleNetworkOperationalContextView"] == "SystemContextDefinitionViewpoint"
     assert {"sensingBoundaryView", "vehicleLogicalStructureView", "vehiclePhysicalStructureView"} <= live.keys()
+    assert live.get("driverAssistanceAssuranceView") == "ArgumentationAssuranceViewpoint"
+    assert "closedLoopDrivingAssuranceView" in live
+    assert live["closedLoopDrivingAssuranceView"] == "ArgumentationAssuranceViewpoint"
     assert live["aebsVisualizationBoundaryAssuranceView"] == "ArgumentationAssuranceViewpoint"
     assert sum(name.startswith("aebsVisualization") for name in live) == 16
     assert len(live) >= 24

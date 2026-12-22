@@ -20,7 +20,7 @@ from sysml_shapes import charter_package_files
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
-SLICE = DRIVING / "closed_loop_driving_verification_evidence.sysml"
+SLICE = ROOT / "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml"
 REQUIREMENTS = DRIVING / "closed_loop_driving_needs_requirements.sysml"
 FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 PHYSICAL = DRIVING / "closed_loop_driving_physical_software_realization.sysml"
@@ -157,6 +157,20 @@ def _scenario_sentence(doc: str) -> str:
 
 
 # -- the cases ------------------------------------------------------------------------------------
+
+
+def test_closed_loop_cases_have_one_assurance_owner_and_keep_their_baseline() -> None:
+    packages = ROOT / "textual-notation-of-model/packages"
+    owner = packages / "shared-assets/verification/closed_loop_driving_verification_evidence.sysml"
+    assert list(packages.rglob(owner.name)) == [owner]
+    assert SLICE == owner and owner in INCREMENT_FILES
+    assert [path for path in INCREMENT_FILES if path.parent == owner.parent] == [owner]
+    header = owner.read_text(encoding="utf-8").split("package DE4SDV_", 1)[0]
+    assert "baseline/pre-mbple-consolidation-2026-12" in header
+    assert "configuration-management/baselines/bl-driving-001-p11.md" in header
+    assert "BL-DRIVING-001-P11" in header and "NotStarted" in header
+    for path in (packages / "shared-assets/adas-ad").glob("*.sysml"):
+        assert PACKAGE not in _code(path), path
 
 
 def test_each_requirement_of_the_increment_is_verified_by_exactly_one_case() -> None:
@@ -318,7 +332,7 @@ def test_the_run_record_binds_the_identities_and_the_bench_recording() -> None:
                    "retimed and nothing is rendered after the run (owner decision of 2026-11-09, which supersedes the "
                    "single capture of 2026-11-06).",
                    "the public cut of the increment comes from these recordings and from nothing else",
-                   "A missing or partial record gives inconclusive, never pass. No record exists yet."]:
+                   "A missing or partial record gives inconclusive, never pass. The baseline accepts no run record."]:
         assert phrase in docs, phrase
     assert "It is not composed from separate recordings" not in docs, "superseded on 2026-11-09"
 
@@ -334,6 +348,24 @@ def test_the_bench_refers_to_the_driving_software_of_driving_config_001() -> Non
     assert re.search(r"\bpart <'DRIVING-CONFIG-001'> configuredProduct : ", _code(VARIABILITY))
 
 
+@pytest.mark.parametrize("header", [
+    r"\bpart closedLoopDrivingVerificationSystem \{",
+    r"\bitem counterClaimEnvironmentOpenNoVerdict : ClosedLoopDrivingCounterClaim \{",
+])
+def test_environment_gap_is_record_identity_not_bench_design(header: str) -> None:
+    body = _body(_docs(SLICE), header)
+    assert "capture are not fixed" not in body and "capture GAP-DRIVING-009 leaves open" not in body
+    assert "GAP-DRIVING-009" in body and "identity in the evidence record" in body
+
+
+def test_pass_outcomes_do_not_give_verification_cases_a_validation_result() -> None:
+    guide = GUIDE.read_text(encoding="utf-8").split("## Verification and evidence (Phase 10)")[1].split("\n## ")[0]
+    text = " ".join(guide.split())
+    assert "Only the bounded-verification outcome maps to pass" not in text
+    assert "`passBoundedVerification` and `passBoundedValidation` both map to `pass`" in text
+    assert "None of these cases performs validation" in text
+
+
 def test_the_environment_gap_is_deferred_and_names_the_probes_and_the_capture() -> None:
     raw = SLICE.read_text(encoding="utf-8")
     gap = _body(raw, rf"\bitem <'{GAP}'> gapDrivingVerificationEnvironmentOpen : IncrementGap \{{")
@@ -343,8 +375,8 @@ def test_the_environment_gap_is_deferred_and_names_the_probes_and_the_capture() 
                    "three hosts", "the bench network", "the VXLAN segment", "GAP-DRIVING-007",
                    "separate real-time recordings per host", "the environment's identity",
                    "The three hosts ran together on 2026-11-10 (GAP-DRIVING-007)",
-                   "no evidence record exists", "was not made in this increment",
-                   "the baseline defers it to a later increment"]:
+                   "no accepted evidence record identifies the hosts, their images and the clocks of the recordings",
+                   "BL-DRIVING-001-P11 defers that identity"]:
         assert phrase in doc, phrase
     for phrase in ["the three hosts have not yet run together", "The next slice adds", "Deferred to that slice"]:
         assert phrase not in doc, phrase
@@ -373,7 +405,9 @@ def test_each_claim_answers_one_phase_1_concern_and_its_argument_cites_the_right
         assert f"Answers {concern}." in " ".join(re.sub(r"^\s*\*\s?", "", claim, flags=re.M).split()), stem
         assert re.search(rf"\bconcern {concern} : \w+Concern \{{", framing), concern
         assert "ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;" in claim and "comment /*" in claim
-        assert "A claim to be proven: no case has started." in " ".join(re.sub(r"^\s*\*\s?", "", claim, flags=re.M).split())
+        text = " ".join(re.sub(r"^\s*\*\s?", "", claim, flags=re.M).split())
+        assert "This claim remains open. The baseline accepts no runtime evidence." in text, stem
+        assert "no case has started" not in text, stem
         cites = re.search(rf"dependency {stem}ArgumentCitesCases\s+from {stem}Argument\s+to ([^;]+);", code)
         assert cites, stem
         assert set(re.findall(r"\w+", cites[1])) == {usages[n] for n in numbers}, stem
@@ -447,5 +481,6 @@ def test_the_guide_describes_the_first_phase_10_slice() -> None:
     assert "closed_loop_driving_verification_evidence.sysml" in guide
     assert "The next work is **Phase 10**" not in guide
     flat = " ".join(section.split())
-    assert "The three hosts ran together on 2026-11-10" in flat and "no evidence record exists" in flat
+    assert "The three hosts ran together on 2026-11-10" in flat and "no accepted evidence record" in flat
+    assert "Draft verdicts do not change these statuses." in flat
     assert "the three hosts have not run together" not in flat

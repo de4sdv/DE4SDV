@@ -32,9 +32,11 @@ performance, safety or product-line admission claim follows; see
 - [SysML variability and configuration](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_variability_configuration.sysml):
   the Phase 9 configured product DRIVING-CONFIG-001, bound to the receipt
   of its feature configuration.
-- [SysML verification and evidence](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_verification_evidence.sysml):
-  the Phase 10 verification cases, the run record, the claims and the
-  counter-claims; no case has started.
+- [SysML verification and evidence](../../textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml):
+  the shared cases, run record definition, claims and counter-claims.
+  The [assurance view](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md#closedloopdrivingassuranceview)
+  shows the supporting arguments. [BL-DRIVING-001-P11](../../configuration-management/baselines/bl-driving-001-p11.md)
+  accepts no runtime evidence. Moving the cases changes no verdict.
 - [Syside review views](../../textual-notation-of-model/packages/features/driving/VIEWS.md):
   the generated model review artifacts, not a runtime architecture claim.
 - [Upstream provenance and questions](../../textual-notation-of-model/packages/features/driving/upstream.md).
@@ -806,10 +808,9 @@ viewpoint).
 
 ## Verification and evidence (Phase 10)
 
-`closed_loop_driving_verification_evidence.sysml` answers how each
-requirement will be checked and what the increment will claim once it is.
-This is the first slice: the cases, not the runs. The owner's picks of
-2026-11-06:
+`closed_loop_driving_verification_evidence.sysml` defines how to check the
+requirements. The shared verification system refers to the configured driving
+software. It does not own it. The case design follows the decisions of 2026-11-06:
 
 - **One case per requirement.** VC-DRIVING-001 to VC-DRIVING-035, one for
   each of the 35 requirements, every objective binding the requirement's
@@ -817,13 +818,13 @@ This is the first slice: the cases, not the runs. The owner's picks of
   case checks the success criteria its requirement states and adds no
   criterion of its own. Each collects by test and processes and evaluates by
   analysis. That maps the run record to the increment's own outcome vocabulary
-  and the standard verdict. Every case is Not started and every requirement
-  keeps NotStarted. The cases of one scenario read the record of the same run:
-  20 of them read one run of SC-DRIVING-001.
-- **The increment's own outcome vocabulary.** `DrivingEvidenceOutcome`
-  carries the six literals of INC-MW-010's vocabulary, so a later lift into
-  the method is only a rename. Only the bounded-verification outcome maps to
-  pass, while a missing or partial record maps to inconclusive.
+  and the standard verdict. In the baseline, every case is Not started and
+  every requirement keeps `NotStarted`. Draft verdicts do not change these
+  statuses. Cases for one scenario share a run record. For SC-DRIVING-001,
+  20 cases read the same run.
+- **Verdict mapping.** In `DrivingEvidenceOutcome`, `passBoundedVerification`
+  and `passBoundedValidation` both map to `pass`. None of these cases performs validation.
+  A missing or partial record gives an inconclusive verdict.
 - **One record per run.** `RetainedDrivingRunEvidence` binds
   DRIVING-CONFIG-001, the receipt it ran against, the model revision and the
   scenario. It also binds the checkpoint, source and configuration identities
@@ -852,9 +853,9 @@ This is the first slice: the cases, not the runs. The owner's picks of
   The five readiness probes the owner authorized on 2026-11-06 were read from
   2026-11-07 to 2026-11-09. Phase 8's amendment fixes the hosts, the topology
   and the capture (three hosts, separate recordings per host). The three hosts
-  ran together on 2026-11-10 (two closed-loop runs). Still open: no evidence
-  record exists, so none names the hosts, their images and the recordings'
-  clocks. The baseline defers it.
+  ran together on 2026-11-10 (two closed-loop runs). However, no accepted
+  evidence record identifies the hosts, their images and the recording clocks.
+  The baseline defers that identity.
 
 ## Baseline (Phase 11)
 

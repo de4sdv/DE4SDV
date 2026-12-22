@@ -1,5 +1,5 @@
 """Lane D: the evidence record of each run, RetainedAssistanceRunEvidence
-(textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml:174-268).
+(textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml:179-273).
 
 Every attribute is filled from the fetched session tree; an empty attribute gives inconclusiveMissingEvidence and the
 record names it ("A missing or partial record gives inconclusive, never pass", :235-236).
@@ -16,7 +16,7 @@ import evaluate_da_campaign as edc
 import evidence_record as er
 import make_da_synthetic_run as syn
 import runio_da
-from case_evaluators_testkit import HERE, MODEL
+from case_evaluators_testkit import HERE, VERIFICATION
 
 INC = "inconclusiveMissingEvidence"
 DESK = {"engineer": "second engineer", "valuesMatch": True, "recordSha256": ["5ff680b0" * 8]}
@@ -33,7 +33,7 @@ def session(tmp_path, **kw):
 
 
 def test_the_attributes_are_the_models():
-    text = (MODEL / "driver_assistance_verification_evidence.sysml").read_text()
+    text = (VERIFICATION / "driver_assistance_verification_evidence.sysml").read_text()
     block = text[text.index("item def RetainedAssistanceRunEvidence"):text.index("item def RetainedCommandFormAnalysis")]
     assert tuple(re.findall(r"^\s+attribute (\w+) :", block, re.M)) == er.ATTRIBUTES
     assert len(er.ATTRIBUTES) == 29

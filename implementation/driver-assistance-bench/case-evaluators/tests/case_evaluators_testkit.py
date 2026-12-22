@@ -1,4 +1,4 @@
-"""Paths the case evaluators' tests import by name: HERE, REPO and MODEL.
+"""Paths the case evaluators' tests import by name: HERE, REPO, MODEL and VERIFICATION.
 
 They live here, not in conftest.py, because pytest imports every test directory's conftest.py under the one
 module name `conftest`. When the gcc13 gate collects the whole bench in one run, `from conftest import ...` can
@@ -14,3 +14,4 @@ if str(HERE.parent) not in sys.path:
 
 REPO = HERE.parents[3]
 MODEL = REPO / "textual-notation-of-model" / "packages" / "features" / "driving"
+VERIFICATION = REPO / "textual-notation-of-model/packages/shared-assets/verification"

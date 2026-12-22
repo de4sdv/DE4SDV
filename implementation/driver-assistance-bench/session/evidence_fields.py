@@ -108,7 +108,7 @@ def _evidence_doc(read, commit: str) -> tuple[str, int, list[str]]:
                            f"{', '.join(EVIDENCE_PATHS)}")
     path, data = files.popitem()
     try:
-        source = data.decode("utf-8")
+        source = data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
     except UnicodeDecodeError:
         raise NotCommitted(f"{path} at {commit} is not UTF-8") from None
     # Notes separate tokens just like whitespace. Keep quoted names, strings and comment bodies intact so their
@@ -222,12 +222,13 @@ def model_fields(read, commit: str) -> dict:
             sources["evidence_binding"] = f"{path}:{line_at(bindings[0].start())} at {commit}"
 
     # Bound the match to one sentence before reading its measurement. A decimal point does not end a sentence.
-    sentence = re.search(r"\bvisualizationRecorderDelay is\b.*?\.(?=\s|$)", text)
+    opening = r"\bvisualizationRecorderDelay is\b"
+    sentence = re.search(opening + r".*?\.(?=\s|$)", text)
     delay = re.match(r"visualizationRecorderDelay is the delay of the recorder "
                      r"that every verdict of the run states: "
                      r"(the readiness probe of the recorder on \d{4}-\d{2}-\d{2} measured .+? from an image to its "
                      r"command, on an S-CORE host with an? (NVIDIA [A-Za-z0-9 ]+?));", sentence[0] if sentence else "")
-    if not sentence or not delay or text.count("visualizationRecorderDelay is") != 1:
+    if not sentence or not delay or len(re.findall(opening, text)) != 1:
         out["model_delay"] = _absent(f"{path} at {commit}: expected one visualizationRecorderDelay sentence")
     else:
         first, last = line_at(sentence.start()), line_at(sentence.end() - 1)

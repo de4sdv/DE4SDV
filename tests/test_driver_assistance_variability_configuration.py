@@ -13,6 +13,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from sysml_shapes import charter_package_files
+
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORM_STACK = ROOT / "textual-notation-of-model" / "packages" / "architecture" / "sdv_platform_stack.sysml"
 PLE = ROOT / "model-based-product-line-engineering"
@@ -561,7 +563,7 @@ def test_each_requirement_that_names_the_score_path_links_to_eclipse_score() -> 
 def test_no_link_starts_from_the_realization_or_sits_in_a_feature_model_document() -> None:
     """A link from the phase-8 realization is no counted kind (it left INC-DRIVING-001's requirements reading as core);
     the links live with the requirements and the system of interest, never in the phase 9 package."""
-    for path in sorted(DRIVING.glob("driver_assistance_*.sysml")):
+    for path in charter_package_files(FRAMING, "driverAssistanceCharter"):
         if path in (FRAMING, NEEDS):
             continue
         assert "DE4SDV_SDVProductLineFeatureModel" not in _code(path), path.name

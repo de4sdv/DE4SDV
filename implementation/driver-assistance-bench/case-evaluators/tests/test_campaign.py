@@ -10,10 +10,10 @@ import sys
 import cases_da
 import evaluate_da_campaign as edc
 import make_da_synthetic_run as syn
-from case_evaluators_testkit import HERE, MODEL, REPO
+from case_evaluators_testkit import HERE, MODEL, REPO, VERIFICATION
 
 NR = MODEL / "driver_assistance_needs_requirements.sysml"
-VE = MODEL / "driver_assistance_verification_evidence.sysml"
+VE = VERIFICATION / "driver_assistance_verification_evidence.sysml"
 VCS = ("VC-DRIVING-036", "VC-DRIVING-037", "VC-DRIVING-038", "VC-DRIVING-040", "VC-DRIVING-041", "VC-DRIVING-042",
        "VC-DRIVING-043", "VC-DRIVING-044")
 

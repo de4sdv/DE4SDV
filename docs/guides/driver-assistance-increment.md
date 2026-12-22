@@ -23,10 +23,16 @@ compliance or type-approval claim follows; see
 - [SysML variability and configuration](../../textual-notation-of-model/packages/features/driving/driver_assistance_variability_configuration.sysml):
   the Phase 9 configured product DRIVING-CONFIG-002, bound to the receipt of
   its feature configuration.
-- [SysML verification and evidence](../../textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml):
+- [SysML verification and evidence](../../textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml):
   the Phase 10 cases, the evidence record of a run, and the claims. It also
   holds the evidence of record of the judged session S1 with the status of each
-  case.
+  case. The [assurance view](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md#driverassistanceassuranceview)
+  shows the supporting argument.
+  The verification file retains the bytes of `baseline/pre-mbple-consolidation-2026-12`.
+  [BL-DRIVING-002-P11](../../configuration-management/baselines/bl-driving-002-p11.md)
+  records the limits of S1. The session reader uses the model at the requested
+  commit. It reports missing or ambiguous sources instead of guessing. The move
+  does not transfer a verdict to a new build.
 - [Syside framing review view](../../textual-notation-of-model/packages/features/driving/VIEWS.md):
   the generated model review artifact, not a runtime architecture claim.
 - [Upstream provenance](../../textual-notation-of-model/packages/features/driving/upstream.md#visionpilot)
@@ -889,7 +895,7 @@ lists the views.
 
 ## Verification and evidence (Phase 10)
 
-[`driver_assistance_verification_evidence.sysml`](../../textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml)
+[`driver_assistance_verification_evidence.sysml`](../../textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml)
 states how each requirement will be judged before any run, so that each verdict
 is read against a case written first. The first slice held the cases only. The
 second records the evidence of the judged session S1 ([Phase 10
@@ -1001,8 +1007,8 @@ question. It shows the claims with their arguments and cited cases, the
 evidence records, the counter-claims with their tied records, and the gaps. It
 frames `candidateVerdictConcern` beside the phase's own concern. Its diagram
 comes from the licensed Syside run;
-[`VIEWS.md`](../../textual-notation-of-model/packages/features/driving/VIEWS.md)
-lists the views.
+[`VIEWS.md`](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md#driverassistanceassuranceview)
+lists the verification views.
 
 ### Phase 10 evidence
 

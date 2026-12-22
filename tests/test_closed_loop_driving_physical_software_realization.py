@@ -1423,7 +1423,7 @@ def test_the_guide_explains_the_lane_gap_right_after_the_route_gap():
 BENCH = ROOT / "implementation/closed-loop-driving-bench"
 BENCH_ICD = BENCH / "interfaces/ICD.md"
 BENCH_PAYLOADS = BENCH / "interfaces/include/de4sdv/driving/payloads.h"
-VERIFICATION = DRIVING / "closed_loop_driving_verification_evidence.sysml"
+VERIFICATION = ROOT / "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml"
 
 #: record -> (the sections of the interface document its artifact names, the mw::com event it names, its payload)
 RECORD_CONTRACTS = {

@@ -340,8 +340,8 @@ def test_the_gains_file_holds_the_gains_of_the_verdicts_and_the_slice_names_it_b
     and SHA-256 instead of inlining the record."""
     data = (EVIDENCE / "ackermann_gains.json").read_bytes()
     assert data == _tool().gains_file(_json("verdicts.json"))
-    slice_text = " ".join(re.sub(r"(?m)^\s*\*\s?", "", (ROOT / "textual-notation-of-model" / "packages" / "features"
-                                                        / "driving" / "driver_assistance_verification_evidence.sysml")
+    slice_text = " ".join(re.sub(r"(?m)^\s*\*\s?", "", (ROOT / "textual-notation-of-model/packages/shared-assets"
+                                                        / "verification/driver_assistance_verification_evidence.sysml")
                                  .read_text(encoding="utf-8")).split())
     identity = (f"ackermannGains v1 (ackermann_gains.json of the evidence directory, sha256 "
                 f"{hashlib.sha256(data).hexdigest()})")

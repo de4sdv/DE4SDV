@@ -70,7 +70,7 @@ EXCLUDED_FILENAMES: frozenset[str] = frozenset({"VIEWS.md"})
 EXCLUDED_EXACT_PATHS: frozenset[str] = frozenset(
     {
         "docs/method-evaluation/conformance-baseline.md",
-        "textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml",
+        "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
     }
 )
 

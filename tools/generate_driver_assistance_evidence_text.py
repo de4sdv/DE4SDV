@@ -18,7 +18,7 @@ The Ackermann gains that VC-DRIVING-036 and VC-DRIVING-037 record are named by i
 and its SHA-256; the generator refuses when that file is missing or holds other bytes.
 
 The script patches
-``textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml``
+``textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml``
 in place and changes nothing else in the package:
 
 - one ``item`` usage of ``RetainedAssistanceRunEvidence`` per run, after ``item def
@@ -55,7 +55,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-MODEL = (REPO / "textual-notation-of-model" / "packages" / "features" / "driving"
+MODEL = (REPO / "textual-notation-of-model" / "packages" / "shared-assets" / "verification"
          / "driver_assistance_verification_evidence.sysml")
 SCAN_ROOTS = ("textual-notation-of-model", "tests")
 PREFIX = "EVID-" + "DRIVING-"          # split so that this file holds no identity

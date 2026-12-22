@@ -403,7 +403,7 @@ def test_each_requirement_has_its_subject_one_statement_and_its_attributes():
 #: the evidence directory of the judged session S1, whose verdict files the statuses follow
 EVIDENCE = ROOT / "implementation" / "driver-assistance-bench" / "evidence" / "s1-20261121T014447Z"
 #: the phase 10 slice, whose MapAssistanceEvidenceOutcomeToVerdict maps the outcome of the desk analysis
-VERIFICATION = DRIVING / "driver_assistance_verification_evidence.sysml"
+VERIFICATION = ROOT / "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml"
 #: the status rule of the status decision of 2026-11-21: a case that reached a pass or a fail completed its
 #: verification; an inconclusive case could not complete it
 STATUS_RULE = {"pass": "Completed", "fail": "Completed", "inconclusive": "CompletedUnsuccessful"}
@@ -603,7 +603,7 @@ def test_the_package_head_records_the_stop_run_decision():
     driving = ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
     texts = {path.name: _flat(path.read_text(encoding="utf-8"))
              for path in (driving / "driver_assistance_needs_requirements.sysml",
-                          driving / "driver_assistance_verification_evidence.sysml")}
+                          VERIFICATION)}
     texts["guide"] = " ".join((ROOT / "docs" / "guides" / "driver-assistance-increment.md").read_text(
         encoding="utf-8").split())
     for name, text in texts.items():

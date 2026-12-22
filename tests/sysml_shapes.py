@@ -104,10 +104,10 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
 
     An increment's packages are the ones its charter names. A features folder
     can hold more than one increment, so a test of one increment reads this
-    list and not every file of the folder. The packages are looked up in the
-    charter's folder, each as the top-level package of exactly one file; the
-    files come back sorted. A value that is not a plain package name is
-    refused, not skipped.
+    list and not every file of the folder. During consolidation, only a named
+    verification package can also resolve in shared verification. Look for
+    exactly one top-level declaration, including across both folders.
+    Return the files sorted. Reject values other than plain package names.
     """
     code = strip_comments(charter_file.read_text(encoding="utf-8"))
     body = braced_body(code, f"item {charter} : IncrementCharter")
@@ -118,11 +118,19 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     not_plain = [value for value in named if not re.fullmatch(r"\w+", value)]
     assert not not_plain, f"charter {charter} names values that are not plain package names: {not_plain}"
     declared: dict[str, list[Path]] = {}
-    for path in sorted(charter_file.parent.glob("*.sysml")):
-        for package in _PACKAGE_RE.findall(strip_comments(path.read_text(encoding="utf-8"))):
-            declared.setdefault(package, []).append(path)
+    local = charter_file.parent
+    folders = {local: set(named)}
+    assurance = {name for name in named if name.endswith("VerificationEvidence")}
+    if local.parent.name == "features" and assurance:
+        folders[local.parent.parent / "shared-assets/verification"] = assurance
+    for folder, expected in folders.items():
+        for path in sorted(folder.glob("*.sysml")):
+            for package in _PACKAGE_RE.findall(strip_comments(path.read_text(encoding="utf-8"))):
+                if package in expected:
+                    declared.setdefault(package, []).append(path)
     unresolved = [package for package in named if len(declared.get(package, [])) != 1]
-    assert not unresolved, f"charter {charter} names packages without exactly one file in its folder: {unresolved}"
+    scope = "its folder" if len(folders) == 1 else "the permitted folders"
+    assert not unresolved, f"charter {charter} names packages without exactly one file in {scope}: {unresolved}"
     return tuple(sorted({declared[package][0] for package in named}))
 
 

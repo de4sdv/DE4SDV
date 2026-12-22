@@ -45,7 +45,7 @@ from tools import generate_driver_assistance_evidence_text as gen
 from tools.sysml_html_viewer import model_parse
 
 REPO = Path(__file__).resolve().parents[1]
-MODEL = (REPO / "textual-notation-of-model" / "packages" / "features" / "driving"
+MODEL = (REPO / "textual-notation-of-model" / "packages" / "shared-assets" / "verification"
          / "driver_assistance_verification_evidence.sysml")
 FIX = Path(__file__).resolve().parent / "fixtures" / "driver_assistance_evidence_text"
 TOOL = REPO / "tools" / "generate_driver_assistance_evidence_text.py"

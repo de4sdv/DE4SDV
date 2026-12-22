@@ -1,5 +1,5 @@
 """Lane D: the evidence record of each run of an S1 session, RetainedAssistanceRunEvidence
-(textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml:174-268).
+(textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml:179-273).
 
 Every attribute of the item is filled from the fetched session tree, each from the one record named in
 OBSERVABLES.md ("Lane D: the evidence record"). An attribute that no record fills stays empty and is named in

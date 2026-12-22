@@ -1,40 +1,21 @@
 /*
- * DE4SDV closed-loop driving verification and evidence model slice.
+ * Closed-loop driving verification and evidence for DRIVING-CONFIG-001.
+ * System 2 refers to the configured driving software. Each of the 35 cases
+ * checks one design-input requirement against its own success criteria.
+ * Cases for the same scenario use the same run record. None validates a need.
  *
- * INC-DRIVING-001, phase 10, first slice: the verification cases. Each
- * case verifies one requirement of DE4SDV_ClosedLoopDrivingNeedsRequirements,
- * checks the success criteria that the requirement states and adds no
- * criterion of its own, and binds the subject of its requirement to the
- * driving software of the configured product DRIVING-CONFIG-001 (phase 9).
- * One case per requirement, thirty-five cases (owner decision of
- * 2026-11-06); the cases of one scenario read the record of the same run.
+ * Refactor basis: baseline/pre-mbple-consolidation-2026-12, INC-DRIVING-001.
+ * See configuration-management/baselines/bl-driving-001-p11.md.
+ * BL-DRIVING-001-P11 accepts the model and bench as built, not runtime evidence.
+ * Pre-merge runs produced draft verdicts. The merged bench did not run.
+ * All cases and requirements retain NotStarted. This move changes neither
+ * the case procedures nor their results. It makes no safety, compliance,
+ * certification or product admission claim.
  *
- * No case has started. No evidence record exists, and each requirement
- * keeps the verification status NotStarted. The doc of each case usage
- * states the scenario and the bench that the case needs, so that the
- * execution slice can plan the runs. The System 2 test environment is the
- * framing's closedLoopVerificationEnvironment; its hosts, their topology
- * and the capture pipeline are fixed by the readiness probes the owner
- * authorized on 2026-11-06, read into phase 8's amendment of 2026-11-09:
- * three hosts and separate real-time recordings per host. The environment's
- * identity in the record stays open (GAP-DRIVING-009). The
- * validation of the needs stays planned in phase 4 (SC-DRIVING-005 to
- * SC-DRIVING-011). This slice adds no validation case.
- *
- * The outcome vocabulary and the verdict map are this increment's own,
- * with the six literals of INC-MW-010's, so that a later lift into the
- * method is a rename (owner decision of 2026-11-06). The evidence record
- * is one record per run: it binds DRIVING-CONFIG-001, the receipt digest,
- * the model revision, the checkpoint and source identities the run record
- * of REQ-DRIVING-033 names, the pins of the S-CORE components and of the
- * simulator, the scenario, the two clock spans and the retained artifacts,
- * among them the bench recordings. The claims of the increment are stated
- * now, one per phase 1 concern this phase answers, each supported by an
- * argument that cites the planned cases; the counter-claims are the
- * framing's non-claims, each tied to the record that keeps it open. A
- * claim stated before its evidence is a claim to be proven, not a result.
- * This slice makes no result, safety, cybersecurity, compliance or
- * certification claim.
+ * The host topology and capture are fixed by the readiness probes:
+ * three hosts with separate real-time recordings. GAP-DRIVING-009 concerns
+ * the environment identity in the evidence record, not the host design.
+ * The planned need reviews are SC-DRIVING-005 to SC-DRIVING-011.
  */
 package DE4SDV_ClosedLoopDrivingVerificationEvidence {
   private import DE4SDV_IncrementGovernance::*;
@@ -139,7 +120,7 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * independentObserverIdentity names the observer of the publications and
      * the engineer who re-derived the run identity. claimBoundary states what
      * the record proves and what it does not. A missing or partial record
-     * gives inconclusive, never pass. No record exists yet.
+     * gives inconclusive, never pass. The baseline accepts no run record.
      */
     attribute configurationIdentity : ScalarValues::String;
     attribute receiptSha256 : ScalarValues::String;
@@ -192,11 +173,9 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * connect over the bench network. The guests on the guest host are reached
      * over the VXLAN segment. Capture uses separate real-time recordings per
      * host under the recording rule of RetainedDrivingRunEvidence. The three hosts
-     * ran together on 2026-11-10 (GAP-DRIVING-007). Still open: no evidence
-     * record exists, so none names the hosts, their images, and the clocks of
-     * the recordings. The slice adding the environment's identity to the
-     * evidence record was not made in this increment; the baseline defers it
-     * to a later increment.
+     * ran together on 2026-11-10 (GAP-DRIVING-007). Still open:
+     * no accepted evidence record identifies the hosts, their images and the
+     * clocks of the recordings. BL-DRIVING-001-P11 defers that identity.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
@@ -1698,9 +1677,8 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
 
   part closedLoopDrivingVerificationSystem {
     doc /*
-     * The verification system performs the cases: the System 2 performer,
-     * the framing's closedLoopVerificationEnvironment, whose hosts and
-     * capture GAP-DRIVING-009 leaves open.
+     * The verification system performs the cases on the three-host bench.
+     * GAP-DRIVING-009 tracks the environment identity in the evidence record.
      */
     perform planPerStepVerification;
     perform planByCheckpointInferenceVerification;
@@ -1758,7 +1736,8 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * infers one plan per 100 ms of simulation time from each step's camera
      * images, ego-motion history, and route. Every command is computed from
      * the newest valid plan, after holding the vehicle until its histories are
-     * complete. A claim to be proven: no case has started.
+     * complete.
+     * This claim remains open. The baseline accepts no runtime evidence.
      */
     ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
     comment /*
@@ -1777,7 +1756,8 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * scripted control reaches actuation. Every command names its plan, and
      * every plan names its inference and its run record. Commands stay within
      * configured limits, and any checkpoint other than the pinned one produces
-     * no plan. A claim to be proven: no case has started.
+     * no plan.
+     * This claim remains open. The baseline accepts no runtime evidence.
      */
     ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
     comment /*
@@ -1794,8 +1774,8 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * communication. Every actuation command matches its plan in the S-CORE
      * communication records. When S-CORE communication stops, no further
      * command from a plan reaches actuation. In that case, the stop response
-     * applies at actuation within 300 ms of simulation time. A claim to be
-     * proven: no case has started.
+     * applies at actuation within 300 ms of simulation time.
+     * This claim remains open. The baseline accepts no runtime evidence.
      */
     ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
     comment /*
@@ -1815,8 +1795,8 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * stop with its cause. Each publication carries its producer and its time.
      * Whether AAOS SDV receives publications on time, late, or never, plans
      * and commands stay within two reference runs' variation. Planning time
-     * also stays within the variation of two reference runs. A claim to be
-     * proven: no case has started.
+     * also stays within the variation of two reference runs.
+     * This claim remains open. The baseline accepts no runtime evidence.
      */
     ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
     comment /*
@@ -1835,8 +1815,8 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * the stop response within the stated simulation-time limit. It then
      * decelerates at 4 m/s² with steering held until standstill and holds
      * standstill to the end of the run. It also publishes the stop with its
-     * cause within 100 ms of wall-clock time. A claim to be proven: no case
-     * has started.
+     * cause within 100 ms of wall-clock time.
+     * This claim remains open. The baseline accepts no runtime evidence.
      */
     ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
     comment /*
@@ -1853,8 +1833,8 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * age, and actuation; the host's monotonic clock stamps production, issue,
      * and transport. Every limit is met in its own domain, and no computation
      * combines the two. The 100 ms planning period holds in wall-clock time at
-     * a real-time factor of at least 0.95 on the bench host. A claim to be
-     * proven: no case has started.
+     * a real-time factor of at least 0.95 on the bench host.
+     * This claim remains open. The baseline accepts no runtime evidence.
      */
     ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
     comment /*
@@ -1874,7 +1854,8 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * plan within 1 %. The run's evidence record binds DRIVING-CONFIG-001, its
      * receipt, and the S-CORE component and simulator pins. The bench
      * recording shows the simulator's view and the IVI display together with
-     * both clocks. A claim to be proven: no case has started.
+     * both clocks.
+     * This claim remains open. The baseline accepts no runtime evidence.
      */
     ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
     comment /*
@@ -2025,9 +2006,9 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
 
   item counterClaimEnvironmentOpenNoVerdict : ClosedLoopDrivingCounterClaim {
     doc /*
-     * No case has started and no evidence record exists. The bench's hosts and
-     * capture are not fixed. Every claim of this slice is a claim to be proven
-     * (GAP-DRIVING-009).
+     * No accepted run record binds the hosts, their images and the clocks
+     * of the recordings. The bench design does not establish a verdict.
+     * GAP-DRIVING-009 tracks the environment identity in the evidence record.
      */
     ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
@@ -2125,11 +2106,11 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
   concern drivingArgumentationAssuranceConcern : ArgumentationAssuranceConcern {
     doc /*
      * Systems engineers, verification engineers and open-source reviewers need
-     * the increment's claims stated before any run. Each claim needs its
+     * the claims stated before any run. Each claim needs its
      * supporting argument, the cases that argument cites, the record each run
-     * retains, and the limits disclosed by counter-claims. Phase 10 evidence
-     * is then judged against claims written first, not fitted to results.
-     * Before any run, every case is not started and every claim is open.
+     * retains, and the limits disclosed by counter-claims. They judge the
+     * evidence against those claims, not claims fitted to results.
+     * The draft runs do not close any claim.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
@@ -2144,12 +2125,12 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
       frame reproducibleClosedLoopEvidenceConcern;
     }
     doc /*
-     * Shows the increment's assurance structure before any run. It exposes the
+     * Shows the assurance argument for DRIVING-CONFIG-001. It exposes the
      * seven claims, their supporting arguments, the thirty-five cited cases,
      * the run evidence record, the bench, and the environment gap. It also
      * exposes the seven counter-claims beside the records that keep them open.
-     * It frames both phase 1 Architecture Management domain concerns beside
-     * the phase's own concern, so that both are answered in their domain.
+     * It frames time-domain honesty and reproducible evidence alongside
+     * the argumentation concern.
      */
     expose drivenAlongTheRouteClaim;
     expose checkpointCommandAuthorityClaim;

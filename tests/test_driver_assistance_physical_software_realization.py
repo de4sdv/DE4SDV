@@ -1865,7 +1865,7 @@ RETIRED_CONTACT_STATEMENTS = ("Before phase 10 builds, the VisionPilot maintaine
 def test_the_upstream_contact_decision_moves_the_draft_after_the_carla_runs():
     """The upstream contact decision of 2026-11-18: nothing goes upstream before the scenarios of phase 10 have run
     in CARLA; the draft of the warning output and the interface seam then goes with the results."""
-    evidence = DRIVING / "driver_assistance_verification_evidence.sysml"
+    evidence = ROOT / "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml"
     model = _flat(_raw()) + " " + _flat(evidence.read_text(encoding="utf-8"))
     guide = " ".join(GUIDE.read_text(encoding="utf-8").split())
     for statement in RETIRED_CONTACT_STATEMENTS:
