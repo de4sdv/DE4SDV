@@ -505,15 +505,33 @@ def _definition_docs() -> dict[str, str]:
 # -- the cases ------------------------------------------------------------------------------------
 
 
-def test_shared_assurance_keeps_the_frozen_s1_model_and_its_provenance() -> None:
+def test_s1_references_reconstruct_the_tagged_source_byte_for_byte() -> None:
+    # Pin the frozen input, not a feature branch revision or a second model copy.
+    source = (EVIDENCE / "records.json").read_bytes()
+    assert hashlib.sha256(source).hexdigest() == \
+        "3379c254527e2101fc73b8b5b41a50d2d89ddea359b8c88cf6c0e9d9cf48b297"
+    records = json.loads(source)["records"]
+    assert list(records) == [*RUN_LABELS, "stop"]
+    restored = SLICE.read_bytes()
+    for label, record in records.items():
+        for field in ("executionEnvironmentIdentity", "rawObservationArtifact", "benchRecordingArtifact"):
+            value = record["attributes"][field]
+            digest = hashlib.sha256(value.encode("utf-8")).hexdigest()
+            reference = f'"records.json#/records/{label}/attributes/{field} sha256:{digest}"'.encode()
+            count = restored.count(reference)
+            assert count == 1, (label, field)
+            restored = restored.replace(reference, json.dumps(value, ensure_ascii=False).encode())
+    assert hashlib.sha256(restored).hexdigest() == \
+        "2b8ba055c6d0bc2c8044999c33ec61296c08e1d0b28ceb402df14cff0a135771"
+
+
+def test_shared_assurance_keeps_the_s1_provenance() -> None:
     # The source at baseline/pre-mbple-consolidation-2026-12 is frozen. It records
     # BL-DRIVING-002-P11, not a campaign against the current application.
     packages = ROOT / "textual-notation-of-model/packages"
     owner = packages / "shared-assets/verification/driver_assistance_verification_evidence.sysml"
     assert list(packages.rglob(owner.name)) == [owner]
     assert SLICE == owner
-    assert hashlib.sha256(owner.read_bytes()).hexdigest() == \
-        "2b8ba055c6d0bc2c8044999c33ec61296c08e1d0b28ceb402df14cff0a135771"
     paths = charter_package_files(FRAMING, "driverAssistanceCharter")
     assert [path for path in paths if path.parent == owner.parent] == [owner]
     for path in (packages / "shared-assets/adas-ad").glob("*.sysml"):

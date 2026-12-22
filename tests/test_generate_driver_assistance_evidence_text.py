@@ -290,6 +290,9 @@ def test_one_record_usage_per_run_binds_every_attribute_of_the_model_in_order(tm
             if attribute in ("scenario", "setting"):
                 continue
             value = values[attribute]
+            if attribute in ("executionEnvironmentIdentity", "rawObservationArtifact", "benchRecordingArtifact"):
+                digest = hashlib.sha256(value.encode("utf-8")).hexdigest()
+                value = f"records.json#/records/{label}/attributes/{attribute} sha256:{digest}"
             escaped = value.replace("\\", "\\\\").replace('"', '\\"')
             assert f'    attribute :>> {attribute} = "{escaped}";' in found[name], (name, attribute)
 
@@ -343,6 +346,17 @@ def test_a_partial_record_names_every_empty_attribute_and_leaves_it_empty(tmp_pa
         assert " ".join(missing.split()) in text
         assert f"    attribute :>> {attribute};" in block
         assert f"attribute :>> {attribute} =" not in block
+
+
+def test_reference_hashes_the_decoded_value_not_its_string_literal(tmp_path):
+    verdicts, records = session()
+    value = 'recording "A" at 20 °C'
+    records["records"]["012_20_r1"]["attributes"]["benchRecordingArtifact"] = value
+    result = gen.generate(base_text(), verdicts, records, None, repo=empty_repo(tmp_path))
+    block = usage(result.text, RUN_DEF, "stationaryAt20FirstRunEvidence")
+    digest = hashlib.sha256(value.encode("utf-8")).hexdigest()
+    assert f'"records.json#/records/012_20_r1/attributes/benchRecordingArtifact sha256:{digest}"' in block
+    assert "20 °C" not in result.text
 
 
 def test_values_with_quotes_and_backslashes_are_escaped_as_sysml_strings(tmp_path):

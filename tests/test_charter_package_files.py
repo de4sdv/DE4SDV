@@ -82,6 +82,24 @@ def test_transitional_charter_finds_only_its_named_verification_package(tmp_path
         charter_package_files(charter, "theCharter")
 
 
+@pytest.mark.parametrize("decoy", [
+    'package Other { attribute url : ScalarValues::String = "https://example.org"; //*\n'
+    'package RouteVerificationEvidence {}\n*/\n}',
+    'package Other {\npackage RouteVerificationEvidence {}\n}',
+    'package Other { attribute example : ScalarValues::String = "}\npackage RouteVerificationEvidence {}\n"; }',
+], ids=["url-before-note", "unindented-nested", "quoted"])
+def test_shared_verification_must_be_a_top_level_declaration(tmp_path: Path, decoy: str):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    shared = tmp_path / "shared-assets/verification"
+    shared.mkdir(parents=True)
+    charter = _folder(domain, '("Framing", "RouteVerificationEvidence")')
+    cases = shared / "cases.sysml"
+    cases.write_text(decoy, encoding="utf-8")
+    with pytest.raises(AssertionError, match=r"in the permitted folders: \['RouteVerificationEvidence'\]"):
+        charter_package_files(charter, "theCharter")
+
+
 def test_verification_folder_cannot_supply_a_missing_product_package(tmp_path: Path):
     domain = tmp_path / "features/driving"
     domain.mkdir(parents=True)

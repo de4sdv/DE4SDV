@@ -145,12 +145,10 @@ FROZEN_EVIDENCE_PREFIXES: tuple[str, ...] = (
     "implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/",
 )
 
-#: Exact frozen files whose bytes are pinned by ADR 0019 or retained SysML
-#: verification evidence records.
+#: Exact frozen files whose bytes are pinned by ADR 0019.
 FROZEN_EXACT_PATHS: frozenset[str] = frozenset(
     {
         "docs/method-evaluation/conformance-baseline.md",
-        "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
     }
 )
 

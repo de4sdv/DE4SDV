@@ -94,9 +94,7 @@ def braced_body(source: str, declaration: str) -> str:
     raise AssertionError(f"unclosed declaration: {declaration}")
 
 
-#: a package at the top level of a file: the method allows one global package per file, so a nested package is
-#: not a package that a charter can name
-_PACKAGE_RE = re.compile(r"(?m)^package\s+(\w+)\s*\{")
+_PACKAGE_RE = re.compile(r"\bpackage\s+(\w+)\s*\{")
 _SHORT_NAME_RE = re.compile(r"<'([^']+)'>")
 
 
@@ -126,8 +124,11 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
         folders[local.parent.parent / "shared-assets/verification"] = assurance
     for folder, expected in folders.items():
         for path in sorted(folder.glob("*.sysml")):
-            for package in _PACKAGE_RE.findall(strip_comments(path.read_text(encoding="utf-8"))):
-                if package in expected:
+            # A charter names global packages. Indentation does not determine ownership.
+            code = verification_code(path.read_text(encoding="utf-8"))
+            for match in _PACKAGE_RE.finditer(code):
+                package = match[1]
+                if package in expected and code.count("{", 0, match.start()) == code.count("}", 0, match.start()):
                     declared.setdefault(package, []).append(path)
     unresolved = [package for package in named if len(declared.get(package, [])) != 1]
     scope = "its folder" if len(folders) == 1 else "the permitted folders"

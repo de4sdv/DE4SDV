@@ -233,8 +233,16 @@ def test_cross_folder_explanations_need_an_unambiguous_named_import(tmp_path: Pa
     assert explanation("private import Route::limit; private import Other::limit;") == fallback
     assert explanation("private import Route::limit; private import Unknown::limit;") == fallback
     assert explanation("private import Route::limit; concern limit { doc /* Local. */ }") == "Local."
+    nested = "package Hidden { concern limit { doc /* Wrong. */ } }"
+    for imports in (
+        "private import Unknown::limit; private import Route::limit;",
+        "private import Route::limit; private import Unknown::limit;",
+        "private import Unknown::limit;",
+    ):
+        assert explanation(imports + nested, second="") == fallback, imports
     (context / "duplicate.sysml").write_text(provider, encoding="utf-8")
     assert explanation("private import Route::limit;") == fallback
+    assert explanation("private import Route::limit; " + nested, second="") == fallback
 
 
 def _simulation_view_notes(view: str) -> str:

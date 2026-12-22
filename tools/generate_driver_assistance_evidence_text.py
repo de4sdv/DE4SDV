@@ -24,7 +24,8 @@ in place and changes nothing else in the package:
 - one ``item`` usage of ``RetainedAssistanceRunEvidence`` per run, after ``item def
   RetainedCommandFormAnalysis``, binding every attribute of the definition in its order
   (``attribute :>> <name> = "<value>";``; the two enumeration-typed attributes bind the
-  model's literals), with a doc that starts with its ``EVID-DRIVING-NNN`` identity and
+  model's literals; the three host-specific strings reference their values in ``records.json``
+  by run, attribute and SHA-256), with a doc that starts with its ``EVID-DRIVING-NNN`` identity and
   names every empty attribute, which stays unbound (``attribute :>> <name>;``);
 - one ``item`` usage of ``RetainedCommandFormAnalysis`` when the analysis is given;
 - in the doc of each case usage VC-DRIVING-036 to VC-DRIVING-044, a status paragraph in
@@ -68,6 +69,7 @@ OUTCOME_ENUM = "AssistanceEvidenceOutcome"
 VERDICT_CALC = "MapAssistanceEvidenceOutcomeToVerdict"
 VERDICTS_SCHEMA = "de4sdv.driving.da-campaign-verdicts.v1"
 RECORDS_SCHEMA = "de4sdv.driving.retained-assistance-run-evidence.v1"
+RECORD_REFERENCES = {"executionEnvironmentIdentity", "rawObservationArtifact", "benchRecordingArtifact"}
 RECORD_COMPLETE = "complete"
 INCONCLUSIVE = "inconclusiveMissingEvidence"
 CASES = tuple(f"VC-DRIVING-{n:03d}" for n in range(36, 45))
@@ -601,6 +603,10 @@ def run_usage(model: Model, info: RunInfo, rec: dict, identity: str, session: st
         elif name == "setting":
             lines.append(f"    attribute :>> setting = {SETTING_ENUM}::{SETTING_LITERALS[value]};")
         else:
+            if name in RECORD_REFERENCES:
+                # Bind the original field, not the contents of the file it may name.
+                digest = hashlib.sha256(value.encode("utf-8")).hexdigest()
+                value = f"records.json#/records/{info.label}/attributes/{name} sha256:{digest}"
             lines.append(f"    attribute :>> {name} = {sysml_string(value)};")
     return lines + ["  }"]
 

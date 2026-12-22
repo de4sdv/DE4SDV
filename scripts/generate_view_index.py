@@ -430,7 +430,9 @@ def _visible_docs(
                 continue
             # A second named import is ambiguous even if its owner is unavailable.
             visible[name] = definitions.get(name, "") if name not in visible else ""
-            if owner in external and visible[name]:
+            # Do not let a missing or ambiguous external import fall back to
+            # an unrelated declaration in the file for a single frame.
+            if owner not in packages:
                 imported.add(name)
     return visible, imported
 
@@ -468,7 +470,8 @@ def _parse_view(
         spec.concerns.setdefault(name, doc or _fallback(name))
     # Keep the existing opening-doc convention within a folder. A moved
     # view can also name its framing concern explicitly in another folder.
-    if len(spec.concerns) == 1 and not (cross_folder and spec.concern in cross_folder):
+    inline = any(frame[0].endswith("{") for _, frame in frames)
+    if len(spec.concerns) == 1 and (inline or not cross_folder or spec.concern not in cross_folder):
         spec.concerns[spec.concern] = _single_explanation(text, code, spec.concern)
     spec.exposes = [
         text[view.end() + m.start(1) : view.end() + m.end(1)]

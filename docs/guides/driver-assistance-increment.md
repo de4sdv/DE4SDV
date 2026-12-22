@@ -28,7 +28,9 @@ compliance or type-approval claim follows; see
   holds the evidence of record of the judged session S1 with the status of each
   case. The [assurance view](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md#driverassistanceassuranceview)
   shows the supporting argument.
-  The verification file retains the bytes of `baseline/pre-mbple-consolidation-2026-12`.
+  The tag `baseline/pre-mbple-consolidation-2026-12` preserves the original verification file.
+  The shared model references three fields in each [S1 record](../../implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/records.json)
+  instead of copying machine-specific values.
   [BL-DRIVING-002-P11](../../configuration-management/baselines/bl-driving-002-p11.md)
   records the limits of S1. The session reader uses the model at the requested
   commit. It reports missing or ambiguous sources instead of guessing. The move
@@ -1029,7 +1031,11 @@ simulation, and no statement about compliance or on-road behavior.
   Moving the verification model does not change the source or verdict of S1.
 - **Generated, not written.** `tools/generate_driver_assistance_evidence_text.py`
   writes the fifteen run records, the REQ-DRIVING-039 analysis record, and each
-  case doc's opening status from the evidence directory. When the evaluators or
+  case doc's opening status from the evidence directory. For `executionEnvironmentIdentity`,
+  `rawObservationArtifact` and `benchRecordingArtifact`, follow the pointer after
+  `records.json#` in the session's `records.json`. For each decoded field value,
+  check the SHA-256 of `value.encode("utf-8")`, not the file it names. Substituting those values restores
+  the tagged verification file byte for byte. When the evaluators or
   desk records change, `tools/refresh_driver_assistance_s1_evidence.py`
   refreshes the directory and model in one command. The baseline verdict table
   and the `verificationStatus` of the nine requirements are written by hand.
