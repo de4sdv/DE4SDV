@@ -9,8 +9,9 @@ Usage::
 The inputs are the outputs of the case evaluators of the driver-assistance bench
 (``implementation/driver-assistance-bench/case-evaluators/``): ``evaluate_da_campaign.py``
 writes ``verdicts.json`` and ``evidence_record.py`` writes ``records.json`` for the same
-session. ``analysis_039.json`` is the desk analysis of REQ-DRIVING-039: the six attributes
-of ``RetainedCommandFormAnalysis``, an ``outcome`` (a literal of
+session. The supplied records must match ``records.json`` beside the verdicts so that
+the model's field references resolve. ``analysis_039.json`` is the desk analysis of
+REQ-DRIVING-039: the six attributes of ``RetainedCommandFormAnalysis``, an ``outcome`` (a literal of
 ``AssistanceEvidenceOutcome``) and optionally a ``reason``.
 
 The Ackermann gains that VC-DRIVING-036 and VC-DRIVING-037 record are named by identity: their requested name,
@@ -752,10 +753,13 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     old = a.model.read_text(encoding="utf-8")
     try:
-        result = generate(old, load(a.verdicts), load(a.records),
+        records = a.records.read_bytes()
+        result = generate(old, load(a.verdicts), json.loads(records.decode("utf-8")),
                           load(a.analysis_039) if a.analysis_039 else None, repo=a.repo, model_path=a.model,
                           evidence_dir=a.verdicts.parent)
-    except InputError as exc:
+        _check((a.verdicts.parent / "records.json").read_bytes() == records,
+               "the supplied records differ from records.json beside the verdicts")
+    except (InputError, OSError) as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 3
     print(result.allocation)

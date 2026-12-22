@@ -64,6 +64,19 @@ def test_a_package_of_another_folder_is_refused(tmp_path: Path):
         charter_package_files(charter_file, "theCharter")
 
 
+def test_relative_charter_keeps_the_shared_verification_folder(tmp_path: Path, monkeypatch):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    shared = tmp_path / "shared-assets/verification"
+    shared.mkdir(parents=True)
+    charter = _folder(domain, '("Framing", "RouteVerificationEvidence")')
+    cases = shared / "cases.sysml"
+    cases.write_text("package RouteVerificationEvidence {}", encoding="utf-8")
+    monkeypatch.chdir(domain.parent)
+    paths = charter_package_files(charter.relative_to(domain.parent), "theCharter")
+    assert {path.resolve() for path in paths} == {charter.resolve(), cases.resolve()}
+
+
 def test_transitional_charter_finds_only_its_named_verification_package(tmp_path: Path):
     domain = tmp_path / "features/driving"
     domain.mkdir(parents=True)

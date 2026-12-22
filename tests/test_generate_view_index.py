@@ -201,6 +201,23 @@ def test_driving_assurance_views_keep_their_imported_concern_explanations() -> N
             assert phrase in row and row in framing.splitlines(), row
 
 
+def test_relative_folder_keeps_named_import_explanations(tmp_path: Path, monkeypatch) -> None:
+    context = tmp_path / "packages/features/route"
+    review = tmp_path / "packages/shared-assets/verification"
+    context.mkdir(parents=True)
+    review.mkdir(parents=True)
+    (context / "route.sysml").write_text(
+        "package Route { concern limit { doc /* Check the speed. */ } }", encoding="utf-8",
+    )
+    (review / "review.sysml").write_text(
+        "package Review { private import Route::limit; view checkView { frame limit; } }", encoding="utf-8",
+    )
+    expected = render_markdown(review)
+    assert "Check the speed." in expected
+    monkeypatch.chdir(review.parent)
+    assert render_markdown(Path("verification")) == expected
+
+
 def test_cross_folder_explanations_need_an_unambiguous_named_import(tmp_path: Path) -> None:
     packages = tmp_path / "packages"
     context = packages / "features/route"

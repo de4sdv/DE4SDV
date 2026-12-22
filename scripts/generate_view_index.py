@@ -392,6 +392,7 @@ def _fallback(concern: str) -> str:
 
 def _external_concerns(folder: Path, owners: set[str]) -> dict[str, dict[str, str]]:
     """Read concern definitions, not views, from the other product and assurance folders."""
+    folder = folder.resolve()
     roots = ("features", "shared-assets")
     if not owners or folder.parent.name not in roots or folder.parent.parent.name != "packages":
         return {}

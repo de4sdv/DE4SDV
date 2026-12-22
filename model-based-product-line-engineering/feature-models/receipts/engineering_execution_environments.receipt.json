@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "9c54784ae4564332ee4700ffc348a7061201f9eac84e71e4ddaaa0d0c79681c4",
+    "content_sha256": "3cd16e7211dd7d190c046d298f93e6471124e79b9f58be8c098cd7d44c445fe8",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "e94a72d8af76579341e9fc4d4ba0d609c2760505f783abbf116807bfe4be9488"
+    "sha256": "2f9996784f77fab867ac228a2394f610cd5750428d98837d6e4db9911f296fbc"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -690,8 +690,8 @@
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "274fc9802abbf80476c03a938b1c4645b352d137",
-    "executor_revision": "274fc9802abbf80476c03a938b1c4645b352d137"
+    "bundle_git_commit": "eca2e4ac18f4bf6fbadeee040db50ef7ee1c1940",
+    "executor_revision": "eca2e4ac18f4bf6fbadeee040db50ef7ee1c1940"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -1081,6 +1081,12 @@
     },
     {
       "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+      "sha256": "307f4e9e158e2d8c9e6b76f102306f7505a05b17b159144fdd1856cf6223238e",
+      "size": 245535
+    },
+    {
+      "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/verification/ee_verification.sysml",
       "sha256": "949e2f4c3a7d301f060b17631c31cdf61ea34f81a6f6afd26e2ffe55d4ce5521",
       "size": 199492
@@ -1120,6 +1126,7 @@
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml": "acb6a2eb5e8e25426a19acf30934f395fb07c80a9e38e7e0b514892d5ca1706c",
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_requirements.sysml": "83a242a47d32db0442e4e1e759ffe27e2d70a66f21120bee56205239206ce95f",
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml": "21441da9c58d2f7b4f82fca757777162de4598969b5eff7a9963e154de53f0a1",
+    "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml": "303b10a94b76c56b3fb8824b26679963bc3ad82a9f4dbb03ea555fccb4d0012a",
     "textual-notation-of-model/packages/shared-assets/verification/ee_verification.sysml": "3fe0e858c76a63f714572c3f71dc3015ae660d6a31c4150fe7072fce56a3ed02",
     "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml": "32463415a6833e3fab285b10fcc1e4dcf549fdc3a3aba5783517422fb55459dc"
   }

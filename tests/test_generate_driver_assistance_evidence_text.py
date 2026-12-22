@@ -697,6 +697,25 @@ def test_a_doc_text_that_would_close_the_comment_is_refused(tmp_path):
 
 
 # ---------------------------------------------------------------- the command line
+@pytest.mark.parametrize("mode", [[], ["--check"]], ids=["generate", "check"])
+@pytest.mark.parametrize("canonical", [None, b"{}"], ids=["missing", "different"])
+def test_command_line_requires_resolvable_session_records(tmp_path, mode, canonical):
+    verdicts, records = session()
+    v, r, model = tmp_path / "verdicts.json", tmp_path / "records.json", tmp_path / MODEL.name
+    v.write_text(json.dumps(verdicts))
+    r.write_text(json.dumps(records))
+    model.write_text(base_text(), encoding="utf-8")
+    args = ["--verdicts", str(v), "--model", str(model), "--repo", str(empty_repo(tmp_path))]
+    assert gen.main([*args, "--records", str(r)]) == 0
+    copy_path = tmp_path / "copy.json"
+    r.rename(copy_path)
+    if canonical is not None:
+        r.write_bytes(canonical)
+    before = model.read_bytes()
+    assert gen.main([*args, "--records", str(copy_path), *mode]) == 3
+    assert model.read_bytes() == before
+
+
 def test_the_command_line_patches_the_file_and_check_reports_a_stale_file(tmp_path):
     verdicts, records = session()
     v, r, model = tmp_path / "verdicts.json", tmp_path / "records.json", tmp_path / MODEL.name

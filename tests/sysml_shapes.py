@@ -117,7 +117,7 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     not_plain = [value for value in named if not re.fullmatch(r"\w+", value)]
     assert not not_plain, f"charter {charter} names values that are not plain package names: {not_plain}"
     declared: dict[str, list[Path]] = {}
-    local = charter_file.parent
+    local = charter_file.parent.resolve()
     folders = {local: set(named)}
     assurance = {name for name in named if name.endswith("VerificationEvidence")}
     if local.parent.name == "features" and assurance:
