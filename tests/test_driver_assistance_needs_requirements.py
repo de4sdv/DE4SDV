@@ -14,8 +14,9 @@ from sysml_shapes import braced_body, charter_package_files, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 FRAMING = DRIVING / "driver_assistance_framing.sysml"
-CONTEXT = DRIVING / "driver_assistance_operational_context.sysml"
+CONTEXT = ADAS / "driver_assistance_operational_context.sysml"
 MODEL = DRIVING / "driver_assistance_needs_requirements.sysml"
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 PACKAGE = "DE4SDV_DriverAssistanceNeedsRequirements"

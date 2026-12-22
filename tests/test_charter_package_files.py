@@ -204,7 +204,7 @@ def test_a_charter_without_a_list_of_packages_is_refused(tmp_path: Path):
         charter_package_files(charter_file, "theCharter")
 
 
-@pytest.mark.parametrize("layer", ["FunctionalArchitecture", "LogicalArchitecture"])
+@pytest.mark.parametrize("layer", ["OperationalContext", "FunctionalArchitecture", "LogicalArchitecture"])
 def test_driving_charter_finds_only_the_named_adas_layer(tmp_path: Path, monkeypatch, layer: str):
     domain = tmp_path / "features/driving"
     domain.mkdir(parents=True)
@@ -224,7 +224,7 @@ def test_driving_charter_finds_only_the_named_adas_layer(tmp_path: Path, monkeyp
 
 @pytest.mark.parametrize("misplaced", [
     "DE4SDV_DriverAssistanceNeedsRequirements", "DE4SDV_DriverAssistanceVerificationEvidence",
-    "DE4SDV_DriverAssistancePhysicalSoftwareRealization", "OtherLogicalArchitecture",
+    "DE4SDV_DriverAssistancePhysicalSoftwareRealization", "OtherLogicalArchitecture", "OtherOperationalContext",
 ])
 def test_a_valid_adas_layer_does_not_admit_other_packages(tmp_path: Path, misplaced: str):
     domain = tmp_path / "features/driving"

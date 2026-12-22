@@ -16,8 +16,10 @@ performance, safety or product-line admission claim follows; see
 - [SysML framing model](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_framing.sysml):
   `INC-DRIVING-001`, its engineering question, charter, scope, open gaps and
   baseline decision.
-- [SysML operational context](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_operational_context.sysml):
-  the Phase 2 context, operational behavior and story.
+- [SysML operational context](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_operational_context.sysml):
+  the system boundary, operational behavior and story. The
+  [context and story views](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivingoperationalcontextview)
+  show the same driving system that performs the functions in ADAS/AD.
 - [SysML capability classification](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_capability_classification.sysml):
   the Phase 3 feature candidate and the scope decisions it needs.
 - [SysML needs and requirements](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_needs_requirements.sysml):

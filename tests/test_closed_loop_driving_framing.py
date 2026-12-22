@@ -202,7 +202,7 @@ def test_the_occupant_holds_the_operational_concern_and_the_two_reuse_concerns()
     assert "expose drivenAlongTheRouteConcern;" in view
 
     assert "Reviewers need" not in occupant_doc
-    story_model = (ROOT / "textual-notation-of-model/packages/features/driving"
+    story_model = (ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
                    "/closed_loop_driving_operational_context.sysml").read_text(encoding="utf-8")
     story = braced_body(strip_comments(story_model),
                         "viewpoint closedLoopDrivingStoryViewpoint : OperationalStoryViewpoint")

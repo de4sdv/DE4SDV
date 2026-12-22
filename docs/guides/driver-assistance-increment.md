@@ -132,8 +132,10 @@ whether the stakeholder, risk and viewpoint coverage is adequate; review does.
 ## Operational context and story (Phase 2)
 
 Phase 2 implements the boundary that Phase 0 draws and does not move it. The
-[operational context](../../textual-notation-of-model/packages/features/driving/driver_assistance_operational_context.sysml)
+[operational context](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_operational_context.sysml)
 holds the candidate as a black box and the System 1 parts around it.
+The [context and story views](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#driverassistanceoperationalcontextview)
+show the same candidate that performs the functions in ADAS/AD.
 
 - **System of interest:** `candidateSystem`, typed by
   `DriverAssistanceSystem`, the charter's system of interest. No nested parts

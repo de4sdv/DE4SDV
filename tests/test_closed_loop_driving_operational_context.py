@@ -7,8 +7,9 @@ from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
-MODEL = DRIVING / "closed_loop_driving_operational_context.sysml"
+MODEL = ADAS / "closed_loop_driving_operational_context.sysml"
 PACKAGE = "DE4SDV_ClosedLoopDrivingOperationalContext"
 CONTEXT = "closedLoopDrivingOperationalContext"
 
@@ -159,7 +160,7 @@ def test_navigation_is_a_context_role_that_gives_the_route_and_has_no_platform()
     code = _code()
     assert re.search(r"\bpart\s+def\s+NavigationSystem\b", code)
     role = _doc(raw, "part def NavigationSystem")
-    for phrase in ("an operational role, not a platform", "phase 8", "AAOS SDV guest",
+    for phrase in ("an operational role, not a platform", "physical allocation decision", "AAOS SDV guest",
                    "context-role decision of 2026-11-02 reopens", "does not choose the route"):
         assert phrase in role, phrase
     context = braced_body(code, f"part {CONTEXT} : SystemContext")

@@ -526,3 +526,14 @@ def test_adas_publishes_the_driving_function_and_logical_views(live_views, prefi
                  if scope == "shared-assets/adas-ad" and phases == (phase,) and name.startswith(prefix)]
         assert len(views) == len({name for name, _ in views}) == len(CANONICAL[phase])
         assert {viewpoint for _, viewpoint in views} == CANONICAL[phase]
+
+
+@pytest.mark.parametrize("prefix", ["closedLoopDriving", "driverAssistance"])
+def test_adas_publishes_both_operational_views_of_each_driving_system(live_views, prefix):
+    owner = "DE4SDV_" + prefix[0].upper() + prefix[1:] + "OperationalContext"
+    views = [(name, viewpoint) for scope, package, phases, name, viewpoint in live_views
+             if scope == "shared-assets/adas-ad" and package == owner and phases == (2,)]
+    assert sorted(views) == [
+        (prefix + "OperationalContextView", "OperationalContextDefinitionViewpoint"),
+        (prefix + "OperationalStoryView", "OperationalStoryViewpoint"),
+    ]

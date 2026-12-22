@@ -104,8 +104,8 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     An increment's packages are the ones its charter names. A features folder
     can hold more than one increment, so a test of one increment reads this
     list and not every file of the folder. During consolidation, look for
-    verification packages in shared verification and the two driving
-    architectures in ADAS/AD. Require exactly one top-level declaration
+    verification packages in shared verification and the driving contexts, functions
+    and logical architectures in ADAS/AD. Require exactly one top-level declaration
     across the permitted folders for each name.
     Return the files sorted. Reject values other than plain package names.
     """
@@ -144,8 +144,10 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
         folders[local.parent.parent / "shared-assets/verification"] = assurance
     if local.parts[-2:] == ("features", "driving"):
         layers = set(named) & {
+            "DE4SDV_ClosedLoopDrivingOperationalContext",
             "DE4SDV_ClosedLoopDrivingFunctionalArchitecture",
             "DE4SDV_ClosedLoopDrivingLogicalArchitecture",
+            "DE4SDV_DriverAssistanceOperationalContext",
             "DE4SDV_DriverAssistanceFunctionalArchitecture",
             "DE4SDV_DriverAssistanceLogicalArchitecture",
         }

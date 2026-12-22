@@ -8,8 +8,9 @@ from sysml_shapes import braced_body, strip_comments
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 FRAMING = DRIVING / "driver_assistance_framing.sysml"
-MODEL = DRIVING / "driver_assistance_operational_context.sysml"
+MODEL = ADAS / "driver_assistance_operational_context.sysml"
 PACKAGE = "DE4SDV_DriverAssistanceOperationalContext"
 FRAMING_PACKAGE = "DE4SDV_DriverAssistanceFraming"
 CONTEXT = "driverAssistanceOperationalContext"
@@ -192,11 +193,11 @@ def test_the_story_holds_the_four_scenarios_with_their_targets_and_conditions():
         else:
             assert "requests no warning and commands no emergency braking" in doc, name
             assert f"false-reaction scenarios include this situation, as {regulation_scenario}." in doc, name
-            assert "Phase 2 proposes it; phase 5 confirms the selection and states the criterion " \
+            assert "The context proposes it; the requirements confirm the selection and set the criterion " \
                 "(gapVehicleTargetCriteria)." in doc, f"{name}: phase 5 makes the selection that phase 0 gives it"
             assert not (bound & {"aaosSDVGuest::warningPresentation", "driver"}), f"{name}: no warning is due"
             assert doc.endswith("is no highway situation. The scenario lies outside the conditions that the "
-                                "candidate's documentation declares, and phase 10 reports its runs apart "
+                                "candidate's documentation declares, and verification reports its runs apart "
                                 "(gapDeclaredOperatingConditions)."), name
     ids = re.findall(r"SC-DRIVING-\d{3}", raw)
     assert sorted(set(ids)) == sorted(s[0] for s in SCENARIOS.values()), "only the four new scenario identities"

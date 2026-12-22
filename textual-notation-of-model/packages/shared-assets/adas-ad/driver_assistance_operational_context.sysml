@@ -1,16 +1,16 @@
 /*
- * DE4SDV camera-only driver assistance: Phase 2 operational context.
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
+ * packages/features/driving/. Baseline record:
+ * configuration-management/baselines/bl-driving-002-p11.md.
+ * This move changes no scenario, run or verdict.
  *
- * INC-DRIVING-002, phase 2: what happens in the world of the candidate
- * driver-assistance system. The vehicle's front camera and its speed feed it;
- * its driving command and its warning request leave it. The Eclipse S-CORE
- * path carries them to the actuation and to the AAOS SDV, and the AAOS SDV
- * gives the driver the collision warning on its display and as a sound. Both
- * are System 1 parts outside the candidate, as phase 0 draws the boundary;
- * phases 6 to 8 decide their realization. CARLA, the cloud hosts, the
- * scenario runner, the evaluators, the capture of the display and of the
- * sound, and the recordings are System 2 and stay out of this context. No
- * safety, on-road, compliance or production-readiness claim is made.
+ * Camera-only driver assistance in its operational context. The candidate
+ * takes front camera images and speed from the vehicle. The S-CORE path
+ * carries the driving command to the actuation and the warning request to
+ * AAOS SDV for display and sound. Both the path and the guest are System 1
+ * roles outside the candidate. This is the intended behavior, not a claim
+ * that VisionPilot provides a native warning output. No safety, on-road,
+ * compliance or production-readiness claim follows.
  */
 
 package DE4SDV_DriverAssistanceOperationalContext {
@@ -22,7 +22,7 @@ package DE4SDV_DriverAssistanceOperationalContext {
   private import SAF_Viewpoints::*;
   private import Views::*;
 
-  /* ───────────────────── Phase 2: what happens in the world ───────────────────── */
+  /* Vehicle roles and the exchanges across the candidate boundary. */
 
   item def FrontCameraImage {
     doc /* The image of the vehicle's front camera with its capture time: the scene the candidate perceives the lane and the objects in the path from. */
@@ -53,10 +53,10 @@ package DE4SDV_DriverAssistanceOperationalContext {
      * The Eclipse S-CORE path of the vehicle carries the candidate's driving
      * command to the actuation and its warning request to the AAOS SDV. No
      * exchange runs beside it. A System 1 part outside the candidate and no
-     * enabling system. Phases 6 to 8 decide its realization
-     * (gapScoreIntegration). The S-CORE integration layer of INC-MW-011 is that
-     * increment's system of interest and holds the Autoware adapter, so it is
-     * not reused as this role.
+     * enabling system. Its realization depends on the architecture
+     * (gapScoreIntegration). The platform's S-CORE integration layer holds
+     * the Autoware adapter. That layer is a separate system of interest,
+     * not the command and warning path defined here.
      */
   }
 
@@ -64,18 +64,18 @@ package DE4SDV_DriverAssistanceOperationalContext {
     doc /*
      * What in the AAOS SDV gives the driver the collision warning on the
      * display and as a sound when the warning request arrives. It sends
-     * nothing to the candidate. It is not the informational visualization of
-     * the AEBS visualization increment (gapDriverHmiInProductLine).
+     * nothing to the candidate. It differs from the informational AEBS
+     * visualization (gapDriverHmiInProductLine).
      */
   }
 
   part driverAssistanceOperationalContext : SystemContext {
     doc /*
-     * The operational context of the candidate driver-assistance system. As
-     * phase 0 draws it, the system of interest holds perception of the lane
-     * and of the closest object in the path. It also holds speed and steering
-     * planning, and the warning and braking decision. It stays a black box
-     * until the architecture phases.
+     * The candidate driver-assistance system covers perception of the lane
+     * and of the closest object in the path. It also covers speed and steering
+     * planning, and the warning and braking decision. This context treats
+     * the candidate as a black box. The architecture describes its internal
+     * structure.
      *
      * Around it:
      * - the vehicle, whose front camera and speed feed it and whose actuation
@@ -86,12 +86,12 @@ package DE4SDV_DriverAssistanceOperationalContext {
      * - the driver, who gets the warning.
      *
      * The S-CORE path and the AAOS SDV are System 1 parts outside the
-     * candidate. The path between them is an internal exchange of the
-     * realization that phases 6 to 8 decide. This context holds System 1
-     * roles only. CARLA, the cloud hosts, the scenario runner, the
-     * evaluators, the capture of the display and of the sound, and the
-     * recordings stay in driverAssistanceVerificationEnvironment. This is the
-     * operational environment, not a deployment decomposition.
+     * candidate. The exchange between them is internal to the vehicle
+     * realization. This context holds System 1 roles only.
+     * CARLA, cloud hosts, the scenario runner and evaluators belong to System 2.
+     * They stay in driverAssistanceVerificationEnvironment with the display
+     * and sound capture equipment and the recordings.
+     * This context describes operation, not deployment.
      */
     part candidateSystem : DriverAssistanceSystem :>> systemOfInterest;
     part vehicle : SubjectVehicle {
@@ -110,7 +110,7 @@ package DE4SDV_DriverAssistanceOperationalContext {
       doc /* The Eclipse S-CORE path that carries the driving command to the actuation and the warning request to the AAOS SDV. */
     }
     part aaosSDVGuest : AAOSSDVGuestExecutionDomain {
-      doc /* The AAOS SDV of the existing S-CORE and AAOS SDV integration, which gives the driver the collision warning; phases 6 to 8 decide its realization. */
+      doc /* The AAOS SDV of the existing S-CORE and AAOS SDV integration gives the driver the collision warning. The architecture describes its realization. */
       part warningPresentation : DriverWarningPresentation;
     }
     part driver : Driver {
@@ -191,9 +191,9 @@ package DE4SDV_DriverAssistanceOperationalContext {
     objective {
       doc /*
        * Frame the warning and the braking for a vehicle target, and the false
-       * reaction, only. The criteria, the time of the warning before the
-       * braking and the parameters of each scenario are fixed with the
-       * requirements (phase 5).
+       * reaction, only. The requirements set the criteria, the time of the
+       * warning before braking and the parameters of each scenario.
+       * They do not establish that the candidate meets them.
        */
     }
   }
@@ -290,11 +290,11 @@ package DE4SDV_DriverAssistanceOperationalContext {
        * before the curve turns it away, never in its path. The candidate
        * requests no warning and commands no emergency braking. The
        * regulation's false-reaction scenarios include this situation, as a
-       * curved road with guard pipes and a stationary object. Phase 2
-       * proposes it; phase 5 confirms the selection and states the criterion
+       * curved road with guard pipes and a stationary object. The context
+       * proposes it; the requirements confirm the selection and set the criterion
        * (gapVehicleTargetCriteria). A tight curve with guard pipes is no
        * highway situation. The scenario lies outside the conditions that the
-       * candidate's documentation declares, and phase 10 reports its runs
+       * candidate's documentation declares, and verification reports its runs
        * apart (gapDeclaredOperatingConditions).
        */
     }
@@ -318,10 +318,10 @@ package DE4SDV_DriverAssistanceOperationalContext {
        * collision becomes imminent. The candidate requests no warning and
        * commands no emergency braking. The regulation's false-reaction
        * scenarios include this situation, as a right or left turn of a
-       * forward vehicle. Phase 2 proposes it; phase 5 confirms the selection
-       * and states the criterion (gapVehicleTargetCriteria). A turn at a
+       * forward vehicle. The context proposes it; the requirements confirm
+       * the selection and set the criterion (gapVehicleTargetCriteria). A turn at a
        * corner is no highway situation. The scenario lies outside the
-       * conditions that the candidate's documentation declares, and phase 10
+       * conditions that the candidate's documentation declares, and verification
        * reports its runs apart (gapDeclaredOperatingConditions).
        */
     }
@@ -330,7 +330,7 @@ package DE4SDV_DriverAssistanceOperationalContext {
     then done;
   }
 
-  /* Traces to the Phase 0 records this context implements. */
+  /* Traces to the problem and the boundary decisions. */
   dependency driverAssistanceStoryAnswersProblem
     from driverAssistanceStory
     to DE4SDV_DriverAssistanceFraming::driverAssistanceProblem;

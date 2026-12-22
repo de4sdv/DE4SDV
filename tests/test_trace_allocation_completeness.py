@@ -801,14 +801,14 @@ def test_retired_trace_vocabulary_has_no_model_usage():
     ("closed_loop_driving", "bl-driving-001-p11"),
     ("driver_assistance", "bl-driving-002-p11"),
 ])
-@pytest.mark.parametrize("layer", ["functional_architecture", "logical_architecture"])
+@pytest.mark.parametrize("layer", ["operational_context", "functional_architecture", "logical_architecture"])
 def test_driving_architecture_has_one_adas_owner(prefix, baseline, layer):
     owner = SHARED_ASSETS / "adas-ad" / f"{prefix}_{layer}.sysml"
     assert list(SHARED_ASSETS.parent.rglob(owner.name)) == [owner]
     text = owner.read_text(encoding="utf-8")
     assert "baseline/pre-mbple-consolidation-2026-12" in text
     assert f"configuration-management/baselines/{baseline}.md" in text
-    assert not re.search(r"\b(?:phase\s+\d+|INC-DRIVING-\d+|the increment)\b", text, re.I)
+    assert not re.search(r"\b(?:phases?\s+\d+|INC-DRIVING-\d+|the increment)\b", text, re.I)
     code = code_with_offsets(text)
     assert not re.search(r"\b(?:IncrementCharter|IncrementBaselineDecision|OutOfScopeItem|"
                          r"\w+VerificationEvidence|\w+PhysicalSoftwareRealization)\b", code)

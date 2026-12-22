@@ -1,16 +1,19 @@
 /*
- * DE4SDV closed-loop driving capability: Phase 2 operational context.
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
+ * packages/features/driving/. Baseline record:
+ * configuration-management/baselines/bl-driving-001-p11.md.
+ * This move changes no scenario, run or verdict.
  *
- * INC-DRIVING-001, phase 2: what happens in the world of the candidate driving
- * system. The vehicle's cameras and motion sensing feed it, navigation gives
- * it the route to the destination the driver chose, its steering and
- * acceleration commands move the vehicle, and AAOS SDV presents the plan,
- * vehicle state and health it publishes. The route says where the vehicle is
+ * Closed-loop driving in its operational context.
+ * The vehicle's cameras and motion sensing feed the system. Navigation gives
+ * it the route to the destination the driver chose. Steering and acceleration
+ * commands move the vehicle. AAOS SDV shows the plan, vehicle state and
+ * health the system publishes. The route says where the vehicle is
  * to go; the plan, the trajectory the checkpoint computes, says how it moves
- * through the next seconds; the commands carry the plan out. AAOS SDV is a context role, not part
- * of the driving system (owner decision of 2026-11-02): removing it leaves the
- * plan-to-command chain unchanged, and the increment claims no driver-HMI
- * capability. No planning, transport, display or deployment technology is
+ * through the next seconds; the commands carry the plan out. AAOS SDV is
+ * a context role, not part of the driving system (decision of 2026-11-02).
+ * Removing it leaves the plan-to-command chain unchanged. The system claims
+ * no driver-HMI capability. No planning, transport, display or deployment technology is
  * selected here; CARLA, the cloud bench and the capture instruments are
  * System 2 and stay out of this context. No safety, on-road or
  * production-readiness claim is made.
@@ -25,7 +28,7 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
   private import SAF_Viewpoints::*;
   private import Views::*;
 
-  /* ───────────────────── Phase 2: what happens in the world ───────────────────── */
+  /* Inputs to the driving system and its exchanges with the vehicle. */
 
   item def CameraImages {
     doc /* The images of the vehicle's cameras with their capture times: the scene the driving system plans from. */
@@ -59,8 +62,8 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
     doc /*
      * The navigation of the vehicle: it holds the road map, takes the
      * destination the driver chooses and gives the driving system the route
-     * there. It is an operational role, not a platform: which computer runs
-     * it is an allocation of phase 8. If a later phase allocates it to the
+     * there. It is an operational role, not a platform. The host computer is a
+     * physical allocation decision. If navigation runs in the
      * AAOS SDV guest, AAOS SDV becomes an input to the loop. In that case,
      * the context-role decision of 2026-11-02 reopens. The driving system
      * plans its trajectory along the route and does not choose the route.
@@ -77,11 +80,10 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
 
   part closedLoopDrivingOperationalContext : SystemContext {
     doc /*
-     * The operational context of the candidate driving system. As Phase 0
-     * draws it, the system of interest covers camera and ego-motion input,
+     * The candidate driving system covers camera and ego-motion input,
      * learned planning, command execution, and operational-state publication.
-     * Inside it, the plan and the commands cross S-CORE. The publication ends
-     * at its receiving end in the AAOS SDV guest, as in INC-MW-011. Five
+     * Inside it, the plan and the commands cross S-CORE. Publication ends at
+     * the receiver in the AAOS SDV guest of the platform software. Five
      * context elements sit around the system of interest:
      * - the vehicle it drives;
      * - the road environment its cameras see;
@@ -104,11 +106,11 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
       doc /* The navigation the driver chooses the destination on. In verification, the scenario's route and map stand in for it. */
     }
     part aaosSDVGuest : AAOSSDVGuestExecutionDomain {
-      doc /* The AAOS SDV guest of the existing S-CORE and AAOS SDV integration, with its SDV Core, Gateway and IVI; phase 8 realizes them. */
+      doc /* The AAOS SDV guest of the existing S-CORE and AAOS SDV integration, with its SDV Core, Gateway and IVI. The physical architecture describes their realization. */
       part stateObserver : DrivingStateObserverApplication;
     }
     part driver : Driver {
-      doc /* The operator of the problem statement: the person who chooses the destination on navigation and watches the plan, vehicle state and health on AAOS SDV. The driver commands nothing of the driving system in this increment. */
+      doc /* The operator who chooses the destination on navigation and watches the plan, vehicle state and health on AAOS SDV. The driver sends no command to the driving system. */
     }
   }
 
@@ -258,8 +260,7 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
        * the plan becomes invalid, late, lost or stale. In either case, the
        * driving system gives the vehicle the defined stop or disable response
        * instead of acting on the last plan. In either case, it also publishes
-       * the degraded state. The response and its deadlines are fixed with the
-       * requirements (phase 5).
+       * the degraded state. The requirements set the response and its deadlines.
        */
     }
 
@@ -276,11 +277,10 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
       doc /*
        * SC-DRIVING-004 (AAOS SDV unavailable or stale): AAOS SDV, its
        * application, or the path to it is down or late. In that case,
-       * planning and commands to the vehicle go on unchanged. In that case,
-       * the degraded-input response does not trigger on that account. A stale
-       * state is not presented as live. Whether the receiving end marks a
-       * stale state or the display stays empty is fixed with the requirements
-       * (phase 5).
+       * planning and commands to the vehicle go on unchanged. This loss alone
+       * does not trigger the degraded-input response. The observer marks a
+       * stale state if it displays one. An empty display also shows no stale
+       * state as live. REQ-DRIVING-017 covers the health publication.
        */
     }
 
@@ -288,7 +288,7 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
     then done;
   }
 
-  /* Traces to the Phase 0 records this context implements. */
+  /* Traces to the problem and the boundary decisions. */
   dependency drivingStoryAnswersProblem
     from driveBoundedScenarioClosedLoop
     to DE4SDV_ClosedLoopDrivingFraming::closedLoopDrivingProblem;
@@ -308,8 +308,8 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
      * takes a map of the roads around the vehicle with the route corridor and
      * the destination (Model/README.md and Model/navigation/geometry.py at
      * cb50764b). The gap covers their geometry, their timing and the raster
-     * geometry the checkpoint expects as well. Phase 2 adds navigation as the
-     * context role that gives them (owner decision of 2026-11-02).
+     * geometry the checkpoint expects as well. Navigation supplies these
+     * inputs (decision of 2026-11-02).
      */
 
   concern closedLoopDrivingContextConcern : OperationalContextConcern {
