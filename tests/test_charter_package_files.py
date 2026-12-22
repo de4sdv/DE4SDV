@@ -96,11 +96,15 @@ def test_charter_cannot_hide_a_literal_after_the_list(tmp_path: Path, extra: str
         charter_package_files(charter, "theCharter")
 
 
-def test_an_earlier_reference_is_not_the_artifact_assignment(tmp_path: Path):
+@pytest.mark.parametrize("earlier", [
+    "attribute artifactCopy = expectedArtifacts;",
+    'attribute isFraming = expectedArtifacts == ("Framing");',
+], ids=["reference", "comparison"])
+def test_an_earlier_reference_is_not_the_artifact_assignment(tmp_path: Path, earlier: str):
     charter = _folder(tmp_path, '("Framing")')
     text = charter.read_text(encoding="utf-8").replace(
         "attribute :>> expectedArtifacts",
-        "attribute artifactCopy = expectedArtifacts;\n    attribute :>> expectedArtifacts",
+        f"{earlier}\n    attribute :>> expectedArtifacts",
     )
     charter.write_text(text, encoding="utf-8")
     assert charter_package_files(charter, "theCharter") == (charter,)

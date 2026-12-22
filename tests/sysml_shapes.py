@@ -116,9 +116,9 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     declaration = f"item {charter} : IncrementCharter"
     body = braced_body(code, declaration)
     start = code.index("{", code.index(declaration) + len(declaration)) + 1
-    # Use the masked text only to locate the statement. In the original
-    # assignment, notes are whitespace but quoted values are never whitespace.
-    artifacts = re.search(r"\bexpectedArtifacts\b(\s*=[^;]*);", body)
+    # Locate the list assignment, not a reference or comparison. Check the
+    # original text through the semicolon so masking cannot hide extra values.
+    artifacts = re.search(r"\bexpectedArtifacts\b(\s*=\s*\([^;]*);", body)
     assert artifacts, f"charter {charter} lists no expectedArtifacts"
     assignment = source[start + artifacts.start(1) : start + artifacts.end(1)]
     named = []
