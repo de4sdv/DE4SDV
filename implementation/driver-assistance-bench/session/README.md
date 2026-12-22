@@ -277,10 +277,17 @@ only the app's record shows that a request arrived. The same count serves `p10-3
   reads them for RetainedAssistanceRunEvidence). A field the session cannot read is `{"absent": "<reason>"}`, never
   empty and never guessed, and the session goes on. None of them is a step of the `SEQUENCE`.
   - `configuration_identity`, `configuration_receipt_sha256`, and `configuration_receipt` are read in preflight from
-    committed files at the session's commit (`git show <commit>:<path>`). `configuration_receipt` records path, commit,
+    Git blobs at the session's commit. `configuration_receipt` records path, commit,
     model-bound digest, `equal_to_model`, and each source's file and line. These fields capture the configured product
     in `driver_assistance_variability_configuration.sysml` (which the evidence item must also bind) and the receipt
     file's SHA-256 named in its doc. No commit (no git) marks both absent.
+  - The session reads the binding and recorder delay from one `driver_assistance_verification_evidence.sysml` file.
+    At that commit it checks two paths under `textual-notation-of-model/`:
+    `packages/features/driving/` and `packages/shared-assets/verification/`.
+    If neither or both contain the file, the session marks the identity and delay absent and gives the reason.
+    It can still record the receipt digest. The working tree never selects the source.
+    The reader expects one flat `RetainedAssistanceRunEvidence` definition with one leading `doc`.
+    It reads the binding and the delay from that `doc` only.
   - `visualization_recorder_delay` stores the model's sentence verbatim with file, lines, and commit
     (`driver_assistance_verification_evidence.sysml`, RetainedAssistanceRunEvidence). The session writes it only when
     every S-CORE start ran on the GPU named in that sentence (an NVIDIA L4). Otherwise it is absent, because a run on

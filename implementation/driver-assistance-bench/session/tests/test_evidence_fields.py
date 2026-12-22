@@ -2,12 +2,12 @@
 integration): session.json configuration_identity, configuration_receipt_sha256, visualization_recorder_delay,
 score_platform.{lifecycle_version, communication_version, someip_gateway_commit} and
 execution_environment.{score_gpu, sdv_core_image, ivi_image}, the names case-evaluators/evidence_record.py reads
-(RetainedAssistanceRunEvidence, driver_assistance_verification_evidence.sysml:174-267).
+(RetainedAssistanceRunEvidence in driver_assistance_verification_evidence.sysml).
 
 - The configured product and its receipt come from the committed model at the session's own commit
   (driver_assistance_variability_configuration.sysml: the part DRIVING-CONFIG-002 and the receipt its doc names;
   driver_assistance_verification_evidence.sysml: "It binds DRIVING-CONFIG-002 as its configurationIdentity").
-- The recorder's delay is the model's own sentence, verbatim with its source (verification_evidence.sysml:194-200),
+- The recorder's delay is the model's own sentence, verbatim with its source,
   and only for an S-CORE host with the GPU the sentence names.
 - The platform pins and the GPU come from each S-CORE start's SCORE_PLATFORM and SCORE_GPU lines, the guest images
   from guest_up's GUEST_IMAGE lines.
@@ -39,14 +39,18 @@ import evidence_fields as ef  # noqa: E402
 
 CONFIG_SYSML = "textual-notation-of-model/packages/features/driving/driver_assistance_variability_configuration.sysml"
 EVIDENCE_SYSML = "textual-notation-of-model/packages/features/driving/driver_assistance_verification_evidence.sysml"
+SHARED_EVIDENCE = ("textual-notation-of-model/packages/shared-assets/verification/"
+                   "driver_assistance_verification_evidence.sysml")
 RECEIPT = "model-based-product-line-engineering/feature-models/receipts/sdv_product_line.receipt.json"
-# the model's sentence of the recorder's delay (verification_evidence.sysml:194-200), as the requirement states it
+# the model's sentence of the recorder's delay, as the requirement states it
 DELAY = ("the readiness probe of the recorder on 2026-11-17 measured 2.0 ms more at the median and 5.8 ms more at "
          "the 99th percentile from an image to its command, on an S-CORE host with an NVIDIA L4")
 DELAY_OPENING = "visualizationRecorderDelay is the delay of the recorder"   # the sentence that holds DELAY
 PLATFORM = {"lifecycle_version": "score_lifecycle@0.10.0", "communication_version": "score_communication@0.6.0",
             "someip_gateway_commit": "d9eac670b7534352749da3d30f52aebf5129f168"}
 COMMIT = "c" * 40
+# Check before the dry runs' autouse fixture puts a stand-in git on PATH, even in the image without Git.
+HAS_GIT = shutil.which("git") is not None
 
 
 def disk_reader(overrides: dict | None = None):
@@ -56,7 +60,10 @@ def disk_reader(overrides: dict | None = None):
             if overrides[path] is None:
                 raise ef.NotCommitted(f"{path} is not in commit {COMMIT}")
             return overrides[path]
-        return (REPO / path).read_bytes()
+        try:
+            return (REPO / path).read_bytes()
+        except FileNotFoundError:
+            raise ef.MissingPath(f"{path} is not in commit {COMMIT}") from None
     return read
 
 
@@ -85,13 +92,188 @@ def _sentence_lines(text: str, opening: str) -> tuple[int, int]:
 # ------------------------------------------------------------------------------- the configured product, receipt
 
 
+def _preflight(folder, commit):
+    out = folder / "out.json"
+    assert ef.main(["config", str(folder), commit, str(out)]) == 0
+    return json.loads(out.read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def session_commit(tmp_path, monkeypatch):
+    """Use small synthetic Git trees, independent of the checkout and its history."""
+    if not HAS_GIT:
+        pytest.skip("the commit reader needs git")
+    for key in subprocess.check_output(["git", "rev-parse", "--local-env-vars"], text=True).splitlines():
+        monkeypatch.delenv(key, raising=False)
+
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(tmp_path), *args], text=True).strip()
+
+    def put(path, text):
+        p = tmp_path / path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+
+    git("init", "-q")
+    put(RECEIPT, "{}")
+    put(CONFIG_SYSML, "  part <'DRIVING-CONFIG-002'> configuredProduct : TestProduct {\n"
+        f"    doc /* receiptSha256 is the SHA-256 of {RECEIPT}, the test receipt. */\n"
+        f'    attribute receiptSha256 : ScalarValues::String = "{hashlib.sha256(b"{}").hexdigest()}";\n  }}\n')
+
+    def snapshot(*paths, evidence=None, link=False):
+        for path in (EVIDENCE_SYSML, SHARED_EVIDENCE):
+            (tmp_path / path).unlink(missing_ok=True)
+        for path in paths:
+            put(path, evidence if evidence is not None else SAMPLE_ITEM)
+        if link:
+            shared = tmp_path / SHARED_EVIDENCE
+            shared.parent.mkdir(parents=True, exist_ok=True)
+            shared.symlink_to("missing.sysml")
+        git("add", "-A", "--", "textual-notation-of-model", "model-based-product-line-engineering")
+        return git("-c", "user.name=probe", "-c", "user.email=probe@invalid", "commit-tree", git("write-tree"),
+                   "-m", "test input")
+
+    def preflight(commit):
+        return _preflight(tmp_path, commit)
+
+    return snapshot, preflight
+
+
+SAMPLE_ITEM = ("  item def RetainedAssistanceRunEvidence {\n"
+               "    doc /*\n"
+               "     * It binds DRIVING-CONFIG-002 as its configurationIdentity.\n"
+               f"     * {DELAY_OPENING} that every verdict of the run states: {DELAY};\n"
+               "     * report the measured delay.\n"
+               "     */\n  }\n")
+
+
+def test_session_commit_selects_its_own_layout_even_when_the_checkout_disagrees(session_commit):
+    snapshot, preflight = session_commit
+    old = snapshot(EVIDENCE_SYSML)
+    moved = snapshot(SHARED_EVIDENCE, evidence="\n" + SAMPLE_ITEM.replace("2.0 ms", "3.0 ms"))
+    snapshot(EVIDENCE_SYSML, SHARED_EVIDENCE)
+    for commit, path, line, text in [(old, EVIDENCE_SYSML, 3, DELAY),
+                                     (moved, SHARED_EVIDENCE, 4, DELAY.replace("2.0 ms", "3.0 ms"))]:
+        result = preflight(commit)
+        assert result["configuration_identity"] == "DRIVING-CONFIG-002"
+        rec = result["configuration_receipt"]
+        assert rec["commit"] == commit and rec["equal_to_model"] is True
+        assert rec["sources"]["evidence_binding"] == f"{path}:{line} at {commit}"
+        source = f"{path}:{line + 1}-{line + 2} at {commit} (RetainedAssistanceRunEvidence)"
+        assert result["model_delay"] == {"text": text, "host_gpu": "NVIDIA L4", "source": source}
+
+
+@pytest.mark.parametrize("paths", [(), (EVIDENCE_SYSML, SHARED_EVIDENCE)])
+def test_session_commit_needs_one_evidence_source_even_if_both_would_agree(session_commit, paths):
+    snapshot, preflight = session_commit
+    commit = snapshot(*paths)
+    result = preflight(commit)
+    for key in ("configuration_identity", "model_delay"):
+        assert "absent" in result[key], result[key]
+        reason = result[key]["absent"]
+        assert all(value in reason for value in (commit, EVIDENCE_SYSML, SHARED_EVIDENCE))
+    assert "evidence_binding" not in result["configuration_receipt"]["sources"]
+    assert result["configuration_receipt_sha256"] == hashlib.sha256(b"{}").hexdigest()
+
+
+@pytest.fixture
+def from_doc(tmp_path, monkeypatch):
+    """Exercise the same CLI on invalid model text, also in the image without Git."""
+    def run(evidence):
+        read = disk_reader({EVIDENCE_SYSML: evidence.encode()})
+        monkeypatch.setattr(ef, "git_reader", lambda tree, commit: read)
+        return _preflight(tmp_path, COMMIT)
+    return run
+
+
+@pytest.mark.parametrize("evidence", [
+    SAMPLE_ITEM * 2,
+    "item def RetainedAssistanceRunEvidence;\n" + SAMPLE_ITEM.replace("RetainedAssistanceRunEvidence", "Other"),
+    "// " + SAMPLE_ITEM.splitlines()[0] + "\n" + SAMPLE_ITEM.replace("RetainedAssistanceRunEvidence", "Other"),
+    "/* item def RetainedAssistanceRunEvidence { */\n" + SAMPLE_ITEM.replace("RetainedAssistanceRunEvidence", "Other"),
+], ids=["duplicate", "sibling", "line-comment", "block-comment"])
+def test_session_commit_never_borrows_a_sibling_doc_or_picks_the_first_item(from_doc, evidence):
+    result = from_doc(evidence)
+    assert "absent" in result["configuration_identity"]
+    assert "absent" in result["model_delay"]
+
+
+def test_session_commit_does_not_treat_a_symlink_as_a_missing_alternative(session_commit):
+    snapshot, preflight = session_commit
+    result = preflight(snapshot(EVIDENCE_SYSML, link=True))
+    for key in ("configuration_identity", "model_delay"):
+        assert "absent" in result[key] and SHARED_EVIDENCE in result[key]["absent"]
+
+
+def test_session_commit_rejects_repeated_bindings_and_delay_sentences(from_doc):
+    repeated = SAMPLE_ITEM.replace("     */", "\n".join(SAMPLE_ITEM.splitlines()[2:6]))
+    result = from_doc(repeated)
+    assert "absent" in result["configuration_identity"]
+    assert "absent" in result["model_delay"]
+
+
+@pytest.mark.parametrize("extra", [
+    "    doc /* It binds DRIVING-CONFIG-009 as its configurationIdentity. */\n  }",
+    "  }\nitem def 'RetainedAssistanceRunEvidence';",
+    "  }\nitem def <extra> RetainedAssistanceRunEvidence;",
+], ids=["second-doc", "quoted-name", "short-name"])
+def test_session_commit_rejects_a_second_doc_or_named_definition(from_doc, extra):
+    result = from_doc(SAMPLE_ITEM.replace("  }", extra))
+    assert "absent" in result["configuration_identity"]
+    assert "absent" in result["model_delay"]
+    assert result["configuration_receipt"]["equal_to_model"] is True
+
+
+@pytest.mark.parametrize("header", [
+    "item def // second package's evidence\n    RetainedAssistanceRunEvidence",
+    "item //* second package's\n    evidence */ def <other> RetainedAssistanceRunEvidence",
+], ids=["line-note", "block-note"])
+def test_session_commit_notes_cannot_hide_a_second_definition(from_doc, header):
+    first = SAMPLE_ITEM.replace("RetainedAssistanceRunEvidence", "'RetainedAssistanceRunEvidence'")
+    second = SAMPLE_ITEM.replace("item def RetainedAssistanceRunEvidence", header).replace("2.0 ms", "8.0 ms")
+    result = from_doc(f"package One {{\n{first}}}\npackage Two {{\n{second}}}\n")
+    assert "absent" in result["configuration_identity"]
+    assert "absent" in result["model_delay"]
+    assert "evidence_binding" not in result["configuration_receipt"]["sources"]
+    assert result["configuration_receipt_sha256"] == hashlib.sha256((REPO / RECEIPT).read_bytes()).hexdigest()
+
+
+def test_session_commit_notes_preserve_the_real_doc_lines(from_doc):
+    item = SAMPLE_ITEM.replace("item def ", "item def // the run\n    ")
+    item = item.replace("doc /*", "doc //* } doc item def RetainedAssistanceRunEvidence */\n    /*")
+    result = from_doc(item)
+    assert result["configuration_identity"] == "DRIVING-CONFIG-002"
+    assert result["configuration_receipt"]["sources"]["evidence_binding"] == f"{EVIDENCE_SYSML}:5 at {COMMIT}"
+    assert result["model_delay"]["source"] == f"{EVIDENCE_SYSML}:6-7 at {COMMIT} (RetainedAssistanceRunEvidence)"
+
+
+def test_session_commit_delay_citation_does_not_end_at_a_decimal_point(from_doc):
+    result = from_doc(SAMPLE_ITEM.replace("L4;", "L4; above 1.5 ms,"))
+    assert result["model_delay"]["source"] == f"{EVIDENCE_SYSML}:4-5 at {COMMIT} (RetainedAssistanceRunEvidence)"
+    assert result["model_delay"]["text"] == DELAY
+
+
+def test_session_commit_delay_cannot_borrow_a_second_sentence(from_doc):
+    result = from_doc(SAMPLE_ITEM.replace("2.0 ms", "nothing. A separate probe measured 2.0 ms"))
+    assert "absent" in result["model_delay"]
+    assert result["configuration_identity"] == "DRIVING-CONFIG-002"
+
+
+def test_session_commit_ignores_local_git_replacements(session_commit, tmp_path):
+    snapshot, preflight = session_commit
+    commit = snapshot(EVIDENCE_SYSML)
+    other = snapshot(EVIDENCE_SYSML, evidence=SAMPLE_ITEM.replace("2.0 ms", "8.0 ms"))
+    subprocess.run(["git", "-C", str(tmp_path), "replace", commit, other], check=True)
+    assert preflight(commit)["model_delay"]["text"] == DELAY
+
+
 def test_the_configuration_is_the_configured_product_the_model_binds() -> None:
-    c = ef.configuration(disk_reader(), COMMIT)
+    c = ef.model_fields(disk_reader(), COMMIT)
     assert c["configuration_identity"] == "DRIVING-CONFIG-002"
 
 
 def test_the_receipt_sha256_is_that_of_the_committed_receipt_the_configuration_names() -> None:
-    c = ef.configuration(disk_reader(), COMMIT)
+    c = ef.model_fields(disk_reader(), COMMIT)
     assert c["configuration_receipt_sha256"] == hashlib.sha256((REPO / RECEIPT).read_bytes()).hexdigest()
     rec = c["configuration_receipt"]
     assert rec["path"] == RECEIPT and rec["commit"] == COMMIT
@@ -105,7 +287,7 @@ def test_the_receipt_sha256_is_that_of_the_committed_receipt_the_configuration_n
 
 
 def test_a_receipt_other_than_the_models_bound_one_is_recorded_as_it_is_with_the_difference_named() -> None:
-    c = ef.configuration(disk_reader({RECEIPT: b'{"another": "receipt"}\n'}), COMMIT)
+    c = ef.model_fields(disk_reader({RECEIPT: b'{"another": "receipt"}\n'}), COMMIT)
     assert c["configuration_receipt_sha256"] == hashlib.sha256(b'{"another": "receipt"}\n').hexdigest()
     assert c["configuration_receipt"]["equal_to_model"] is False
 
@@ -125,12 +307,12 @@ def test_a_receipt_other_than_the_models_bound_one_is_recorded_as_it_is_with_the
 ])
 def test_a_configuration_value_the_commit_does_not_give_is_absent_with_its_reason(overrides, field: str,
                                                                                   needle: str) -> None:
-    v = ef.configuration(disk_reader(overrides), COMMIT)[field]
+    v = ef.model_fields(disk_reader(overrides), COMMIT)[field]
     assert isinstance(v, dict) and needle in v.get("absent", ""), v
 
 
 def test_no_commit_gives_absent_configuration_fields() -> None:
-    c = ef.configuration(ef.git_reader(REPO, "none"), "none")
+    c = ef.model_fields(ef.git_reader(str(REPO), "none"), "none")
     for f in ("configuration_identity", "configuration_receipt_sha256"):
         assert isinstance(c[f], dict) and "no commit" in c[f]["absent"], c[f]
 
@@ -139,7 +321,7 @@ def test_no_commit_gives_absent_configuration_fields() -> None:
 
 
 def test_the_recorder_delay_is_the_models_sentence_verbatim_with_its_source() -> None:
-    d = ef.model_delay(disk_reader(), COMMIT)
+    d = ef.model_fields(disk_reader(), COMMIT)["model_delay"]
     assert d["text"] == DELAY
     assert d["host_gpu"] == "NVIDIA L4"
     first, last = _sentence_lines(_text(EVIDENCE_SYSML), DELAY_OPENING)
@@ -147,7 +329,7 @@ def test_the_recorder_delay_is_the_models_sentence_verbatim_with_its_source() ->
 
 
 def test_the_delay_holds_only_for_the_gpu_the_model_names() -> None:
-    d = ef.model_delay(disk_reader(), COMMIT)
+    d = ef.model_fields(disk_reader(), COMMIT)["model_delay"]
     assert ef.recorder_delay(d, "NVIDIA L4, driver 580.178.04", ["NVIDIA L4"]).startswith(DELAY + " (")
     other = ef.recorder_delay(d, "Tesla T4, driver 535.104.05", ["Tesla T4"])
     assert isinstance(other, dict) and "NVIDIA L4" in other["absent"] and "Tesla T4" in other["absent"]
@@ -157,7 +339,7 @@ def test_the_delay_holds_only_for_the_gpu_the_model_names() -> None:
 
 def test_a_model_without_the_sentence_gives_an_absent_delay() -> None:
     text = _text(EVIDENCE_SYSML).replace("visualizationRecorderDelay is", "visualizationRecorderDelay was")
-    d = ef.model_delay(disk_reader({EVIDENCE_SYSML: text.encode()}), COMMIT)
+    d = ef.model_fields(disk_reader({EVIDENCE_SYSML: text.encode()}), COMMIT)["model_delay"]
     assert isinstance(d, dict) and "absent" in d and "visualizationRecorderDelay" in d["absent"]
 
 
@@ -175,8 +357,7 @@ def _in(tmp: Path, runs: dict, guest: str | None) -> Path:
     (tmp / "score_runs.tsv").write_text("".join(f"{r}\t{k}\t{v}\n" for r, kv in runs.items() for k, v in kv.items()))
     if guest is not None:
         (tmp / "guest_images.txt").write_text(guest)
-    (tmp / "evidence_config.json").write_text(json.dumps({**ef.configuration(disk_reader(), COMMIT),
-                                                          "model_delay": ef.model_delay(disk_reader(), COMMIT)}))
+    (tmp / "evidence_config.json").write_text(json.dumps(ef.model_fields(disk_reader(), COMMIT)))
     return tmp
 
 
