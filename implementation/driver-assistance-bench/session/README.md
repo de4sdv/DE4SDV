@@ -155,7 +155,7 @@ Each run's facts go to `session.json` `score_runs.<run>` (`calib_steer`, `run1`,
   staged conf. The session also ends the same way if any model-fixed value differs or is missing
   (`score_conf_fixed_check`, J4 of the closure review of 44a4be29). Those values are `engine.provider` `cuda`,
   `model.precision` `fp32`, `visualization_on` `false`, and `rrd_on` `true` (VisionPilotSCOREApplication,
-  `driver_assistance_physical_software_realization.sysml:541-544`). The check also requires `source.mode` `score`, which
+  `driver_assistance_physical_software_realization.sysml:541-544` at S1 execution `508649ba`). The check also requires `source.mode` `score`, which
   the kit stages (`score-path/scripts/stage_score_side.py:67`). The fetched `score_<run>/vision_pilot.conf` and
   `score_<run>/score_config.json` carry the same.
 - **The candidate's Rerun record.** `rrd_on = true` is the model's (PSR: the evaluators' record of the warnings), so it

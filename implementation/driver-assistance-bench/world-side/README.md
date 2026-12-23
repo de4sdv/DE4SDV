@@ -26,7 +26,7 @@ This folder is the simulator host's part of that:
 
 Model sources:
 
-- [Physical software realization (PSR)](../../../textual-notation-of-model/packages/features/driving/driver_assistance_physical_software_realization.sysml)
+- [Physical software realization (PSR)](../../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml)
 - [Needs and requirements (NR)](../../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml)
 
 The world side uses:

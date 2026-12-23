@@ -105,9 +105,9 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     can hold more than one increment, so a test of one increment reads this
     list and not every file of the folder. During consolidation, look for
     verification packages in shared verification and the driving contexts,
-    classifications, needs, requirements, functions and logical architectures
-    in ADAS/AD. Require exactly one top-level declaration across the permitted
-    folders for each name.
+    classifications, needs, requirements, functions, logical architectures
+    and physical software realizations in ADAS/AD. Require exactly one
+    top-level declaration across the permitted folders for each name.
     Return the files sorted. Reject values other than plain package names.
     """
     source = charter_file.read_text(encoding="utf-8")
@@ -150,11 +150,13 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
             "DE4SDV_ClosedLoopDrivingNeedsRequirements",
             "DE4SDV_ClosedLoopDrivingFunctionalArchitecture",
             "DE4SDV_ClosedLoopDrivingLogicalArchitecture",
+            "DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization",
             "DE4SDV_DriverAssistanceOperationalContext",
             "DE4SDV_DriverAssistanceCapabilityClassification",
             "DE4SDV_DriverAssistanceNeedsRequirements",
             "DE4SDV_DriverAssistanceFunctionalArchitecture",
             "DE4SDV_DriverAssistanceLogicalArchitecture",
+            "DE4SDV_DriverAssistancePhysicalSoftwareRealization",
         }
         if layers:
             folders[local.parent.parent / "shared-assets/adas-ad"] = layers

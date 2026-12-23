@@ -64,7 +64,7 @@ record carries the version that the simulator server reports, as
 
 The driver-assistance bench of INC-DRIVING-002 runs CARLA 1.0 on Unreal Engine
 5.8 instead (the simulator decision of 2026-11-15 in [its
-realization](driver_assistance_physical_software_realization.sysml)). It uses
+realization](../../shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml)). It uses
 commit
 [`14ac3b1a502da45a44506cb2ed82ab800f1baf4c`](https://github.com/carla-simulator/carla/tree/14ac3b1a502da45a44506cb2ed82ab800f1baf4c)
 of the branch `ue58-dev`, two commits after the tag

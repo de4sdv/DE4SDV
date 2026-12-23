@@ -25,9 +25,10 @@ from sysml_shapes import charter_package_files, strip_comments
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
 SLICE = ROOT / "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml"
-REQUIREMENTS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+REQUIREMENTS = ADAS / "driver_assistance_needs_requirements.sysml"
 FRAMING = DRIVING / "driver_assistance_framing.sysml"
-PHYSICAL = DRIVING / "driver_assistance_physical_software_realization.sysml"
+PHYSICAL = ADAS / "driver_assistance_physical_software_realization.sysml"
 VARIABILITY = DRIVING / "driver_assistance_variability_configuration.sysml"
 DRIVING_001_FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 GUIDE = ROOT / "docs" / "guides" / "driver-assistance-increment.md"

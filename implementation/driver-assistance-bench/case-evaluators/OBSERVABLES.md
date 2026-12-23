@@ -6,8 +6,7 @@ It also names the terms computed from them and the text written when a field is 
 analysis of the realization and reads no run (`V/driver_assistance_verification_evidence.sysml:1133-1164`); it has no
 evaluator here.
 
-Paths: `M/` = `textual-notation-of-model/packages/features/driving/`,
-`A/` = `textual-notation-of-model/packages/shared-assets/adas-ad/`,
+Paths: `A/` = `textual-notation-of-model/packages/shared-assets/adas-ad/`,
 `V/` = `textual-notation-of-model/packages/shared-assets/verification/`, `B/` =
 `implementation/driver-assistance-bench/`. The model files are read-only for the bench.
 
@@ -172,7 +171,7 @@ Every number below is a model number, except those marked EVALUATOR READING.
 
 A run is not judged for a criterion when its judged window holds a `drop.camera_image` whose `sim_s` lies in it
 (`V/driver_assistance_verification_evidence.sysml:30-34`, `:233-236`;
-`M/driver_assistance_physical_software_realization.sysml:1193-1194`). The case gives `inconclusiveMissingEvidence`
+`A/driver_assistance_physical_software_realization.sysml:1240-1241`). The case gives `inconclusiveMissingEvidence`
 for that run and names the drops. The model fixes the window as the whole run only for a criterion over every
 run (`:30-34`, `:235-236`). For 036, 037, and 042 the window is the case's own, by the lead decision of
 2026-11-20.

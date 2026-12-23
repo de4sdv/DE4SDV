@@ -11,7 +11,7 @@ Core broker on the guest translates them into typed
 Contract: [`../interfaces/ICD.md`](../interfaces/ICD.md) v2, sections 1, 2, 3
 and 6. Model authority: `closedLoopDrivingPhysicalSystem.linuxHost`
 `.drivingSoftware.statePublisherApplication` in
-`textual-notation-of-model/packages/features/driving/closed_loop_driving_physical_software_realization.sysml`,
+`textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml`,
 with MAP-DRIVING-OPERATIONAL-STATE, MAP-DRIVING-MODE and
 MAP-DRIVING-ACTUATION-STATE. Requirements: REQ-DRIVING-015 to -019, -029,
 -035.

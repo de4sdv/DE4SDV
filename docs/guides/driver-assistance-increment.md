@@ -624,7 +624,7 @@ guide.
 ## Physical and software realization (Phase 8)
 
 The
-[physical and software realization](../../textual-notation-of-model/packages/features/driving/driver_assistance_physical_software_realization.sysml)
+[physical and software realization](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml)
 answers what software, hardware, and deployment elements realize the four
 logical elements. It also states which technology carries the driving command
 and the warning request. On 2026-11-15, the owner chose to make the
@@ -801,9 +801,8 @@ answer those concerns and the two Physical concerns of Phase 1. They show the
 structure as a tree, the mapping as a logical-to-software matrix, and the
 S-CORE path as an interconnection of the S-CORE host. The functional-mapping
 concern is framed on the matrix and on the path view, not by a matrix of
-function by software element. The views are listed in
-[`VIEWS.md`](../../textual-notation-of-model/packages/features/driving/VIEWS.md)
-once the licensed render has run.
+function by software element. The [ADAS/AD index](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#driverassistancephysicalstructureview)
+lists all three views.
 
 `tests/test_driver_assistance_physical_software_realization.py` pins the
 elements, their ports, the context realizations, the allocations, and the

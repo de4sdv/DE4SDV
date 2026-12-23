@@ -30,7 +30,7 @@ performance, safety or product-line admission claim follows; see
   and [logical architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_logical_architecture.sysml):
   the functions, interfaces and logical elements in ADAS/AD. See the
   [shared views](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivingfunctionbreakdownview).
-- [SysML physical/software realization](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_physical_software_realization.sysml):
+- [SysML physical/software realization](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml):
   the Phase 8 software elements, their allocations, signal mappings,
   assumptions and gaps.
 - [SysML variability and configuration](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_variability_configuration.sysml):
@@ -42,7 +42,7 @@ performance, safety or product-line admission claim follows; see
   shows the supporting arguments. [BL-DRIVING-001-P11](../../configuration-management/baselines/bl-driving-001-p11.md)
   accepts no runtime evidence. Moving the cases changes no verdict.
 - [Syside review views](../../textual-notation-of-model/packages/features/driving/VIEWS.md):
-  the generated model review artifacts, not a runtime architecture claim.
+  the framing and configuration views, not a runtime architecture claim.
 - [Upstream provenance and questions](../../textual-notation-of-model/packages/features/driving/upstream.md).
 - [Bench](../../implementation/closed-loop-driving-bench/README.md): the
   implementation the baseline accepts as built, with its claim boundary and
@@ -746,7 +746,8 @@ Four views answer the phase's questions:
 
 The last viewpoint is not yet in the method's views-per-phase list for Phase 8.
 `tests/test_views_per_phase.py` pins that deviation, and a method change
-proposes the entry. The phase publishes four views, listed in `VIEWS.md`.
+proposes the entry. The [ADAS/AD index](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivingphysicalstructureview)
+lists the four views.
 
 ## Variability and configuration (Phase 9)
 

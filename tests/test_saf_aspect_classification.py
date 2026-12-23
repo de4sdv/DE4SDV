@@ -2,6 +2,8 @@ from pathlib import Path
 import re
 import sys
 
+from scripts.generate_view_index import parse_view_spec
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from test_saf_domains import DOMAIN_VIEWPOINT_ROOTS  # noqa: E402
@@ -251,8 +253,16 @@ def test_viewpoint_usages_match_file_domain_aspect() -> None:
         if not allowed:
             continue
 
+        source = path.read_text(encoding="utf-8")
+        usages = _viewpoint_usages(source)
         exempt = _aspect_exempt_viewpoints(path)
-        for viewpoint_name in _viewpoint_usages(path.read_text(encoding="utf-8")):
+        if path == SHARED_ASSETS_DIR / "adas-ad" / "closed_loop_driving_physical_software_realization.sysml":
+            # Only the existing bench boundary view frames the physical context in this realization.
+            view = parse_view_spec(source, "closedLoopDrivingPhysicalContextExchangeView")
+            assert view is not None and view.viewpoint_type == "PhysicalContextExchangeViewpoint"
+            assert usages.count(view.viewpoint_type) == 1
+            exempt.add(view.viewpoint_type)
+        for viewpoint_name in usages:
             if viewpoint_name in de4sdv_viewpoints:
                 continue
             assert viewpoint_name in EXPECTED_ASPECTS, f"Unknown viewpoint {viewpoint_name} in {path.name}"

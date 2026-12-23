@@ -309,10 +309,11 @@ import json  # noqa: E402
 
 DRIVING = ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
 SLICE = DRIVING / "driver_assistance_variability_configuration.sysml"
-PHYSICAL = DRIVING / "driver_assistance_physical_software_realization.sysml"
-DRIVING_001_PHYSICAL = DRIVING / "closed_loop_driving_physical_software_realization.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+PHYSICAL = ADAS / "driver_assistance_physical_software_realization.sysml"
+DRIVING_001_PHYSICAL = ADAS / "closed_loop_driving_physical_software_realization.sysml"
 FRAMING = DRIVING / "driver_assistance_framing.sysml"
-NEEDS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+NEEDS = ADAS / "driver_assistance_needs_requirements.sysml"
 VIEWS_INDEX = DRIVING / "VIEWS.md"
 DRIVING_001_SLICE = DRIVING / "closed_loop_driving_variability_configuration.sysml"
 MW_SLICE = ROOT / "model-based-product-line-engineering" / "product-models" / (

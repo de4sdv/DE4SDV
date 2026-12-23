@@ -2,7 +2,7 @@
 
 The test reads the rule from the model file at test time (no copy of model text is kept) and the
 constants from actuation_core.h, so a change of either side fails here. The model is the authority:
-textual-notation-of-model/packages/features/driving/driver_assistance_physical_software_realization.sysml.
+textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 
 ADAPTER = Path(__file__).resolve().parents[1]
 ROOT = ADAPTER.parents[2]
-PSR = (ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
+PSR = (ROOT / "textual-notation-of-model" / "packages" / "shared-assets" / "adas-ad"
        / "driver_assistance_physical_software_realization.sysml")
 CORE_H = ADAPTER / "actuation_core.h"
 

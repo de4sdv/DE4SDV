@@ -37,7 +37,7 @@ MODEL = HMI / "hmi_display_physical_software_realization.sysml"
 LOGICAL = HMI / "hmi_display_logical_architecture.sysml"
 NEEDS = HMI / "hmi_display_needs_requirements.sysml"
 FRAMING = HMI / "hmi_display_framing.sysml"
-ASSIST_P = ROOT / "textual-notation-of-model/packages/features/driving" / \
+ASSIST_P = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad" / \
     "driver_assistance_physical_software_realization.sysml"
 GUIDE = ROOT / "docs/guides/hmi-display-increment.md"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")

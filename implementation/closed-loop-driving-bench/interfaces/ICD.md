@@ -11,7 +11,7 @@ Version 2, 2026-11-09. v1 is `ICD-v1.md`. The changes from v1:
 - §10 adds the records the 35 verification cases need.
 
 The model is the authority:
-- phase 8 of INC-DRIVING-001, in `closed_loop_driving_physical_software_realization.sysml` on `main`;
+- phase 8 of INC-DRIVING-001, in [the physical realization](../../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml);
 - the MAP-DRIVING-* items;
 - REQ-DRIVING-001 to -035.
 

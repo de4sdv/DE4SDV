@@ -29,7 +29,7 @@ bench has three hosts:
 - the guest host, which runs the AAOS SDV guests that present the warning.
 
 The SysML model is the authority for what this bench implements, in particular the phase 8 realization
-`textual-notation-of-model/packages/features/driving/driver_assistance_physical_software_realization.sysml` and the
+`textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml` and the
 phase 10 verification cases. The guide is `docs/guides/driver-assistance-increment.md`.
 
 The [current requirements](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml)
