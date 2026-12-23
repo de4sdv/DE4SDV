@@ -201,6 +201,20 @@ def test_driving_assurance_views_keep_their_imported_concern_explanations() -> N
             assert phrase in row and row in framing.splitlines(), row
 
 
+@pytest.mark.parametrize("view, concern, purpose", [
+    ("closedLoopDrivingOperationalStoryView", "drivenAlongTheRouteConcern",
+     "Vehicle occupants need the vehicle to take them along the route"),
+    ("driverAssistanceOperationalStoryView", "vehicleTargetResponseConcern",
+     "Vehicle occupants and road users need the vehicle to warn its driver and brake"),
+])
+def test_driving_story_keeps_the_framing_concern_explanation(view, concern, purpose) -> None:
+    packages = ROOT / "textual-notation-of-model/packages"
+    stories = render_markdown(packages / "shared-assets/adas-ad")
+    framing = render_markdown(packages / "features/driving")
+    [row] = [line for line in _concern_rows(stories, view) if f"`{concern}`" in line]
+    assert purpose in row and row in framing.splitlines(), row
+
+
 def test_relative_folder_keeps_named_import_explanations(tmp_path: Path, monkeypatch) -> None:
     context = tmp_path / "packages/features/route"
     review = tmp_path / "packages/shared-assets/verification"

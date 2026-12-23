@@ -39,7 +39,8 @@ from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
-MODEL = DRIVING / "closed_loop_driving_functional_architecture.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+MODEL = ADAS / "closed_loop_driving_functional_architecture.sysml"
 NEEDS_REQUIREMENTS = DRIVING / "closed_loop_driving_needs_requirements.sysml"
 FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 GUIDE = ROOT / "docs/guides/closed-loop-driving-increment.md"
@@ -455,9 +456,9 @@ def test_every_functional_requirement_is_allocated_and_every_function_carries_on
     assert set().union(*allocated.values()) == set(FUNCTIONS)
 
 
-def test_the_s_core_constraint_is_left_to_the_exchanges_of_phase_8():
+def test_the_s_core_constraint_is_left_to_the_software_exchanges():
     header = _flat(_raw().split(f"package {PACKAGE}", 1)[0])
-    assert "REQ-DRIVING-014" in header and "phase 8" in header
+    assert "REQ-DRIVING-014" in header and "software realization places" in header
     assert EXCHANGE_CONSTRAINT not in _allocations()
 
 
@@ -681,7 +682,7 @@ def test_the_process_binds_its_participants_to_the_context_parts_of_phase_2():
     assert re.search(rf"\baction\s+{PROCESS_USAGE}\s*:\s*{PROCESS}\s*;", code)
     assert "allocate" not in body, "the process assigns no responsibility"
     doc = _doc(f"action def {PROCESS}")
-    assert "the context parts of phase 2 themselves" in doc and "declares no part of its own" in doc
+    assert "the operational context parts themselves" in doc and "declares no part of its own" in doc
     assert "navigation gives the route" in doc and "outside the scope of the driving system" in doc
     assert "nothing the observation gives flows back" in doc
 

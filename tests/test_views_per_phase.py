@@ -517,3 +517,23 @@ def test_views_use_the_viewpoints_of_their_phase_except_the_pinned_ones(live_vie
 @pytest.mark.parametrize("increment", sorted(CHARTERS))
 def test_each_live_increment_is_in_scope(increment, live_views):
     assert any(view[0] == increment for view in live_views)
+
+
+@pytest.mark.parametrize("prefix", ["closedLoopDriving", "driverAssistance"])
+def test_adas_publishes_the_driving_function_and_logical_views(live_views, prefix):
+    for phase in (6, 7):
+        views = [(name, viewpoint) for scope, _, phases, name, viewpoint in live_views
+                 if scope == "shared-assets/adas-ad" and phases == (phase,) and name.startswith(prefix)]
+        assert len(views) == len({name for name, _ in views}) == len(CANONICAL[phase])
+        assert {viewpoint for _, viewpoint in views} == CANONICAL[phase]
+
+
+@pytest.mark.parametrize("prefix", ["closedLoopDriving", "driverAssistance"])
+def test_adas_publishes_both_operational_views_of_each_driving_system(live_views, prefix):
+    owner = "DE4SDV_" + prefix[0].upper() + prefix[1:] + "OperationalContext"
+    views = [(name, viewpoint) for scope, package, phases, name, viewpoint in live_views
+             if scope == "shared-assets/adas-ad" and package == owner and phases == (2,)]
+    assert sorted(views) == [
+        (prefix + "OperationalContextView", "OperationalContextDefinitionViewpoint"),
+        (prefix + "OperationalStoryView", "OperationalStoryViewpoint"),
+    ]

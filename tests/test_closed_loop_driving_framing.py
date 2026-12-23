@@ -202,7 +202,7 @@ def test_the_occupant_holds_the_operational_concern_and_the_two_reuse_concerns()
     assert "expose drivenAlongTheRouteConcern;" in view
 
     assert "Reviewers need" not in occupant_doc
-    story_model = (ROOT / "textual-notation-of-model/packages/features/driving"
+    story_model = (ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
                    "/closed_loop_driving_operational_context.sysml").read_text(encoding="utf-8")
     story = braced_body(strip_comments(story_model),
                         "viewpoint closedLoopDrivingStoryViewpoint : OperationalStoryViewpoint")
@@ -360,7 +360,7 @@ def _in_order(statements, text: str, what: str) -> None:
 
 
 def test_the_checks_of_this_increment_read_the_nine_packages_its_charter_names():
-    assert [path.name for path in INCREMENT_FILES] == [
+    assert sorted(path.name for path in INCREMENT_FILES) == [
         "closed_loop_driving_capability_classification.sysml",
         "closed_loop_driving_framing.sysml",
         "closed_loop_driving_functional_architecture.sysml",

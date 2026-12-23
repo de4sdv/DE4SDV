@@ -41,12 +41,12 @@ AEBS_NEEDS = SHARED_ASSETS / "adas-ad/aebs_needs_requirements.sysml"
 AEBS_ASSURANCE = SHARED_ASSETS / "verification/aebs_assurance_needs_requirements.sysml"
 SCORE_P = SHARED_ASSETS / "platform-software/platform_score_software_realization.sysml"
 DRIVING_N = FEATURES / "driving/closed_loop_driving_needs_requirements.sysml"
-DRIVING_F = FEATURES / "driving/closed_loop_driving_functional_architecture.sysml"
-DRIVING_L = FEATURES / "driving/closed_loop_driving_logical_architecture.sysml"
+DRIVING_F = SHARED_ASSETS / "adas-ad/closed_loop_driving_functional_architecture.sysml"
+DRIVING_L = SHARED_ASSETS / "adas-ad/closed_loop_driving_logical_architecture.sysml"
 DRIVING_P = FEATURES / "driving/closed_loop_driving_physical_software_realization.sysml"
 ASSIST_N = FEATURES / "driving/driver_assistance_needs_requirements.sysml"
-ASSIST_F = FEATURES / "driving/driver_assistance_functional_architecture.sysml"
-ASSIST_L = FEATURES / "driving/driver_assistance_logical_architecture.sysml"
+ASSIST_F = SHARED_ASSETS / "adas-ad/driver_assistance_functional_architecture.sysml"
+ASSIST_L = SHARED_ASSETS / "adas-ad/driver_assistance_logical_architecture.sysml"
 ASSIST_P = FEATURES / "driving/driver_assistance_physical_software_realization.sysml"
 HMI_N = FEATURES / "hmi/hmi_display_needs_requirements.sysml"
 HMI_F = FEATURES / "hmi/hmi_display_functional_architecture.sysml"
@@ -795,3 +795,20 @@ def test_retired_trace_vocabulary_has_no_model_usage():
         assert not re.search(r"\b(TraceLink|RequiredTraceChain|IncrementTraceabilityShell)\b", code), path
         assert not re.search(r"\b(realizedBy|deployedTo|validatedBy|validatesFitnessForUse|constrainedBy)\b",
                              re.sub(r'"(?:[^"\\]|\\.)*"', '""', code)), path
+
+
+@pytest.mark.parametrize("prefix, baseline", [
+    ("closed_loop_driving", "bl-driving-001-p11"),
+    ("driver_assistance", "bl-driving-002-p11"),
+])
+@pytest.mark.parametrize("layer", ["operational_context", "functional_architecture", "logical_architecture"])
+def test_driving_architecture_has_one_adas_owner(prefix, baseline, layer):
+    owner = SHARED_ASSETS / "adas-ad" / f"{prefix}_{layer}.sysml"
+    assert list(SHARED_ASSETS.parent.rglob(owner.name)) == [owner]
+    text = owner.read_text(encoding="utf-8")
+    assert "baseline/pre-mbple-consolidation-2026-12" in text
+    assert f"configuration-management/baselines/{baseline}.md" in text
+    assert not re.search(r"\b(?:phases?\s+\d+|INC-DRIVING-\d+|the increment)\b", text, re.I)
+    code = code_with_offsets(text)
+    assert not re.search(r"\b(?:IncrementCharter|IncrementBaselineDecision|OutOfScopeItem|"
+                         r"\w+VerificationEvidence|\w+PhysicalSoftwareRealization)\b", code)

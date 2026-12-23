@@ -7,8 +7,9 @@ from sysml_shapes import braced_body, charter_package_files, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
-CONTEXT = DRIVING / "closed_loop_driving_operational_context.sysml"
+CONTEXT = ADAS / "closed_loop_driving_operational_context.sysml"
 MODEL = DRIVING / "closed_loop_driving_needs_requirements.sysml"
 PACKAGE = "DE4SDV_ClosedLoopDrivingNeedsRequirements"
 CONTEXT_PACKAGE = "DE4SDV_ClosedLoopDrivingOperationalContext"

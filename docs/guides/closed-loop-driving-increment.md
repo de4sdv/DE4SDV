@@ -16,16 +16,19 @@ performance, safety or product-line admission claim follows; see
 - [SysML framing model](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_framing.sysml):
   `INC-DRIVING-001`, its engineering question, charter, scope, open gaps and
   baseline decision.
-- [SysML operational context](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_operational_context.sysml):
-  the Phase 2 context, operational behavior and story.
+- [SysML operational context](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_operational_context.sysml):
+  the system boundary, operational behavior and story. The
+  [context and story views](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivingoperationalcontextview)
+  show the same driving system that performs the functions in ADAS/AD.
 - [SysML capability classification](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_capability_classification.sysml):
   the Phase 3 feature candidate and the scope decisions it needs.
 - [SysML needs and requirements](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_needs_requirements.sysml):
   the Phase 4 stakeholder needs, their planned reviews, and the Phase 5
   requirements.
-- [SysML functional architecture](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_functional_architecture.sysml)
-  and [logical architecture](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_logical_architecture.sysml):
-  the Phase 6 functions and interfaces, the Phase 7 logical elements.
+- [SysML functional architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_functional_architecture.sysml)
+  and [logical architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_logical_architecture.sysml):
+  the functions, interfaces and logical elements in ADAS/AD. See the
+  [shared views](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivingfunctionbreakdownview).
 - [SysML physical/software realization](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_physical_software_realization.sysml):
   the Phase 8 software elements, their allocations, signal mappings,
   assumptions and gaps.
@@ -506,7 +509,7 @@ appear as a tree of the System Interface Definition viewpoint. SysIDE draws no
 definition in an interconnection view. The requirement matrix uses the System
 Requirement Traceability viewpoint, which shows which function a requirement
 addresses. With the breakdown tree and that matrix, Phase 6 publishes five
-views, listed in `VIEWS.md`.
+views in the shared ADAS/AD index.
 
 ## Logical architecture (Phase 7)
 
@@ -571,7 +574,8 @@ concern, following the method's list of views per phase. The structure appears
 as a tree of the SAF System Structure Definition viewpoint. The mapping appears
 as a function-by-logical-element matrix of the System Function Mapping
 viewpoint. The exchanges appear as an interconnection of the System Internal
-Exchange viewpoint. The phase publishes three views, listed in `VIEWS.md`.
+Exchange viewpoint. The [ADAS/AD index](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivinglogicalstructureview)
+lists the three views.
 
 ## Physical and software realization (Phase 8)
 

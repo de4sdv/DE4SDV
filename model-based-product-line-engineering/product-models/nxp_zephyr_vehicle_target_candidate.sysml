@@ -6,8 +6,8 @@
  * Shared-assets model: textual-notation-of-model/packages/architecture/execution_environments.sysml
  * Shared-assets model SHA-256: 038fead67448b102502cb49099cda13a671d12b241e09618cd0d11ae5bda6f6a
  * Receipt: model-based-product-line-engineering/feature-models/receipts/vehicle_execution_environments.receipt.json
- * Receipt SHA-256: 7f62347d9a62e3175a60d5b1c3c00795b2235f5418c6f408169305304b683411
- * Elements SHA-256: 2f9996784f77fab867ac228a2394f610cd5750428d98837d6e4db9911f296fbc
+ * Receipt SHA-256: 23cd0f67e71f47e126c56042e0d4b39349d85e11b90500aa8b72597d7f3591a3
+ * Elements SHA-256: f40ea11d7f0ccb8e37571835c9bc120af212557c7b495ff1b157d45c02457bd7
  * Feature configuration: model-based-product-line-engineering/feature-configurations/nxp_zephyr_vehicle_target_candidate.sysml (nxpZephyrVehicleTargetCandidate)
  * Feature configuration SHA-256: 73159664de143098d2f4a9d46f8aea6ec47aa401840d528c828610bde0f23e10
  * PLEML feature model: model-based-product-line-engineering/feature-models/vehicle_execution_environments.sysml

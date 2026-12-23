@@ -32,8 +32,9 @@ from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
-MODEL = DRIVING / "closed_loop_driving_logical_architecture.sysml"
-FUNCTIONAL = DRIVING / "closed_loop_driving_functional_architecture.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+MODEL = ADAS / "closed_loop_driving_logical_architecture.sysml"
+FUNCTIONAL = ADAS / "closed_loop_driving_functional_architecture.sysml"
 FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 GUIDE = ROOT / "docs/guides/closed-loop-driving-increment.md"
 PACKAGE = "DE4SDV_ClosedLoopDrivingLogicalArchitecture"

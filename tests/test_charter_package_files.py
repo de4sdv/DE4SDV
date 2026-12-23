@@ -89,6 +89,32 @@ def test_unclosed_charter_list_cannot_borrow_a_later_closing_parenthesis(tmp_pat
         charter_package_files(charter, "theCharter")
 
 
+@pytest.mark.parametrize("extra", ['"Missing"', '//* note */ "Missing"', "'Missing'", '"//* note */"'])
+def test_charter_cannot_hide_a_literal_after_the_list(tmp_path: Path, extra: str):
+    charter = _folder(tmp_path, f'("Framing") {extra}')
+    with pytest.raises(AssertionError, match="expectedArtifacts"):
+        charter_package_files(charter, "theCharter")
+
+
+@pytest.mark.parametrize("earlier", [
+    "attribute artifactCopy = expectedArtifacts;",
+    'attribute isDecoy = expectedArtifacts == ("Decoy");',
+], ids=["reference", "comparison"])
+def test_an_earlier_reference_is_not_the_artifact_assignment(tmp_path: Path, earlier: str):
+    charter = _folder(tmp_path, '("Framing")', decoy="package Decoy {}")
+    text = charter.read_text(encoding="utf-8").replace(
+        "attribute :>> expectedArtifacts",
+        f"{earlier}\n    attribute :>> expectedArtifacts",
+    )
+    charter.write_text(text, encoding="utf-8")
+    assert charter_package_files(charter, "theCharter") == (charter,)
+
+
+def test_quoted_text_in_a_trailing_note_is_not_a_literal(tmp_path: Path):
+    charter = _folder(tmp_path, '("Framing") //* "Missing"; */ // another note\n')
+    assert charter_package_files(charter, "theCharter") == (charter,)
+
+
 def test_a_package_in_two_files_is_refused(tmp_path: Path):
     charter_file = _folder(tmp_path, '("Framing", "Needs")', needs="package Needs {\n}\n",
                            needs_again="package Needs {\n}\n")
@@ -176,3 +202,50 @@ def test_a_charter_without_a_list_of_packages_is_refused(tmp_path: Path):
     charter_file = _folder(tmp_path, '"Framing"')
     with pytest.raises(AssertionError, match="lists no expectedArtifacts"):
         charter_package_files(charter_file, "theCharter")
+
+
+@pytest.mark.parametrize("layer", ["OperationalContext", "FunctionalArchitecture", "LogicalArchitecture"])
+def test_driving_charter_finds_only_the_named_adas_layer(tmp_path: Path, monkeypatch, layer: str):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    adas = tmp_path / "shared-assets/adas-ad"
+    adas.mkdir(parents=True)
+    name = f"DE4SDV_DriverAssistance{layer}"
+    charter = _folder(domain, f'("Framing", "{name}")')
+    provider = adas / "layer.sysml"
+    provider.write_text(f"package {name} {{}}", encoding="utf-8")
+    (adas / "other.sysml").write_text(f"package DE4SDV_ClosedLoopDriving{layer} {{}}", encoding="utf-8")
+    monkeypatch.chdir(domain.parent)
+    assert charter_package_files(Path("driving/framing.sysml"), "theCharter") == (charter, provider)
+    (domain / "copy.sysml").write_text(f"package {name} {{}}", encoding="utf-8")
+    with pytest.raises(AssertionError, match=rf"in the permitted folders: \['{name}'\]"):
+        charter_package_files(charter, "theCharter")
+
+
+@pytest.mark.parametrize("misplaced", [
+    "DE4SDV_DriverAssistanceNeedsRequirements", "DE4SDV_DriverAssistanceVerificationEvidence",
+    "DE4SDV_DriverAssistancePhysicalSoftwareRealization", "OtherLogicalArchitecture", "OtherOperationalContext",
+])
+def test_a_valid_adas_layer_does_not_admit_other_packages(tmp_path: Path, misplaced: str):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    adas = tmp_path / "shared-assets/adas-ad"
+    adas.mkdir(parents=True)
+    name = "DE4SDV_ClosedLoopDrivingFunctionalArchitecture"
+    charter = _folder(domain, f'("Framing", "{name}", "{misplaced}")')
+    (adas / "valid.sysml").write_text(f"package {name} {{}}", encoding="utf-8")
+    (adas / "wrong.sysml").write_text(f"package {misplaced} {{}}", encoding="utf-8")
+    with pytest.raises(AssertionError, match=rf"in the permitted folders: \['{misplaced}'\]"):
+        charter_package_files(charter, "theCharter")
+
+
+def test_other_domains_cannot_resolve_driving_layers_in_adas(tmp_path: Path):
+    domain = tmp_path / "features/hmi"
+    domain.mkdir(parents=True)
+    adas = tmp_path / "shared-assets/adas-ad"
+    adas.mkdir(parents=True)
+    name = "DE4SDV_DriverAssistanceLogicalArchitecture"
+    charter = _folder(domain, f'("Framing", "{name}")')
+    (adas / "layer.sysml").write_text(f"package {name} {{}}", encoding="utf-8")
+    with pytest.raises(AssertionError, match=rf"in its folder: \['{name}'\]"):
+        charter_package_files(charter, "theCharter")

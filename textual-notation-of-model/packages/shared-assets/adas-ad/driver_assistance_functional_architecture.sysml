@@ -1,21 +1,26 @@
 /*
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
+ * packages/features/driving/. Baseline record:
+ * configuration-management/baselines/bl-driving-002-p11.md.
+ * This move preserves the allocations and exchanges. It adds no run or verdict.
+ *
  * DE4SDV driver-assistance functional architecture.
  *
- * INC-DRIVING-002, phase 6: the functions of the candidate driver-assistance
- * system and the requirements of phase 5 each carries. Four functions record
- * the candidate identity, assess the vehicle ahead, request the collision
- * warning and command the vehicle. The emergency braking is a mode of the one
- * command function, not a second command source: it leaves in the driving
- * command, as the term of phase 5 allows, and whether the candidate's braking
- * can stand for the common capability stays open
- * (gapNoSeparateEmergencyFunction). Every requirement but REQ-DRIVING-038 and
- * REQ-DRIVING-043 is allocated to a function. Those two constrain how the
- * driving command and the warning request travel to the actuation and to the
- * AAOS SDV, over the Eclipse S-CORE path, not what a function does: phase 8
- * carries them by the elements it places on those exchanges
- * (gapScoreIntegration). An allocation assigns responsibility only
- * (allocatedTo); it asserts no satisfaction. No logical element, platform,
- * transport or technology is chosen, and no safety claim is made.
+ * Four functions carry the candidate driver-assistance requirements. They
+ * record the candidate identity, assess the vehicle ahead, request the
+ * collision warning and command the vehicle. Emergency braking is a mode of
+ * the one command function, not a second command source. It leaves in the
+ * driving command, as the requirements allow. Whether that braking can
+ * stand for the common capability stays open
+ * (gapNoSeparateEmergencyFunction). Every requirement except
+ * REQ-DRIVING-038 and REQ-DRIVING-043 has a function allocation. Those two
+ * constrain how the driving command and warning request reach the actuation
+ * and the AAOS SDV over the Eclipse S-CORE path. They do not specify a
+ * function. The software realization places the path elements on those
+ * exchanges (gapScoreIntegration). An allocation assigns responsibility
+ * only (allocatedTo). It asserts no satisfaction. This layer selects no
+ * logical element, platform, transport or technology. It makes no safety
+ * claim.
  *
  * The system in operation is a process, not a second architecture: the
  * vehicle's front camera and motion sensing give the image and the speed, the
@@ -26,15 +31,16 @@
  * DriverAssistanceSystemProcess runs the system as one action between them,
  * with the times between the warning request, each mode of the warning and
  * the start of the emergency braking. Its participants are the parts of the
- * one operational context of phase 2, bound by reference. The functions whose
+ * one operational context, bound by reference. The functions whose
  * behavior differs by mode depend on the modes of DriverAssistanceModes, and
  * the conceptual interfaces of the system are the ports of
- * DriverAssistanceFunctionalBoundary, whose items specialize the items of
- * phase 2. No vehicle signal specification is imported or used anywhere in
- * this package: the interface items are conceptual, their quantities are ISQ
- * quantity values, and the signal typing of an interface starts in phase 8.
- * The functions state what the system has to do, not what the candidate does
- * at its inspected revision; phase 8 maps them to its software.
+ * DriverAssistanceFunctionalBoundary, whose items specialize the
+ * operational context items. No vehicle signal specification is imported or
+ * used here. The interface items are conceptual and their quantities are
+ * ISQ quantity values. Signal typing starts in the software realization.
+ * The functions state what the system has to do, not what the candidate
+ * does at its inspected revision. The software realization maps them to its
+ * software.
  */
 
 package DE4SDV_DriverAssistanceFunctionalArchitecture {
@@ -83,13 +89,13 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
     doc /* The candidate identity of the run, as the terms of the requirements define it, recorded before its first driving command. */
   }
 
-  /* ──────────────── The functions of the context elements of phase 2 ──────────────── */
+  /* ──────────────── The functions of the context elements ──────────────── */
 
   action def DriverAssistanceContextFunction {
     doc /*
-     * A behavior of a context element of phase 2 while the driver-assistance
+     * A behavior of a context element while the driver-assistance
      * system operates. It is outside the scope of the driver-assistance
-     * system: the system does not provide it and no requirement of phase 5 is
+     * system: the system does not provide it and no requirement is
      * allocated to it.
      */
   }
@@ -123,7 +129,8 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
      * vehicle and changes what its front camera sees next. By the command's
      * form, actuation can detect a command lost, delayed, repeated, or
      * corrupted on the path. Rejecting what it detects is the share of the
-     * product that holds the path (REQ-MW-006). Phase 8 allocates that share.
+     * product that holds the path (REQ-MW-006). The software realization
+     * allocates that share.
      */
     in drivingCommand : DrivingCommand;
   }
@@ -235,7 +242,7 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
     doc /*
      * The driver-assistance system broken into its functions, and the items
      * they exchange in one step. The front-camera image and the vehicle speed
-     * come from the context of phase 2. The driving command and the warning
+     * come from the context. The driving command and the warning
      * request go to the command and warning path. That path takes them to the
      * actuation of the vehicle and to the warning presentation. Only the
      * command of commandVehicle leaves as the driving command, and only the
@@ -284,9 +291,9 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
   action def DriverAssistanceSystemProcess {
     doc /*
      * One cycle of the driver-assistance system in operation, as a process.
-     * The participants are the context parts of phase 2 themselves and the
+     * The participants are the operational context parts themselves and the
      * system of interest, bound by reference. The process declares no part of
-     * its own, so the increment has one context.
+     * its own. The process and the story share one context.
      *
      * Each participant owns and performs its functions, as the swim lane of
      * its functions:
@@ -317,35 +324,36 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
      *   obligation), each mode therefore starts at least 0.8 s before
      *   emergency braking.
      *
-     * Phase 8 divides the 0.2 s between the path and the warning
-     * presentation. No transport, display or sound technology is fixed here.
+     * The software realization divides the 0.2 s between the path and the
+     * warning presentation. This layer selects no transport, display or
+     * sound technology.
      */
     ref part vehicle : SubjectVehicle = driverAssistanceOperationalContext::vehicle {
-      doc /* The vehicle of phase 2: its front camera and motion sensing give the input, and its actuation applies the driving command. */
+      doc /* The vehicle: its front camera and motion sensing give the input, and its actuation applies the driving command. */
       perform action captureImage : CaptureFrontCameraImage;
       perform action sampleSpeed : SampleVehicleSpeed;
       perform action actuateVehicle : ActuateVehicle;
     }
 
     ref part candidateSystem : DriverAssistanceSystem = driverAssistanceOperationalContext::candidateSystem {
-      doc /* The system of interest of phase 2 performs its whole functional flow, the one usage its functional boundary performs. It gives its warning request at least 1.0 s of simulation time before the start of its emergency braking. */
+      doc /* The system of interest performs its whole functional flow, the one usage its functional boundary performs. It gives its warning request at least 1.0 s of simulation time before the start of its emergency braking. */
       perform driverAssistanceFunctionalFlow;
     }
 
     ref part scorePath : SCORECommandAndWarningPath = driverAssistanceOperationalContext::scorePath {
-      doc /* The command and warning path of phase 2 carries the driving command to the actuation and the warning request to the warning presentation. No exchange runs beside it. */
+      doc /* The command and warning path carries the driving command to the actuation and the warning request to the warning presentation. No exchange runs beside it. */
       perform action carryCommand : CarryDrivingCommand;
       perform action carryWarningRequest : CarryWarningRequest;
     }
 
     ref part warningPresentation : DriverWarningPresentation = driverAssistanceOperationalContext::aaosSDVGuest::warningPresentation {
-      doc /* The warning presentation of phase 2 starts each mode of the warning, on the display and as a sound. Each mode starts within 0.2 s of wall-clock time after the request, including the time on the path. It sends nothing to the system. */
+      doc /* The warning presentation starts each mode of the warning, on the display and as a sound. Each mode starts within 0.2 s of wall-clock time after the request, including the time on the path. It sends nothing to the system. */
       perform action showWarning : ShowCollisionWarning;
       perform action soundWarning : SoundCollisionWarning;
     }
 
     ref part driver : Driver = driverAssistanceOperationalContext::driver {
-      doc /* The driver of phase 2: gets the collision warning; nothing flows back to the system. */
+      doc /* The driver gets the collision warning; nothing flows back to the system. */
       perform action receiveWarning : ReceiveCollisionWarning;
     }
 
@@ -376,7 +384,8 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
      *   needed deceleration is at least 5.0 m/s². It lasts until the
      *   collision is no longer imminent.
      *
-     * The modes follow from the requirements, not from a term of phase 5.
+     * The modes follow from the requirements, not from a definition
+     * of a term.
      */
     state identifying {
       doc /* The candidate identity of the run is not yet recorded: commandVehicle gives no driving command (REQ-DRIVING-044). */
@@ -510,7 +519,7 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
      * its conceptual interfaces are stated. The vehicle provides two input
      * ports, and the command and warning path takes two output ports. Each
      * port carries one directed item typed by an item definition of this
-     * package that specializes the item of phase 2. It performs the
+     * package that specializes the operational context item. It performs the
      * functional flow and binds its inputs and outputs to the ports. It is
      * not a logical element: neither it nor its ports names a computer, a
      * process, a transport or a technology.
@@ -566,10 +575,11 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
 
   concern driverAssistanceFunctionsConcern : FunctionalBehaviorConcern {
     doc /*
-     * System architects and verification engineers need the functions of the
-     * driver-assistance system and each phase 5 requirement mapped to the
-     * functions that carry it. Phase 7 gives the functions to logical
-     * elements, and phase 10 verifies each requirement on its functions.
+     * System architects and verification engineers need the functions of
+     * the driver-assistance system and each functional requirement mapped
+     * to the functions that carry it. They use the mapping to allocate
+     * functions to logical elements and to identify the functions each
+     * verification case must exercise.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -691,15 +701,15 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
   concern driverAssistanceInterfaceConcern : FunctionalInterfaceConcern {
     doc /*
      * Systems engineers and software developers need the conceptual
-     * interfaces of the driver-assistance system before phase 7 allocates
-     * functions and phase 8 places software:
+     * interfaces of the driver-assistance system to allocate functions and
+     * place software:
      * - the port of the functional chain for each item that crosses its
      *   boundary, and its direction;
-     * - the item of phase 2 that the port's item specializes;
+     * - the operational context item that the port's item specializes;
      * - the parts of the driving command by which the actuation detects a
      *   failure of the path.
      *
-     * Signal typing at a software contract belongs to phase 8.
+     * The software contract defines the signal types.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
