@@ -351,7 +351,7 @@ System architects, systems engineers, and open-source reviewers need to see what
 - **Source:** `closed_loop_driving_operational_context.sysml`
 - **Viewpoint:** `closedLoopDrivingStoryViewpoint` (`OperationalStoryViewpoint`)
 - **Concern:** `closedLoopDrivingStoryConcern` — Systems engineers, verification engineers, and open-source reviewers need the loop told in stakeholder language: - driving on the checkpoint's plans; - the live state on AAOS SDV; - the response to degraded input or plan; - the loop without AAOS SDV.
-- **Concern:** `drivenAlongTheRouteConcern` — Shows the model elements selected to address the driven along the route concern.
+- **Concern:** `drivenAlongTheRouteConcern` — Vehicle occupants need the vehicle to take them along the route to the destination the driver chose on navigation.
 - **Exposes:** `driveBoundedScenarioClosedLoop`, `driveBoundedScenarioClosedLoop::*`
 - **Depth:** `1`
 - **Render:** `asTreeDiagram`
@@ -499,7 +499,7 @@ System architects, systems engineers, and open-source reviewers need to see what
 - **Source:** `driver_assistance_operational_context.sysml`
 - **Viewpoint:** `driverAssistanceStoryViewpoint` (`OperationalStoryViewpoint`)
 - **Concern:** `driverAssistanceStoryConcern` — Systems engineers, verification engineers, and open-source reviewers need the candidate told in stakeholder language.
-- **Concern:** `vehicleTargetResponseConcern` — Shows the model elements selected to address the vehicle target response concern.
+- **Concern:** `vehicleTargetResponseConcern` — Vehicle occupants and road users need the vehicle to warn its driver and brake when a forward collision is imminent.
 - **Exposes:** `driverAssistanceStory`, `driverAssistanceStory::*`
 - **Depth:** `1`
 - **Render:** `asTreeDiagram`

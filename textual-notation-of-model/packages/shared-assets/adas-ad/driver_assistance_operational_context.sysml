@@ -3,7 +3,6 @@
  * packages/features/driving/. Baseline record:
  * configuration-management/baselines/bl-driving-002-p11.md.
  * This move changes no scenario, run or verdict.
- *
  * Camera-only driver assistance in its operational context. The candidate
  * takes front camera images and speed from the vehicle. The S-CORE path
  * carries the driving command to the actuation and the warning request to
@@ -17,7 +16,8 @@ package DE4SDV_DriverAssistanceOperationalContext {
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
-  private import DE4SDV_DriverAssistanceFraming::*;
+  private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;
+  private import DE4SDV_DriverAssistanceFraming::vehicleTargetResponseConcern;
   private import DE4SDV_PlatformSoftwareOperationalContext::AAOSSDVGuestExecutionDomain;
   private import SAF_Viewpoints::*;
   private import Views::*;

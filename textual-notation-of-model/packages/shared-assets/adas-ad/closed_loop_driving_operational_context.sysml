@@ -3,7 +3,6 @@
  * packages/features/driving/. Baseline record:
  * configuration-management/baselines/bl-driving-001-p11.md.
  * This move changes no scenario, run or verdict.
- *
  * Closed-loop driving in its operational context.
  * The vehicle's cameras and motion sensing feed the system. Navigation gives
  * it the route to the destination the driver chose. Steering and acceleration
@@ -23,7 +22,8 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
-  private import DE4SDV_ClosedLoopDrivingFraming::*;
+  private import DE4SDV_ClosedLoopDrivingFraming::ClosedLoopDrivingSystem;
+  private import DE4SDV_ClosedLoopDrivingFraming::drivenAlongTheRouteConcern;
   private import DE4SDV_PlatformSoftwareOperationalContext::AAOSSDVGuestExecutionDomain;
   private import SAF_Viewpoints::*;
   private import Views::*;

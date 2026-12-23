@@ -98,10 +98,10 @@ def test_charter_cannot_hide_a_literal_after_the_list(tmp_path: Path, extra: str
 
 @pytest.mark.parametrize("earlier", [
     "attribute artifactCopy = expectedArtifacts;",
-    'attribute isFraming = expectedArtifacts == ("Framing");',
+    'attribute isDecoy = expectedArtifacts == ("Decoy");',
 ], ids=["reference", "comparison"])
 def test_an_earlier_reference_is_not_the_artifact_assignment(tmp_path: Path, earlier: str):
-    charter = _folder(tmp_path, '("Framing")')
+    charter = _folder(tmp_path, '("Framing")', decoy="package Decoy {}")
     text = charter.read_text(encoding="utf-8").replace(
         "attribute :>> expectedArtifacts",
         f"{earlier}\n    attribute :>> expectedArtifacts",
