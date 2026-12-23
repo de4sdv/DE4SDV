@@ -22,9 +22,10 @@ performance, safety or product-line admission claim follows; see
   show the same driving system that performs the functions in ADAS/AD.
 - [SysML capability classification](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_capability_classification.sysml):
   the Phase 3 feature candidate and the scope decisions it needs.
-- [SysML needs and requirements](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_needs_requirements.sysml):
-  the Phase 4 stakeholder needs, their planned reviews, and the Phase 5
-  requirements.
+- [SysML needs and requirements](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml):
+  the Phase 4 stakeholder needs and Phase 5 requirements in ADAS/AD.
+  The [four tables](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivingneedsview)
+  show the needs, planned reviews, requirements and verification criteria.
 - [SysML functional architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_functional_architecture.sysml)
   and [logical architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_logical_architecture.sysml):
   the functions, interfaces and logical elements in ADAS/AD. See the

@@ -91,6 +91,9 @@ KNOWN_DEVIATIONS = {
     ("INC-DRIVING-001", "closedLoopDrivingRequirementsView"): ((4, 5), "SystemRequirementTraceabilityViewpoint"),
     ("INC-DRIVING-001", "closedLoopDrivingRequirementVerificationView"): (
         (4, 5), "SystemRequirementTraceabilityViewpoint"),
+    ("shared-assets/adas-ad", "closedLoopDrivingRequirementsView"): ((4, 5), "SystemRequirementTraceabilityViewpoint"),
+    ("shared-assets/adas-ad", "closedLoopDrivingRequirementVerificationView"): (
+        (4, 5), "SystemRequirementTraceabilityViewpoint"),
     # phase 8 frames a phase 1 concern of the Physical domain whose view the list does not name yet: what the
     # physical system exchanges with the AAOS SDV guests (a method PR proposes the entry)
     ("INC-DRIVING-001", "closedLoopDrivingPhysicalContextExchangeView"): ((8,), "PhysicalContextExchangeViewpoint"),
@@ -545,3 +548,14 @@ def test_adas_classification_view_belongs_to_its_driving_candidate(live_views, p
     views = [(package, phases, viewpoint) for scope, package, phases, name, viewpoint in live_views
              if scope == "shared-assets/adas-ad" and name == prefix + "ClassificationView"]
     assert views == [(owner, (3,), "ProductLineClassificationViewpoint")]
+
+
+def test_adas_publishes_the_closed_loop_driving_needs_and_requirements(live_views):
+    views = [(phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
+             if scope == "shared-assets/adas-ad" and package == "DE4SDV_ClosedLoopDrivingNeedsRequirements"]
+    assert sorted(views) == [
+        ((4, 5), "closedLoopDrivingNeedValidationView", "StakeholderRequirementDefinitionViewpoint"),
+        ((4, 5), "closedLoopDrivingNeedsView", "StakeholderRequirementDefinitionViewpoint"),
+        ((4, 5), "closedLoopDrivingRequirementVerificationView", "SystemRequirementTraceabilityViewpoint"),
+        ((4, 5), "closedLoopDrivingRequirementsView", "SystemRequirementTraceabilityViewpoint"),
+    ]

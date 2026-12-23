@@ -20,7 +20,7 @@ DRIVING = ROOT / "textual-notation-of-model" / "packages" / "features" / "drivin
 SLICE = DRIVING / "closed_loop_driving_variability_configuration.sysml"
 PHYSICAL = DRIVING / "closed_loop_driving_physical_software_realization.sysml"
 FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
-REQUIREMENTS = DRIVING / "closed_loop_driving_needs_requirements.sysml"
+REQUIREMENTS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
 MW_SLICE = ROOT / "model-based-product-line-engineering" / "product-models" / (
     "middleware_autoware_score_configured_product.sysml")
 PLATFORM_STACK = ROOT / "textual-notation-of-model" / "packages" / "architecture" / "sdv_platform_stack.sysml"
