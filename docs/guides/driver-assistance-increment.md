@@ -179,56 +179,38 @@ bindings, the scenarios, the flows, the views and the traces to Phase 0.
 
 ## Capability classification (Phase 3)
 
-The increment adds one characteristic that distinguishes member products:
-**VisionPilot as the vehicle application**, the feature candidate
-`visionPilotDrivingStack` of the
-[capability classification](../../textual-notation-of-model/packages/features/driving/driver_assistance_capability_classification.sysml).
-It traces to the driving-stack variability that the governed scope defers and
-answers the framing's admission gap (`gapCandidateAdmission`). Core elements
-are common by default and get no record.
+The [ADAS/AD classification view](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#driverassistanceclassificationview)
+shows only `visionPilotDrivingStack`. The
+[SysML classification](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_capability_classification.sysml)
+links it to `drivingStackVariability` and `gapCandidateAdmission`.
 
-- **Inputs and outputs:** at the pinned revision the application reads one
-  front-camera image and the vehicle speed, and writes steering and
-  acceleration.
-- **Sensing and runtime:** the candidate requires the camera, so Phase 9 adds a
-  `requiresFeatures` constraint and leaves LiDAR and radar selectable.
-  Camera-only sensing gets no record of its own: the feature model already
-  makes LiDAR optional. The candidate also requires Linux on the main side: its
-  live camera source uses V4L2, a Linux interface. ROS 2 is a build option used
-  by its upstream simulator path. At the pinned revision, only that build
-  carries steering and acceleration to a vehicle.
-- **Why the feature model waits for Phase 9:** the candidate needs a middleware
-  adapter to Eclipse S-CORE. Phase 8 realizes that adapter first, and Phase 9
-  derives it. Phase 9 also decides whether the configuration selects the
-  application's speed-following and lane-keeping functions, which no case of
-  this increment judges. They get no record of their own: the feature model
-  already holds them as optional features. The application's lane-departure
-  warning and avoidance, intelligent speed assistance, and hands-free mode get
-  no record of their own either. They come with the application, and no case
-  judges them.
-- **Scope decisions:** the candidate would be a new planned member, so Autoware
-  and LiDAR stop being common at its admission. Vehicle-Target AEBS and the
-  independence of the protected emergency command path stay common, and the
-  candidate has to meet both (`gapNoSeparateEmergencyFunction`). Three items
-  are open. First is the Linux and ROS 2 runtime of Autoware. The candidate
-  does not use the Autoware runtime, and ROS 2 is a build option of it. Second
-  is the integration mode. Accepted ADR 0023 moves Eclipse S-CORE from the
-  reference-only set into the S-CORE-integrated alternative once its scope pull
-  request takes effect. Because each integration-mode alternative characterizes
-  exactly one planned member, whether the candidate shares that alternative or
-  needs its own stays open. Third, the sound (below). On the model as it
-  stands, no configuration of the candidate exists. Once Phase 9 adds it, a
-  configuration is valid, but the scope does not admit it. A comment on the
-  admission gap records these decisions, and the member decision amends ADR
-  0014 with them. This increment admits nothing.
-- **Display and sound** (`gapDriverHmiInProductLine`): neither is a feature
-  candidate. Accepted ADR 0026 gives every member a display, so it tells no
-  member apart. The feature model keeps `hmiDisplay` optional only so that
-  configurations which are not members can leave it out. No member differs by a
-  warning mode either. Whether the acoustic warning becomes common content of
-  the driver warning is open. A comment on the HMI gap records both.
-- **View:** the table view `driverAssistanceClassificationView` exposes only
-  the candidate.
+The VisionPilot reference configuration is valid. The scope does not admit
+it. This classification admits nothing. The driving application choice
+remains deferred. The configuration omits Autoware and LiDAR. It selects adaptive
+cruise control and lane-keep assist outside the governed scope. The
+driver-assistance cases judge neither function.
+
+- **Inputs and outputs:** VisionPilot reads the front camera and vehicle
+  speed. It requires Linux. ROS 2 is a build option. At the pinned upstream
+  revision, only that build carries steering and acceleration to a vehicle.
+  The feature model derives the adapter for VisionPilot and Eclipse S-CORE.
+- **Other functions:** The selected functions already have features.
+  The application's lane-departure warning and avoidance,
+  intelligent speed assistance, and hands-free mode get no record of their
+  own either. They come with the application, and no case judges them.
+- **Display:** ADR 0026 makes the display common to every planned member.
+  The feature model keeps `hmiDisplay` optional only so that configurations
+  which are not members can leave it out.
+
+The proposed scope change keeps Vehicle-Target AEBS and the independent
+emergency command path common (`gapNoSeparateEmergencyFunction`). Three
+items are open.
+
+1. Does emergency braking still require the Autoware runtime?
+2. Can VisionPilot share S-CORE Integrated or does it need its own mode?
+   The configuration realizes that mode, but each alternative characterizes
+   exactly one planned member. ADR 0023 assigns this one to Autoware.
+3. Should an acoustic warning be common (`gapDriverHmiInProductLine`)?
 
 `tests/test_driver_assistance_capability_classification.py` pins the
 candidate, its two traces, the two comments and the view. The Phase 3 gate

@@ -8,7 +8,8 @@ from sysml_shapes import braced_body, strip_comments
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
-MODEL = DRIVING / "closed_loop_driving_capability_classification.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+MODEL = ADAS / "closed_loop_driving_capability_classification.sysml"
 SCOPE = ROOT / "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml"
 PACKAGE = "DE4SDV_ClosedLoopDrivingCapabilityClassification"
 CANDIDATE = "autoE2EDrivingStack"
@@ -16,8 +17,7 @@ GAP = "DE4SDV_ClosedLoopDrivingFraming::gapProductLineAdmission"
 DEFERRED_DRIVING_STACK = "DE4SDV_AEBSProductLineScope::deferredVariabilitySet::drivingStackVariability"
 
 #: The product-line characteristic kinds of the method kernel. Phase 3 records the feature-model delta
-#: only: a common capability is never a record, and this increment adds exactly one feature candidate
-#: (owner decisions of 2026-11-02: AutoE2E is the driving stack of a new planned member).
+#: only: a common capability is never a record. AutoE2E is a candidate, not an admitted member.
 CHARACTERISTIC_KINDS = (
     "ProductLineCharacteristic", "ProductLineFeatureCandidate", "DeferredProductLineScope",
     "CommonProductLineCapability",
@@ -48,10 +48,7 @@ def test_the_classification_records_exactly_the_autoe2e_feature_candidate():
 
 def test_the_candidate_needs_cameras_and_leaves_lidar_open():
     doc = _doc(_raw(), f"part {CANDIDATE} : ProductLineFeatureCandidate")
-    # Owner decision of 2026-11-02: AutoE2E plans from cameras and takes no LiDAR input, so the
-    # feature model will state that it requires the camera feature and leave LiDAR selectable. Each
-    # statement is pinned on its own; the PLEML edit lands in phase 9 with the adapter derivation.
-    assert "AutoE2E" in doc and "phase 9" in doc
+    assert "AutoE2E" in doc and "requires Linux on the main side" in doc
     assert "takes no LiDAR input" in doc
     assert "requires the camera feature" in doc
     assert "leaves LiDAR selectable" in doc
@@ -59,15 +56,17 @@ def test_the_candidate_needs_cameras_and_leaves_lidar_open():
     # because the motion sensors are common content with no feature; the doc must say so.
     assert "ego-motion history" in doc
     assert "Ego motion needs no constraint" in doc and "common content" in doc
+    assert "The feature model derives the adapter for AutoE2E and Eclipse S-CORE." in doc
+    assert "The reference configuration is valid but not admitted." in doc
 
 
 def test_the_candidate_traces_to_the_deferred_driving_stack_variability_and_the_admission_gap():
     code = _code()
-    targets = {
-        target for source, target in re.findall(r"\bdependency\s+\w+\s+from\s+(\S+)\s+to\s+([^;]+);", code)
-        if source == CANDIDATE
-    }
-    assert targets == {DEFERRED_DRIVING_STACK, GAP}
+    traces = re.findall(r"\bdependency\s+(\w+)\s+from\s+(\S+)\s+to\s+([^;]+?)\s*;", code)
+    assert sorted(traces) == sorted([
+        ("autoE2ECandidateOfDeferredDrivingStackVariability", CANDIDATE, DEFERRED_DRIVING_STACK),
+        ("autoE2ECandidateAnswersProductLineAdmissionGap", CANDIDATE, GAP),
+    ])
     scope = strip_comments(SCOPE.read_text(encoding="utf-8"))
     assert re.search(r"\bpart\s+deferredVariabilitySet\s*:\s*DeferredVariabilitySet\s*;", scope)
     deferred = braced_body(scope, "part def DeferredVariabilitySet")
@@ -84,6 +83,20 @@ def test_the_owner_scope_decisions_the_gap_asks_for_are_recorded_against_it():
     text = " ".join(re.sub(r"(?m)^\s*\*\s?", "", match.group(1)).split())
     for decision in ("Autoware", "LiDAR", "Vehicle-Target AEBS", "Eclipse S-CORE", "ADR 0014"):
         assert decision in text, decision
+    assert "ADR 0023 added S-CORE Integrated for Autoware." in text
+    assert "That decision did not admit AutoE2E." in text
+    assert "Autoware as the driving application and LiDAR would cease to be common" in text
+    assert "ROS 2 for emergency braking" in text
+    assert "the protected emergency command path stay common" in text
+    assert "reference-only today" not in text
+
+
+def test_guide_distinguishes_the_integration_mode_from_admission():
+    guide = (ROOT / "docs/guides/closed-loop-driving-increment.md").read_text(encoding="utf-8")
+    section = " ".join(guide.split("## Capability classification (Phase 3)")[1].split("\n## ")[0].split())
+    assert "#closedloopdrivingclassificationview)" in section
+    assert "The AutoE2E reference configuration is valid but not admitted." in section
+    assert "Eclipse S-CORE still has to be admitted" not in section
 
 
 def test_a_view_frames_the_classification_concern_and_exposes_the_candidate():

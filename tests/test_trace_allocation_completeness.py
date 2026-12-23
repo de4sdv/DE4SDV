@@ -801,7 +801,8 @@ def test_retired_trace_vocabulary_has_no_model_usage():
     ("closed_loop_driving", "bl-driving-001-p11"),
     ("driver_assistance", "bl-driving-002-p11"),
 ])
-@pytest.mark.parametrize("layer", ["operational_context", "functional_architecture", "logical_architecture"])
+@pytest.mark.parametrize("layer", ["operational_context", "capability_classification",
+                                   "functional_architecture", "logical_architecture"])
 def test_driving_architecture_has_one_adas_owner(prefix, baseline, layer):
     owner = SHARED_ASSETS / "adas-ad" / f"{prefix}_{layer}.sysml"
     assert list(SHARED_ASSETS.parent.rglob(owner.name)) == [owner]

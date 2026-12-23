@@ -204,17 +204,20 @@ def test_a_charter_without_a_list_of_packages_is_refused(tmp_path: Path):
         charter_package_files(charter_file, "theCharter")
 
 
-@pytest.mark.parametrize("layer", ["OperationalContext", "FunctionalArchitecture", "LogicalArchitecture"])
-def test_driving_charter_finds_only_the_named_adas_layer(tmp_path: Path, monkeypatch, layer: str):
+@pytest.mark.parametrize("stem, other", [("DriverAssistance", "ClosedLoopDriving"),
+                                         ("ClosedLoopDriving", "DriverAssistance")])
+@pytest.mark.parametrize("layer", ["OperationalContext", "CapabilityClassification",
+                                   "FunctionalArchitecture", "LogicalArchitecture"])
+def test_driving_charter_finds_only_the_named_adas_layer(tmp_path: Path, monkeypatch, stem, other, layer):
     domain = tmp_path / "features/driving"
     domain.mkdir(parents=True)
     adas = tmp_path / "shared-assets/adas-ad"
     adas.mkdir(parents=True)
-    name = f"DE4SDV_DriverAssistance{layer}"
+    name = f"DE4SDV_{stem}{layer}"
     charter = _folder(domain, f'("Framing", "{name}")')
     provider = adas / "layer.sysml"
     provider.write_text(f"package {name} {{}}", encoding="utf-8")
-    (adas / "other.sysml").write_text(f"package DE4SDV_ClosedLoopDriving{layer} {{}}", encoding="utf-8")
+    (adas / "other.sysml").write_text(f"package DE4SDV_{other}{layer} {{}}", encoding="utf-8")
     monkeypatch.chdir(domain.parent)
     assert charter_package_files(Path("driving/framing.sysml"), "theCharter") == (charter, provider)
     (domain / "copy.sysml").write_text(f"package {name} {{}}", encoding="utf-8")
@@ -225,6 +228,7 @@ def test_driving_charter_finds_only_the_named_adas_layer(tmp_path: Path, monkeyp
 @pytest.mark.parametrize("misplaced", [
     "DE4SDV_DriverAssistanceNeedsRequirements", "DE4SDV_DriverAssistanceVerificationEvidence",
     "DE4SDV_DriverAssistancePhysicalSoftwareRealization", "OtherLogicalArchitecture", "OtherOperationalContext",
+    "DE4SDV_OtherCapabilityClassification", "DE4SDV_ClosedLoopDrivingCapabilityClassificationExtra",
 ])
 def test_a_valid_adas_layer_does_not_admit_other_packages(tmp_path: Path, misplaced: str):
     domain = tmp_path / "features/driving"
@@ -239,12 +243,13 @@ def test_a_valid_adas_layer_does_not_admit_other_packages(tmp_path: Path, mispla
         charter_package_files(charter, "theCharter")
 
 
-def test_other_domains_cannot_resolve_driving_layers_in_adas(tmp_path: Path):
+@pytest.mark.parametrize("layer", ["LogicalArchitecture", "CapabilityClassification"])
+def test_other_domains_cannot_resolve_driving_layers_in_adas(tmp_path: Path, layer: str):
     domain = tmp_path / "features/hmi"
     domain.mkdir(parents=True)
     adas = tmp_path / "shared-assets/adas-ad"
     adas.mkdir(parents=True)
-    name = "DE4SDV_DriverAssistanceLogicalArchitecture"
+    name = f"DE4SDV_DriverAssistance{layer}"
     charter = _folder(domain, f'("Framing", "{name}")')
     (adas / "layer.sysml").write_text(f"package {name} {{}}", encoding="utf-8")
     with pytest.raises(AssertionError, match=rf"in its folder: \['{name}'\]"):
