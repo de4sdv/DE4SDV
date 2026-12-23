@@ -6,8 +6,8 @@
  * Shared-assets model: textual-notation-of-model/packages/architecture/execution_environments.sysml
  * Shared-assets model SHA-256: 038fead67448b102502cb49099cda13a671d12b241e09618cd0d11ae5bda6f6a
  * Receipt: model-based-product-line-engineering/feature-models/receipts/engineering_execution_environments.receipt.json
- * Receipt SHA-256: 949f43a08077d3ec79dd6f63fbc57f4d79d4d77ccac4d614c641fb4518d03752
- * Elements SHA-256: 2f9996784f77fab867ac228a2394f610cd5750428d98837d6e4db9911f296fbc
+ * Receipt SHA-256: 732653021daf6b050dd46d05a378b40d5acad90607a4267b1f7630fcf5cb9bca
+ * Elements SHA-256: f40ea11d7f0ccb8e37571835c9bc120af212557c7b495ff1b157d45c02457bd7
  * Feature configuration: model-based-product-line-engineering/feature-configurations/apple_silicon_macos_candidate.sysml (appleSiliconMacOSCandidate)
  * Feature configuration SHA-256: 4adceab22e25e3c4a5a21e6c54e8bc37c00ce1ed260449f01ef44abb0fd65a23
  * PLEML feature model: model-based-product-line-engineering/feature-models/engineering_execution_environments.sysml

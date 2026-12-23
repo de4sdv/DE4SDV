@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "3cd16e7211dd7d190c046d298f93e6471124e79b9f58be8c098cd7d44c445fe8",
+    "content_sha256": "9c76b20916ca268a39dc14a7972604b809387ca8fd0b51af7f8a5f5c19041ebe",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "2f9996784f77fab867ac228a2394f610cd5750428d98837d6e4db9911f296fbc"
+    "sha256": "f40ea11d7f0ccb8e37571835c9bc120af212557c7b495ff1b157d45c02457bd7"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -496,8 +496,8 @@
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "eca2e4ac18f4bf6fbadeee040db50ef7ee1c1940",
-    "executor_revision": "eca2e4ac18f4bf6fbadeee040db50ef7ee1c1940"
+    "bundle_git_commit": "4c3518e580a9d5441f770daaa5801693a03aba1b",
+    "executor_revision": "4c3518e580a9d5441f770daaa5801693a03aba1b"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -767,6 +767,18 @@
     },
     {
       "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_functional_architecture.sysml",
+      "sha256": "418add3021ad72d02eaec733661a3fe61093a43f05037d3b3dc5335c4221f229",
+      "size": 36042
+    },
+    {
+      "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_operational_context.sysml",
+      "sha256": "481b0e8eecdc033120559c505b2b23070809a03a8c6e2be998e2bd006bf7a459",
+      "size": 20076
+    },
+    {
+      "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml",
       "sha256": "da4ab961de42023b3e3d75be2ddd32dc2c96b7b5dc9609c23f89b0f9bc4ff243",
       "size": 13211
@@ -912,6 +924,8 @@
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml": "ba17d6827a880dd60d5536367e8d418076a79676fc49255f2bb5494b73ebd758",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml": "ea69f353affa48c22bccfbd34f3b75750e144b842361be22345b552559321ad4",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml": "543c9667cda94d49c5aec88d7e5e83459c78ea6a963ec3bbc9b62d8301707724",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_functional_architecture.sysml": "d4b1d3dcb0d7b739805c177d004c77b313bf0f4ff3123c6492c9b43a7193560f",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_operational_context.sysml": "334a963ed0d9a9ff3ceb6416a6034a38f818b7d648581cc83e25ab0c30b6396e",
     "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml": "e48f6d9f9a05ae555497dbb84fccb01269ee701ff7dbc7f2c519ac82710567c2",
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_functional_architecture.sysml": "8d0e49d3e05ab9391adb7d8ace64f22c6dbbdb9619e24b8e082256a59e0040e3",
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_logical_architecture.sysml": "32523e3101e384182ade59d7685ad8e8cc3c48d43e1d4029bf7ad0ffa8084c17",
