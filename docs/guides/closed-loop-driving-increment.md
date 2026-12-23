@@ -178,7 +178,9 @@ parts. Review judges the roles and the scenarios.
 ## Capability classification (Phase 3)
 
 The [ADAS/AD classification view](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivingclassificationview)
-shows one candidate: `autoE2EDrivingStack`. Follow its two dependencies to
+shows one candidate: `autoE2EDrivingStack`. In the
+[SysML classification](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_capability_classification.sysml),
+follow its two dependencies to
 `drivingStackVariability` in the governed scope and `gapProductLineAdmission`
 in the framing.
 

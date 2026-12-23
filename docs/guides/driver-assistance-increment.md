@@ -193,7 +193,8 @@ driver-assistance cases judge neither function.
 - **Inputs and outputs:** VisionPilot reads the front camera and vehicle
   speed. It requires Linux. ROS 2 is a build option. At the pinned upstream
   revision, only that build carries steering and acceleration to a vehicle.
-  The feature model derives the adapter for VisionPilot and Eclipse S-CORE.
+  The DE4SDV build adds an S-CORE interface. The feature model derives the
+  adapter for VisionPilot and Eclipse S-CORE.
 - **Other functions:** The selected functions already have features.
   The application's lane-departure warning and avoidance,
   intelligent speed assistance, and hands-free mode get no record of their
@@ -202,11 +203,17 @@ driver-assistance cases judge neither function.
   The feature model keeps `hmiDisplay` optional only so that configurations
   which are not members can leave it out.
 
-The proposed scope change keeps Vehicle-Target AEBS and the independent
-emergency command path common (`gapNoSeparateEmergencyFunction`). Three
-items are open.
+The proposed scope change keeps Vehicle-Target AEBS and the independence of
+the protected emergency command path common. VisionPilot sends braking in
+its one driving command. The candidate has no independent protected emergency
+command path. How a member would meet both obligations remains open.
+See `gapNoSeparateEmergencyFunction` in the framing.
 
-1. Does emergency braking still require the Autoware runtime?
+Three items are open.
+
+1. Should the scope retain, narrow or reclassify the common Autoware runtime?
+   The configuration check represents that runtime only by Linux. It does not
+   decide whether emergency braking needs Autoware and ROS 2.
 2. Can VisionPilot share S-CORE Integrated or does it need its own mode?
    The configuration realizes that mode, but each alternative characterizes
    exactly one planned member. ADR 0023 assigns this one to Autoware.

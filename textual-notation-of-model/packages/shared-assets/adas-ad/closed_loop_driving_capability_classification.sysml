@@ -26,6 +26,8 @@ package DE4SDV_ClosedLoopDrivingCapabilityClassification {
      * and have no feature. AutoE2E requires Linux on the main side.
      * The feature model derives the adapter for AutoE2E and Eclipse S-CORE.
      * The reference configuration is valid but not admitted.
+     * The scope defers the driving stack choice. The configuration omits
+     * the required Autoware and LiDAR.
      */
   }
   dependency autoE2ECandidateOfDeferredDrivingStackVariability

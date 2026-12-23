@@ -29,21 +29,25 @@ package DE4SDV_DriverAssistanceCapabilityClassification {
   part visionPilotDrivingStack : ProductLineFeatureCandidate {
     doc /*
      * VisionPilot distinguishes the camera-only driver-assistance candidate
-     * from the Autoware members and from the AutoE2E candidate. At the pinned
-     * revision it reads one front-camera image and the vehicle speed. It
-     * writes steering and acceleration through its ROS 2 interface.
+     * from the Autoware members and from the AutoE2E candidate. VisionPilot
+     * reads one front-camera image and the vehicle speed. At the pinned
+     * upstream revision, the ROS 2 build writes steering and acceleration.
+     * The DE4SDV build adds an S-CORE interface.
      * The feature model requires the camera and leaves LiDAR and radar selectable.
      * The feature model also requires Linux on the main side: its live camera
      * source uses V4L2, a Linux interface. ROS 2 is a build option, which its
      * upstream simulator path uses. The feature model derives the adapter for
      * VisionPilot and Eclipse S-CORE. VisionPilot runs a speed-following and
      * a lane-keeping function. The reference configuration selects adaptive
-     * cruise control and lane-keep assist. The driver-assistance cases judge
-     * neither function. It raises lane-departure warnings as well, which no
-     * case judges either. Its documentation also describes a lane-departure
+     * cruise control and lane-keep assist. Both lie outside the governed scope.
+     * The driver-assistance cases judge neither function. VisionPilot raises
+     * lane-departure warnings as well, which no case judges either.
+     * Its documentation also describes a lane-departure
      * avoidance, an intelligent speed assistance, and a hands-free highway mode.
      * All three come with the application, and no case judges them either.
      * The reference configuration is valid but not admitted.
+     * The scope defers the driving stack choice. The configuration omits
+     * the required Autoware and LiDAR.
      * Acceptance waits for the member decision.
      */
   }
@@ -63,13 +67,17 @@ package DE4SDV_DriverAssistanceCapabilityClassification {
      *   AutoE2E, the application choice does not decide how to provide AEBS.
      * - Vehicle-Target AEBS and the independence of the protected emergency
      *   command path stay common. ADR 0023 decision 5 keeps them common to the
-     *   three members it accepts. The candidate has to meet both;
-     *   gapNoSeparateEmergencyFunction holds what is open.
+     *   three members it accepts. The candidate sends braking in its one
+     *   driving command. The candidate has no independent protected emergency
+     *   command path. How a member would meet both obligations remains open
+     *   (gapNoSeparateEmergencyFunction).
      * - The Linux and ROS 2 runtime of Autoware: the candidate runs on Linux
      *   and does not use the Autoware runtime. ROS 2 is a build option of the
      *   candidate, which its upstream simulator path uses. At the pinned
      *   revision only that build carries steering and acceleration to a
      *   vehicle: its CAN interface is a placeholder. Linux remains necessary.
+     *   The scope decision must retain, narrow or reclassify the common
+     *   Autoware runtime. The configuration check represents it only by Linux.
      *   Whether the vehicle needs Autoware and ROS 2 for emergency braking
      *   is open.
      * - The integration mode: ADR 0023 added S-CORE Integrated for Autoware.

@@ -77,7 +77,8 @@ def test_the_candidate_states_what_it_distinguishes_reads_and_writes():
     assert "distinguishes the camera-only driver-assistance candidate from the Autoware members and from the " \
            "AutoE2E candidate" in doc
     assert "one front-camera image and the vehicle speed" in doc
-    assert "writes steering and acceleration" in doc
+    assert "At the pinned upstream revision, the ROS 2 build writes steering and acceleration." in doc
+    assert "The DE4SDV build adds an S-CORE interface." in doc
 
 
 def test_the_candidate_needs_the_camera_and_linux_and_leaves_lidar_selectable():
@@ -96,8 +97,10 @@ def test_the_adapter_and_selected_functions_do_not_imply_admission_or_coverage()
     assert "The feature model derives the adapter for VisionPilot and Eclipse S-CORE." in doc
     assert "speed-following and a lane-keeping function" in doc
     assert "The reference configuration selects adaptive cruise control and lane-keep assist." in doc
+    assert "Both lie outside the governed scope." in doc
+    assert "The scope defers the driving stack choice. The configuration omits the required Autoware and LiDAR." in doc
     assert "The driver-assistance cases judge neither function." in doc
-    assert "It raises lane-departure warnings as well, which no case judges either." in doc
+    assert "VisionPilot raises lane-departure warnings as well, which no case judges either." in doc
     assert ("Its documentation also describes a lane-departure avoidance, an intelligent speed assistance, and a "
             "hands-free highway mode. All three come with the application, and no case judges them either.") in doc
     assert "Acceptance waits for the member decision." in doc
@@ -146,8 +149,10 @@ def test_the_scope_decisions_the_admission_gap_asks_for_are_named_against_it():
     assert "At the pinned revision only that build carries steering and acceleration to a vehicle: its CAN " \
         "interface is a placeholder." in runtime
     assert "Linux remains necessary." in runtime
-    assert "ROS 2 for emergency braking" in runtime
+    assert "The scope decision must retain, narrow or reclassify the common Autoware runtime." in runtime
+    assert "Whether the vehicle needs Autoware and ROS 2 for emergency braking is open." in runtime
     assert re.search(r"\bis open\.$", runtime), "the emergency-braking runtime is open"
+    assert "The candidate has no independent protected emergency command path." in text
     integration = _item(text, "The integration mode")
     for phrase in ("The VisionPilot reference configuration is valid but not admitted.",
                    "ADR 0023 added S-CORE Integrated for Autoware.",
@@ -236,6 +241,9 @@ def test_the_guide_states_the_classification_and_admits_nothing():
                    "#driverassistanceclassificationview)",
                    "The VisionPilot reference configuration is valid. The scope does not admit it.",
                    "only that build carries steering and acceleration to a vehicle",
+                   "Should the scope retain, narrow or reclassify the common Autoware runtime?",
+                   "The candidate has no independent protected emergency command path.",
+                   "How a member would meet both obligations remains open.",
                    "characterizes exactly one planned member",
                    "The feature model keeps `hmiDisplay` optional only so that configurations which are not members "
                    "can leave it out.",

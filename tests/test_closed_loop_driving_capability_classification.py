@@ -58,6 +58,7 @@ def test_the_candidate_needs_cameras_and_leaves_lidar_open():
     assert "Ego motion needs no constraint" in doc and "common content" in doc
     assert "The feature model derives the adapter for AutoE2E and Eclipse S-CORE." in doc
     assert "The reference configuration is valid but not admitted." in doc
+    assert "The scope defers the driving stack choice. The configuration omits the required Autoware and LiDAR." in doc
 
 
 def test_the_candidate_traces_to_the_deferred_driving_stack_variability_and_the_admission_gap():
@@ -86,8 +87,8 @@ def test_the_owner_scope_decisions_the_gap_asks_for_are_recorded_against_it():
     assert "ADR 0023 added S-CORE Integrated for Autoware." in text
     assert "That decision did not admit AutoE2E." in text
     assert "Autoware as the driving application and LiDAR would cease to be common" in text
-    assert "ROS 2 for emergency braking" in text
-    assert "the protected emergency command path stay common" in text
+    assert "The application choice does not rule out Autoware and ROS 2 for emergency braking." in text
+    assert "Vehicle-Target AEBS and the independence of the protected emergency command path stay common." in text
     assert "reference-only today" not in text
 
 
@@ -95,6 +96,7 @@ def test_guide_distinguishes_the_integration_mode_from_admission():
     guide = (ROOT / "docs/guides/closed-loop-driving-increment.md").read_text(encoding="utf-8")
     section = " ".join(guide.split("## Capability classification (Phase 3)")[1].split("\n## ")[0].split())
     assert "#closedloopdrivingclassificationview)" in section
+    assert f"[SysML classification](../../{MODEL.relative_to(ROOT).as_posix()})" in section
     assert "The AutoE2E reference configuration is valid but not admitted." in section
     assert "Eclipse S-CORE still has to be admitted" not in section
 
