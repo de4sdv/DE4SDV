@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="928" height="794" viewBox="0 0 928 794" role="img" aria-labelledby="title description">
+  <title id="title">table-driverAssistanceClassificationView</title>
+  <desc id="description">table-driverAssistanceClassificationView. Generated from SysIDE grid CSV.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="928" height="54" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">table-driverAssistanceClassificationView</text>
+  <rect x="0" y="54" width="208" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">ID</tspan>
+  </text>
+  <rect x="208" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="220" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="220" dy="0">Classification</tspan>
+  </text>
+  <rect x="568" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="580" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="580" dy="0">Rationale</tspan>
+  </text>
+  <rect x="0" y="94" width="208" height="700" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">visionPilotDrivingStack</tspan>
+  </text>
+  <rect x="208" y="94" width="360" height="700" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="220" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="220" dy="0">ProductLineFeatureCandidate,</tspan>
+    <tspan x="220" dy="20">ProductLineCharacteristic</tspan>
+  </text>
+  <rect x="568" y="94" width="360" height="700" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="580" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="580" dy="0">VisionPilot distinguishes the camera-only</tspan>
+    <tspan x="580" dy="20">driver-assistance candidate from the</tspan>
+    <tspan x="580" dy="20">Autoware members and from the AutoE2E</tspan>
+    <tspan x="580" dy="20">candidate. VisionPilot reads one front-</tspan>
+    <tspan x="580" dy="20">camera image and the vehicle speed. At the</tspan>
+    <tspan x="580" dy="20">pinned upstream revision, the ROS 2 build</tspan>
+    <tspan x="580" dy="20">writes steering and acceleration. The</tspan>
+    <tspan x="580" dy="20">DE4SDV build adds an S-CORE interface. The</tspan>
+    <tspan x="580" dy="20">feature model requires the camera and</tspan>
+    <tspan x="580" dy="20">leaves LiDAR and radar selectable. The</tspan>
+    <tspan x="580" dy="20">feature model also requires Linux on the</tspan>
+    <tspan x="580" dy="20">main side: its live camera source uses</tspan>
+    <tspan x="580" dy="20">V4L2, a Linux interface. ROS 2 is a build</tspan>
+    <tspan x="580" dy="20">option, which its upstream simulator path</tspan>
+    <tspan x="580" dy="20">uses. The feature model derives the</tspan>
+    <tspan x="580" dy="20">adapter for VisionPilot and Eclipse</tspan>
+    <tspan x="580" dy="20">S-CORE. VisionPilot runs a speed-following</tspan>
+    <tspan x="580" dy="20">and a lane-keeping function. The reference</tspan>
+    <tspan x="580" dy="20">configuration selects adaptive cruise</tspan>
+    <tspan x="580" dy="20">control and lane-keep assist. Both lie</tspan>
+    <tspan x="580" dy="20">outside the governed scope. The driver-</tspan>
+    <tspan x="580" dy="20">assistance cases judge neither function.</tspan>
+    <tspan x="580" dy="20">VisionPilot raises lane-departure warnings</tspan>
+    <tspan x="580" dy="20">as well, which no case judges either. Its</tspan>
+    <tspan x="580" dy="20">documentation also describes a lane-</tspan>
+    <tspan x="580" dy="20">departure avoidance, an intelligent speed</tspan>
+    <tspan x="580" dy="20">assistance, and a hands-free highway mode.</tspan>
+    <tspan x="580" dy="20">All three come with the application, and</tspan>
+    <tspan x="580" dy="20">no case judges them either. The reference</tspan>
+    <tspan x="580" dy="20">configuration is valid but not admitted.</tspan>
+    <tspan x="580" dy="20">The scope defers the driving stack choice.</tspan>
+    <tspan x="580" dy="20">The configuration omits the required</tspan>
+    <tspan x="580" dy="20">Autoware and LiDAR. Acceptance waits for</tspan>
+    <tspan x="580" dy="20">the member decision.</tspan>
+  </text>
+</svg>

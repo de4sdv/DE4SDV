@@ -8,14 +8,14 @@ from sysml_shapes import braced_body, strip_comments
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 FRAMING = DRIVING / "driver_assistance_framing.sysml"
-MODEL = DRIVING / "driver_assistance_capability_classification.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+MODEL = ADAS / "driver_assistance_capability_classification.sysml"
 SCOPE = ROOT / "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml"
 PACKAGE = "DE4SDV_DriverAssistanceCapabilityClassification"
 CANDIDATE = "visionPilotDrivingStack"
 ADMISSION_GAP = "DE4SDV_DriverAssistanceFraming::gapCandidateAdmission"
 HMI_GAP = "DE4SDV_DriverAssistanceFraming::gapDriverHmiInProductLine"
 DEFERRED_DRIVING_STACK = "DE4SDV_AEBSProductLineScope::deferredVariabilitySet::drivingStackVariability"
-TAKES_EFFECT = "once its scope pull request takes effect"
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 
 #: The product-line characteristic kinds of the method kernel. Phase 3 records the feature-model delta
@@ -74,34 +74,37 @@ def test_the_classification_records_exactly_the_visionpilot_feature_candidate():
 def test_the_candidate_states_what_it_distinguishes_reads_and_writes():
     doc = _doc(_raw(), f"part {CANDIDATE} : ProductLineFeatureCandidate")
     assert "VisionPilot" in doc
-    assert "distinguishes a camera-only driver-assistance member from the Autoware members and from the " \
+    assert "distinguishes the camera-only driver-assistance candidate from the Autoware members and from the " \
            "AutoE2E candidate" in doc
     assert "one front-camera image and the vehicle speed" in doc
-    assert "writes steering and acceleration" in doc
+    assert "At the pinned upstream revision, the ROS 2 build writes steering and acceleration." in doc
+    assert "The DE4SDV build adds an S-CORE interface." in doc
 
 
 def test_the_candidate_needs_the_camera_and_linux_and_leaves_lidar_selectable():
     doc = _doc(_raw(), f"part {CANDIDATE} : ProductLineFeatureCandidate")
-    assert "It requires the camera, so phase 9 adds a requiresFeatures constraint and leaves LiDAR and radar " \
-           "selectable." in doc
-    assert "requires Linux on the main side" in doc
+    assert "The feature model requires the camera and leaves LiDAR and radar selectable." in doc
+    assert "The feature model also requires Linux on the main side" in doc
     assert "its live camera source uses V4L2, a Linux interface." in doc
     assert "ROS 2 is a build option, which its upstream simulator path uses." in doc
-    assert "Phase 9 adds the Linux constraint as well." in doc
     for wrong in ("requires LiDAR", "requires the LiDAR", "LiDAR is required", "requires ROS 2", "needs neither ROS 2",
                   "build option only"):
         assert wrong not in doc, wrong
 
 
-def test_the_candidate_defers_the_adapter_and_its_other_functions_and_waits_for_the_member_decision():
+def test_the_adapter_and_selected_functions_do_not_imply_admission_or_coverage():
     doc = _doc(_raw(), f"part {CANDIDATE} : ProductLineFeatureCandidate")
-    assert "middleware adapter to Eclipse S-CORE, which phase 8 realizes first and phase 9 derives" in doc
-    assert "speed-following and a lane-keeping function, which no case of this increment judges" in doc
-    assert "Phase 9 decides whether the configuration selects them." in doc
-    assert "It raises lane-departure warnings as well, which no case judges either." in doc
+    assert "The feature model derives the adapter for VisionPilot and Eclipse S-CORE." in doc
+    assert "speed-following and a lane-keeping function" in doc
+    assert "The reference configuration selects adaptive cruise control and lane-keep assist." in doc
+    assert "Both lie outside the governed scope." in doc
+    assert "The scope defers the driving stack choice. The configuration omits the required Autoware and LiDAR." in doc
+    assert "The driver-assistance cases judge neither function." in doc
+    assert "VisionPilot raises lane-departure warnings as well, which no case judges either." in doc
     assert ("Its documentation also describes a lane-departure avoidance, an intelligent speed assistance, and a "
             "hands-free highway mode. All three come with the application, and no case judges them either.") in doc
     assert "Acceptance waits for the member decision." in doc
+    assert "The reference configuration is valid but not admitted." in doc
 
 
 def test_the_candidate_traces_to_the_deferred_driving_stack_variability_and_the_admission_gap():
@@ -122,18 +125,16 @@ def test_the_candidate_traces_to_the_deferred_driving_stack_variability_and_the_
 
 
 def test_no_dependency_points_to_an_element_the_model_does_not_hold():
-    # ADR 0023 and ADR 0026 change the scope only once their scope pull requests take effect. Until then
-    # the S-CORE-integrated alternative and a display in the common content are no model elements, so
-    # the slice names them in comments and never as a dependency target.
+    # Neither the integration mode nor the common display replaces the candidate's two trace targets.
     for _name, _source, target in _dependencies(_code()):
         assert target in (DEFERRED_DRIVING_STACK, ADMISSION_GAP), target
 
 
 def test_the_scope_decisions_the_admission_gap_asks_for_are_named_against_it():
     text = _comment(ADMISSION_GAP)
-    for phrase in ("this increment admits nothing", "ADR 0014", "a new planned member",
-                   "Autoware and LiDAR stop being common when it is admitted",
-                   "driving-stack and sensing variability leave deferral", "INC-DRIVING-001",
+    for phrase in ("This classification admits nothing", "ADR 0014", "a new planned member",
+                   "Autoware as the driving application and LiDAR would cease to be common",
+                   "driving-stack and sensing variability leave deferral", "AutoE2E",
                    "Vehicle-Target AEBS and the independence of the protected emergency command path stay common.",
                    "ADR 0023 decision 5 keeps them common to the three members it accepts",
                    "gapNoSeparateEmergencyFunction"):
@@ -147,16 +148,20 @@ def test_the_scope_decisions_the_admission_gap_asks_for_are_named_against_it():
         "the upstream simulator path runs over ROS 2, so the slice does not say the candidate needs none"
     assert "At the pinned revision only that build carries steering and acceleration to a vehicle: its CAN " \
         "interface is a placeholder." in runtime
-    assert re.search(r"\bis open\.$", runtime), "what the runtime content becomes is stated as open"
+    assert "Linux remains necessary." in runtime
+    assert "The scope decision must retain, narrow or reclassify the common Autoware runtime." in runtime
+    assert "Whether the vehicle needs Autoware and ROS 2 for emergency braking is open." in runtime
+    assert re.search(r"\bis open\.$", runtime), "the emergency-braking runtime is open"
+    assert "The candidate has no independent protected emergency command path." in text
     integration = _item(text, "The integration mode")
-    for phrase in ("on the model as it stands no configuration of the candidate exists",
-                   "a configuration of it is valid and not admitted until the member decision",
-                   "with Eclipse S-CORE, which is reference-only today, it is not admitted on that count as well",
-                   "ADR 0023, accepted, takes Eclipse S-CORE out of the reference-only set into the "
-                   f"S-CORE-integrated alternative {TAKES_EFFECT} in the model",
+    for phrase in ("The VisionPilot reference configuration is valid but not admitted.",
+                   "ADR 0023 added S-CORE Integrated for Autoware.",
+                   "adaptive cruise control and lane-keep assist lie outside the governed scope",
                    "read by intersection (ADR 0023 decision 4)",
                    "Each integration-mode alternative characterizes exactly one planned member (ADR 0023 decision 2)"):
         assert phrase in integration, phrase
+    for obsolete in ("no configuration", "reference-only today", "once its scope pull request takes effect"):
+        assert obsolete not in integration
     assert re.search(r"\bis open\.$", integration), \
         "whether the candidate shares the S-CORE-integrated alternative or needs its own is stated as open"
 
@@ -168,7 +173,7 @@ def test_the_display_and_the_sound_are_classified_against_the_hmi_gap():
                    "ADR 0026, accepted, gives every member a display, so it tells no member apart.",
                    "The feature model already holds it as hmiDisplay, optional only so that configurations which are "
                    "not members can leave it out (ADR 0026 decision 6).",
-                   "The governed scope gets the display as common content with the scope pull request of ADR 0026.",
+                   "The governed scope includes driverHMIDisplay as common content.",
                    "The application's own visualization is not the member's display."):
         assert phrase in display, phrase
     for wrong in ("Under neither reading", "on the model as it stands", "requires the AAOS SDV guest"):
@@ -181,14 +186,13 @@ def test_the_display_and_the_sound_are_classified_against_the_hmi_gap():
 
 def test_the_header_gives_each_unrecorded_item_its_reason():
     header = _flat(_raw().split("package ", 1)[0])
-    for phrase in ("INC-DRIVING-002, phase 3", "VisionPilot", "common by default and get no record",
+    for phrase in ("VisionPilot", "common by default and get no record",
                    "Camera-only sensing adds no record: the feature model already makes LiDAR optional.",
                    "display", "sound",
                    "The speed-following and lane-keeping functions get none: the feature model already holds them as "
                    "the optional features adaptiveCruiseControl and laneKeepAssist",
                    "The lane-departure warning and avoidance, the intelligent speed assistance and the hands-free "
-                   "mode get none: they come with the application that the candidate records, and no case of this "
-                   "increment judges them.",
+                   "mode get none: they come with the application, and no driver-assistance case judges them.",
                    "Eclipse S-CORE gets none: the feature model already holds it as a middleware alternative",
                    "The middleware adapter gets none: it is a derived realization"):
         assert phrase in header, phrase
@@ -233,8 +237,13 @@ def test_the_guide_states_the_classification_and_admits_nothing():
     section = re.search(r"(?ms)^## Capability classification \(Phase 3\)\n(.*?)(?=^## )", GUIDE.read_text(encoding="utf-8"))
     assert section, "the guide has a Phase 3 section"
     flat = " ".join(section.group(1).split())
-    for phrase in ("`visionPilotDrivingStack`", "Three items are open.", "This increment admits nothing.",
+    for phrase in ("`visionPilotDrivingStack`", "Three items are open.", "This classification admits nothing.",
+                   "#driverassistanceclassificationview)",
+                   "The VisionPilot reference configuration is valid. The scope does not admit it.",
                    "only that build carries steering and acceleration to a vehicle",
+                   "Should the scope retain, narrow or reclassify the common Autoware runtime?",
+                   "The candidate has no independent protected emergency command path.",
+                   "How a member would meet both obligations remains open.",
                    "characterizes exactly one planned member",
                    "The feature model keeps `hmiDisplay` optional only so that configurations which are not members "
                    "can leave it out.",
@@ -242,7 +251,8 @@ def test_the_guide_states_the_classification_and_admits_nothing():
                    "hands-free mode get no record of their own either. They come with the application, and no case "
                    "judges them."):
         assert phrase in flat, phrase
-    for wrong in ("admits the candidate", "needs no new", "needs neither ROS 2"):
+    for wrong in ("admits the candidate", "needs no new", "needs neither ROS 2",
+                  "no configuration of the candidate exists", "once its scope pull request takes effect"):
         assert wrong not in flat, wrong
 
 

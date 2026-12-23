@@ -20,7 +20,7 @@ performance, safety or product-line admission claim follows; see
   the system boundary, operational behavior and story. The
   [context and story views](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivingoperationalcontextview)
   show the same driving system that performs the functions in ADAS/AD.
-- [SysML capability classification](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_capability_classification.sysml):
+- [SysML capability classification](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_capability_classification.sysml):
   the Phase 3 feature candidate and the scope decisions it needs.
 - [SysML needs and requirements](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_needs_requirements.sysml):
   the Phase 4 stakeholder needs, their planned reviews, and the Phase 5
@@ -177,26 +177,23 @@ parts. Review judges the roles and the scenarios.
 
 ## Capability classification (Phase 3)
 
-The increment adds one characteristic that distinguishes member products:
-**AutoE2E as the driving stack**, the feature candidate `autoE2EDrivingStack`
-(owner decisions of 2026-11-02). It traces to the driving-stack variability
-the governed scope defers and answers the framing's product-line admission
-gap.
+The [ADAS/AD classification view](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivingclassificationview)
+shows one candidate: `autoE2EDrivingStack`. In the
+[SysML classification](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_capability_classification.sysml),
+follow its two dependencies to
+`drivingStackVariability` in the governed scope and `gapProductLineAdmission`
+in the framing.
 
-- **Sensing:** AutoE2E plans from camera images and its ego-motion history and
-  takes no LiDAR input. Phase 9 adds it to the feature model with a constraint
-  that it requires the camera feature, and leaves LiDAR selectable. Ego motion
-  needs no constraint: it comes from the motion sensors, which every member
-  has, so they have no feature. LiDAR itself gets no record: the feature model
-  already makes it optional.
-- **Why the feature model waits for Phase 9:** a new vehicle application
-  needs a derived middleware adapter for every valid configuration. Phase 8
-  realizes that adapter first.
-- **Scope decisions:** the driving member becomes a new planned member, while
-  Autoware and LiDAR stop being common. Vehicle-Target AEBS and the protected
-  emergency command path stay common. Eclipse S-CORE still has to be admitted.
-  A comment on the admission gap records these decisions, and the member
-  decision amends ADR 0014 with them.
+AutoE2E needs cameras, ego-motion history and Linux. It takes no LiDAR input.
+The feature model leaves LiDAR selectable and derives the adapter for
+AutoE2E and Eclipse S-CORE.
+
+The AutoE2E reference configuration is valid but not admitted. It realizes
+S-CORE Integrated, which ADR 0023 added for Autoware. That does not admit a
+different driving application. The scope still defers that choice and
+requires Autoware and LiDAR. The proposal on the admission gap keeps
+Vehicle-Target AEBS and the independent emergency command path common.
+It does not establish how the candidate provides them.
 
 The Phase 3 gate checks only that each recorded characteristic is a feature
 candidate or deferred scope; review judges the classification.

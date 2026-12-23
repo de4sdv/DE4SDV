@@ -537,3 +537,11 @@ def test_adas_publishes_both_operational_views_of_each_driving_system(live_views
         (prefix + "OperationalContextView", "OperationalContextDefinitionViewpoint"),
         (prefix + "OperationalStoryView", "OperationalStoryViewpoint"),
     ]
+
+
+@pytest.mark.parametrize("prefix", ["closedLoopDriving", "driverAssistance"])
+def test_adas_classification_view_belongs_to_its_driving_candidate(live_views, prefix):
+    owner = "DE4SDV_" + prefix[0].upper() + prefix[1:] + "CapabilityClassification"
+    views = [(package, phases, viewpoint) for scope, package, phases, name, viewpoint in live_views
+             if scope == "shared-assets/adas-ad" and name == prefix + "ClassificationView"]
+    assert views == [(owner, (3,), "ProductLineClassificationViewpoint")]

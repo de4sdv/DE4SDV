@@ -30,21 +30,21 @@
   <rect x="536" y="94" width="360" height="360" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="548" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="548" dy="0">AutoE2E as the vehicle application</tspan>
-    <tspan x="548" dy="20">distinguishes the driving member from the</tspan>
+    <tspan x="548" dy="20">distinguishes this candidate from the</tspan>
     <tspan x="548" dy="20">Autoware members. It plans from camera</tspan>
     <tspan x="548" dy="20">images and its ego-motion history (speed,</tspan>
-    <tspan x="548" dy="20">acceleration, yaw rate and curvature) and</tspan>
-    <tspan x="548" dy="20">takes no LiDAR input. Under the owner</tspan>
-    <tspan x="548" dy="20">decision of 2026-11-02, phase 9 therefore</tspan>
-    <tspan x="548" dy="20">adds it to the feature model. That feature</tspan>
-    <tspan x="548" dy="20">carries a constraint that it requires the</tspan>
-    <tspan x="548" dy="20">camera feature and leaves LiDAR</tspan>
-    <tspan x="548" dy="20">selectable. Ego motion needs no</tspan>
-    <tspan x="548" dy="20">constraint: it comes from the motion</tspan>
-    <tspan x="548" dy="20">sensors, which are common content of every</tspan>
-    <tspan x="548" dy="20">member and have no feature. Phase 9 also</tspan>
-    <tspan x="548" dy="20">derives its middleware adapter, which</tspan>
-    <tspan x="548" dy="20">phase 8 realizes first. Acceptance waits</tspan>
-    <tspan x="548" dy="20">for the member decision.</tspan>
+    <tspan x="548" dy="20">acceleration, yaw rate and curvature). It</tspan>
+    <tspan x="548" dy="20">takes no LiDAR input. The feature model</tspan>
+    <tspan x="548" dy="20">requires the camera feature and leaves</tspan>
+    <tspan x="548" dy="20">LiDAR selectable. Ego motion needs no</tspan>
+    <tspan x="548" dy="20">constraint: the motion sensors are common</tspan>
+    <tspan x="548" dy="20">content and have no feature. AutoE2E</tspan>
+    <tspan x="548" dy="20">requires Linux on the main side. The</tspan>
+    <tspan x="548" dy="20">feature model derives the adapter for</tspan>
+    <tspan x="548" dy="20">AutoE2E and Eclipse S-CORE. The reference</tspan>
+    <tspan x="548" dy="20">configuration is valid but not admitted.</tspan>
+    <tspan x="548" dy="20">The scope defers the driving stack choice.</tspan>
+    <tspan x="548" dy="20">The configuration omits the required</tspan>
+    <tspan x="548" dy="20">Autoware and LiDAR.</tspan>
   </text>
 </svg>
