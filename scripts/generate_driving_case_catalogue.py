@@ -37,7 +37,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = "textual-notation-of-model/packages"
 EVIDENCE_MODEL = f"{PACKAGES}/shared-assets/verification/closed_loop_driving_verification_evidence.sysml"
-REQUIREMENTS_MODEL = f"{PACKAGES}/features/driving/closed_loop_driving_needs_requirements.sysml"
+REQUIREMENTS_MODEL = f"{PACKAGES}/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
 CATALOGUE_PATH = "implementation/closed-loop-driving-bench/case-evaluators/driving_case_catalogue.json"
 SCHEMA = "de4sdv.driving.case-catalogue.v1"
 REGENERATE = f"python3 scripts/generate_driving_case_catalogue.py --output {CATALOGUE_PATH}"

@@ -26,7 +26,7 @@ from sysml_shapes import braced_body, charter_package_files, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
-MODEL = DRIVING / "closed_loop_driving_needs_requirements.sysml"
+MODEL = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
 SYSTEM_OF_INTEREST = "DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem"
 #: the files of the packages this increment's charter names; the driving folder holds more than one increment
 INCREMENT_FILES = charter_package_files(DRIVING / "closed_loop_driving_framing.sysml", "closedLoopDrivingCharter")

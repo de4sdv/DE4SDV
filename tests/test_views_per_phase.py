@@ -91,6 +91,9 @@ KNOWN_DEVIATIONS = {
     ("INC-DRIVING-001", "closedLoopDrivingRequirementsView"): ((4, 5), "SystemRequirementTraceabilityViewpoint"),
     ("INC-DRIVING-001", "closedLoopDrivingRequirementVerificationView"): (
         (4, 5), "SystemRequirementTraceabilityViewpoint"),
+    ("shared-assets/adas-ad", "closedLoopDrivingRequirementsView"): ((4, 5), "SystemRequirementTraceabilityViewpoint"),
+    ("shared-assets/adas-ad", "closedLoopDrivingRequirementVerificationView"): (
+        (4, 5), "SystemRequirementTraceabilityViewpoint"),
     # phase 8 frames a phase 1 concern of the Physical domain whose view the list does not name yet: what the
     # physical system exchanges with the AAOS SDV guests (a method PR proposes the entry)
     ("INC-DRIVING-001", "closedLoopDrivingPhysicalContextExchangeView"): ((8,), "PhysicalContextExchangeViewpoint"),
@@ -498,12 +501,17 @@ def test_every_live_view_has_a_viewpoint(live_views):
     assert len(live_views) >= 37
 
 
-def test_views_use_the_viewpoints_of_their_phase_except_the_pinned_ones(live_views):
+def _check_phase_viewpoints(live_views):
     deviations = {}
-    for increment, _package, phases, view, viewpoint in live_views:
+    owners = {}
+    for increment, package, phases, view, viewpoint in live_views:
+        key = (increment, view)
+        if key in KNOWN_DEVIATIONS:
+            assert key not in owners, f"duplicate pinned view {key}: {owners[key]} and {package}"
+            owners[key] = package
         allowed = set().union(*(CANONICAL[phase] for phase in phases))
         if viewpoint not in allowed:
-            deviations[(increment, view)] = (phases, viewpoint)
+            deviations[key] = (phases, viewpoint)
     new = {key: value for key, value in deviations.items() if key not in KNOWN_DEVIATIONS}
     gone = {key: value for key, value in KNOWN_DEVIATIONS.items() if key not in deviations}
     assert not new, "\n".join(
@@ -512,6 +520,18 @@ def test_views_use_the_viewpoints_of_their_phase_except_the_pinned_ones(live_vie
         for (increment, view), (phases, viewpoint) in sorted(new.items()))
     assert not gone, f"pinned deviations no longer present, remove them: {sorted(gone)}"
     assert deviations == KNOWN_DEVIATIONS
+
+
+def test_views_use_the_viewpoints_of_their_phase_except_the_pinned_ones(live_views):
+    _check_phase_viewpoints(live_views)
+
+
+@pytest.mark.parametrize("name", ["closedLoopDrivingRequirementsView", "closedLoopDrivingRequirementVerificationView"])
+def test_a_second_owner_cannot_reuse_a_pinned_view(live_views, name):
+    duplicate = ("shared-assets/adas-ad", "DE4SDV_OtherNeedsRequirements", (4, 5), name,
+                 "SystemRequirementTraceabilityViewpoint")
+    with pytest.raises(AssertionError, match="duplicate pinned view"):
+        _check_phase_viewpoints([*live_views, duplicate])
 
 
 @pytest.mark.parametrize("increment", sorted(CHARTERS))
@@ -545,3 +565,14 @@ def test_adas_classification_view_belongs_to_its_driving_candidate(live_views, p
     views = [(package, phases, viewpoint) for scope, package, phases, name, viewpoint in live_views
              if scope == "shared-assets/adas-ad" and name == prefix + "ClassificationView"]
     assert views == [(owner, (3,), "ProductLineClassificationViewpoint")]
+
+
+def test_adas_publishes_the_closed_loop_driving_needs_and_requirements(live_views):
+    views = [(phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
+             if scope == "shared-assets/adas-ad" and package == "DE4SDV_ClosedLoopDrivingNeedsRequirements"]
+    assert sorted(views) == [
+        ((4, 5), "closedLoopDrivingNeedValidationView", "StakeholderRequirementDefinitionViewpoint"),
+        ((4, 5), "closedLoopDrivingNeedsView", "StakeholderRequirementDefinitionViewpoint"),
+        ((4, 5), "closedLoopDrivingRequirementVerificationView", "SystemRequirementTraceabilityViewpoint"),
+        ((4, 5), "closedLoopDrivingRequirementsView", "SystemRequirementTraceabilityViewpoint"),
+    ]

@@ -21,7 +21,7 @@ from sysml_shapes import charter_package_files
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
 SLICE = ROOT / "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml"
-REQUIREMENTS = DRIVING / "closed_loop_driving_needs_requirements.sysml"
+REQUIREMENTS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
 FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 PHYSICAL = DRIVING / "closed_loop_driving_physical_software_realization.sysml"
 VARIABILITY = DRIVING / "closed_loop_driving_variability_configuration.sysml"

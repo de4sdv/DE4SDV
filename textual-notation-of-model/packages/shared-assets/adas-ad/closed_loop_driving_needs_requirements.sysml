@@ -1,22 +1,19 @@
 /*
- * DE4SDV closed-loop driving stakeholder needs and design-input requirements.
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
+ * packages/features/driving/. Baseline record:
+ * configuration-management/baselines/bl-driving-001-p11.md.
+ * The package body is unchanged. No new run or verdict.
  *
- * INC-DRIVING-001, phase 4: the stakeholder needs of the candidate driving
- * system, the system of interest the charter declares. Each need is held by
- * the parties it serves, names in its source the non-boundary concern of
- * phase 1 it derives from, and traces to that concern through its
- * stakeholders and its rationale; each has a planned stakeholder review on
- * a scenario of phase 2, carried out by the roles that check the answer.
- * Phase 5: the requirements derived from these needs, each with one
- * subject, the candidate driving system, one verification method and its
- * success criteria. A value taken from the AutoE2E source at the
- * checkpoint pin cb50764b cites it in its rationale; the other limits are
- * set here and justified in theirs. The requirements are not core: the driving system enters a member product only with the
- * driving stack that phase 3 records as the feature candidate
- * autoE2EDrivingStack, and phase 9 adds that feature to the feature model
- * and links the system of interest to it.
- * No safety, on-road or production-readiness claim is made, and no member
- * product is claimed.
+ * Each need names its source concern and the stakeholders it serves.
+ * The review plans use scenarios from the operational context. Each
+ * design-input requirement names the candidate driving system as its
+ * subject and specifies a verification method and success criteria.
+ * The rationales distinguish values from the AutoE2E source at cb50764b
+ * from limits set here.
+ *
+ * These requirements are not core. They concern the driving stack
+ * candidate autoE2EDrivingStack. Its reference configuration does not
+ * establish portfolio admission, safety or readiness for road use.
  */
 
 package DE4SDV_ClosedLoopDrivingNeedsRequirements {

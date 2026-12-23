@@ -105,7 +105,8 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     can hold more than one increment, so a test of one increment reads this
     list and not every file of the folder. During consolidation, look for
     verification packages in shared verification and the driving contexts,
-    classifications, functions and logical architectures in ADAS/AD. Require
+    classifications, functions and logical architectures in ADAS/AD. Also
+    look there for the closed-loop driving needs and requirements. Require
     exactly one top-level declaration across the permitted folders for each name.
     Return the files sorted. Reject values other than plain package names.
     """
@@ -146,6 +147,7 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
         layers = set(named) & {
             "DE4SDV_ClosedLoopDrivingOperationalContext",
             "DE4SDV_ClosedLoopDrivingCapabilityClassification",
+            "DE4SDV_ClosedLoopDrivingNeedsRequirements",
             "DE4SDV_ClosedLoopDrivingFunctionalArchitecture",
             "DE4SDV_ClosedLoopDrivingLogicalArchitecture",
             "DE4SDV_DriverAssistanceOperationalContext",
