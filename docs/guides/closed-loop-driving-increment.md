@@ -441,10 +441,11 @@ Every requirement except one is allocated (`allocatedTo`) to the functions that
 carry it. That includes the 23 functional requirements the gate asks for.
 Design constraints and performance limits also allocate to the functions they
 bind, such as input form to `assembleInputs` and planning time to
-`planTrajectory`. `REQ-DRIVING-014`, the S-CORE path, is carried by no
-function. It constrains how the plan and the commands travel between the
-functions, and Phase 8 places the S-CORE elements on those exchanges. An
-allocation assigns responsibility only; it claims no satisfaction.
+`planTrajectory`. `REQ-DRIVING-014` constrains the path from planning to
+actuation, not a single function. In Phase 8, `VehicleCommandActivity`
+publishes the command to the actuation adapter over S-CORE `mw::com`. A
+dependency links that publisher to `REQ-DRIVING-014`. Neither the dependency
+nor a function allocation claims satisfaction.
 
 Two views of the SAF System Functional Breakdown Structure viewpoint publish
 the architecture:

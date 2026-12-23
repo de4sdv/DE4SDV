@@ -990,6 +990,8 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
   allocation statePublisherToGatewayd allocate ClosedLoopDrivingLogicalSystem::statePublisher to closedLoopDrivingPhysicalSystem::linuxHost::drivingSoftware::scoreServices::gatewayd;
   allocation statePublisherToSomeipd allocate ClosedLoopDrivingLogicalSystem::statePublisher to closedLoopDrivingPhysicalSystem::linuxHost::drivingSoftware::scoreServices::someipd;
 
+  dependency commandPublisherCarriesPlansAndCommandsOverSCORE from VehicleCommandActivity to reqPlansAndCommandsOverSCORE;
+
   /* ───────────── System-to-software signal mappings (the method's phase 8 exit rule) ─────────────
    * One per crossing of an information item into a software contract, each
    * with its record. A mapping is no runtime-interoperability claim. The

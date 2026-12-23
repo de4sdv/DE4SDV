@@ -32,7 +32,7 @@ import re
 
 import pytest
 
-from sysml_shapes import braced_body, strip_comments
+from sysml_shapes import braced_body, strip_comments, verification_code
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
@@ -790,6 +790,15 @@ def test_the_realization_connects_the_programs_over_score_communication_and_dele
     for source, target in connections:
         if source.startswith(("actuationAdapter.", "statePublisherApplication.", "scoreServices.")):
             assert not target.startswith("drivingAgent."), (source, target)
+
+
+def test_the_command_publisher_carries_the_score_path_constraint():
+    package = _direct(braced_body(verification_code(_raw()), f"package {PACKAGE}"))
+    requirement = "reqPlansAndCommandsOverSCORE"
+    assert f"private import DE4SDV_ClosedLoopDrivingNeedsRequirements::{requirement};" in package
+    assert re.search(r"\bpart\s+def\s+VehicleCommandActivity\s*\{", package)
+    publishers = re.findall(rf"\bdependency\s+\w+\s+from\s+([\w:]+)\s+to\s+{requirement}\s*;", package)
+    assert publishers == ["VehicleCommandActivity"]
 
 
 def test_the_simulator_server_carries_the_sensor_rig_the_checkpoint_profile_shapes():
