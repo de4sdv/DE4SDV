@@ -32,6 +32,11 @@ The SysML model is the authority for what this bench implements, in particular t
 `textual-notation-of-model/packages/features/driving/driver_assistance_physical_software_realization.sysml` and the
 phase 10 verification cases. The guide is `docs/guides/driver-assistance-increment.md`.
 
+The [current requirements](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml)
+and the live criteria record use the ADAS/AD path. For the original model line numbers in the world-side and
+session code and tests, see `packages/features/driving/` under `textual-notation-of-model/` at S1 execution `508649ba`.
+The retained verdicts cite the criteria and evaluator at `44fe1608`, not the live record.
+
 | Folder | Content |
 |---|---|
 | `interfaces/` | The interface control document, its machine-readable ids (`service_ids.json`) and the payload header that the components share |

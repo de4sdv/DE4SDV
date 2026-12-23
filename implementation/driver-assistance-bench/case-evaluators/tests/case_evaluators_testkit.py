@@ -13,5 +13,5 @@ if str(HERE.parent) not in sys.path:
     sys.path.insert(0, str(HERE.parent))
 
 REPO = HERE.parents[3]
-MODEL = REPO / "textual-notation-of-model" / "packages" / "features" / "driving"
+MODEL = REPO / "textual-notation-of-model/packages/shared-assets/adas-ad"
 VERIFICATION = REPO / "textual-notation-of-model/packages/shared-assets/verification"

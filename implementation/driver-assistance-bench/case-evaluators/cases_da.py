@@ -24,7 +24,7 @@ ERROR = "errorEvidence"
 OUTCOMES = (PASS, PASS_VALIDATION, FAIL, INCONCLUSIVE, BLOCKED, ERROR)
 VERDICT = {PASS: "pass", PASS_VALIDATION: "pass", FAIL: "fail", ERROR: "error"}   # otherwise inconclusive
 
-NR = "textual-notation-of-model/packages/features/driving/driver_assistance_needs_requirements.sysml"
+NR = "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
 REQUIREMENT = {
     "VC-DRIVING-036": ("REQ-DRIVING-036", f"{NR}:286"),
     "VC-DRIVING-037": ("REQ-DRIVING-037", f"{NR}:296"),

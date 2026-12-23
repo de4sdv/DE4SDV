@@ -576,3 +576,13 @@ def test_adas_publishes_the_closed_loop_driving_needs_and_requirements(live_view
         ((4, 5), "closedLoopDrivingRequirementVerificationView", "SystemRequirementTraceabilityViewpoint"),
         ((4, 5), "closedLoopDrivingRequirementsView", "SystemRequirementTraceabilityViewpoint"),
     ]
+
+
+def test_adas_publishes_the_driver_assistance_needs_and_requirements(live_views):
+    views = [(phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
+             if scope == "shared-assets/adas-ad" and package == "DE4SDV_DriverAssistanceNeedsRequirements"]
+    assert sorted(views) == [
+        ((4, 5), "driverAssistanceNeedValidationView", "StakeholderRequirementDefinitionViewpoint"),
+        ((4, 5), "driverAssistanceNeedsView", "StakeholderRequirementDefinitionViewpoint"),
+        ((4, 5), "driverAssistanceRequirementsView", "SystemRequirementDefinitionViewpoint"),
+    ]

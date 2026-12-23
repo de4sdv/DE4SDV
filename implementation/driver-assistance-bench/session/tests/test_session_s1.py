@@ -28,7 +28,7 @@ SESSION_DIR = HERE.parent
 BENCH = SESSION_DIR.parent
 RUNS_TSV = SESSION_DIR / "s1_runs.tsv"
 FETCH_CHASE = SESSION_DIR / "fetch_chase.sh"
-MODEL = BENCH.parents[1] / "textual-notation-of-model" / "packages" / "features" / "driving" / \
+MODEL = BENCH.parents[1] / "textual-notation-of-model/packages/shared-assets/adas-ad" / \
     "driver_assistance_needs_requirements.sysml"
 
 # the shared contract 4 of the S1 build (fixed by the lead): the run ids, each setting twice, then the stop run

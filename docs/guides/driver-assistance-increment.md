@@ -226,11 +226,13 @@ deferred scope; review judges the classification.
 
 ## Stakeholder needs (Phase 4)
 
-The [stakeholder needs](../../textual-notation-of-model/packages/features/driving/driver_assistance_needs_requirements.sysml)
+The [stakeholder needs](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml)
 say what the parties of the Phase 1 concerns expect of the candidate. Each
 need is held by the parties it serves and leads its source with the concern
 it comes from. Each has one planned stakeholder review on the Phase 2
 scenarios it covers, carried out by the roles that check the answer.
+The [ADAS/AD tables](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#driverassistanceneedsview)
+show the needs, planned reviews and requirements.
 
 - `NEED-DRIVING-008`: the candidate requests the warning and commands the
   braking when a collision with a stationary or a slower moving vehicle ahead
@@ -270,7 +272,7 @@ judges whether the needs are the right ones.
 
 ## Requirements (Phase 5)
 
-The [requirements](../../textual-notation-of-model/packages/features/driving/driver_assistance_needs_requirements.sysml)
+The [requirements](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml)
 derive what the candidate driver-assistance system shall do from the four
 needs. There are nine, within the scope's cap of ten. Each has one subject,
 the candidate, one verification method and its success criteria. Five are
