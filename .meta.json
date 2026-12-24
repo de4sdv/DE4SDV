@@ -17,6 +17,7 @@
     "DE4SDV_SDVPlatformStack": "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml",
     "DE4SDV_VehicleRequirements": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_requirements.sysml",
     "DE4SDV_VehicleSystem": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml",
+    "DE4SDV_VehicleOperationalContext": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_operational_context.sysml",
     "DE4SDV_VehicleLogicalArchitecture": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_logical_architecture.sysml",
     "DE4SDV_VehiclePhysicalArchitecture": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml",
     "DE4SDV_VehicleSensingBoundary": "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml",
@@ -149,6 +150,10 @@
       "algorithm": "NONE"
     },
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_operational_context.sysml": {
       "value": "",
       "algorithm": "NONE"
     },

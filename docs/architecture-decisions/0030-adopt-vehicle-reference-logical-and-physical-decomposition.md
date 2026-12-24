@@ -169,6 +169,19 @@ The enclosing `adas` part groups them. It is not itself an allocation target.
 `vehicleLogicalDomainsConsolidationGap` tracks the missing product
 bindings, logical sensing interfaces and HMI integration.
 
+### Vehicle operation in traffic
+
+**Update on 2026-12-24.** The [vehicle context](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_operational_context.sysml)
+shows the vehicle, driver, road and other traffic without a product filter.
+The road can be empty. An approach to a slower vehicle does not by itself
+require a warning or emergency braking.
+
+The journey references five local stories: vehicle-target AEBS, closed-loop
+driving, driver assistance, ODD monitoring and the driver-assistance display.
+Each story retains its own subject, actors and operating conditions.
+A change to a local story calls for a review of the journey.
+The links do not prescribe a sequence or select a product.
+
 ## Context
 
 ADR 0029 established `textual-notation-of-model/packages/shared-assets/` as the
