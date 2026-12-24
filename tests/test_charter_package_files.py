@@ -260,3 +260,85 @@ def test_other_domains_cannot_resolve_driving_layers_in_adas(tmp_path: Path, lay
     (adas / "layer.sysml").write_text(f"package {name} {{}}", encoding="utf-8")
     with pytest.raises(AssertionError, match=rf"in its folder: \['{name}'\]"):
         charter_package_files(charter, "theCharter")
+
+
+@pytest.mark.parametrize("shared", ["adas-ad", "verification"])
+def test_local_odd_framing_has_no_second_owner(tmp_path: Path, shared: str) -> None:
+    local = tmp_path / "features/odd"
+    other = tmp_path / "shared-assets" / shared
+    local.mkdir(parents=True)
+    other.mkdir(parents=True)
+    charter = _folder(local, '("Framing")')
+    assert charter_package_files(charter, "theCharter") == (charter,)
+    (other / "duplicate.sysml").write_text("package Framing {}", encoding="utf-8")
+    with pytest.raises(AssertionError, match=r"in the permitted folders: \['Framing'\]"):
+        charter_package_files(charter, "theCharter")
+
+
+@pytest.mark.parametrize("layer, owner", [
+    ("OperationalContext", "shared-assets/adas-ad"),
+    ("CapabilityClassification", "shared-assets/adas-ad"),
+    ("NeedsRequirements", "shared-assets/adas-ad"),
+    ("FunctionalArchitecture", "shared-assets/adas-ad"),
+    ("LogicalArchitecture", "shared-assets/adas-ad"),
+    ("PhysicalSoftwareRealization", "shared-assets/adas-ad"),
+    ("VerificationEvidence", "shared-assets/verification"),
+])
+def test_odd_charter_requires_exactly_one_provider_in_its_owner(tmp_path, monkeypatch, layer, owner):
+    domain = tmp_path / "features/odd"
+    domain.mkdir(parents=True)
+    name = f"DE4SDV_ODDMonitoring{layer}"
+    charter = _folder(domain, f'("Framing", "{name}")')
+    monkeypatch.chdir(domain.parent)
+    source = f"package {name} {{}}"
+    error = rf"without exactly one file .*: \['{name}'\]"
+    provider = tmp_path / owner / "layer.sysml"
+    provider.parent.mkdir(parents=True)
+    provider.write_text(f"//* {source} */\npackage Other {{}}", encoding="utf-8")
+    with pytest.raises(AssertionError, match=error):
+        charter_package_files(charter, "theCharter")
+    provider.write_text(source, encoding="utf-8")
+    assert charter_package_files(Path("odd/framing.sysml"), "theCharter") == (charter, provider)
+    for folder in (domain, tmp_path / "shared-assets/adas-ad", tmp_path / "shared-assets/verification"):
+        folder.mkdir(parents=True, exist_ok=True)
+        duplicate = folder / "duplicate.sysml"
+        duplicate.write_text(source, encoding="utf-8")
+        with pytest.raises(AssertionError, match=error):
+            charter_package_files(charter, "theCharter")
+        duplicate.write_text("package Unrelated {}", encoding="utf-8")
+
+
+@pytest.mark.parametrize("misplaced, folder", [
+    ("DE4SDV_ODDMonitoringLogicalArchitecture", "features/odd"),
+    ("DE4SDV_ODDMonitoringVerificationEvidence", "shared-assets/adas-ad"),
+    ("DE4SDV_ODDMonitoringVariabilityConfiguration", "shared-assets/adas-ad"),
+    ("DE4SDV_ODDMonitoringFraming", "shared-assets/verification"),
+    ("DE4SDV_ClosedLoopDrivingNeedsRequirements", "shared-assets/adas-ad"),
+    ("OtherVerificationEvidence", "shared-assets/verification"),
+])
+def test_odd_context_does_not_admit_misplaced_packages(tmp_path, misplaced, folder):
+    domain = tmp_path / "features/odd"
+    domain.mkdir(parents=True)
+    name = "DE4SDV_ODDMonitoringOperationalContext"
+    charter = _folder(domain, f'("Framing", "{name}", "{misplaced}")')
+    adas = tmp_path / "shared-assets/adas-ad"
+    adas.mkdir(parents=True)
+    (adas / "valid.sysml").write_text(f"package {name} {{}}", encoding="utf-8")
+    wrong = tmp_path / folder / "wrong.sysml"
+    wrong.parent.mkdir(parents=True, exist_ok=True)
+    wrong.write_text(f"package {misplaced} {{}}", encoding="utf-8")
+    with pytest.raises(AssertionError, match=rf"in the permitted folders: \['{misplaced}'\]"):
+        charter_package_files(charter, "theCharter")
+
+
+@pytest.mark.parametrize("layer, folder", [("OperationalContext", "adas-ad"), ("VerificationEvidence", "verification")])
+def test_driving_charter_cannot_claim_shared_odd_packages(tmp_path, layer, folder):
+    domain = tmp_path / "features/driving"
+    domain.mkdir(parents=True)
+    name = f"DE4SDV_ODDMonitoring{layer}"
+    charter = _folder(domain, f'("Framing", "{name}")')
+    shared = tmp_path / "shared-assets" / folder
+    shared.mkdir(parents=True)
+    (shared / "layer.sysml").write_text(f"package {name} {{}}", encoding="utf-8")
+    with pytest.raises(AssertionError, match=rf"without exactly one file .*: \['{name}'\]"):
+        charter_package_files(charter, "theCharter")

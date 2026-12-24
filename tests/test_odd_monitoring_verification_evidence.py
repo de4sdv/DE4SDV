@@ -50,10 +50,11 @@ from test_odd_monitoring_physical_software_realization import (  # noqa: E402
 )
 
 ODD = ROOT / "textual-notation-of-model" / "packages" / "features" / "odd"
-SLICE = ODD / "odd_monitoring_verification_evidence.sysml"
+SHARED = ROOT / "textual-notation-of-model/packages/shared-assets"
+SLICE = SHARED / "verification/odd_monitoring_verification_evidence.sysml"
 FRAMING = ODD / "odd_monitoring_framing.sysml"
-NEEDS = ODD / "odd_monitoring_needs_requirements.sysml"
-VIEWS_INDEX = ODD / "VIEWS.md"
+NEEDS = SHARED / "adas-ad/odd_monitoring_needs_requirements.sysml"
+VIEWS_INDEX = SLICE.parent / "VIEWS.md"
 GUIDE = ROOT / "docs" / "guides" / "odd-monitoring-increment.md"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 
@@ -574,7 +575,7 @@ RETAINED_INSPECTION_ITEMS = ["oddMonitorRealizationAndStaticInspectionEvidence"]
 RETAINED_EVIDENCE_ITEMS = [*RETAINED_RUN_EVIDENCE_ITEMS, *RETAINED_INSPECTION_ITEMS]
 
 GUIDE_HEADING = "## Verification and evidence (Phase 10, slices 10a and 10b)"
-GUIDE_LINK = "../../textual-notation-of-model/packages/features/odd/odd_monitoring_verification_evidence.sysml"
+GUIDE_LINK = "../../textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml"
 GUIDE_STATUS = "**Status: baselined (Phase 11).**"
 GUIDE_NEXT = "The increment ended at its baseline decision."
 

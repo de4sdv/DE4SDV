@@ -109,11 +109,11 @@ Recorded for Phase 10 of `INC-ODD-001` (`2026-12-06`). These entries record the
 pinned upstream software exercised by the System 2 verification bench in
 [`implementation/odd-monitoring-bench/`](../../../../implementation/odd-monitoring-bench/README.md)
 for judged campaign `odd-live-20261206`
-([`odd_monitoring_verification_evidence.sysml`](odd_monitoring_verification_evidence.sysml)).
+([`odd_monitoring_verification_evidence.sysml`](../../shared-assets/verification/odd_monitoring_verification_evidence.sysml)).
 They are not System 1 production selections.
 
 - CARLA `1.0` (commit `14ac3b1a50`, map `Carla/Maps/Town06_Opt`), pinned in
-  [`odd_monitoring_verification_evidence.sysml`](odd_monitoring_verification_evidence.sysml).
+  [`odd_monitoring_verification_evidence.sysml`](../../shared-assets/verification/odd_monitoring_verification_evidence.sysml).
   Supports: closed-loop highway corridor simulation and external weather,
   visibility, illumination, roadway and zone telemetry (`mw::com 7422`).
 - Eclipse S-CORE `mw::com` (`score_communication` `0.6.0` and `score_baselibs`

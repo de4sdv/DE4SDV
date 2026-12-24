@@ -30,9 +30,10 @@ from scripts import check_naming, check_prose_clarity  # noqa: E402
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
 FRAMING = ODD_DIR / "odd_monitoring_framing.sysml"
-OPERATIONAL_CONTEXT = ODD_DIR / "odd_monitoring_operational_context.sysml"
-NEEDS_REQUIREMENTS = ODD_DIR / "odd_monitoring_needs_requirements.sysml"
-MODEL = ODD_DIR / "odd_monitoring_functional_architecture.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+OPERATIONAL_CONTEXT = ADAS / "odd_monitoring_operational_context.sysml"
+NEEDS_REQUIREMENTS = ADAS / "odd_monitoring_needs_requirements.sysml"
+MODEL = ADAS / "odd_monitoring_functional_architecture.sysml"
 GUIDE = ROOT / "docs/guides/odd-monitoring-increment.md"
 
 PACKAGE = "DE4SDV_ODDMonitoringFunctionalArchitecture"
@@ -1180,7 +1181,7 @@ def test_guide_documents_phase_6_functional_architecture() -> None:
         < guide.index("## Functional architecture (Phase 6)")
         < guide.index("## What the framing already records as open")
     )
-    link = "../../textual-notation-of-model/packages/features/odd/odd_monitoring_functional_architecture.sysml"
+    link = "../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_functional_architecture.sysml"
     assert f"]({link})" in guide.split("## Authoritative frame", 1)[1].split("\n## ", 1)[0]
     sec = guide.split("## Functional architecture (Phase 6)", 1)[1].split("\n## ", 1)[0]
     assert f"]({link})" in sec

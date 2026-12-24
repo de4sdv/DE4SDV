@@ -28,7 +28,7 @@ MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-l
 GUIDE = ROOT / "docs/guides/odd-monitoring-increment.md"
 ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
 FRAMING = ODD_DIR / "odd_monitoring_framing.sysml"
-MODEL = ODD_DIR / "odd_monitoring_operational_context.sysml"
+MODEL = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_operational_context.sysml"
 
 PACKAGE = "DE4SDV_ODDMonitoringOperationalContext"
 FRAMING_PACKAGE = "DE4SDV_ODDMonitoringFraming"
@@ -250,13 +250,16 @@ def test_system_of_interest_is_black_box_and_boundary_matches_phase_zero() -> No
     assert "part oddStatusPresentation : ODDStatusPresentation;" in aaos_body
 
     for pkg, symbol in (
+        (FRAMING_PACKAGE, SOI_TYPE),
+        (FRAMING_PACKAGE, "oddHighwayAvailabilityConcern"),
+        (FRAMING_PACKAGE, "oddOperationalStateConcern"),
         (DA_FRAMING_PACKAGE, "DriverAssistanceSystem"),
         (DA_OC_PACKAGE, "SCORECommandAndWarningPath"),
         (MW_OC_PACKAGE, "AAOSSDVGuestExecutionDomain"),
     ):
         assert f"private import {pkg}::{symbol};" in code, f"{symbol} must be imported singly from {pkg}"
         assert not re.search(rf"\b(?:part|item)\s+def\s+{symbol}\b", code), f"reuse {symbol}, never redeclare"
-    for forbidden_wildcard in (DA_FRAMING_PACKAGE, DA_OC_PACKAGE, MW_OC_PACKAGE):
+    for forbidden_wildcard in (FRAMING_PACKAGE, DA_FRAMING_PACKAGE, DA_OC_PACKAGE, MW_OC_PACKAGE):
         assert not re.search(rf"\bprivate\s+import\s+{forbidden_wildcard}::\*", code)
 
     ctx_doc = _doc(raw, f"part {CONTEXT} : SystemContext")
@@ -491,7 +494,7 @@ def test_phase_two_keeps_abstraction_hygiene_prose_clarity_and_unique_declaratio
 
 def test_guide_has_phase_two_section_and_links_operational_context() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
-    assert "../../textual-notation-of-model/packages/features/odd/odd_monitoring_operational_context.sysml" in guide
+    assert "../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_operational_context.sysml" in guide
     flat = _guide_section()
     for phrase in (
         "Phase 2 draws the boundary that Phase 0 states and does not move it.",

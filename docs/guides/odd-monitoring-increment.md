@@ -24,30 +24,46 @@ follows.
 
 ## Authoritative frame
 
+The [ADAS/AD views](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md)
+cover the System 1 design. The [verification views](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md)
+cover the cases and assurance argument. The charter and `ODD-CONFIG-001`
+stay in `features/odd` during consolidation.
+
+The current bench topology points to the shared files. For the
+[baseline](../../configuration-management/baselines/bl-odd-001-p11.md),
+read `configRoleDigests` in the retained `session_summary.json`.
+Resolve each original path with `git show 7ecb7ac8:<repoPath>`.
+The campaign used the pre-squash model export from `7d619309`.
+The [merged revision](https://github.com/de4sdv/DE4SDV/commit/c2a550ecc6ec44533c41f0dc273200c1264ae91c)
+has the same tree. Use it to check the nine original SysML inputs if your
+clone lacks the pre-squash commit.
+The thirteen `Pass (bounded)` results apply only to that campaign.
+Moving the model did not run the bench or change the decision.
+
 - [SysML framing model](../../textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml):
   `INC-ODD-001`, its engineering question, charter, scope, assumptions, open
   gaps, boundary concern, Phase 1 concerns and the baseline decision of Phase
   11.
-- [SysML operational context model](../../textual-notation-of-model/packages/features/odd/odd_monitoring_operational_context.sysml):
+- [SysML operational context model](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_operational_context.sysml):
   `DE4SDV_ODDMonitoringOperationalContext`, holding the operational context,
   `HighwayCorridorODD`, boundary flows, six scenarios (`SC-ODD-001` to
   `SC-ODD-006`) and `HighwayOperationalStates`.
-- [SysML capability classification](../../textual-notation-of-model/packages/features/odd/odd_monitoring_capability_classification.sysml):
+- [SysML capability classification](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_capability_classification.sysml):
   the Phase 3 empty feature-model delta and open scope decisions under ADR
   0014, ADR 0023 and ADR 0026.
-- [SysML stakeholder needs and requirements](../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml):
+- [SysML stakeholder needs and requirements](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml):
   `DE4SDV_ODDMonitoringNeedsRequirements`, holding ten Phase 4 needs
   (`NEED-ODD-001` to `NEED-ODD-010`) and planned reviews (`SC-ODD-007` to
   `SC-ODD-016`). It also holds thirteen Phase 5 requirements (`REQ-ODD-001` to
   `REQ-ODD-013`) and table views.
-- [SysML functional architecture](../../textual-notation-of-model/packages/features/odd/odd_monitoring_functional_architecture.sysml):
+- [SysML functional architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_functional_architecture.sysml):
   `DE4SDV_ODDMonitoringFunctionalArchitecture`, holding seven functions,
   eighteen allocations, `ODDMonitorComplianceStates`,
   `ODDMonitoringSystemProcess` and `ODDComplianceMonitorFunctionalBoundary`.
-- [SysML logical architecture](../../textual-notation-of-model/packages/features/odd/odd_monitoring_logical_architecture.sysml):
+- [SysML logical architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_logical_architecture.sysml):
   `DE4SDV_ODDMonitoringLogicalArchitecture`, holding five logical elements,
   eleven connections, seven function allocations and three review views.
-- [SysML physical and software realization](../../textual-notation-of-model/packages/features/odd/odd_monitoring_physical_software_realization.sysml):
+- [SysML physical and software realization](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_physical_software_realization.sysml):
   `DE4SDV_ODDMonitoringPhysicalSoftwareRealization`, holding five plain
   SysML v2 software elements, five allocations and seven signal mappings. It
   also holds three requirement dependencies, two realization gaps
@@ -56,7 +72,7 @@ follows.
   `DE4SDV_ODDMonitoringVariabilityConfiguration`, holding the configured
   product `ODD-CONFIG-001`, receipt binding, central-computer bindings,
   inherited gap traces and two Phase 9 review views.
-- [SysML verification and evidence](../../textual-notation-of-model/packages/features/odd/odd_monitoring_verification_evidence.sysml):
+- [SysML verification and evidence](../../textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml):
   `DE4SDV_ODDMonitoringVerificationEvidence`, holding thirteen verification
   cases (`VC-ODD-001` to `VC-ODD-013`) and twenty-two retained evidence records
   (`EVID-ODD-001` to `EVID-ODD-022`). It also holds the assurance structure,
@@ -259,7 +275,7 @@ compliance or product-line admission claim is made.
 ## Capability classification (Phase 3)
 
 The increment adds no characteristic that distinguishes member products. Its
-[capability classification](../../textual-notation-of-model/packages/features/odd/odd_monitoring_capability_classification.sysml)
+[capability classification](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_capability_classification.sysml)
 records no feature candidate and no deferred scope. Core elements are common
 by default and get no record.
 
@@ -299,7 +315,7 @@ judges the classification.
 
 ## Stakeholder needs (Phase 4)
 
-The [stakeholder needs](../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml)
+The [stakeholder needs](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml)
 state ten singular expectations of the runtime ODD monitor. Each need is held
 by the parties the monitor serves and leads its source with the Phase 1
 concern it comes from. Each need carries one planned stakeholder review on its
@@ -367,7 +383,7 @@ admission claim is made.
 
 ## Requirements (Phase 5)
 
-The [requirements](../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml)
+The [requirements](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml)
 state what the runtime ODD monitor shall do and how each obligation is
 verified. Each requirement takes the runtime ODD monitor as its subject and
 derives from one Phase 4 need via `DerivesFromNeed`. Each carries one
@@ -433,7 +449,7 @@ compliance or product-line admission claim is made.
 
 ## Functional architecture (Phase 6)
 
-The [functional architecture](../../textual-notation-of-model/packages/features/odd/odd_monitoring_functional_architecture.sysml)
+The [functional architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_functional_architecture.sysml)
 (`DE4SDV_ODDMonitoringFunctionalArchitecture`) decomposes the runtime ODD
 monitor into seven plain SysML v2 functions inside
 `ODDMonitoringFunctionalFlow`. Eleven Phase 5 requirements allocate across
@@ -663,7 +679,7 @@ constraint, shared asset, configuration, receipt or projection.
 
 ## Verification and evidence (Phase 10, slices 10a and 10b)
 
-[`odd_monitoring_verification_evidence.sysml`](../../textual-notation-of-model/packages/features/odd/odd_monitoring_verification_evidence.sysml)
+[`odd_monitoring_verification_evidence.sysml`](../../textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml)
 adds `DE4SDV_ODDMonitoringVerificationEvidence` with thirteen verification
 cases (`VC-ODD-001` to `VC-ODD-013`), twenty-two retained evidence records
 (`EVID-ODD-001` to `EVID-ODD-022`), assurance structure and two Phase 10 review

@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import check_prose_clarity  # noqa: E402
-from sysml_shapes import braced_body, strip_comments  # noqa: E402
+from sysml_shapes import braced_body, charter_package_files, strip_comments  # noqa: E402
 
 ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
 FRAMING = ODD_DIR / "odd_monitoring_framing.sysml"
@@ -33,7 +33,7 @@ BENCH_README = ROOT / "implementation/odd-monitoring-bench/README.md"
 IMPL_README = ROOT / "implementation/README.md"
 
 BASELINE_DECL = "item oddMonitoringBaselineDecision : IncrementBaselineDecision"
-SLICES = sorted(ODD_DIR.glob("odd_monitoring_*.sysml"))
+SLICES = charter_package_files(FRAMING, "oddMonitoringCharter")
 
 EXPECTED_DISPOSITIONS: dict[str, str] = {
     # Framing gaps (7)
@@ -86,6 +86,10 @@ def _all_gap_bodies() -> dict[str, tuple[Path, str, str]]:
 
 
 def test_increment_has_exactly_one_baseline_decision_beside_framing_decision() -> None:
+    assert len(SLICES) == 9
+    for path in SLICES:
+        if path.parent != ODD_DIR:
+            assert not (ODD_DIR / path.name).exists(), path.name
     codes = {path.name: strip_comments(path.read_text(encoding="utf-8")) for path in SLICES}
     assert len(codes) == 9, f"expected 9 INC-ODD-001 SysML packages, found {len(codes)}"
     declared = [

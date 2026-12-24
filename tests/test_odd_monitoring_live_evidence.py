@@ -15,12 +15,15 @@ import check_public_hygiene  # noqa: E402
 from sysml_shapes import braced_body, strip_comments  # noqa: E402
 EV_DIR = ROOT / "implementation" / "odd-monitoring-bench" / "evidence" / "odd-live-20261206"
 ODD_DIR = ROOT / "textual-notation-of-model" / "packages" / "features" / "odd"
-SLICE = ODD_DIR / "odd_monitoring_verification_evidence.sysml"
-NEEDS = ODD_DIR / "odd_monitoring_needs_requirements.sysml"
+SHARED = ROOT / "textual-notation-of-model/packages/shared-assets"
+SLICE = SHARED / "verification/odd_monitoring_verification_evidence.sysml"
+NEEDS = SHARED / "adas-ad/odd_monitoring_needs_requirements.sysml"
 
 CAMPAIGN_ID = "odd-live-20261206"
 SESSION_ID = "stage3-live-campaign-20261206T163546Z"
 MODEL_COMMIT = "7d619309124f8b4da2de9f2aa1684ad7ffc3bec4"
+MODEL_TREE = "84cecd62ec7b855f9cd14295720046532c8169ca"
+MODEL_SQUASH = "c2a550ecc6ec44533c41f0dc273200c1264ae91c"
 EXEC_COMMIT = "7ecb7ac87ea42de84780268bd1ffff71c26f5338"
 TESTED_FEATURE_COMMIT = "595eb71eb3e09ba37c4decafb36b2c98a389bef1"
 EXEC_TREE = "e5735996ce6bef73af2841767673917750e841ae"
@@ -209,6 +212,65 @@ def test_committed_evidence_bundle_files_are_complete_and_sha256_bound() -> None
                 check=True,
             ).stdout
             assert hashlib.sha256(blob).hexdigest() == role_entry["sha256"], role_entry["repoPath"]
+
+    # A full clone of main can lack the pre-squash export commit. Use the
+    # squash only after proving the whole tree is the one the export read.
+    model_inputs = [r for r in summary_doc["configRoleDigests"].values() if r["repoPath"].endswith(".sysml")]
+    assert len(model_inputs) == 9
+    for revision in (MODEL_COMMIT, MODEL_SQUASH):
+        tree = subprocess.run(["git", "rev-parse", "--verify", f"{revision}^{{tree}}"], cwd=ROOT, capture_output=True)
+        if tree.returncode != 0:
+            continue
+        assert tree.stdout.decode().strip() == MODEL_TREE, revision
+        for role in model_inputs:
+            source = subprocess.check_output(["git", "show", f"{revision}:{role['repoPath']}"], cwd=ROOT)
+            assert hashlib.sha256(source).hexdigest() == role["sha256"], role["repoPath"]
+        break
+    else:
+        assert subprocess.check_output(["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT).strip() == b"true"
+
+
+def test_current_topology_redirects_only_the_six_moved_configuration_inputs() -> None:
+    recorded = json.loads((EV_DIR / "session_summary.json").read_text(encoding="utf-8"))["configRoleDigests"]
+    expected = {role: entry["repoPath"] for role, entry in recorded.items()}
+    for role, owner in {
+        "sysml_operational_context": "adas-ad",
+        "sysml_needs_and_requirements": "adas-ad",
+        "sysml_functional_architecture": "adas-ad",
+        "sysml_logical_architecture": "adas-ad",
+        "sysml_physical_software_realization": "adas-ad",
+        "sysml_verification_and_bench_topology": "verification",
+    }.items():
+        original = Path(expected[role])
+        assert ROOT / original.parent == ODD_DIR
+        expected[role] = f"textual-notation-of-model/packages/shared-assets/{owner}/{original.name}"
+
+    code = strip_comments(SLICE.read_text(encoding="utf-8"))
+    topology = braced_body(code, "part oddMonitoringBenchRuntimeTopology : ODDMonitoringBenchRuntimeTopology")
+    parts = {
+        "framingModelConfigRole": "sysml_framing",
+        "operationalDomainModelConfigRole": "sysml_operational_domain_types",
+        "operationalContextModelConfigRole": "sysml_operational_context",
+        "needsRequirementsModelConfigRole": "sysml_needs_and_requirements",
+        "functionalArchitectureModelConfigRole": "sysml_functional_architecture",
+        "logicalArchitectureModelConfigRole": "sysml_logical_architecture",
+        "physicalSoftwareModelConfigRole": "sysml_physical_software_realization",
+        "variabilityConfigRole": "sysml_variability_configuration",
+        "verificationEvidenceModelConfigRole": "sysml_verification_and_bench_topology",
+        "openOddExporterConfigRole": "adr0011_openodd_json_exporter",
+        "benchContractsConfigRole": "wire_payload_contracts",
+    }
+    assert set(parts.values()) == set(expected)
+    # A duplicate with a different body shape must not disappear from the comparison.
+    for field in ("roleName", "repoPath"):
+        assert len(re.findall(rf"\battribute\s*:>>\s*{field}\b", topology)) == len(parts), field
+    roles = re.findall(
+        r'\bpart\s*:>>\s*(\w+)\s*\{\s*attribute\s*:>>\s*roleName\s*=\s*"([^"]+)";\s*'
+        r'attribute\s*:>>\s*repoPath\s*=\s*"([^"]+)";\s*\}',
+        topology,
+    )
+    assert sorted(roles) == sorted((part, role, expected[role]) for part, role in parts.items())
+    assert all((ROOT / path).is_file() for _, _, path in roles)
 
 
 def test_verdict_map_and_requirement_vvstatus_closure_match_verdicts_json() -> None:

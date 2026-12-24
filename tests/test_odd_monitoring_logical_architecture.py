@@ -61,8 +61,9 @@ from test_odd_monitoring_functional_architecture import (  # noqa: E402
 )
 
 ODD = ROOT / "textual-notation-of-model/packages/features/odd"
-MODEL = ODD / "odd_monitoring_logical_architecture.sysml"
-FUNCTIONAL = ODD / "odd_monitoring_functional_architecture.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+MODEL = ADAS / "odd_monitoring_logical_architecture.sysml"
+FUNCTIONAL = ADAS / "odd_monitoring_functional_architecture.sysml"
 FRAMING = ODD / "odd_monitoring_framing.sysml"
 GUIDE = ROOT / "docs/guides/odd-monitoring-increment.md"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
@@ -365,6 +366,11 @@ GRID = (
 )
 
 HEADER_PARAGRAPHS = [
+    (
+        "Refactor equivalence: baseline/pre-mbple-consolidation-2026-12, packages/features/odd/. "
+        "Baseline record: configuration-management/baselines/bl-odd-001-p11.md. "
+        "The package body is unchanged. No new run or verdict."
+    ),
     "DE4SDV Operational Design Domain (ODD) monitoring logical architecture.",
     (
         "INC-ODD-001, phase 7: the logical architecture of the runtime ODD monitor. "
@@ -600,7 +606,7 @@ CONCERN_DOCS = {
 }
 
 GUIDE_HEADING = "## Logical architecture (Phase 7)"
-GUIDE_MODEL_LINK = "../../textual-notation-of-model/packages/features/odd/odd_monitoring_logical_architecture.sysml"
+GUIDE_MODEL_LINK = "../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_logical_architecture.sysml"
 GUIDE_FRAME_BULLET = (
     f"[SysML logical architecture]({GUIDE_MODEL_LINK}): "
     "`DE4SDV_ODDMonitoringLogicalArchitecture`, holding five logical elements, eleven connections, seven "
@@ -1229,7 +1235,7 @@ def test_each_function_is_allocated_to_the_element_the_owner_decided():
     assert carried["oddEngagementGate"] == ["oddTriggerControlledDisengagement", "oddGateHighwayEngagement"]
     assert carried["oddStatusPublisher"] == ["oddPublishMonitorStatus"]
     assert sorted(function for _, function, _ in ALLOCATIONS) == sorted(FUNCTIONS)
-    assert "Five logical elements carry seven functions (owner decision of 2026-12-05)." in _header_paragraphs()[3]
+    assert "Five logical elements carry seven functions (owner decision of 2026-12-05)." in _header_paragraphs()[4]
 
 
 def test_the_functions_allocated_are_the_seven_of_phase_6():

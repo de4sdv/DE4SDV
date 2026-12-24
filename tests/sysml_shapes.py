@@ -106,8 +106,9 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     list and not every file of the folder. During consolidation, look for
     verification packages in shared verification and the driving contexts,
     classifications, needs, requirements, functions, logical architectures
-    and physical software realizations in ADAS/AD. Require exactly one
-    top-level declaration across the permitted folders for each name.
+    and physical software realizations in ADAS/AD. The ODD
+    charter spans three folders with one permitted owner per layer. Require
+    exactly one top-level declaration across the permitted folders for each name.
     Return the files sorted. Reject values other than plain package names.
     """
     source = charter_file.read_text(encoding="utf-8")
@@ -140,8 +141,25 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     declared: dict[str, list[Path]] = {}
     local = charter_file.parent.resolve()
     folders = {local: set(named)}
-    assurance = {name for name in named if name.endswith("VerificationEvidence")}
-    if local.parent.name == "features" and assurance:
+    odd_cases = "DE4SDV_ODDMonitoringVerificationEvidence"
+    assurance = {name for name in named if name.endswith("VerificationEvidence") and name != odd_cases}
+    owners: dict[str, Path] = {}
+    if local.parts[-2:] == ("features", "odd"):
+        # Inspect all three locations for duplicates, even if a copy is in
+        # the wrong folder. Only the exact migrated packages may resolve there.
+        adas = local.parent.parent / "shared-assets/adas-ad"
+        verification = local.parent.parent / "shared-assets/verification"
+        folders[adas] = folders[verification] = set(named)
+        owners = dict.fromkeys((
+            "DE4SDV_ODDMonitoringOperationalContext",
+            "DE4SDV_ODDMonitoringCapabilityClassification",
+            "DE4SDV_ODDMonitoringNeedsRequirements",
+            "DE4SDV_ODDMonitoringFunctionalArchitecture",
+            "DE4SDV_ODDMonitoringLogicalArchitecture",
+            "DE4SDV_ODDMonitoringPhysicalSoftwareRealization",
+        ), adas)
+        owners[odd_cases] = verification
+    elif local.parent.name == "features" and assurance:
         folders[local.parent.parent / "shared-assets/verification"] = assurance
     if local.parts[-2:] == ("features", "driving"):
         layers = set(named) & {
@@ -168,7 +186,8 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
                 package = match[1]
                 if package in expected and code.count("{", 0, match.start()) == code.count("}", 0, match.start()):
                     declared.setdefault(package, []).append(path)
-    unresolved = [package for package in named if len(declared.get(package, [])) != 1]
+    unresolved = [package for package in named if len(declared.get(package, [])) != 1
+                  or (owners and declared[package][0].parent != owners.get(package, local))]
     scope = "its folder" if len(folders) == 1 else "the permitted folders"
     assert not unresolved, f"charter {charter} names packages without exactly one file in {scope}: {unresolved}"
     return tuple(sorted({declared[package][0] for package in named}))

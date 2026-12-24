@@ -499,6 +499,20 @@ def test_living_views_are_covered_without_a_charter(live_views):
     assert len(live) >= 24
 
 
+def test_shared_odd_views_keep_their_chartered_packages_and_phases(live_views):
+    chartered = [(package, phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
+                 if scope == "INC-ODD-001" and phases not in {(0, 1), (9,)}]
+    names = {row[2] for row in chartered}
+    owners = {row[0] for row in chartered}
+    assert len(chartered) == len(names) == 19
+    shared = [(scope, package, phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
+              if scope.startswith("shared-assets/") and package in owners]
+    assert sorted(shared) == sorted(
+        ("shared-assets/verification" if phases == (10,) else "shared-assets/adas-ad", package, phases, name, viewpoint)
+        for package, phases, name, viewpoint in chartered
+    )
+
+
 def test_every_live_view_has_a_viewpoint(live_views):
     assert [view for view in live_views if view[4] is None] == []
     assert len(live_views) >= 37

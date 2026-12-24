@@ -36,7 +36,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import check_naming, check_prose_clarity  # noqa: E402
-from sysml_shapes import braced_body, strip_comments  # noqa: E402
+from sysml_shapes import braced_body, charter_package_files, strip_comments  # noqa: E402
 from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: E402
 from test_odd_monitoring_physical_software_realization import (  # noqa: E402
     CLAUSE_NUMBER,
@@ -46,8 +46,9 @@ from test_odd_monitoring_physical_software_realization import (  # noqa: E402
 ODD = ROOT / "textual-notation-of-model" / "packages" / "features" / "odd"
 SLICE = ODD / "odd_monitoring_variability_configuration.sysml"
 FRAMING = ODD / "odd_monitoring_framing.sysml"
-NEEDS = ODD / "odd_monitoring_needs_requirements.sysml"
-PHYSICAL = ODD / "odd_monitoring_physical_software_realization.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+NEEDS = ADAS / "odd_monitoring_needs_requirements.sysml"
+PHYSICAL = ADAS / "odd_monitoring_physical_software_realization.sysml"
 VIEWS_INDEX = ODD / "VIEWS.md"
 GUIDE = ROOT / "docs" / "guides" / "odd-monitoring-increment.md"
 NAMING_DOC = ROOT / "docs" / "naming" / "naming-conventions.md"
@@ -392,7 +393,7 @@ def test_rule_5_links_bind_subject_to_visionpilot_and_only_req_odd_009_to_score_
         ):
             assert token not in text, (path.name, token)
 
-    for path in sorted(ODD.glob("odd_monitoring_*.sysml")):
+    for path in charter_package_files(FRAMING, "oddMonitoringCharter"):
         if path not in (FRAMING, NEEDS):
             assert "DE4SDV_SDVProductLineFeatureModel" not in _code(path), path.name
 
