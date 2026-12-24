@@ -4,7 +4,7 @@ record.
 Pure Python, no simulator: the world side calls it at the end of a run, and the case evaluators can call it on
 an archived ``world.jsonl``.
 
-Model sources (on main 23f13bd7, ``textual-notation-of-model/packages/features/driving/``):
+Model lines at S1 execution (``508649ba``, ``textual-notation-of-model/packages/features/driving/``):
 
 - ``driver_assistance_needs_requirements.sysml``, ``termsOfTheDriverAssistanceRequirements`` (:188-195): the
   settings (SC-DRIVING-012 at 20 km/h, 20 to 22 km/h; at 42 km/h, 40 to 42 km/h; at 60 km/h, 58 to 60 km/h;

@@ -1,13 +1,13 @@
 /*
- * DE4SDV driver-assistance stakeholder needs and requirements.
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
+ * packages/features/driving/. Baseline record:
+ * configuration-management/baselines/bl-driving-002-p11.md.
+ * The package body is unchanged. No new run or verdict.
  *
- * INC-DRIVING-002, phase 4: the stakeholder needs of the candidate
- * driver-assistance system, the system of interest the charter declares. Each
- * need is held by the parties it serves and leads its source with the phase 1
- * concern it derives from. Each has one planned stakeholder review on the
- * scenarios of phase 2 it covers, carried out by the roles that check the
- * answer. Three concerns are reviewer questions: a need's source names them
- * and its review checks them.
+ * Phase 4: each driver-assistance need names its stakeholders and source
+ * concern. Its planned review covers the relevant operational scenarios.
+ * Three concerns are reviewer questions: a need's source names them and
+ * its review checks them.
  *
  * Phase 5: the requirements derived from these needs, each with one subject,
  * the candidate driver-assistance system, one verification method and its

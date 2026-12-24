@@ -34,8 +34,8 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
-REALIZATION = DRIVING / "closed_loop_driving_physical_software_realization.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+REALIZATION = ADAS / "closed_loop_driving_physical_software_realization.sysml"
 EVIDENCE = ROOT / "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml"
 REQUIREMENTS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
 BENCH = ROOT / "implementation/closed-loop-driving-bench"

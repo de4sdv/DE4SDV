@@ -44,7 +44,8 @@ from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
-MODEL = DRIVING / "driver_assistance_physical_software_realization.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+MODEL = ADAS / "driver_assistance_physical_software_realization.sysml"
 FRAMING = DRIVING / "driver_assistance_framing.sysml"
 EXTENSIONS = ROOT / "textual-notation-of-model/libraries/covesa-vss-sysmlv2/DE4SDV_VSS_Extensions.sysml"
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
@@ -1649,7 +1650,7 @@ def test_the_guide_describes_phase_8_and_names_the_next_work():
                                                   "## What the framing already records as open")]
     assert order == sorted(order)
     section = " ".join(guide.split("## Physical and software realization (Phase 8)", 1)[1].split("\n## ", 1)[0].split())
-    for phrase in ("(../../textual-notation-of-model/packages/features/driving/"
+    for phrase in ("(../../textual-notation-of-model/packages/shared-assets/adas-ad/"
                    "driver_assistance_physical_software_realization.sysml)",
                    "On 2026-11-15, the owner chose to make the candidate's process an Eclipse S-CORE application "
                    "through a DE4SDV S-CORE interface module.",
@@ -1826,7 +1827,7 @@ def test_the_upstream_record_pins_the_carla_build_of_the_simulator_decision():
     section = " ".join(record.split("\n## CARLA\n", 1)[1].split("\n## ", 1)[0].split())
     for phrase in ("The driver-assistance bench of INC-DRIVING-002 runs CARLA 1.0 on Unreal Engine 5.8 instead "
                    "(the simulator decision of 2026-11-15 in [its realization]"
-                   "(driver_assistance_physical_software_realization.sysml)). It uses commit "
+                   "(../../shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml)). It uses commit "
                    f"[`{CARLA_COMMIT}`](https://github.com/carla-simulator/carla/tree/{CARLA_COMMIT}) of the branch "
                    "`ue58-dev`, two commits after the tag",
                    "(`a1770de89a6b93cda10b03f6eabb2a7a4ffb0f1d`), and a descendant of the inspected commit.",

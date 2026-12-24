@@ -45,7 +45,7 @@ built with `ENABLE_SCORE_INTERFACE`. Its own settings are in `config/de4sdv_scor
 ## The hunks and the model
 
 The mapping ids are those of the phase 8 realization,
-`textual-notation-of-model/packages/features/driving/driver_assistance_physical_software_realization.sysml`.
+`textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml`.
 
 | Hunk in 0002 (upstream file) | What it does | Mapping |
 |---|---|---|

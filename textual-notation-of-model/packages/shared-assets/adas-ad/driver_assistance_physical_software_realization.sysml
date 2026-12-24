@@ -1,11 +1,11 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
- *
- * INC-DRIVING-002, phase 8: the physical and software realization of the
- * candidate driver-assistance system. What software, hardware and
- * deployment elements realize the four logical elements of phase 7, and on
- * which technology do the driving command and the warning request travel,
- * which REQ-DRIVING-038 and REQ-DRIVING-043 constrain?
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12, packages/features/driving/.
+ * Baseline record: configuration-management/baselines/bl-driving-002-p11.md.
+ * The move preserves the INC-DRIVING-002 package body. No new run or verdict.
+ * Phase 8: Which software, hardware and deployment elements realize the four Phase 7 logical elements
+ * of the candidate driver-assistance system? Which technology carries the driving command
+ * and the warning request that REQ-DRIVING-038 and REQ-DRIVING-043 constrain?
  *
  * On 2026-11-15 the owner chose that the candidate's process becomes an
  * Eclipse S-CORE application through a DE4SDV S-CORE interface module: an

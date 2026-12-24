@@ -3,7 +3,7 @@
 //
 // The model is the authority: the signal mappings MAP-DRIVING-DA-COMMAND,
 // MAP-DRIVING-DA-WARNING-REQUEST and MAP-DRIVING-DA-CANDIDATE-RECORD in
-// textual-notation-of-model/packages/features/driving/
+// textual-notation-of-model/packages/shared-assets/adas-ad/
 // driver_assistance_physical_software_realization.sysml. The ids, the CRC
 // variant and the byte layouts below are bench proposals where the model
 // leaves them open; ICD.md marks each one.

@@ -204,11 +204,10 @@ def test_a_charter_without_a_list_of_packages_is_refused(tmp_path: Path):
         charter_package_files(charter_file, "theCharter")
 
 
-@pytest.mark.parametrize("stem, other, layer", [
-    (stem, other, layer)
-    for stem, other in [("DriverAssistance", "ClosedLoopDriving"), ("ClosedLoopDriving", "DriverAssistance")]
-    for layer in ["OperationalContext", "CapabilityClassification", "FunctionalArchitecture", "LogicalArchitecture"]
-] + [("ClosedLoopDriving", "DriverAssistance", "NeedsRequirements")])
+@pytest.mark.parametrize("stem, other", [("DriverAssistance", "ClosedLoopDriving"),
+                                         ("ClosedLoopDriving", "DriverAssistance")])
+@pytest.mark.parametrize("layer", ["OperationalContext", "CapabilityClassification", "NeedsRequirements",
+                                   "FunctionalArchitecture", "LogicalArchitecture", "PhysicalSoftwareRealization"])
 def test_driving_charter_finds_only_the_named_adas_layer(tmp_path: Path, monkeypatch, stem, other, layer):
     domain = tmp_path / "features/driving"
     domain.mkdir(parents=True)
@@ -229,10 +228,11 @@ def test_driving_charter_finds_only_the_named_adas_layer(tmp_path: Path, monkeyp
 
 
 @pytest.mark.parametrize("misplaced", [
-    "DE4SDV_DriverAssistanceNeedsRequirements", "DE4SDV_DriverAssistanceVerificationEvidence",
-    "DE4SDV_DriverAssistancePhysicalSoftwareRealization", "OtherLogicalArchitecture", "OtherOperationalContext",
+    "DE4SDV_DriverAssistanceVariabilityConfiguration", "DE4SDV_DriverAssistanceVerificationEvidence",
+    "DE4SDV_DriverAssistanceNeedsRequirementsExtra",
+    "DE4SDV_DriverAssistancePhysicalSoftwareRealizationExtra", "OtherLogicalArchitecture", "OtherOperationalContext",
     "DE4SDV_OtherCapabilityClassification", "DE4SDV_ClosedLoopDrivingCapabilityClassificationExtra",
-    "DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization", "DE4SDV_ClosedLoopDrivingVariabilityConfiguration",
+    "DE4SDV_OtherPhysicalSoftwareRealization", "DE4SDV_ClosedLoopDrivingVariabilityConfiguration",
     "DE4SDV_OtherNeedsRequirements", "DE4SDV_ClosedLoopDrivingNeedsRequirementsExtra",
 ])
 def test_a_valid_adas_layer_does_not_admit_other_packages(tmp_path: Path, misplaced: str):
@@ -248,7 +248,8 @@ def test_a_valid_adas_layer_does_not_admit_other_packages(tmp_path: Path, mispla
         charter_package_files(charter, "theCharter")
 
 
-@pytest.mark.parametrize("layer", ["LogicalArchitecture", "CapabilityClassification"])
+@pytest.mark.parametrize("layer", ["LogicalArchitecture", "CapabilityClassification", "NeedsRequirements",
+                                   "PhysicalSoftwareRealization"])
 def test_other_domains_cannot_resolve_driving_layers_in_adas(tmp_path: Path, layer: str):
     domain = tmp_path / "features/hmi"
     domain.mkdir(parents=True)

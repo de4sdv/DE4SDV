@@ -24,8 +24,12 @@ This folder is the simulator host's part of that:
 - `calibration.py`: the analyses and records of the two calibrations;
 - `camera_calibration.py`: the camera calibration file.
 
-Model sources (PSR = `driver_assistance_physical_software_realization.sysml`, NR =
-`driver_assistance_needs_requirements.sysml`, both under `textual-notation-of-model/packages/features/driving/`):
+Model sources:
+
+- [Physical software realization (PSR)](../../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml)
+- [Needs and requirements (NR)](../../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml)
+
+The world side uses:
 
 - `DriverAssistanceSimulationServer`, `FrontCameraRig` and the step decision of 2026-11-17 (PSR);
 - MAP-DRIVING-DA-CAMERA-IMAGE and MAP-DRIVING-DA-COMMAND (PSR);
@@ -75,8 +79,8 @@ It does not:
 | Front camera 1920 x 1280, fov 50, one image per 0.1 s, upstream's pose | `FRONT_CAMERA`, `FRONT_SENSOR_TICK_S` | model (PSR), pose from upstream's files |
 | Hero `vehicle.lincoln.mkz` | `VEHICLE_CANDIDATES` | brief B7 (the model says only "another vehicle") |
 | Roles `hero` and `front` | `HERO_ROLE`, `CAMERA_ROLE` | bench contract with the adapter and the camera interface |
-| SC-DRIVING-012 at 20 (20-22), 42 (40-42), 60 (58-60) km/h. SC-DRIVING-013 at 30 (30-32) and 60 (58-60) km/h behind a 20 (18-20) km/h target. SC-DRIVING-014 at 30 (28-30) km/h; SC-DRIVING-015 at 40 (38-40) km/h behind a same-speed target | `scenarios.SETTINGS` | model (NR :188-195); the test reads the model file |
-| Judged-run terms for SC-DRIVING-012 and -013 only; the stop run (`stop`) is no run of a setting | `Setting.judgeable`, `evaluate_entry` | model (NR :196-211) |
+| SC-DRIVING-012 at 20 (20-22), 42 (40-42), 60 (58-60) km/h. SC-DRIVING-013 at 30 (30-32) and 60 (58-60) km/h behind a 20 (18-20) km/h target. SC-DRIVING-014 at 30 (28-30) km/h; SC-DRIVING-015 at 40 (38-40) km/h behind a same-speed target | `scenarios.SETTINGS` | model (NR :196-203); the test reads the model file |
+| Judged-run terms for SC-DRIVING-012 and -013 only; the stop run (`stop`) is no run of a setting | `Setting.judgeable`, `evaluate_entry` | model (NR :209-219) |
 | Functional part, TTC 4 s, 0.2 m for 2 s | `scenarios.evaluate_entry` | model (NR) |
 | "Comes to the speed of the target": at rest (stationary target); closing speed <= 0 after it was > 0 (SC-DRIVING-013) | `AT_REST_MPS`, `AT_TARGET_SPEED_CLOSING_MPS` | bench reading |
 | "Travels straight": heading within 2 deg of the target's | `STRAIGHT_HEADING_MAX_DEG` | proposal |
@@ -298,8 +302,8 @@ outer road edge 19.8 m, 267 m approach). The outermost lane has 97 m under that 
 
 ### The SC-DRIVING-014 site rule (a bench choice of 2026-11-20)
 
-The model fixes neither the lane nor the approach. `driver_assistance_needs_requirements.sysml:192-193` specifies
-"toward a curve of at most 25 m radius". `driver_assistance_operational_context.sysml:280-284` places guard pipes on
+The model fixes neither the lane nor the approach. `driver_assistance_needs_requirements.sysml:200-201` specifies
+"toward a curve of at most 25 m radius". `driver_assistance_operational_context.sysml:286-290` places guard pipes on
 the outer side and the target just outside them on the lane-centre extension. The SC-DRIVING-014 site decision of
 2026-11-20 selects, by name in the setting (`scenarios.SITE_RULE_014`), never as a fallback:
 

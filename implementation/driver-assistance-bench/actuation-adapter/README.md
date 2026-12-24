@@ -4,7 +4,9 @@ Status: draft, not yet validated. The host's unit tests pass. On the S-CORE host
 
 ## The problem
 
-The bench judges VisionPilot's driving command on the Eclipse S-CORE path. The command must reach the simulated vehicle over that path and nowhere else (REQ-DRIVING-038). The actuation must also detect lost, delayed, repeated, or corrupted commands (REQ-DRIVING-039) and must not apply them (REQ-MW-006). The adapter is the actuation end of that path: the part def `DrivingCommandActuationAdapter` of phase 8 realization (`textual-notation-of-model/packages/features/driving/driver_assistance_physical_software_realization.sysml`, cited below as PSR).
+The bench judges VisionPilot's driving command on the Eclipse S-CORE path. The command must reach the simulated vehicle over that path and nowhere else (REQ-DRIVING-038). The actuation must also detect lost, delayed, repeated, or corrupted commands (REQ-DRIVING-039) and must not apply them (REQ-MW-006).
+The adapter is the actuation end of that path. See `part def DrivingCommandActuationAdapter` in the Phase 8 realization
+(`textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml`, cited below as PSR).
 
 ## What it does and does not do
 

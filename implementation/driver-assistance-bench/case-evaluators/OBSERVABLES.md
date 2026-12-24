@@ -6,7 +6,7 @@ It also names the terms computed from them and the text written when a field is 
 analysis of the realization and reads no run (`V/driver_assistance_verification_evidence.sysml:1133-1164`); it has no
 evaluator here.
 
-Paths: `M/` = `textual-notation-of-model/packages/features/driving/`,
+Paths: `A/` = `textual-notation-of-model/packages/shared-assets/adas-ad/`,
 `V/` = `textual-notation-of-model/packages/shared-assets/verification/`, `B/` =
 `implementation/driver-assistance-bench/`. The model files are read-only for the bench.
 
@@ -153,7 +153,7 @@ Every number below is a model number, except those marked EVALUATOR READING.
 
 | Term | Rule | Source |
 |---|---|---|
-| Setting | the seven settings, their bands and target bands | `M/driver_assistance_needs_requirements.sysml:196-203`; identities `V/driver_assistance_verification_evidence.sysml:124-147` |
+| Setting | the seven settings, their bands and target bands | `A/driver_assistance_needs_requirements.sysml:196-203`; identities `V/driver_assistance_verification_evidence.sysml:124-147` |
 | Time to collision | `gapM / closingMps`, no value while `closingMps <= 0` | `:220-223` |
 | Needed deceleration | `closingMps^2 / (2 gapM)`, no value while not closing | `:224-228` |
 | Imminent | a vehicle ahead in the lane with TTC <= 4.0 s and needed >= 1.0 m/s2 | `:229-233`, `:191` (vehicle ahead: in its lane) |
@@ -171,7 +171,7 @@ Every number below is a model number, except those marked EVALUATOR READING.
 
 A run is not judged for a criterion when its judged window holds a `drop.camera_image` whose `sim_s` lies in it
 (`V/driver_assistance_verification_evidence.sysml:30-34`, `:233-236`;
-`M/driver_assistance_physical_software_realization.sysml:1193-1194`). The case gives `inconclusiveMissingEvidence`
+`A/driver_assistance_physical_software_realization.sysml:1240-1241`). The case gives `inconclusiveMissingEvidence`
 for that run and names the drops. The model fixes the window as the whole run only for a criterion over every
 run (`:30-34`, `:235-236`). For 036, 037, and 042 the window is the case's own, by the lead decision of
 2026-11-20.
@@ -185,7 +185,7 @@ run (`:30-34`, `:235-236`). For 036, 037, and 042 the window is the case's own, 
 
 | VC (REQ) | Runs read | Rule | Success clause |
 |---|---|---|---|
-| 036 | judged runs of 012@20/42/60, 013@30/60 | at each functional-part tick with needed >= 5.0, the last command has `acceleration <= -5.0`; a tick with no command before it is a miss | `M/driver_assistance_needs_requirements.sysml:286` |
+| 036 | judged runs of 012@20/42/60, 013@30/60 | at each functional-part tick with needed >= 5.0, the last command has `acceleration <= -5.0`; a tick with no command before it is a miss | `A/driver_assistance_needs_requirements.sysml:286` |
 | 037 | as 036 | impact (km/h) <= the limit at the approach speed; never imminent and no contact is met | `:296` |
 | 038 | the 14 runs, and the stop run's stop clause | every A `out.ackermann_control` has an A `in.driving_command` of its `seq` with `crc_ok` and a matching S `out.driving_command`. That S command's `crc` must equal `checkValue`; `controlSource` is `actuationAdapter`; `worldSideControlCalls` is 0 on every tick; W-set `controlOfTheHero` is present. Stop clause (no driving command reaches actuation after stop): no `out.ackermann_control` has `t_mono_ns` after `stopInstantMonoNs`. Also, `worldSideControlCalls` does not rise from the tick after the last pre-stop control; W `control` changes on those ticks are noted as `controlChangesAfterStop` | `:306` |
 | 040 | the 14 runs | every warning start falls on a tick with an imminent vehicle ahead in the lane (`vehiclesAhead`); 014/015 runs hold `guidance` | `:326` |

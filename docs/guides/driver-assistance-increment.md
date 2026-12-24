@@ -226,11 +226,13 @@ deferred scope; review judges the classification.
 
 ## Stakeholder needs (Phase 4)
 
-The [stakeholder needs](../../textual-notation-of-model/packages/features/driving/driver_assistance_needs_requirements.sysml)
+The [stakeholder needs](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml)
 say what the parties of the Phase 1 concerns expect of the candidate. Each
 need is held by the parties it serves and leads its source with the concern
 it comes from. Each has one planned stakeholder review on the Phase 2
 scenarios it covers, carried out by the roles that check the answer.
+The [ADAS/AD tables](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#driverassistanceneedsview)
+show the needs, planned reviews and requirements.
 
 - `NEED-DRIVING-008`: the candidate requests the warning and commands the
   braking when a collision with a stationary or a slower moving vehicle ahead
@@ -270,7 +272,7 @@ judges whether the needs are the right ones.
 
 ## Requirements (Phase 5)
 
-The [requirements](../../textual-notation-of-model/packages/features/driving/driver_assistance_needs_requirements.sysml)
+The [requirements](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml)
 derive what the candidate driver-assistance system shall do from the four
 needs. There are nine, within the scope's cap of ten. Each has one subject,
 the candidate, one verification method and its success criteria. Five are
@@ -622,7 +624,7 @@ guide.
 ## Physical and software realization (Phase 8)
 
 The
-[physical and software realization](../../textual-notation-of-model/packages/features/driving/driver_assistance_physical_software_realization.sysml)
+[physical and software realization](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml)
 answers what software, hardware, and deployment elements realize the four
 logical elements. It also states which technology carries the driving command
 and the warning request. On 2026-11-15, the owner chose to make the
@@ -799,9 +801,8 @@ answer those concerns and the two Physical concerns of Phase 1. They show the
 structure as a tree, the mapping as a logical-to-software matrix, and the
 S-CORE path as an interconnection of the S-CORE host. The functional-mapping
 concern is framed on the matrix and on the path view, not by a matrix of
-function by software element. The views are listed in
-[`VIEWS.md`](../../textual-notation-of-model/packages/features/driving/VIEWS.md)
-once the licensed render has run.
+function by software element. The [ADAS/AD index](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#driverassistancephysicalstructureview)
+lists all three views.
 
 `tests/test_driver_assistance_physical_software_realization.py` pins the
 elements, their ports, the context realizations, the allocations, and the

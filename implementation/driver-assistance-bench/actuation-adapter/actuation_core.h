@@ -2,7 +2,7 @@
 // logic core. Pure C++17: no simulator, middleware or clock.
 //
 // The model is the authority:
-// textual-notation-of-model/packages/features/driving/
+// textual-notation-of-model/packages/shared-assets/adas-ad/
 // driver_assistance_physical_software_realization.sysml ("PSR"), the part def
 // DrivingCommandActuationAdapter and the transformationRule of the signal
 // mapping MAP-DRIVING-DA-COMMAND. The wire form of the command is

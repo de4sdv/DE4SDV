@@ -1,6 +1,6 @@
 """The terms of the driver-assistance requirements, as the S1 case evaluators compute them from the records.
 
-Model: `textual-notation-of-model/packages/features/driving/driver_assistance_needs_requirements.sysml`, the terms
+Model: `textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml`, the terms
 at :188-278 (setting :196-203, functional part :204-208, judged run :209-219, time to collision :220-223, needed
 deceleration :224-228, imminent collision :229-233, warning request :240-242, emergency braking :243-250, relative
 approach and impact speed and their limit :267-275). Every number here is the model's, except those marked

@@ -8,7 +8,7 @@ after bring-up. The path then ran in six recorded runs of 2026-11-10
 No run was made under enforcing (`sepolicy/README.md`).
 
 Authority: the model
-(`textual-notation-of-model/packages/features/driving/closed_loop_driving_physical_software_realization.sysml`,
+(`textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml`,
 MAP-DRIVING-OPERATIONAL-STATE, GAP-DRIVING-006) and `interfaces/ICD.md` v2 sections
 3 and 6. Where this design departs from either, the section says so.
 

@@ -11,7 +11,7 @@ import pytest
 import scenarios
 
 ROOT = Path(__file__).resolve().parents[4]
-NR = ROOT / "textual-notation-of-model/packages/features/driving/driver_assistance_needs_requirements.sysml"
+NR = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
 
 
 def _model_text() -> str:

@@ -1,10 +1,10 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
- *
- * INC-DRIVING-001, phase 8: the physical and software realization of the
- * closed-loop driving system. What software, hardware and deployment elements
- * realize the six logical elements of phase 7, and on which technology do the
- * exchanges travel that REQ-DRIVING-014 and REQ-DRIVING-028 constrain?
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12, packages/features/driving/.
+ * Baseline record: configuration-management/baselines/bl-driving-001-p11.md.
+ * The move preserves the INC-DRIVING-001 package body. No new run or verdict.
+ * Phase 8: Which software, hardware and deployment elements realize the six Phase 7 logical elements of closed-loop driving?
+ * Which technology carries the exchanges that REQ-DRIVING-014 and REQ-DRIVING-028 constrain?
  *
  * The owner's picks of 2026-11-06 (A, B, C, D, decisions 3 to 5):
  *

@@ -9,7 +9,7 @@ late subscriber got the record. All three messages ran in p10-2 attempt 3 (SID 2
 request and the driving command.
 
 The SysML model is the authority. These are the signal mappings of
-`textual-notation-of-model/packages/features/driving/driver_assistance_physical_software_realization.sysml`
+`textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml`
 that the bench implements. Where the model leaves a value open, this document gives the bench's
 **proposal**. Proposals are fixed for implementation, but remain bench proposals until a model change
 types them.

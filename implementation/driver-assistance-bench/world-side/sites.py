@@ -6,7 +6,7 @@ same code runs on the simulator host and on any archived ``.xodr``. ``resolve(wo
 path and speed script, the props, the geometry read off the map, the checks that refuse a bad site, and the guidance
 values of the regulation to write into ``setting_record.json``.
 
-Model sources (``textual-notation-of-model/packages/features/driving/``):
+Model lines at S1 execution (``508649ba``, ``textual-notation-of-model/packages/features/driving/``):
 
 - ``driver_assistance_needs_requirements.sysml:192-194``: SC-DRIVING-014 at 30 km/h (28 to 30 km/h) "toward a curve
   of at most 25 m radius"; SC-DRIVING-015 at 40 km/h (38 to 40 km/h) "behind the vehicle ahead at the same speed";

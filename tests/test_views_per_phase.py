@@ -97,6 +97,9 @@ KNOWN_DEVIATIONS = {
     # phase 8 frames a phase 1 concern of the Physical domain whose view the list does not name yet: what the
     # physical system exchanges with the AAOS SDV guests (a method PR proposes the entry)
     ("INC-DRIVING-001", "closedLoopDrivingPhysicalContextExchangeView"): ((8,), "PhysicalContextExchangeViewpoint"),
+    # The same view is also read through its living package, as for the Phase 4 and 5 tables.
+    ("shared-assets/adas-ad", "closedLoopDrivingPhysicalContextExchangeView"): (
+        (8,), "PhysicalContextExchangeViewpoint"),
     ("shared-assets/verification", "aebsVisualizationRequirementTraceView"): ((4, 5), "SystemRequirementTraceabilityViewpoint"),
     ("shared-assets/verification", "aebsVisualizationFunctionStructureView"): ((6,), "SystemStructureDefinitionViewpoint"),
     ("shared-assets/verification", "aebsVisualizationFunctionInternalExchangeView"): ((6,), "SystemInternalExchangeViewpoint"),
@@ -576,3 +579,36 @@ def test_adas_publishes_the_closed_loop_driving_needs_and_requirements(live_view
         ((4, 5), "closedLoopDrivingRequirementVerificationView", "SystemRequirementTraceabilityViewpoint"),
         ((4, 5), "closedLoopDrivingRequirementsView", "SystemRequirementTraceabilityViewpoint"),
     ]
+
+
+def test_adas_publishes_the_driver_assistance_needs_and_requirements(live_views):
+    views = [(phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
+             if scope == "shared-assets/adas-ad" and package == "DE4SDV_DriverAssistanceNeedsRequirements"]
+    assert sorted(views) == [
+        ((4, 5), "driverAssistanceNeedValidationView", "StakeholderRequirementDefinitionViewpoint"),
+        ((4, 5), "driverAssistanceNeedsView", "StakeholderRequirementDefinitionViewpoint"),
+        ((4, 5), "driverAssistanceRequirementsView", "SystemRequirementDefinitionViewpoint"),
+    ]
+
+
+@pytest.mark.parametrize("stem, prefix", [("ClosedLoopDriving", "closedLoopDriving"),
+                                          ("DriverAssistance", "driverAssistance")])
+def test_adas_publishes_the_driving_physical_views(live_views, stem, prefix):
+    owner = f"DE4SDV_{stem}PhysicalSoftwareRealization"
+    views = [(phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
+             if scope == "shared-assets/adas-ad" and package == owner]
+    expected = [
+        ((8,), prefix + "PhysicalLogicalMappingView", "PhysicalLogicalMappingViewpoint"),
+        ((8,), prefix + "PhysicalStructureView", "PhysicalStructureDefinitionViewpoint"),
+        ((8,), prefix + "SCOREPathExchangeView", "PhysicalInternalExchangeViewpoint"),
+    ]
+    if stem == "ClosedLoopDriving":
+        expected.append(((8,), prefix + "PhysicalContextExchangeView", "PhysicalContextExchangeViewpoint"))
+    assert sorted(views) == sorted(expected)
+    adas = PACKAGES / "shared-assets/adas-ad"
+    for _, name, _ in expected:
+        kind = "matrix-" if name.endswith("MappingView") else ""
+        diagram = f"diagrams/diagram-{kind}{name}.svg"
+        assert (adas / diagram).is_file()
+        assert not (PACKAGES / "features/driving" / diagram).exists()
+        assert diagram in (adas / "VIEWS.md").read_text(encoding="utf-8")

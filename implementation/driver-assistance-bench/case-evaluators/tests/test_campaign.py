@@ -56,6 +56,7 @@ def _model_success_criteria():
 
 def test_criteria_record_quotes_the_model_and_the_evaluators_thresholds():
     rec = json.loads(edc.CRITERIA_FILE.read_text())
+    assert cases_da.NR == NR.relative_to(REPO).as_posix()
     model = _model_success_criteria()
     assert rec["schema"] == "de4sdv.driving.da-criteria-record.v1"
     assert sorted(rec["cases"]) == sorted(VCS)
@@ -63,7 +64,7 @@ def test_criteria_record_quotes_the_model_and_the_evaluators_thresholds():
         req, clause = cases_da.REQUIREMENT[vc]
         line, text = model[req]
         assert c["requirement"] == req
-        assert c["successClause"] == clause and clause.endswith(f":{line}")
+        assert c["successClause"] == clause == f"{cases_da.NR}:{line}"
         assert c["successCriteria"] == text
         assert c["thresholds"] == json.loads(json.dumps(cases_da.THRESHOLDS[vc]))
 

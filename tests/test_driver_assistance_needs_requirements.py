@@ -17,7 +17,7 @@ DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 FRAMING = DRIVING / "driver_assistance_framing.sysml"
 CONTEXT = ADAS / "driver_assistance_operational_context.sysml"
-MODEL = DRIVING / "driver_assistance_needs_requirements.sysml"
+MODEL = ADAS / "driver_assistance_needs_requirements.sysml"
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 PACKAGE = "DE4SDV_DriverAssistanceNeedsRequirements"
 CONTEXT_PACKAGE = "DE4SDV_DriverAssistanceOperationalContext"
@@ -495,6 +495,7 @@ def test_the_guide_has_a_phase_4_section_and_names_phase_5_next():
     for plan_short, _use_cases in VALIDATION.values():
         assert plan_short in section, plan_short
     assert "tests/test_driver_assistance_needs_requirements.py" in section
+    assert f"](../../{MODEL.relative_to(ROOT).as_posix()})" in section
     raw_section = guide.split("## Stakeholder needs (Phase 4)", 1)[1].split("\n## ", 1)[0]
     bullets = {match[1]: " ".join(match[2].split())
                for match in re.finditer(r"(?ms)^- `(NEED-DRIVING-\d{3})`:(.*?)(?=^- `|^\s*$)", raw_section)}

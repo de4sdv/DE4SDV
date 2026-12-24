@@ -42,8 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 UPSTREAM_RECORD = ROOT / "textual-notation-of-model/packages/features/driving/upstream.md"
 PIN = "014e0e7a56ee8e597c2cab8175233f74edd9b856"
-DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
-MODEL = DRIVING / "driver_assistance_needs_requirements.sysml"
+MODEL = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
 SUBJECT_LINE = "subject driverAssistanceSystem :> DE4SDV_DriverAssistanceFraming::candidateDriverAssistanceSystem;"
 
 NEED_SHORT = {
@@ -600,10 +599,7 @@ def test_the_package_head_records_the_stop_run_decision():
     assert header.index("Phase 5: the requirements derived from these needs") < header.index(STOP_RUN_DECISION) < \
         header.index("No safety, on-road or production-readiness claim is made"), "after phase 5, before the limits"
     assert not re.search(r"(?i)\bthe owner (?:said|answered|wrote)\b", header), "a decision, never a quote"
-    driving = ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
-    texts = {path.name: _flat(path.read_text(encoding="utf-8"))
-             for path in (driving / "driver_assistance_needs_requirements.sysml",
-                          VERIFICATION)}
+    texts = {path.name: _flat(path.read_text(encoding="utf-8")) for path in (MODEL, VERIFICATION)}
     texts["guide"] = " ".join((ROOT / "docs" / "guides" / "driver-assistance-increment.md").read_text(
         encoding="utf-8").split())
     for name, text in texts.items():
@@ -695,8 +691,7 @@ def test_the_guide_states_phase_5_and_the_next_obligation():
     raw_section = guide.split("## Requirements (Phase 5)", 1)[1].split("\n## ", 1)[0]
     for short, _need, _kind, _method in REQUIREMENTS.values():
         assert f"`{short}`" in raw_section, short
-    assert "](../../textual-notation-of-model/packages/features/driving/driver_assistance_needs_requirements.sysml)" \
-        in raw_section
+    assert f"](../../{MODEL.relative_to(ROOT).as_posix()})" in raw_section
     assert not CLAUSE_NUMBER.findall(raw_section), CLAUSE_NUMBER.findall(raw_section)
     assert "VisionPilot/" not in raw_section, "the guide carries no upstream paths"
     flat = " ".join(guide.split())  # Markdown: a line may open with bold text

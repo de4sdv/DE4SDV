@@ -37,7 +37,7 @@ from sysml_shapes import braced_body, strip_comments, verification_code
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
-MODEL = DRIVING / "closed_loop_driving_physical_software_realization.sysml"
+MODEL = ADAS / "closed_loop_driving_physical_software_realization.sysml"
 LOGICAL = ADAS / "closed_loop_driving_logical_architecture.sysml"
 FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 EXTENSIONS = ROOT / "textual-notation-of-model/libraries/covesa-vss-sysmlv2/DE4SDV_VSS_Extensions.sysml"
@@ -1345,7 +1345,7 @@ def test_the_allocation_file_is_governed_with_its_six_endpoint_definitions():
 def test_the_guide_describes_phase_8_and_names_the_next_work():
     guide = GUIDE.read_text(encoding="utf-8")
     assert "## Physical and software realization (Phase 8)" in guide
-    assert "closed_loop_driving_physical_software_realization.sysml" in guide
+    assert "shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml)" in guide
     flat = " ".join(guide.split())
     for word in ("FEO", "actuation adapter", "state publisher", "gatewayd", "ONNX", "v0.10.0", "v1.0.5",
                  "GAP-DRIVING-005", "reqPlansAndCommandsOverSCOREReading", "KUKSA", "two clocks side by side",
