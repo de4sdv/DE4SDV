@@ -1,6 +1,6 @@
 /*
- * DE4SDV HMI display verification and evidence model slice.
- *
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12, features/hmi/.
+ * See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
  * INC-HMI-001, phase 10, first slice: the verification cases. Each case
  * verifies one requirement of DE4SDV_HmiDisplayNeedsRequirements, checks the
  * success criteria that the requirement states and adds no criterion of its
@@ -189,7 +189,7 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * realization and no run. It binds HMI-CONFIG-001 and its receipt as the
      * run record does. modelRevision is the Git commit of the DE4SDV model
      * whose phase 8 realization the inspection read. inspectedRealization
-     * names what it read: HmiDisplayPhysicalSystem with its parts and
+     * names what it read: HmiDisplaySoftwareRealization with its parts and
      * connections, phase 8 allocations, and the comment
      * phase8WarningPresentationSettled. That comment states that the IVI VM
      * runs no other warning presentation in the display's runs.
@@ -261,10 +261,10 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * ask of System 2 are those that phase 5 states
      * (hmiTestbedObligationsOfPhase5). Readiness probe D6 is not verification
      * evidence for any case, and further bench probes run only on the owner's
-     * word. No verification case has started and no evidence record exists;
-     * the next slice fills the evidence record, plans the runs and closes this
-     * gap.
+     * word. No verification case has started and no evidence record exists.
+     * The test environment remains open until the bench can run the cases.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   /* Each case collects the evidence record of its runs, or of its inspection

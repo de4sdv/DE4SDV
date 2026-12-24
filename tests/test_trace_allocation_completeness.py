@@ -48,10 +48,10 @@ ASSIST_N = SHARED_ASSETS / "adas-ad/driver_assistance_needs_requirements.sysml"
 ASSIST_F = SHARED_ASSETS / "adas-ad/driver_assistance_functional_architecture.sysml"
 ASSIST_L = SHARED_ASSETS / "adas-ad/driver_assistance_logical_architecture.sysml"
 ASSIST_P = SHARED_ASSETS / "adas-ad/driver_assistance_physical_software_realization.sysml"
-HMI_N = FEATURES / "hmi/hmi_display_needs_requirements.sysml"
-HMI_F = FEATURES / "hmi/hmi_display_functional_architecture.sysml"
-HMI_L = FEATURES / "hmi/hmi_display_logical_architecture.sysml"
-HMI_P = FEATURES / "hmi/hmi_display_physical_software_realization.sysml"
+HMI_N = SHARED_ASSETS / "hmi/hmi_display_needs_requirements.sysml"
+HMI_F = SHARED_ASSETS / "hmi/hmi_display_functional_architecture.sysml"
+HMI_L = SHARED_ASSETS / "hmi/hmi_display_logical_architecture.sysml"
+HMI_P = SHARED_ASSETS / "hmi/hmi_display_physical_software_realization.sysml"
 EE_N = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_needs_requirements.sysml"
 EE_F = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_functional_architecture.sysml"
 EE_L = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_logical_architecture.sysml"
@@ -95,7 +95,7 @@ LAYER_ANCHORS = {
     ASSIST_L: ("LogicalArchitecture", {"DriverAssistanceLogicalSystem"}),
     ASSIST_P: ("PhysicalSoftwareRealization", {"DriverAssistanceSoftwareRealization"}),
     HMI_L: ("LogicalArchitecture", {"HmiDisplayLogicalSystem"}),
-    HMI_P: ("PhysicalSoftwareRealization", {"HmiDisplayPhysicalSystem"}),
+    HMI_P: ("PhysicalSoftwareRealization", {"HmiDisplaySoftwareRealization"}),
     EE_L: ("LogicalArchitecture", {"VehicleNetworkLogicalSystem"}),
     EE_P: ("PhysicalEERealization", {"VehicleNetworkEERealization", "CentralComputerNetworkEERealization"}),
     VEHICLE_P: ("PhysicalEERealization", {"VehicleEERealization"}),

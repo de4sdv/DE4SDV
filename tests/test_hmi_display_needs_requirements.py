@@ -22,9 +22,10 @@ from sysml_shapes import braced_body, charter_package_files, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 HMI = ROOT / "textual-notation-of-model/packages/features/hmi"
+DESIGN = HMI.parents[1] / "shared-assets/hmi"
 FRAMING = HMI / "hmi_display_framing.sysml"
-CONTEXT = HMI / "hmi_display_operational_context.sysml"
-MODEL = HMI / "hmi_display_needs_requirements.sysml"
+CONTEXT = DESIGN / "hmi_display_operational_context.sysml"
+MODEL = DESIGN / "hmi_display_needs_requirements.sysml"
 GUIDE = ROOT / "docs/guides/hmi-display-increment.md"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 PACKAGE = "DE4SDV_HmiDisplayNeedsRequirements"
@@ -604,7 +605,10 @@ HEADER_COUNT = (
     "Seven concerns are reviewer questions: a need's source names them and its review checks them.")
 
 #: the title of the header
-HEADER_TITLE = "DE4SDV HMI display stakeholder needs and requirements."
+HEADER_TITLE = (
+    "DE4SDV HMI display stakeholder needs and requirements. "
+    "Refactor equivalence: baseline/pre-mbple-consolidation-2026-12 (1ff71fdc). "
+    "See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md. Sources: ../../features/hmi/upstream.md.")
 
 #: the header's first paragraph, pinned whole: who holds the needs and who carries out the reviews
 HEADER_INTRO = " ".join((
@@ -689,7 +693,7 @@ NEEDS_CONCERN_DOC = (
 
 #: the guide's link to the model
 GUIDE_LINK = (
-    "../../textual-notation-of-model/packages/features/hmi/hmi_display_needs_requirements.sysml")
+    "../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml")
 
 #: need -> the guide's Phase 4 bullet, pinned whole (whitespace flattened)
 GUIDE_BULLETS = {

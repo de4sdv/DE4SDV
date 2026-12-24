@@ -45,14 +45,15 @@ vehicle speed, warning, or timing meaning.
 
 The harness runs no verification case and claims nothing: "every claim of
 this slice is a claim to be proven"
-(`hmi_display_verification_evidence.sysml:1166-1171`). The app is "a build
+(`hmi_verification.sysml:1232-1237`). The app is "a build
 item, named here, not claimed"
-(`hmi_display_physical_software_realization.sysml:348-351`). How the scene
-looks is out of the model's scope (`hmi_display_framing.sysml:228-233`).
-The drawing tolerance is not set (`gapHmiDrawingToleranceUnset`,
-`hmi_display_physical_software_realization.sysml:977-986`), so no text here
-states one. The model files are under
-`textual-notation-of-model/packages/features/hmi/`.
+([`SceneDrawingApplication`](../../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml)).
+How the scene looks is out of the model's scope
+(`hmiHumanFactorsOutOfScope` in the framing). The drawing tolerance is
+not set (`gapHmiDrawingToleranceUnset` in the realization), so no text
+here states one. The [HMI design](../../../../textual-notation-of-model/packages/shared-assets/hmi/)
+is separate from the [framing](../../../../textual-notation-of-model/packages/features/hmi/hmi_display_framing.sysml)
+and the [verification cases](../../../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml).
 
 The scene area is 800 x 720 px, a placeholder: the model sets no place or
 size of the scene area. Each manifest records where its size came from.
@@ -123,7 +124,7 @@ formulas.
 
 Each check reads pixels where the draw list leaves no doubt. None sets a
 drawing tolerance, which is not set
-(`hmi_display_physical_software_realization.sysml:977-986`), and none runs
+(GAP-HMI-003, `gapHmiDrawingToleranceUnset`), and none runs
 a verification case. `tests/test_host_render_scene_cases.py` renders the
 sets `stand-in` and `replay` end to end and checks each manifest.
 

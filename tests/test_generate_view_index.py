@@ -228,6 +228,30 @@ def test_odd_story_and_state_table_keep_the_framing_questions() -> None:
         assert purpose in row and row in framing.splitlines(), row
 
 
+def test_hmi_story_keeps_the_driver_question_from_framing() -> None:
+    packages = ROOT / "textual-notation-of-model/packages"
+    design = render_markdown(packages / "shared-assets/hmi")
+    framing = render_markdown(packages / "features/hmi")
+    assert "### `hmiDisplayOperationalStoryView`" in design
+    [row] = [line for line in _concern_rows(design, "hmiDisplayOperationalStoryView")
+             if "`hmiDriverSupervisionConcern`" in line]
+    assert "what the driving application perceives" in row and row in framing.splitlines(), row
+
+
+@pytest.mark.parametrize("domain, view, concern", [
+    ("hmi", "hmiDisplayStateTableView", "hmiContentCurrencyConcern"),
+    ("hmi", "hmiDisplayRendererPathView", "hmiRendererPathConcern"),
+    ("verification", "hmiDisplayAssuranceView", "hmiDisplayVerdictConcern"),
+])
+def test_shared_hmi_views_explain_their_framing_concern(domain, view, concern):
+    packages = ROOT / "textual-notation-of-model/packages"
+    framing = render_markdown(packages / "features/hmi")
+    [line] = [row for row in _concern_rows(framing, "hmiDisplayFramingView") if f"`{concern}`" in row]
+    explanation = line.split(" — ", 1)[1]
+    markdown = render_markdown(packages / "shared-assets" / domain)
+    assert f"### `{view}`\n\n{explanation}\n" in markdown
+
+
 def test_relative_folder_keeps_named_import_explanations(tmp_path: Path, monkeypatch) -> None:
     context = tmp_path / "packages/features/route"
     review = tmp_path / "packages/shared-assets/verification"

@@ -25,7 +25,7 @@ Every increment produces one or more **packages** (files) that live under
 - `architecture/` — platform-stack and execution-environment definitions
   shared across features.
 - `shared-assets/` — the living shared-asset domains (`adas-ad/`,
-  `ee-vehicle-network/`, `platform-software/`, `vehicle/`, and `verification/`),
+  `ee-vehicle-network/`, `hmi/`, `platform-software/`, `vehicle/`, and `verification/`),
   one file per architectural level or concern (`platform_software_needs_requirements.sysml`,
   `platform_software_verification.sysml`, ...).
 - `features/` — the remaining increment slices (`driving/`, `hmi/`,

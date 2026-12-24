@@ -17,24 +17,24 @@ It then writes the replay scene file through `../scene-form/scene_form.py`.
 
 ## Model elements
 
-The model files named here lie in
-`textual-notation-of-model/packages/features/hmi/`. FRM, REQ and REAL stand
-for `hmi_display_framing.sysml`, `hmi_display_needs_requirements.sysml`
-and `hmi_display_physical_software_realization.sysml`.
+The [HMI design](../../../textual-notation-of-model/packages/shared-assets/hmi/)
+is separate from the [framing](../../../textual-notation-of-model/packages/features/hmi/hmi_display_framing.sysml)
+and the [verification cases](../../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml).
 
-- `gapHmiSceneContent` (FRM:312-327): the candidate's detections carry a
+- `gapHmiSceneContent` in the framing: the candidate's detections carry a
   level, and the closest object in its path carries a distance and a
   speed. Other detections are placed via the candidate's camera geometry,
   which must match the simulated camera. Panel estimates stay out.
-- hmiSimulatorTruthOutOfScope (FRM:194-200) and
-  hmiCandidateChangeOutOfScope (FRM:234-240): no simulator record, no
-  estimate of the display's own; the candidate's files are only read.
-- The form: `DisplaySceneMessage` (REAL:167-186), `DisplayScenePoint`
-  (REAL:188-195), `DisplaySceneObject` with its level, "any other class as
-  the scene gives it" (REAL:197-205).
-- The object that the system acts on lies below 150 m (REQ:353-356).
+- `hmiSimulatorTruthOutOfScope` and `hmiCandidateChangeOutOfScope` in
+  the framing: no simulator record, no estimate of the display's own;
+  the candidate's files are only read.
+- The form in the [realization](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml):
+  `DisplaySceneMessage`, `DisplayScenePoint` and `DisplaySceneObject`
+  with its level, "any other class as the scene gives it".
+- The object that the system acts on lies below 150 m ("Object that the
+  system acts on" in [`termsHmiDisplayRequirements`](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml)).
 - The time of a scene: the capture time of the camera image of its result
-  pass, in simulation time (REQ:393-395).
+  pass, in simulation time ("Time of a value" in `termsHmiDisplayRequirements`).
 
 ## The scripts
 
@@ -152,7 +152,7 @@ the log or from any simulator record.
   frame; its `H.yaml` comes from the simulated camera's settings and pose.
 - p10_1-full (session `incoming_20261119T134840Z`): out of the replay. Its
   `H.yaml` is the candidate's upstream calibration, not the simulated
-  camera's, which gapHmiSceneContent requires (FRM:317-319).
+  camera's, which `gapHmiSceneContent` in the framing requires.
 - score_calib_steer (session `incoming_20261119T174606Z`): replayed, 541
   recorded frames; the same simulated camera's `H.yaml`. Its recording
   (4.5 GB) was read on the test host only, and only its extracted values
@@ -196,7 +196,7 @@ six frames total, in frame order. A frame without a fused value is skipped.
 The rule counts scene objects (the boxes the panel places; see
 `sceneObjects` above), not every logged box. Because the display shows
 placed objects only, this reflects the rule's reading of the candidate's
-"detections" (FRM:312-327).
+"detections" (`gapHmiSceneContent` in the framing).
 
 ## Tests
 
@@ -217,10 +217,11 @@ evidence.
 
 The scenes are a replay of a recorded run, not the car's display. The
 reader is a test-side reading of a recording, not the open realization
-translation into `DisplaySceneMessage` (REAL:91-94). The recording is no
-output of the candidate at its boundary (FRM:292-311). Nothing here judges
+translation into `DisplaySceneMessage` (`hmi_display_physical_software_realization.sysml:91-94`).
+The recording is no output of the candidate at its boundary
+(`gapHmiSceneOutput` in the framing). Nothing here judges
 how well the candidate perceives. It meets no requirement, runs no
 verification case, and gives no verdict or evidence
-(`hmi_display_verification_evidence.sysml:1166-1172`). A verdict read on
+(`hmi_verification.sysml:1232-1237`). A verdict read on
 these scenes holds for them, not for a candidate output
-(`hmi_display_verification_evidence.sysml:1109-1117`).
+(`hmi_verification.sysml:1176-1182`).

@@ -36,8 +36,9 @@ from test_hmi_display_functional_architecture import (DESIGN_TECHNOLOGY_WORDS, E
 
 ROOT = Path(__file__).resolve().parents[1]
 HMI = ROOT / "textual-notation-of-model/packages/features/hmi"
-MODEL = HMI / "hmi_display_logical_architecture.sysml"
-FUNCTIONAL = HMI / "hmi_display_functional_architecture.sysml"
+DESIGN = HMI.parents[1] / "shared-assets/hmi"
+MODEL = DESIGN / "hmi_display_logical_architecture.sysml"
+FUNCTIONAL = DESIGN / "hmi_display_functional_architecture.sysml"
 FRAMING = HMI / "hmi_display_framing.sysml"
 GUIDE = ROOT / "docs/guides/hmi-display-increment.md"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
@@ -151,7 +152,9 @@ AVOIDED_WORDS = re.compile(r"(?i)\b(?:apps?|VMs?|guests?|instrument\w*|container
 
 #: The texts of record of the design, pinned whole: the header, paragraph by paragraph.
 HEADER_PARAGRAPHS = [
-    "DE4SDV HMI display logical architecture.",
+    "DE4SDV HMI display logical architecture. "
+    "Refactor equivalence: baseline/pre-mbple-consolidation-2026-12 (1ff71fdc). "
+    "See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.",
     "INC-HMI-001, phase 7: the logical architecture of the HMI display. What technology-independent logical elements "
     "realize the five functions of phase 6?",
     "The decomposition subject is the system of interest itself, one level below the functional boundary of phase 6: "
@@ -272,7 +275,7 @@ GUIDE_NEXT = (
     "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
     "from the cases to implementation before the probes, and claim no runtime gate.")
 GUIDE_HEADING = "## Logical architecture (Phase 7)"
-GUIDE_LINK = "../../textual-notation-of-model/packages/features/hmi/hmi_display_logical_architecture.sysml"
+GUIDE_LINK = "../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_logical_architecture.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML logical architecture]({GUIDE_LINK}): the Phase 7 logical architecture of the HMI "
                     "display.")
 
@@ -339,7 +342,7 @@ GUIDE_VIEWS = (
     "viewpoint. The mapping view is a matrix of function by logical element of the System Function Mapping "
     "viewpoint. The exchanges view is an interconnection of the System Internal Exchange viewpoint. The phase "
     "publishes three views, listed in "
-    "[`VIEWS.md`](../../textual-notation-of-model/packages/features/hmi/VIEWS.md).")
+    "[`VIEWS.md`](../../textual-notation-of-model/packages/shared-assets/hmi/VIEWS.md).")
 
 #: The closing paragraph: what the test pins.
 GUIDE_CLOSING = (

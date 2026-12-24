@@ -226,8 +226,8 @@ def test_ee_and_verification_view_folders_indexes_and_svgs_are_complete() -> Non
     for folder, expected_heading, expected_count in (
         (EE_DIR, "# E/E Vehicle Network Views", 19),
         # E/E (2), platform (1), AEBS scenarios (7), host (1), deployment (8), visualization (16),
-        # AEBS assurance (4), driving assurance (2), ODD (2).
-        (VERIF_DIR, "# Verification Views", 43),
+        # AEBS assurance (4), driving assurance (2), ODD (2), HMI (1).
+        (VERIF_DIR, "# Verification Views", 44),
     ):
         collected = generate_view_index.collect_views(folder)
         specs = [spec for _path, view_specs in collected for spec in view_specs]
@@ -238,6 +238,7 @@ def test_ee_and_verification_view_folders_indexes_and_svgs_are_complete() -> Non
             assert by_source["odd_monitoring_verification_evidence.sysml"] == {
                 "oddMonitoringAssuranceView", "oddMonitoringVerificationCasesView",
             }
+            assert by_source["hmi_verification.sysml"] == {"hmiDisplayAssuranceView"}
         views_md = folder / "VIEWS.md"
         assert views_md.is_file(), views_md
         md_text = views_md.read_text(encoding="utf-8")

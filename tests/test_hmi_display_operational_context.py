@@ -9,8 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "docs/guides/hmi-display-increment.md"
 FEATURES = ROOT / "textual-notation-of-model/packages/features"
 HMI = FEATURES / "hmi"
+DESIGN = HMI.parents[1] / "shared-assets/hmi"
 FRAMING = HMI / "hmi_display_framing.sysml"
-MODEL = HMI / "hmi_display_operational_context.sysml"
+MODEL = DESIGN / "hmi_display_operational_context.sysml"
 DA_CONTEXT = FEATURES.parent / "shared-assets/adas-ad/driver_assistance_operational_context.sysml"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 PACKAGE = "DE4SDV_HmiDisplayOperationalContext"
@@ -34,8 +35,9 @@ CONTEXT_PARTS = {
     "driver": "Driver",
 }
 
-#: Names of the driver-assistance increment that the context reuses by reference, each imported singly.
+#: The display context imports only the names it needs from the other folders.
 REUSED = {
+    FRAMING_PACKAGE: [SOI_TYPE, "hmiDriverSupervisionConcern"],
     DA_FRAMING_PACKAGE: ["DriverAssistanceSystem"],
     DA_PACKAGE: ["VehicleSpeed", "WarningRequest", "CollisionWarning", "SCORECommandAndWarningPath"],
 }
@@ -236,7 +238,10 @@ SCENE_TIME_RECORD = (
     "The owner decided on 2026-11-22 that the scene carries its time, as the vehicle speed and the warning request "
     "carry theirs, as a correction of phase 2 that comes with phase 4: the scene-time decision of 2026-11-22.")
 #: The header's title and the paragraph of the phase, which the two dated records follow.
-HEADER_TITLE = "DE4SDV HMI display: Phase 2 operational context."
+HEADER_TITLE = (
+    "DE4SDV HMI display: Phase 2 operational context. "
+    "Refactor equivalence: baseline/pre-mbple-consolidation-2026-12 (1ff71fdc). "
+    "See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.")
 HEADER_SCOPE = (
     "INC-HMI-001, phase 2: what happens in the world of the HMI display. The candidate application of the "
     "driver-assistance increment gives its scene and its warning request, the Eclipse S-CORE path carries the request, "
@@ -327,7 +332,8 @@ CLAIM = re.compile(r"(?i)\b(?:deadline|latency|real-time|meets|guarantee[sd]?|AS
 NUMBER = re.compile(r"\d")
 #: identities, phase and system numbers and view depths, which are no number of an interface
 IDENTITY = re.compile(r"\b(?:SC|INC|REQ|N)-[A-Z]+-\d{3}\b|\b[Pp]hases? \d+(?: (?:to|and) \d+)?\b|\bSystem [12]\b"
-                      r"|\battribute depth = [12];|DE4SDV|\b(?:2026-11-\d\d|ADR 00\d\d)\b")
+                      r"|\battribute depth = [12];|DE4SDV|\b(?:2026-11-\d\d|ADR 00\d\d)\b"
+                      r"|^baseline/pre-mbple-consolidation-2026-12 \(1ff71fdc\)\.$")
 
 
 def _raw() -> str:
@@ -755,7 +761,7 @@ def test_the_guide_has_a_phase_two_section():
             "functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, and "
             "Phase 9 variability and configuration. It includes the first slice of Phase 10 verification and "
             "evidence.") in _flat(guide)
-    assert "](../../textual-notation-of-model/packages/features/hmi/hmi_display_operational_context.sysml)" in guide
+    assert "](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_operational_context.sysml)" in guide
     assert guide.index("## Concerns (Phase 1)") < guide.index("## Operational context and story (Phase 2)") \
         < guide.index("## What the framing already records as open")
     flat = _guide_section()

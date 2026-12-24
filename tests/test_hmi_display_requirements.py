@@ -34,13 +34,14 @@ from sysml_shapes import braced_body, short_name_declarations, strip_comments
 ROOT = Path(__file__).resolve().parents[1]
 NOTATION = ROOT / "textual-notation-of-model"
 HMI = NOTATION / "packages/features/hmi"
-MODEL = HMI / "hmi_display_needs_requirements.sysml"
+DESIGN = HMI.parents[1] / "shared-assets/hmi"
+MODEL = DESIGN / "hmi_display_needs_requirements.sysml"
 FRAMING = HMI / "hmi_display_framing.sysml"
 GUIDE = ROOT / "docs/guides/hmi-display-increment.md"
 RECORD = HMI / "upstream.md"
 MODEL_ROOTS = (NOTATION, ROOT / "model-based-product-line-engineering")
 SUBJECT_LINE = "subject hmiDisplay :> DE4SDV_HmiDisplayFraming::hmiDisplaySystem;"
-GUIDE_LINK = "../../textual-notation-of-model/packages/features/hmi/hmi_display_needs_requirements.sysml"
+GUIDE_LINK = "../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml"
 
 #: the needs of phase 4 -> their short names
 NEED_SHORT = {
@@ -1372,8 +1373,17 @@ def test_the_phase_5_texts_pass_the_word_patterns_of_the_files_they_land_in():
 
 
 def test_no_text_of_the_increment_carries_the_excluded_word():
-    for path in (MODEL, GUIDE, RECORD, HMI / "VIEWS.md", *sorted((ROOT / "tests").glob("test_hmi_display_*.py"))):
-        words = set(re.findall(r"[a-z0-9]+", path.read_text(encoding="utf-8").lower()))
+    verification = DESIGN.parent / "verification/VIEWS.md"
+    for path in (MODEL, GUIDE, RECORD, HMI / "VIEWS.md", DESIGN / "VIEWS.md",
+                 verification,
+                 *sorted((ROOT / "tests").glob("test_hmi_display_*.py"))):
+        text = path.read_text(encoding="utf-8")
+        if path == verification:
+            # Only the display assurance entry belongs to this increment.
+            [text] = [section for section in re.split(r"^## `", text, flags=re.MULTILINE)
+                      if section.startswith("hmi_verification.sysml`\n")]
+            assert "### `hmiDisplayAssuranceView`" in text
+        words = set(re.findall(r"[a-z0-9]+", text.lower()))
         assert len(words) >= 100, path.name
         digests = {hashlib.sha256(word.encode()).hexdigest() for word in words}
         assert EXCLUDED_WORD_SHA256 not in digests, path.name

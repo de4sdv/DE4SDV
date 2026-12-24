@@ -1,6 +1,6 @@
 """INC-HMI-001 phase 10, first slice: the verification cases of the HMI display requirements.
 
-Lexical pins on ``hmi_display_verification_evidence.sysml``: one case per requirement, each bound to the realization
+Lexical pins on ``hmi_verification.sysml``: one case per requirement, each bound to the realization
 of the HMI display in HMI-CONFIG-001, not started, each naming the scenarios that its requirement's criteria read;
 the run-level evidence record and the record of the one inspection; the environment gap that continues the
 readiness questions of phase 8; one claim per phase 1 concern whose question the cases answer, their arguments and
@@ -19,10 +19,11 @@ from sysml_shapes import charter_package_files, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 HMI = ROOT / "textual-notation-of-model" / "packages" / "features" / "hmi"
-SLICE = HMI / "hmi_display_verification_evidence.sysml"
-REQUIREMENTS = HMI / "hmi_display_needs_requirements.sysml"
+DESIGN = HMI.parents[1] / "shared-assets/hmi"
+SLICE = HMI.parents[1] / "shared-assets/verification/hmi_verification.sysml"
+REQUIREMENTS = DESIGN / "hmi_display_needs_requirements.sysml"
 FRAMING = HMI / "hmi_display_framing.sysml"
-PHYSICAL = HMI / "hmi_display_physical_software_realization.sysml"
+PHYSICAL = DESIGN / "hmi_display_physical_software_realization.sysml"
 VARIABILITY = HMI / "hmi_display_variability_configuration.sysml"
 GUIDE = ROOT / "docs" / "guides" / "hmi-display-increment.md"
 MODEL_ROOTS = [ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering"]
@@ -274,6 +275,7 @@ SKELETON = [
     '  part hmiDisplayVerificationBench : HmiDisplayVerificationBench;',
     "  item <'GAP-HMI-005'> gapHmiVerificationEnvironmentOpen : IncrementGap {",
     '    doc /*…*/',
+    '    attribute :>> disposition = LifecycleDisposition::deferred;',
     '  /*…*/',
     '  verification def ShowTheSceneAsGivenVerification {',
     '    doc /*…*/',
@@ -755,7 +757,9 @@ SKELETON = [
 DOC_TEXTS = [
     (
         "header",
-        "DE4SDV HMI display verification and evidence model slice. INC-HMI-001, phase 10, first slice: the "
+        "Refactor equivalence: baseline/pre-mbple-consolidation-2026-12, features/hmi/. "
+        "See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md. "
+        "INC-HMI-001, phase 10, first slice: the "
         "verification cases. Each case verifies one requirement of DE4SDV_HmiDisplayNeedsRequirements, checks the "
         "success criteria that the requirement states and adds no criterion of its own, and binds the subject of its "
         "requirement to the realization of the HMI display in the configured product HMI-CONFIG-001 (phase 9). One "
@@ -830,7 +834,7 @@ DOC_TEXTS = [
         "The evidence record of the inspection of REQ-HMI-009, which reads the realization and no run. It binds "
         "HMI-CONFIG-001 and its receipt as the run record does. modelRevision is the Git commit of the DE4SDV model "
         "whose phase 8 realization the inspection read. inspectedRealization names what it read: "
-        "HmiDisplayPhysicalSystem with its parts and connections, phase 8 allocations, and the comment "
+        "HmiDisplaySoftwareRealization with its parts and connections, phase 8 allocations, and the comment "
         "phase8WarningPresentationSettled. That comment states that the IVI VM runs no other warning presentation in "
         "the display's runs. inspectorIdentity names who made the inspection. claimBoundary states what the "
         "inspection proves and what it does not. A missing or partial record gives inconclusive, never pass. No "
@@ -862,8 +866,8 @@ DOC_TEXTS = [
         "scene currency, and km/h speed display (GAP-HMI-006). The records, the faults and the lengths of the runs "
         "that the criteria ask of System 2 are those that phase 5 states (hmiTestbedObligationsOfPhase5). Readiness "
         "probe D6 is not verification evidence for any case, and further bench probes run only on the owner's word. "
-        "No verification case has started and no evidence record exists; the next slice fills the evidence record, "
-        "plans the runs and closes this gap."),
+        "No verification case has started and no evidence record exists. The test environment remains open until the "
+        "bench can run the cases."),
     (
         "comment in package",
         "Each case collects the evidence record of its runs, or of its inspection (collectData). processData compares "
@@ -1261,7 +1265,7 @@ DOC_TEXTS = [
 #: The guide's Phase 10 section: each paragraph, bullet and table row, whitespace collapsed, in order
 #: (generated from the head with the test's own _guide_blocks).
 GUIDE_SECTION_BLOCKS = [
-    "[`hmi_display_verification_evidence.sysml`](../../textual-notation-of-model/packages/features/hmi/hmi_display_verification_evidence.sysml) "
+    "[`hmi_verification.sysml`](../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml) "
     "states how each requirement will be judged before any run, so that each verdict is read against a case written "
     "first. This first slice is model only: no case has started, no evidence record exists, and every requirement "
     "keeps `NotStarted`. The five choices of the slice follow the owner decision of 2026-11-26, as INC-DRIVING-002 "
@@ -1322,15 +1326,15 @@ GUIDE_SECTION_BLOCKS = [
     "display identity name the elements that Phase 8 places inside the display, and so retires GAP-HMI-004. The "
     "scene-form amendment of Phase 10 types `DisplaySceneMessage` in a form of the display's own, under the owner "
     "direction of 2026-11-26. Under that direction, each driving application gives its scene in that form through a "
-    "translation of its own. `HmiDisplayPhysicalSystem` specializes the framing's `HmiDisplaySystem`, so the "
+    "translation of its own. `HmiDisplaySoftwareRealization` specializes the framing's `HmiDisplaySystem`, so the "
     "realization in HMI-CONFIG-001 can be the subject that the cases bind. Phase 8 also takes two corrections in "
     "place. COVESA VSS types the distance to the object that the system acts on in the scene message, and GAP-HMI-003 "
     "is carried open.",
     "One view answers the phase's question, a tree of the Argumentation Assurance viewpoint. It shows the claims with "
     "their arguments and the cases they cite, the evidence records, and the bench. It also shows the counter-claims, "
     "the records they are tied to, and the gaps. It frames `hmiDisplayVerdictConcern`. Its diagram comes from the "
-    "licensed Syside run; [`VIEWS.md`](../../textual-notation-of-model/packages/features/hmi/VIEWS.md) lists the "
-    "views.",
+    "licensed Syside run; [`VIEWS.md`](../../textual-notation-of-model/packages/shared-assets/verification/"
+    "VIEWS.md#hmidisplayassuranceview) lists the view.",
 ]
 
 #: The processData clause block of each verification case (1..10), checked verbatim against its requirement's
@@ -1726,7 +1730,7 @@ def test_the_run_record_binds_the_identities_the_configuration_and_the_requireme
     inspection = _body(code, rf"\bitem def {INSPECTION_RECORD} \{{")
     assert re.findall(r"\battribute (\w+) : ([\w:]+);", inspection) == INSPECTION_ATTRIBUTES
     assert "The evidence record of the inspection of REQ-HMI-009, which reads the realization and no run." in docs
-    for name in ("HmiDisplayPhysicalSystem", "phase8WarningPresentationSettled"):
+    for name in ("HmiDisplaySoftwareRealization", "phase8WarningPresentationSettled"):
         assert name in _flat(_body(SLICE.read_text(encoding="utf-8"), rf"\bitem def {INSPECTION_RECORD} \{{")), name
         assert name in PHYSICAL.read_text(encoding="utf-8"), name
     typed = re.findall(r"out item retainedEvidence : (\w+);", code)
@@ -1748,16 +1752,19 @@ def test_the_bench_refers_to_the_realization_in_hmi_config_001() -> None:
     assert f"part hmiDisplayVerificationBench : {BENCH_DEF};" in code
     variability = _code(VARIABILITY)
     assert re.search(r"\bpart <'HMI-CONFIG-001'> configuredProduct : ", variability)
-    assert "part displayRealization : HmiDisplayPhysicalSystem;" in variability
-    assert re.search(r"\bpart def HmiDisplayPhysicalSystem :> DE4SDV_HmiDisplayFraming::HmiDisplaySystem \{",
+    assert "part displayRealization : HmiDisplaySoftwareRealization;" in variability
+    assert re.search(r"\bpart def HmiDisplaySoftwareRealization :> DE4SDV_HmiDisplayFraming::HmiDisplaySystem \{",
                      _code(PHYSICAL)), "the realization conforms to the subject of the requirements"
     assert "The bench is not a product selection." in _docs(SLICE)
 
 
 def test_the_environment_gap_continues_the_readiness_questions_of_phase_8() -> None:
     raw = SLICE.read_text(encoding="utf-8")
-    gap = _body(raw, rf"\bitem <'{GAP}'> {GAP_NAME} : IncrementGap \{{")
-    assert "disposition" not in _code(SLICE), "a gap has no disposition before phase 11"
+    header = rf"\bitem <'{GAP}'> {GAP_NAME} : IncrementGap \{{"
+    gap = _body(raw, header)
+    code = _code(SLICE)
+    assert " ".join(_body(code, header).split()) == "{ doc attribute :>> disposition = LifecycleDisposition::deferred; }"
+    assert code.count("disposition") == 1
     doc = _flat(gap)
     for phrase in ("Open: the System 2 test environment is not shown to run the cases.",
                    "Readiness probe D6 (2026-11-28)",
@@ -1765,17 +1772,18 @@ def test_the_environment_gap_continues_the_readiness_questions_of_phase_8() -> N
                    "(gapHmiSceneOutput)", "(GAP-HMI-006)", "(hmiTestbedObligationsOfPhase5)",
                    "Readiness probe D6 is not verification evidence for any case, and further bench probes run only "
                    "on the owner's word.",
-                   "No verification case has started and no evidence record exists; the next slice fills the "
-                   "evidence record, plans the runs and closes this gap."):
+                   "No verification case has started and no evidence record exists. The test environment remains "
+                   "open until the bench can run the cases."):
         assert phrase in doc, phrase
-    code = " ".join(_code(SLICE).split())
+    code = " ".join(code.split())
     for name, (target, home) in GAP_CONTINUES.items():
         assert f"dependency {name} from {GAP_NAME} to {target};" in code, name
         assert re.search(rf"\b(?:part|item|comment) (?:<'[A-Z0-9-]+'> )?{target}\b", _code(home)), target
     physical = _docs(PHYSICAL)
     assert "which transport carries the renderer's topics from a producer in the SDV Core VM" in physical
     assert "Bounded host-processor readiness probe D6 (2026-11-28)" in physical
-    ids = sorted(set(re.findall(r"GAP-HMI-\d{3}", "".join(p.read_text(encoding="utf-8") for p in HMI.glob("*.sysml")))))
+    ids = sorted({gap for path in (*HMI.glob("*.sysml"), *DESIGN.glob("*.sysml"), SLICE)
+                  for gap in re.findall(r"GAP-HMI-\d{3}", path.read_text(encoding="utf-8"))})
     assert GAP in ids and max(ids) == "GAP-HMI-006" and raw.count(f"<'{GAP}'>") == 1, \
         "GAP-HMI-005 stays open and GAP-HMI-006 is the newest gap of the HMI series"
 
@@ -1929,7 +1937,7 @@ def test_the_identity_term_amendment_names_the_phase_8_elements_and_retires_gap_
         "the requirements head records the amendment once"
     physical = _docs(PHYSICAL)
     assert "GAP-HMI-004" in physical and "GAP-HMI-004 is retired." in physical
-    for path in HMI.glob("*.sysml"):
+    for path in (*HMI.glob("*.sysml"), *DESIGN.glob("*.sysml"), SLICE):
         text = path.read_text(encoding="utf-8")
         assert "<'GAP-HMI-004'>" not in text and "gapHmiIdentityMissesPhase8Elements" not in text, path.name
     assert "configuredProductDisplayIdentityGap" not in VARIABILITY.read_text(encoding="utf-8")
@@ -1943,7 +1951,7 @@ def test_the_scene_form_amendment_types_the_scene_message_in_a_form_of_the_displ
     for owner, attribute, kind in SCENE_FIELDS:
         header = rf"\b(?:item|attribute) def {owner} (?::> \w+ )?\{{"
         assert f"attribute {attribute} : {kind};" in " ".join(_body(code, header).split()), (owner, attribute)
-    functional = _code(HMI / "hmi_display_functional_architecture.sysml")
+    functional = _code(DESIGN / "hmi_display_functional_architecture.sysml")
     for inherited in ("attribute captureTime : ISQ::DurationValue;", "attribute actedOnObjectDistance : "
                       "ISQ::LengthValue[0..1];", "attribute actedOnObjectSpeed : ISQ::SpeedValue[0..1];"):
         assert inherited in functional, inherited
@@ -1965,6 +1973,17 @@ def test_gap_hmi_003_stays_open_until_the_drawing_sets_it() -> None:
 
 
 # -- the charter and the guide --------------------------------------------------------------------
+
+
+def test_the_charter_finds_the_shared_cases_and_their_published_view() -> None:
+    files = charter_package_files(FRAMING, "hmiDisplayCharter")
+    assert SLICE in files and len(files) == 9
+    assert not (HMI / "hmi_display_verification_evidence.sysml").exists()
+    diagram = Path("diagrams/diagram-hmiDisplayAssuranceView.svg")
+    assert (SLICE.parent / diagram).is_file() and not (HMI / diagram).exists()
+    for folder in (SLICE.parent, HMI, DESIGN):
+        index = (folder / "VIEWS.md").read_text(encoding="utf-8")
+        assert index.count(f"![hmiDisplayAssuranceView]({diagram.as_posix()})") == (folder == SLICE.parent)
 
 
 def test_the_charter_names_the_phase_10_package_last() -> None:
@@ -1990,7 +2009,7 @@ def test_the_guide_describes_the_first_phase_10_slice() -> None:
                  "Argumentation Assurance", "**No validation case.**", "`hmiDisplayVerdictConcern`",
                  "A run that is missing, or whose record is partial, is inconclusive, never pass.",
                  "identity-term amendment of Phase 10", "scene-form amendment of Phase 10", GUIDE_CORRECTIONS,
-                 "(../../textual-notation-of-model/packages/features/hmi/hmi_display_verification_evidence.sysml)"):
+                 "(../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml)"):
         assert text in section, text
     rows = re.findall(r"^\| (VC-HMI-\d{3}) \| (REQ-HMI-\d{3}), ([^|]+) \| ([^|]+) \| (\w+) \|$", raw_section, re.M)
     assert [(case, requirement) for case, requirement, _, _, _ in rows] == [

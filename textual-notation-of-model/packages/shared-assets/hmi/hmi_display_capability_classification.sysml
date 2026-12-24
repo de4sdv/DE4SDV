@@ -1,5 +1,5 @@
-/*
- * DE4SDV HMI display capability classification model slice.
+/* DE4SDV HMI display capability classification model slice. Refactor equivalence: baseline/pre-mbple-consolidation-2026-12
+ * (1ff71fdc). See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
  *
  * INC-HMI-001, phase 3, adds no characteristic that distinguishes member
  * products, so it records no feature candidate and no deferred scope. Core

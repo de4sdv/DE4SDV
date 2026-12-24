@@ -1,5 +1,5 @@
-/*
- * DE4SDV HMI display logical architecture.
+/* DE4SDV HMI display logical architecture. Refactor equivalence: baseline/pre-mbple-consolidation-2026-12
+ * (1ff71fdc). See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
  *
  * INC-HMI-001, phase 7: the logical architecture of the HMI display. What
  * technology-independent logical elements realize the five functions of

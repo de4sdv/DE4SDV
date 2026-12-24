@@ -31,6 +31,8 @@ from pathlib import Path
 
 import pytest
 
+from sysml_shapes import PACKAGE_RE as PACKAGE
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ROOT / "textual-notation-of-model" / "packages"
 METHOD_DOCS = ROOT / "methodologies" / "sysmod-sysmlv2"
@@ -108,7 +110,6 @@ KNOWN_DEVIATIONS = {
 
 SECTION = "### Views per phase\n"
 ENTRY = re.compile(r"^- \*\*(Phases? [\d and]+|View publication)\*\*", re.MULTILINE)
-PACKAGE = re.compile(r"\bpackage\s+(?:<'[^']+'>\s+)?(\w+)\s*\{")
 VIEW = re.compile(r"\bview\s+(?!def\b)(?:<'[^']+'>\s+)?(\w+)\b[^;{}]*\{")
 VIEWPOINT = re.compile(r"\bviewpoint\s+(?:<'[^']+'>\s+)?\w+\s*:\s*([\w:]+)")
 VIEWPOINT_NAME = re.compile(r"`(\w+Viewpoint)`")
@@ -554,6 +555,24 @@ def test_a_second_owner_cannot_reuse_a_pinned_view(live_views, name):
 @pytest.mark.parametrize("increment", sorted(CHARTERS))
 def test_each_live_increment_is_in_scope(increment, live_views):
     assert any(view[0] == increment for view in live_views)
+
+
+def test_hmi_design_views_keep_their_chartered_packages_and_phases(live_views):
+    chartered = [(package, phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
+                 if scope == "INC-HMI-001" and phases not in {(0, 1), (9,), (10,)}]
+    shared = [(package, phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
+              if scope == "shared-assets/hmi"]
+    assert len(chartered) == len({row[2] for row in chartered}) == 16
+    assert sorted(shared) == sorted(chartered)
+
+
+def test_hmi_assurance_has_one_owner_visible_in_both_scopes(live_views):
+    owners = [(scope, package, phases, viewpoint) for scope, package, phases, name, viewpoint in live_views
+              if name == "hmiDisplayAssuranceView"]
+    assert sorted(owners) == [
+        (scope, "DE4SDV_HmiDisplayVerificationEvidence", (10,), "ArgumentationAssuranceViewpoint")
+        for scope in ("INC-HMI-001", "shared-assets/verification")
+    ]
 
 
 @pytest.mark.parametrize("prefix", ["closedLoopDriving", "driverAssistance"])

@@ -1,5 +1,5 @@
-/*
- * DE4SDV HMI display functional architecture.
+/* DE4SDV HMI display functional architecture. Refactor equivalence: baseline/pre-mbple-consolidation-2026-12
+ * (1ff71fdc). See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
  *
  * INC-HMI-001, phase 6: the functions of the HMI display and the requirements
  * of phase 5 each carries. Five functions record the display identity, draw

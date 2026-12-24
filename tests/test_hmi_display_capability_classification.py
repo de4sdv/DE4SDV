@@ -14,9 +14,10 @@ from sysml_shapes import strip_comments
 ROOT = Path(__file__).resolve().parents[1]
 FEATURES = ROOT / "textual-notation-of-model/packages/features"
 HMI = FEATURES / "hmi"
+DESIGN = HMI.parents[1] / "shared-assets/hmi"
 FRAMING = HMI / "hmi_display_framing.sysml"
-CONTEXT = HMI / "hmi_display_operational_context.sysml"
-MODEL = HMI / "hmi_display_capability_classification.sysml"
+CONTEXT = DESIGN / "hmi_display_operational_context.sysml"
+MODEL = DESIGN / "hmi_display_capability_classification.sysml"
 FEATURE_MODEL = ROOT / "model-based-product-line-engineering/feature-models/sdv_product_line.sysml"
 PLATFORM_STACK_TREE = ROOT / "model-based-product-line-engineering/feature-models/platform_stack.sysml"
 CAPABILITIES_TREE = ROOT / "model-based-product-line-engineering/feature-models/vehicle_capabilities.sysml"
@@ -29,7 +30,10 @@ PACKAGE = "DE4SDV_HmiDisplayCapabilityClassification"
 FRAMING_PACKAGE = "DE4SDV_HmiDisplayFraming"
 SCOPE_GAP = "gapHmiDisplayInProductLine"
 COMMENT = "hmiDisplayContentScopeDecisions"
-TITLE = "DE4SDV HMI display capability classification model slice. "
+TITLE = (
+    "DE4SDV HMI display capability classification model slice. "
+    "Refactor equivalence: baseline/pre-mbple-consolidation-2026-12 (1ff71fdc). "
+    "See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md. ")
 
 #: The product-line characteristic kinds of the method kernel. Phase 3 records the feature-model delta
 #: only (increment-workflow rule 10), and this increment adds none: an empty delta records nothing.
@@ -119,7 +123,7 @@ SCOPE_ITEMS = (
 #: the guide's Phase 3 section, flat, split on its bullets: the intro, each bullet whole, the last with the closing
 GUIDE_PARTS = (
     "The increment adds no characteristic that distinguishes member products. Its [capability classification]"
-    "(../../textual-notation-of-model/packages/features/hmi/hmi_display_capability_classification.sysml) "
+    "(../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_capability_classification.sysml) "
     "records no feature candidate and no deferred scope. Core elements are common by default and get no record.",
     "The display itself:** common content of every member (ADR 0026) and no selectable feature for members. In the "
     "feature model, `hmiDisplay` is optional so configurations which are not members can leave it out (validity). It "
@@ -343,7 +347,7 @@ def test_the_guide_states_the_classification_and_admits_nothing():
     assert guide.index("## Operational context and story (Phase 2)") < guide.index(
         "## Capability classification (Phase 3)") < guide.index("## What the framing already records as open")
     assert guide.count("## Capability classification (Phase 3)") == 1
-    assert "](../../textual-notation-of-model/packages/features/hmi/hmi_display_capability_classification.sysml)" \
+    assert "](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_capability_classification.sysml)" \
         in guide.split("## Authoritative frame", 1)[1].split("\n## ", 1)[0], "the frame links the slice"
     assert all(len(line) <= 79 or "](" in line or line.startswith("|") for line in guide.splitlines()), \
         "the guide's prose wraps at 79 columns; a link or a table row may run longer"

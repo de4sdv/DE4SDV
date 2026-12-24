@@ -20,33 +20,47 @@ realization, and Phase 9 variability and configuration. It includes the first
 slice of Phase 10 verification and evidence. No implementation, run, result,
 product-line admission or compliance is claimed.
 
+The model defers five gaps. Three concern scene currency (`GAP-HMI-001`),
+the bench speed feed (`GAP-HMI-002`) and drawing tolerance (`GAP-HMI-003`).
+The other two concern the verification environment (`GAP-HMI-005`) and metric
+speed display (`GAP-HMI-006`). All five remain open. No case has started.
+
+`HMI-CONFIG-001` binds the display's operating system and hypervisor to the
+selected stack. It does not assign the display software to the
+[vehicle's central computer](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml).
+The display still models its own host role. A product model must preserve
+the display paths before it can replace this configuration.
+
 ## Authoritative frame
 
 - [SysML framing model](../../textual-notation-of-model/packages/features/hmi/hmi_display_framing.sysml):
   `INC-HMI-001`, its engineering question, charter, scope, assumptions,
   open gaps and Phase 1 concerns.
-- [SysML operational context](../../textual-notation-of-model/packages/features/hmi/hmi_display_operational_context.sysml):
+- [SysML operational context](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_operational_context.sysml):
   the Phase 2 context of the HMI display and its story of seven scenarios.
-- [SysML capability classification](../../textual-notation-of-model/packages/features/hmi/hmi_display_capability_classification.sysml):
+- [SysML capability classification](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_capability_classification.sysml):
   the Phase 3 classification of the display's content, which records no
   feature-model delta.
-- [SysML stakeholder needs](../../textual-notation-of-model/packages/features/hmi/hmi_display_needs_requirements.sysml):
+- [SysML stakeholder needs](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml):
   the Phase 4 needs of the HMI display and their planned reviews.
-- [SysML requirements](../../textual-notation-of-model/packages/features/hmi/hmi_display_needs_requirements.sysml):
+- [SysML requirements](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml):
   the Phase 5 requirements of the HMI display.
-- [SysML functional architecture](../../textual-notation-of-model/packages/features/hmi/hmi_display_functional_architecture.sysml):
+- [SysML functional architecture](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_functional_architecture.sysml):
   the Phase 6 functional architecture of the HMI display.
-- [SysML logical architecture](../../textual-notation-of-model/packages/features/hmi/hmi_display_logical_architecture.sysml):
+- [SysML logical architecture](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_logical_architecture.sysml):
   the Phase 7 logical architecture of the HMI display.
-- [SysML physical and software realization](../../textual-notation-of-model/packages/features/hmi/hmi_display_physical_software_realization.sysml):
+- [SysML physical and software realization](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml):
   the Phase 8 physical and software realization of the HMI display.
 - [SysML variability and configuration](../../textual-notation-of-model/packages/features/hmi/hmi_display_variability_configuration.sysml):
   the Phase 9 configured product of the HMI display.
-- [SysML verification and evidence](../../textual-notation-of-model/packages/features/hmi/hmi_display_verification_evidence.sysml):
+- [SysML verification and evidence](../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml):
   the Phase 10 cases, the evidence record of a run and the claim, none
   started.
 - [Syside framing review view](../../textual-notation-of-model/packages/features/hmi/VIEWS.md):
   the generated model review artifact, not a runtime architecture claim.
+- [Syside design views](../../textual-notation-of-model/packages/shared-assets/hmi/VIEWS.md):
+  the views for Phases 2 through 8. The charter and Phase 9 configuration
+  stay with the framing. Moving the design does not implement a member display.
 - [Upstream provenance](../../textual-notation-of-model/packages/features/hmi/upstream.md)
   of the high availability renderer and of the scene of VisionPilot, and the
   [questions for the maintainers](../../textual-notation-of-model/packages/features/hmi/upstream.md#questions-requiring-upstream-engagement).
@@ -248,7 +262,7 @@ which the story answers.
 ## Capability classification (Phase 3)
 
 The increment adds no characteristic that distinguishes member products. Its
-[capability classification](../../textual-notation-of-model/packages/features/hmi/hmi_display_capability_classification.sysml)
+[capability classification](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_capability_classification.sysml)
 records no feature candidate and no deferred scope. Core elements are common
 by default and get no record.
 
@@ -288,7 +302,7 @@ nothing to evaluate. Review judges the classification.
 ## Stakeholder needs (Phase 4)
 
 The
-[stakeholder needs](../../textual-notation-of-model/packages/features/hmi/hmi_display_needs_requirements.sysml)
+[stakeholder needs](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml)
 say what the parties of the Phase 1 concerns expect of the HMI display. Each
 need is held by the parties it serves and leads its source with the concern it
 comes from. Each has one planned stakeholder review on the Phase 2 scenarios it
@@ -356,7 +370,7 @@ the needs are the right ones.
 ## Requirements (Phase 5)
 
 The
-[requirements](../../textual-notation-of-model/packages/features/hmi/hmi_display_needs_requirements.sysml)
+[requirements](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml)
 state what the HMI display shall do and how each is verified. There are ten,
 the cap of the scope. Each has one subject, the HMI display, derives from one
 need, and has one verification method and its success criteria. They derive
@@ -474,7 +488,7 @@ right ones.
 ## Functional architecture (Phase 6)
 
 The
-[functional architecture](../../textual-notation-of-model/packages/features/hmi/hmi_display_functional_architecture.sysml)
+[functional architecture](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_functional_architecture.sysml)
 breaks the HMI display down into five functions:
 
 - **`recordDisplayIdentity`** records the display identity before the first
@@ -586,7 +600,7 @@ they are the right ones.
 ## Logical architecture (Phase 7)
 
 The
-[logical architecture](../../textual-notation-of-model/packages/features/hmi/hmi_display_logical_architecture.sysml)
+[logical architecture](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_logical_architecture.sysml)
 answers what technology-independent logical elements realize the five
 functions. The decomposition subject is the system of interest itself.
 `HmiDisplayLogicalSystem` specializes the functional boundary of Phase 6, keeps
@@ -648,7 +662,7 @@ structure view is a tree of the SAF System Structure Definition viewpoint. The
 mapping view is a matrix of function by logical element of the System Function
 Mapping viewpoint. The exchanges view is an interconnection of the System
 Internal Exchange viewpoint. The phase publishes three views, listed in
-[`VIEWS.md`](../../textual-notation-of-model/packages/features/hmi/VIEWS.md).
+[`VIEWS.md`](../../textual-notation-of-model/packages/shared-assets/hmi/VIEWS.md).
 
 `tests/test_hmi_display_logical_architecture.py` pins the system, the
 elements and their ports, the exchanges, the allocations, the views and this
@@ -657,7 +671,7 @@ section.
 ## Physical and software realization (Phase 8)
 
 The
-[physical and software realization](../../textual-notation-of-model/packages/features/hmi/hmi_display_physical_software_realization.sysml)
+[physical and software realization](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml)
 answers which software, hardware and deployment elements realize the three
 logical elements. It names which elements carry each input from the SDV Core
 VM to the high availability renderer and the app that draws the scene. On
@@ -754,8 +768,9 @@ identity-term amendment of Phase 10 makes the term name the builds of the
 vehicle data publisher, the identity recording service, and the composition.
 That amendment also adds the image of the SDV Core VM. The scene-form
 amendment of Phase 10 types `DisplaySceneMessage` in a form of the display's
-own. `HmiDisplayPhysicalSystem` specializes the framing's `HmiDisplaySystem`,
-so the realization is the subject of the requirements that the cases verify.
+own. `HmiDisplaySoftwareRealization` specializes the framing's
+`HmiDisplaySystem`, so the realization is the subject of the requirements
+that the cases verify.
 Comments on the framing's gaps record bounded host-processor readiness probe
 D6 (2026-11-28) with unmodified HAR on cloud host processors (W1 to W4 and
 W6). They also state what remains unobserved on the bench: SDV Core transport
@@ -774,7 +789,7 @@ of logical element by software element of the Physical Logical Mapping
 viewpoint, which also frames `hmiRendererAllocationConcern`. The paths view is
 an interconnection of the Physical Internal Exchange viewpoint, which frames
 `hmiRendererPathConcern`. They are listed in
-[`VIEWS.md`](../../textual-notation-of-model/packages/features/hmi/VIEWS.md).
+[`VIEWS.md`](../../textual-notation-of-model/packages/shared-assets/hmi/VIEWS.md).
 
 `tests/test_hmi_display_physical_software_realization.py` pins the elements,
 their ports and paths, the allocations, the mappings, the views and this
@@ -800,11 +815,12 @@ shared asset, configuration, receipt or projection.
   records the configuration as **valid, and the governed scope does not admit
   it**, for the reasons that the driver-assistance increment states. The same
   configuration configures DRIVING-CONFIG-002: a configuration can configure
-  more than one configured product. No feature model, configuration, receipt
-  or projection changes, so the privileged PLE authority run does not start.
+  more than one configured product. The display reuses the existing selection
+  and projection. Changes to shared SysML assets can trigger the privileged
+  PLE authority workflow even when the selection stays the same.
 - **The configured product.** `HMI-CONFIG-001` types its platform stack by the
   projection `DriverAssistanceVisionPilotSCOREReference` and composes the Phase
-  8 realization `HmiDisplayPhysicalSystem`. Two bindings bind the central
+  8 realization `HmiDisplaySoftwareRealization`. Two bindings bind the central
   computer's platform and hypervisor, referenced by Phase 8, to the selected
   Linux and KVM. KVM runs in the kernel of the main-side operating system. The
   operating system of the SDV Media VM stays unbound. No source that DE4SDV
@@ -856,7 +872,7 @@ lists the views.
 
 ## Verification and evidence (Phase 10)
 
-[`hmi_display_verification_evidence.sysml`](../../textual-notation-of-model/packages/features/hmi/hmi_display_verification_evidence.sysml)
+[`hmi_verification.sysml`](../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml)
 states how each requirement will be judged before any run, so that each verdict
 is read against a case written first. This first slice is model only: no case
 has started, no evidence record exists, and every requirement keeps
@@ -937,19 +953,19 @@ places inside the display, and so retires GAP-HMI-004. The scene-form amendment
 of Phase 10 types `DisplaySceneMessage` in a form of the display's own, under
 the owner direction of 2026-11-26. Under that direction, each driving
 application gives its scene in that form through a translation of its own.
-`HmiDisplayPhysicalSystem` specializes the framing's `HmiDisplaySystem`, so the
-realization in HMI-CONFIG-001 can be the subject that the cases bind. Phase 8
-also takes two corrections in place. COVESA VSS types the distance to the
-object that the system acts on in the scene message, and GAP-HMI-003 is carried
-open.
+`HmiDisplaySoftwareRealization` specializes the framing's `HmiDisplaySystem`,
+so the realization in HMI-CONFIG-001 can be the subject that the cases bind.
+Phase 8 also takes two corrections in place. COVESA VSS types the distance to
+the object that the system acts on in the scene message, and GAP-HMI-003 is
+carried open.
 
 One view answers the phase's question, a tree of the Argumentation Assurance
 viewpoint. It shows the claims with their arguments and the cases they cite,
 the evidence records, and the bench. It also shows the counter-claims, the
 records they are tied to, and the gaps. It frames `hmiDisplayVerdictConcern`.
 Its diagram comes from the licensed Syside run;
-[`VIEWS.md`](../../textual-notation-of-model/packages/features/hmi/VIEWS.md)
-lists the views.
+[`VIEWS.md`](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md#hmidisplayassuranceview)
+lists the view.
 
 ## What the framing already records as open
 

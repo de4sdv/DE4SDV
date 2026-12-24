@@ -33,9 +33,10 @@ from test_hmi_display_functional_architecture import EXCLUDED_WORD_SHA256
 
 ROOT = Path(__file__).resolve().parents[1]
 HMI = ROOT / "textual-notation-of-model/packages/features/hmi"
-MODEL = HMI / "hmi_display_physical_software_realization.sysml"
-LOGICAL = HMI / "hmi_display_logical_architecture.sysml"
-NEEDS = HMI / "hmi_display_needs_requirements.sysml"
+DESIGN = HMI.parents[1] / "shared-assets/hmi"
+MODEL = DESIGN / "hmi_display_physical_software_realization.sysml"
+LOGICAL = DESIGN / "hmi_display_logical_architecture.sysml"
+NEEDS = DESIGN / "hmi_display_needs_requirements.sysml"
 FRAMING = HMI / "hmi_display_framing.sysml"
 ASSIST_P = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad" / \
     "driver_assistance_physical_software_realization.sysml"
@@ -44,7 +45,7 @@ MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-l
 PACKAGE = "DE4SDV_HmiDisplayPhysicalSoftwareRealization"
 LOGICAL_PACKAGE = "DE4SDV_HmiDisplayLogicalArchitecture"
 LOGICAL_SYSTEM = "HmiDisplayLogicalSystem"
-SYSTEM = "HmiDisplayPhysicalSystem"
+SYSTEM = "HmiDisplaySoftwareRealization"
 SYSTEM_USAGE = "hmiDisplayPhysicalSystem"
 CENTRAL = "HmiDisplayCentralComputer"
 
@@ -357,7 +358,9 @@ IMPORTS = [
 
 #: The texts of record of the design, pinned whole: the header, paragraph by paragraph.
 HEADER_PARAGRAPHS = [
-    "DE4SDV HMI display physical and software realization.",
+    "DE4SDV HMI display physical and software realization. "
+    "Refactor equivalence: baseline/pre-mbple-consolidation-2026-12 (1ff71fdc). "
+    "See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md. Sources: ../../features/hmi/upstream.md.",
     "INC-HMI-001, phase 8: the physical and software realization of the HMI display. What software, hardware and "
     "deployment elements realize the three logical elements of phase 7, and which elements carry each input from the "
     "SDV Core VM to the high availability renderer and to the app that draws the scene, as REQ-HMI-009 asks?",
@@ -414,7 +417,7 @@ HEADER_PARAGRAPHS = [
     "VisionPilot is open with the scene's way out of the candidate (gapHmiSceneOutput). - GAP-HMI-004 is retired. The "
     "identity-term amendment of phase 10 makes the term display identity name the builds of the vehicle data "
     "publisher, of the identity recording service and of the composition, and the image of the SDV Core VM, so a "
-    "change to one of them records another display identity. - HmiDisplayPhysicalSystem specializes the framing's "
+    "change to one of them records another display identity. - HmiDisplaySoftwareRealization specializes the framing's "
     "HmiDisplaySystem, the system of interest, so that the realization in HMI-CONFIG-001 is the subject of the "
     "requirements that the cases of phase 10 verify. HmiDisplaySystem declares no feature. - Readiness probe D6 "
     "(2026-11-28) ran unmodified HAR at the pinned revision (951af0fd) with the three VMs on cloud host processors; "
@@ -599,10 +602,9 @@ DOCS = {
         "records the display identity and then starts the IVI and SDV Media VMs. The display composition has its "
         "ports bound to this computer's ports. Its own platform and its hypervisor are typed by the generic layers "
         "of the platform stack only. On the bench, the guest host of INC-DRIVING-001 stands in for it, with the SDV "
-        "Media VM as a third guest (asmHmiRendererWithoutGraphicsCard). No element of the bench is modeled here. No "
-        "E/E realization declares the central computer yet; once one does, this realization imports it and no longer "
-        "declares it.",
-    "part def HmiDisplayPhysicalSystem":
+        "Media VM as a third guest (asmHmiRendererWithoutGraphicsCard). No element of the bench is modeled here. "
+        "VehicleEERealization owns the central computer. The display model does not yet bind this role to that node.",
+    "part def HmiDisplaySoftwareRealization":
         "The physical realization of the HMI display in the vehicle: the central computer and its three VMs. Inside "
         "the display are: - The identity recording service and the composition on the central computer. - The IVI VM "
         "with the scene drawing app. - The SDV Media VM with the high availability renderer. - The paths from the "
@@ -635,7 +637,7 @@ DOCS = {
         "renderer's plane. With the heartbeats, it realizes the drawn scenes of phase 7.",
     "connection rendererPlaneToComposition":
         "The renderer's plane into the composition of the display, over the IVI plane.",
-    "part hmiDisplayPhysicalSystem : HmiDisplayPhysicalSystem":
+    "part hmiDisplayPhysicalSystem : HmiDisplaySoftwareRealization":
         "The HMI display as the views draw it: the one usage of the physical definition. It depicts the realization "
         "of the context's hmiDisplay and is bound to nothing.",
     "concern hmiDisplayPhysicalStructureConcern : PhysicalStructureConcern":
@@ -668,7 +670,7 @@ DOC_IDS = [
     "DrawnSceneHeartbeatOut", "DrawnSceneHeartbeatIn", "DisplayPlaneOut", "DisplayPlaneIn", "ComposedDisplayFrameOut",
     "CollisionWarningChimeOut", "DisplayIdentityRecordingService", "SceneDrawingApplication",
     "HighAvailabilityRenderer", "DisplayPlaneComposition", "RendererVehicleDataPublisher", "HmiDisplaySDVCoreGuest",
-    "HmiDisplayIVIGuest", "HmiDisplaySDVMediaGuest", "HmiDisplayCentralComputer", "HmiDisplayPhysicalSystem",
+    "HmiDisplayIVIGuest", "HmiDisplaySDVMediaGuest", "HmiDisplayCentralComputer", "HmiDisplaySoftwareRealization",
     "sceneTopicToIVIOverDataTunnel", "speedToRendererAcrossVMs", "warningToRendererAcrossVMs",
     "sceneTimeToRendererAcrossVMs", "drawnSceneHeartbeatToRenderer", "iviPlaneToComposition",
     "rendererPlaneToComposition", "hmiDisplayPhysicalSystem", "hmiDisplayPhysicalStructureConcern",
@@ -1060,7 +1062,7 @@ GUIDE_NEXT = (
     "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
     "from the cases to implementation before the probes, and claim no runtime gate.")
 GUIDE_HEADING = "## Physical and software realization (Phase 8)"
-GUIDE_LINK = "../../textual-notation-of-model/packages/features/hmi/hmi_display_physical_software_realization.sysml"
+GUIDE_LINK = "../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML physical and software realization]({GUIDE_LINK}): the Phase 8 physical and software "
                     "realization of the HMI display.")
 GUIDE_CHECK = (
@@ -1070,7 +1072,7 @@ GUIDE_CHECK = (
 
 #: The guide's Phase 8 section, block by block, whole.
 GUIDE_BLOCKS = [
-    "The [physical and software realization](../../textual-notation-of-model/packages/features/hmi/"
+    "The [physical and software realization](../../textual-notation-of-model/packages/shared-assets/hmi/"
     "hmi_display_physical_software_realization.sysml) answers which software, hardware and deployment elements "
     "realize the three logical elements. It names which elements carry each input from the SDV Core VM to the high "
     "availability renderer and the app that draws the scene. On 2026-11-25 the owner decided the placement:",
@@ -1132,7 +1134,7 @@ GUIDE_BLOCKS = [
     "GAP-HMI-004, on the display identity, is retired. The identity-term amendment of Phase 10 makes the term name "
     "the builds of the vehicle data publisher, the identity recording service, and the composition. That amendment "
     "also adds the image of the SDV Core VM. The scene-form amendment of Phase 10 types `DisplaySceneMessage` in a "
-    "form of the display's own. `HmiDisplayPhysicalSystem` specializes the framing's `HmiDisplaySystem`, so the "
+    "form of the display's own. `HmiDisplaySoftwareRealization` specializes the framing's `HmiDisplaySystem`, so the "
     "realization is the subject of the requirements that the cases verify. Comments on the framing's gaps record "
     "bounded host-processor readiness probe D6 (2026-11-28) with unmodified HAR on cloud host processors (W1 to W4 "
     "and W6). They also state what remains unobserved on the bench: SDV Core transport (`vehicle-speed-ext`), "
@@ -1145,7 +1147,7 @@ GUIDE_BLOCKS = [
     "Definition viewpoint. The mapping view is a matrix of logical element by software element of the Physical "
     "Logical Mapping viewpoint, which also frames `hmiRendererAllocationConcern`. The paths view is an "
     "interconnection of the Physical Internal Exchange viewpoint, which frames `hmiRendererPathConcern`. They are "
-    "listed in [`VIEWS.md`](../../textual-notation-of-model/packages/features/hmi/VIEWS.md).",
+    "listed in [`VIEWS.md`](../../textual-notation-of-model/packages/shared-assets/hmi/VIEWS.md).",
     "`tests/test_hmi_display_physical_software_realization.py` pins the elements, their ports and paths, the "
     "allocations, the mappings, the views and this section.",
 ]
@@ -1650,13 +1652,13 @@ def test_the_comments_record_what_phase_8_placed_on_the_framing_records():
         assert f"private import DE4SDV_HmiDisplayFraming::{record};" in code, record
 
 
-def test_the_gaps_of_the_realization_are_recorded_with_their_short_names_and_no_disposition():
+def test_the_four_open_realization_gaps_each_defer_resolution():
     code = _code()
     assert dict(re.findall(r"\bitem\s+<'(GAP-HMI-\d{3})'>\s+(\w+)\s*:\s*IncrementGap\s*\{", code)) == GAPS
     assert len(re.findall(r"<'(?:ASM|GAP)-[A-Z]+-\d{3}'>", code)) == len(GAPS)
     for short, name in GAPS.items():
         body = braced_body(code, f"item <'{short}'> {name} : IncrementGap")
-        assert body.split() == ["doc"], "open, with no disposition yet"
+        assert " ".join(body.split()) == "doc attribute :>> disposition = LifecycleDisposition::deferred;", short
         assert _doc(f"item <'{short}'> {name} : IncrementGap") == GAP_DOCS[short], short
     assert "private import DE4SDV_IncrementGovernance::*;" in code
 

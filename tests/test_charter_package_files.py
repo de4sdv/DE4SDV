@@ -258,7 +258,45 @@ def test_other_domains_cannot_resolve_driving_layers_in_adas(tmp_path: Path, lay
     name = f"DE4SDV_DriverAssistance{layer}"
     charter = _folder(domain, f'("Framing", "{name}")')
     (adas / "layer.sysml").write_text(f"package {name} {{}}", encoding="utf-8")
-    with pytest.raises(AssertionError, match=rf"in its folder: \['{name}'\]"):
+    with pytest.raises(AssertionError, match=rf"in the permitted folders: \['{name}'\]"):
+        charter_package_files(charter, "theCharter")
+
+
+@pytest.mark.parametrize("short", ["<'HMI-CTX'>", "<ctx>"])
+def test_short_name_does_not_hide_a_chartered_package(tmp_path, short):
+    local = tmp_path / "features/hmi"
+    design = tmp_path / "shared-assets/hmi"
+    verification = tmp_path / "shared-assets/verification"
+    for folder in (local, design, verification):
+        folder.mkdir(parents=True)
+    name = "DE4SDV_HmiDisplayOperationalContext"
+    charter = _folder(local, f'("Framing", "{name}")')
+    provider = design / "context.sysml"
+    ordinary = f"package {name} {{}}"
+    tagged = f"package {short} {name} {{}}"
+    provider.write_text(ordinary, encoding="utf-8")
+    for folder in (local, design, verification):
+        copy = folder / "extra.sysml"
+        copy.write_text(f"/* {tagged} */ package Nested {{ {tagged} }}", encoding="utf-8")
+        assert charter_package_files(charter, "theCharter") == (charter, provider)
+        copy.write_text(tagged, encoding="utf-8")
+        with pytest.raises(AssertionError, match=rf"in the permitted folders: \['{name}'\]"):
+            charter_package_files(charter, "theCharter")
+        copy.unlink()
+    provider.write_text(tagged, encoding="utf-8")
+    assert charter_package_files(charter, "theCharter") == (charter, provider)
+
+
+@pytest.mark.parametrize("shared", ["hmi", "verification"])
+def test_local_hmi_framing_has_no_second_owner(tmp_path: Path, shared: str) -> None:
+    local = tmp_path / "features/hmi"
+    other = tmp_path / "shared-assets" / shared
+    local.mkdir(parents=True)
+    other.mkdir(parents=True)
+    charter = _folder(local, '("Framing")')
+    assert charter_package_files(charter, "theCharter") == (charter,)
+    (other / "duplicate.sysml").write_text("package Framing {}", encoding="utf-8")
+    with pytest.raises(AssertionError, match=r"in the permitted folders: \['Framing'\]"):
         charter_package_files(charter, "theCharter")
 
 
@@ -340,5 +378,61 @@ def test_driving_charter_cannot_claim_shared_odd_packages(tmp_path, layer, folde
     shared = tmp_path / "shared-assets" / folder
     shared.mkdir(parents=True)
     (shared / "layer.sysml").write_text(f"package {name} {{}}", encoding="utf-8")
+    with pytest.raises(AssertionError, match=rf"without exactly one file .*: \['{name}'\]"):
+        charter_package_files(charter, "theCharter")
+
+
+@pytest.mark.parametrize("layer", [
+    "OperationalContext", "CapabilityClassification", "NeedsRequirements", "FunctionalArchitecture",
+    "LogicalArchitecture", "PhysicalSoftwareRealization", "VerificationEvidence",
+])
+def test_hmi_charter_requires_the_unique_layer_in_its_own_folder(tmp_path, monkeypatch, layer):
+    local = tmp_path / "features/hmi"
+    design = tmp_path / "shared-assets/hmi"
+    verification = tmp_path / "shared-assets/verification"
+    for folder in (local, design, verification):
+        folder.mkdir(parents=True)
+    name = f"DE4SDV_HmiDisplay{layer}"
+    charter = _folder(local, f'("Framing", "{name}")')
+    monkeypatch.chdir(local.parent)
+    relative = Path("hmi/framing.sysml")
+    provider = (verification if layer == "VerificationEvidence" else design) / "layer.sysml"
+    source = f"package {name} {{}}"
+    error = rf"without exactly one file .*: \['{name}'\]"
+    provider.write_text(f"/* {source} */", encoding="utf-8")
+    with pytest.raises(AssertionError, match=error):
+        charter_package_files(relative, "theCharter")
+    provider.write_text(source, encoding="utf-8")
+    assert charter_package_files(relative, "theCharter") == (charter, provider)
+    for folder in (local, design, verification):
+        copy = folder / "duplicate.sysml"
+        copy.write_text(source, encoding="utf-8")
+        with pytest.raises(AssertionError, match=error):
+            charter_package_files(relative, "theCharter")
+        copy.unlink()
+    provider.unlink()
+    for folder in (local, design, verification):
+        if folder != provider.parent:
+            wrong = folder / "misplaced.sysml"
+            wrong.write_text(source, encoding="utf-8")
+            with pytest.raises(AssertionError, match=error):
+                charter_package_files(relative, "theCharter")
+            wrong.unlink()
+
+
+@pytest.mark.parametrize("domain, name, owner", [
+    ("driving", "DE4SDV_HmiDisplayVerificationEvidence", "verification"),
+    ("driving", "DE4SDV_HmiDisplayOperationalContext", "hmi"),
+    ("hmi", "DE4SDV_HmiDisplayVariabilityConfiguration", "hmi"),
+    ("hmi", "DE4SDV_HmiDisplayFraming", "hmi"),
+    ("hmi", "OtherVerificationEvidence", "verification"),
+])
+def test_shared_hmi_lookup_does_not_admit_other_packages(tmp_path, domain, name, owner):
+    local = tmp_path / "features" / domain
+    shared = tmp_path / "shared-assets" / owner
+    local.mkdir(parents=True)
+    shared.mkdir(parents=True)
+    charter = _folder(local, f'("Framing", "{name}")')
+    (shared / "other.sysml").write_text(f"package {name} {{}}", encoding="utf-8")
     with pytest.raises(AssertionError, match=rf"without exactly one file .*: \['{name}'\]"):
         charter_package_files(charter, "theCharter")
