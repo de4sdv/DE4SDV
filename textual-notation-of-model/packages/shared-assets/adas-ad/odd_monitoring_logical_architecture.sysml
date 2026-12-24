@@ -1,4 +1,9 @@
 /*
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
+ * packages/features/odd/. Baseline record:
+ * configuration-management/baselines/bl-odd-001-p11.md.
+ * The package body is unchanged. No new run or verdict.
+ *
  * DE4SDV Operational Design Domain (ODD) monitoring logical architecture.
  *
  * INC-ODD-001, phase 7: the logical architecture of the runtime ODD monitor.

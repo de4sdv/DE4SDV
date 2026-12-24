@@ -29,8 +29,9 @@ from test_odd_monitoring_operational_context import IDENTITY  # noqa: E402
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
 FRAMING = ODD_DIR / "odd_monitoring_framing.sysml"
-CONTEXT = ODD_DIR / "odd_monitoring_operational_context.sysml"
-MODEL = ODD_DIR / "odd_monitoring_capability_classification.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+CONTEXT = ADAS / "odd_monitoring_operational_context.sysml"
+MODEL = ADAS / "odd_monitoring_capability_classification.sysml"
 FEATURE_MODEL_FILES = (
     ROOT / "model-based-product-line-engineering/feature-models/sdv_product_line.sysml",
     ROOT / "model-based-product-line-engineering/feature-models/platform_stack.sysml",
@@ -45,7 +46,12 @@ FRAMING_PACKAGE = "DE4SDV_ODDMonitoringFraming"
 CONTEXT_PACKAGE = "DE4SDV_ODDMonitoringOperationalContext"
 COMMENT_NAME = "oddMonitoringScopeDecisions"
 SCOPE_GAP = "gapODDProductLineAdmissionOpen"
-GUIDE_MODEL_LINK = "../../textual-notation-of-model/packages/features/odd/odd_monitoring_capability_classification.sysml"
+GUIDE_MODEL_LINK = "../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_capability_classification.sysml"
+PROVENANCE = (
+    "Refactor equivalence: baseline/pre-mbple-consolidation-2026-12, packages/features/odd/. "
+    "Baseline record: configuration-management/baselines/bl-odd-001-p11.md. "
+    "The package body is unchanged. No new run or verdict."
+)
 
 CHARACTERISTIC_KINDS = (
     "ProductLineCharacteristic",
@@ -286,7 +292,7 @@ def test_package_and_named_comment_are_globally_unique() -> None:
 
 def test_header_gives_each_unrecorded_item_its_model_fact_reason() -> None:
     header = _header()
-    prefix = "DE4SDV Operational Design Domain (ODD) monitoring capability classification model slice. "
+    prefix = PROVENANCE + " DE4SDV Operational Design Domain (ODD) monitoring capability classification model slice. "
     assert header.startswith(prefix)
     names = _names()
     sentences = [reason.format(**names) for reason in HEADER_REASONS]
@@ -354,7 +360,9 @@ def test_slice_and_guide_carry_no_claims_dated_words_or_phase_5_or_8_details() -
         GUIDE.read_text(encoding="utf-8"), path=GUIDE.relative_to(ROOT).as_posix(), suffix=".md"
     ) == []
     split = re.compile(r"(?<=[.;:])\s+")
-    for label, text in ((MODEL.name, _flat(_raw())), ("the guide's Phase 3 section", guide_sec)):
+    # Only the exact provenance prefix can carry the tag and baseline numbers.
+    model = _flat(_raw()).removeprefix("/* " + PROVENANCE + " ")
+    for label, text in ((MODEL.name, model), ("the guide's Phase 3 section", guide_sec)):
         assert not STALE_SCOPE_WORDING.search(text), f"{label} uses stale two-way ADR scope wording"
         for overclaim in ADMISSION_OVERCLAIMS:
             assert overclaim not in text, f"{label} makes admission or feature overclaim: {overclaim}"

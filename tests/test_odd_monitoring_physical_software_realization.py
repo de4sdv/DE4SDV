@@ -54,10 +54,11 @@ from scripts import check_naming, check_prose_clarity  # noqa: E402
 from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: E402
 
 ODD = ROOT / "textual-notation-of-model/packages/features/odd"
-MODEL = ODD / "odd_monitoring_physical_software_realization.sysml"
-LOGICAL = ODD / "odd_monitoring_logical_architecture.sysml"
-FUNCTIONAL = ODD / "odd_monitoring_functional_architecture.sysml"
-NEEDS = ODD / "odd_monitoring_needs_requirements.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+MODEL = ADAS / "odd_monitoring_physical_software_realization.sysml"
+LOGICAL = ADAS / "odd_monitoring_logical_architecture.sysml"
+FUNCTIONAL = ADAS / "odd_monitoring_functional_architecture.sysml"
+NEEDS = ADAS / "odd_monitoring_needs_requirements.sysml"
 FRAMING = ODD / "odd_monitoring_framing.sysml"
 GUIDE = ROOT / "docs/guides/odd-monitoring-increment.md"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
@@ -691,4 +692,4 @@ def test_guide_documents_phase_8_and_advances_next_obligation_to_phase_9() -> No
         assert token in sec, token
     for forbidden in ("highway_corridor.openodd.yaml", "odd_monitor_ruleset.json"):
         assert forbidden not in guide, forbidden
-    assert "../../textual-notation-of-model/packages/features/odd/odd_monitoring_physical_software_realization.sysml" in guide
+    assert "../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_physical_software_realization.sysml" in guide

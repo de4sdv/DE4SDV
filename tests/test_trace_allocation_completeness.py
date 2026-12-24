@@ -59,10 +59,10 @@ EE_P = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_ee_realiz
 EE_SW = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml"
 VEHICLE_P = SHARED_ASSETS / "vehicle/vehicle_physical_architecture.sysml"
 PLATFORM_SW = SHARED_ASSETS / "platform-software/platform_physical_software_realization.sysml"
-ODD_N = FEATURES / "odd/odd_monitoring_needs_requirements.sysml"
-ODD_F = FEATURES / "odd/odd_monitoring_functional_architecture.sysml"
-ODD_L = FEATURES / "odd/odd_monitoring_logical_architecture.sysml"
-ODD_P = FEATURES / "odd/odd_monitoring_physical_software_realization.sysml"
+ODD_N = SHARED_ASSETS / "adas-ad/odd_monitoring_needs_requirements.sysml"
+ODD_F = SHARED_ASSETS / "adas-ad/odd_monitoring_functional_architecture.sysml"
+ODD_L = SHARED_ASSETS / "adas-ad/odd_monitoring_logical_architecture.sysml"
+ODD_P = SHARED_ASSETS / "adas-ad/odd_monitoring_physical_software_realization.sysml"
 
 RETIRED_MARKERS = (
     "AllocatableFunction",

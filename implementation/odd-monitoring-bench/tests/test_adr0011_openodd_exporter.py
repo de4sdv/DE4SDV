@@ -90,6 +90,32 @@ def test_exporter_projects_deterministic_openodd_json_and_runtime_configs_from_b
         "oddMonitoringPhysicalSystem.oddIVIGuest.oddStatusPresentation"
     )
     assert len(topo["verificationCases"]) == 13
+    roles = topo["configurationRoles"]
+    packages = Path("textual-notation-of-model/packages")
+    local = packages / "features/odd"
+    design = packages / "shared-assets/adas-ad"
+    cases = packages / "shared-assets/verification"
+    expected = [
+        ("framingModelConfigRole", "sysml_framing", local / "odd_monitoring_framing.sysml"),
+        ("operationalDomainModelConfigRole", "sysml_operational_domain_types", packages / "architecture/operational_domain.sysml"),
+        ("operationalContextModelConfigRole", "sysml_operational_context", design / "odd_monitoring_operational_context.sysml"),
+        ("needsRequirementsModelConfigRole", "sysml_needs_and_requirements", design / "odd_monitoring_needs_requirements.sysml"),
+        ("functionalArchitectureModelConfigRole", "sysml_functional_architecture",
+         design / "odd_monitoring_functional_architecture.sysml"),
+        ("logicalArchitectureModelConfigRole", "sysml_logical_architecture", design / "odd_monitoring_logical_architecture.sysml"),
+        ("physicalSoftwareModelConfigRole", "sysml_physical_software_realization",
+         design / "odd_monitoring_physical_software_realization.sysml"),
+        ("variabilityConfigRole", "sysml_variability_configuration", local / "odd_monitoring_variability_configuration.sysml"),
+        ("verificationEvidenceModelConfigRole", "sysml_verification_and_bench_topology",
+         cases / "odd_monitoring_verification_evidence.sysml"),
+        ("openOddExporterConfigRole", "adr0011_openodd_json_exporter", Path("scripts/export_odd_openodd_json.py")),
+        ("benchContractsConfigRole", "wire_payload_contracts",
+         Path("implementation/odd-monitoring-bench/contracts/include/de4sdv/odd_bench/payloads.hpp")),
+    ]
+    assert [(r["partName"], r["roleName"], r["repoPath"]) for r in roles] == [
+        (part, role, path.as_posix()) for part, role, path in expected
+    ]
+    assert all((ROOT / path).is_file() for _, _, path in expected)
 
 
 def test_zero_committed_json_or_yaml_artifacts_under_odd_monitoring_bench() -> None:

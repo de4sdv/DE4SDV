@@ -26,8 +26,9 @@ from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: 
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
 FRAMING = ODD_DIR / "odd_monitoring_framing.sysml"
-CONTEXT = ODD_DIR / "odd_monitoring_operational_context.sysml"
-MODEL = ODD_DIR / "odd_monitoring_needs_requirements.sysml"
+ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+CONTEXT = ADAS / "odd_monitoring_operational_context.sysml"
+MODEL = ADAS / "odd_monitoring_needs_requirements.sysml"
 GUIDE = ROOT / "docs/guides/odd-monitoring-increment.md"
 
 PACKAGE = "DE4SDV_ODDMonitoringNeedsRequirements"
@@ -36,7 +37,7 @@ CONTEXT_PACKAGE = "DE4SDV_ODDMonitoringOperationalContext"
 CLASSIFICATION_PACKAGE = "DE4SDV_ODDMonitoringCapabilityClassification"
 SYSTEM_OF_INTEREST = f"{FRAMING_PACKAGE}::oddComplianceMonitorSystem"
 INCREMENT = "INC-ODD-001"
-GUIDE_MODEL_LINK = "../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml"
+GUIDE_MODEL_LINK = "../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
 
 ALL_SIX_USE_CASES = (
     "driveWithinDeclaredHighwayEnvelope",

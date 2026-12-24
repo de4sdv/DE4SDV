@@ -215,6 +215,19 @@ def test_driving_story_keeps_the_framing_concern_explanation(view, concern, purp
     assert purpose in row and row in framing.splitlines(), row
 
 
+def test_odd_story_and_state_table_keep_the_framing_questions() -> None:
+    packages = ROOT / "textual-notation-of-model/packages"
+    adas = render_markdown(packages / "shared-assets/adas-ad")
+    framing = render_markdown(packages / "features/odd")
+    for view, concern, purpose in (
+        ("oddMonitoringOperationalStoryView", "oddHighwayAvailabilityConcern", "only inside its declared highway corridor"),
+        ("oddOperationalStateTableView", "oddOperationalStateConcern", "which operational states govern highway operation"),
+    ):
+        assert f"### `{view}`" in adas
+        [row] = [line for line in _concern_rows(adas, view) if f"`{concern}`" in line]
+        assert purpose in row and row in framing.splitlines(), row
+
+
 def test_relative_folder_keeps_named_import_explanations(tmp_path: Path, monkeypatch) -> None:
     context = tmp_path / "packages/features/route"
     review = tmp_path / "packages/shared-assets/verification"

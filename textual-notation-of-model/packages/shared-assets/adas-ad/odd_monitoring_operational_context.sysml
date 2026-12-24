@@ -1,4 +1,10 @@
 /*
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
+ * packages/features/odd/. Baseline record:
+ * configuration-management/baselines/bl-odd-001-p11.md.
+ * Named imports keep the framing questions in the shared view index.
+ * No new run or verdict.
+ *
  * DE4SDV Operational Design Domain (ODD) monitoring: Phase 2 operational
  * context, operational story and operational states.
  *
@@ -21,7 +27,9 @@ package DE4SDV_ODDMonitoringOperationalContext {
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
-  private import DE4SDV_ODDMonitoringFraming::*;
+  private import DE4SDV_ODDMonitoringFraming::ODDComplianceMonitorSystem;
+  private import DE4SDV_ODDMonitoringFraming::oddHighwayAvailabilityConcern;
+  private import DE4SDV_ODDMonitoringFraming::oddOperationalStateConcern;
   private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;
   private import DE4SDV_DriverAssistanceOperationalContext::SCORECommandAndWarningPath;
   private import DE4SDV_PlatformSoftwareOperationalContext::AAOSSDVGuestExecutionDomain;

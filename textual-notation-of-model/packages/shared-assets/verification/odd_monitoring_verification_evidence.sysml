@@ -1,4 +1,10 @@
 /*
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
+ * packages/features/odd/. Baseline record:
+ * configuration-management/baselines/bl-odd-001-p11.md.
+ * Only the six moved configuration inputs change paths. The retained
+ * verdicts apply only to the campaign at 7ecb7ac8. No new run or verdict.
+ *
  * DE4SDV Operational Design Domain (ODD) monitoring verification and evidence
  * model slice.
  *
@@ -1663,27 +1669,27 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
     part :>> operationalContextModelConfigRole {
       attribute :>> roleName = "sysml_operational_context";
-      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_operational_context.sysml";
+      attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_operational_context.sysml";
     }
 
     part :>> needsRequirementsModelConfigRole {
       attribute :>> roleName = "sysml_needs_and_requirements";
-      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml";
+      attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml";
     }
 
     part :>> functionalArchitectureModelConfigRole {
       attribute :>> roleName = "sysml_functional_architecture";
-      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_functional_architecture.sysml";
+      attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_functional_architecture.sysml";
     }
 
     part :>> logicalArchitectureModelConfigRole {
       attribute :>> roleName = "sysml_logical_architecture";
-      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_logical_architecture.sysml";
+      attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_logical_architecture.sysml";
     }
 
     part :>> physicalSoftwareModelConfigRole {
       attribute :>> roleName = "sysml_physical_software_realization";
-      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_physical_software_realization.sysml";
+      attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_physical_software_realization.sysml";
     }
 
     part :>> variabilityConfigRole {
@@ -1693,7 +1699,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
     part :>> verificationEvidenceModelConfigRole {
       attribute :>> roleName = "sysml_verification_and_bench_topology";
-      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_verification_evidence.sysml";
+      attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml";
     }
 
     part :>> openOddExporterConfigRole {
