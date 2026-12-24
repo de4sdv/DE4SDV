@@ -94,7 +94,7 @@ def braced_body(source: str, declaration: str) -> str:
     raise AssertionError(f"unclosed declaration: {declaration}")
 
 
-_PACKAGE_RE = re.compile(r"\bpackage\s+(\w+)\s*\{")
+PACKAGE_RE = re.compile(rf"\bpackage\s+{SHORT_NAME}(\w+)\s*\{{")
 _SHORT_NAME_RE = re.compile(r"<'([^']+)'>")
 
 
@@ -106,8 +106,8 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     list and not every file of the folder. During consolidation, look for
     verification packages in shared verification and the driving contexts,
     classifications, needs, requirements, functions, logical architectures
-    and physical software realizations in ADAS/AD. The ODD
-    charter spans three folders with one permitted owner per layer. Require
+    and physical software realizations in ADAS/AD. The ODD and HMI charters
+    each span three folders with one permitted owner per layer. Require
     exactly one top-level declaration across the permitted folders for each name.
     Return the files sorted. Reject values other than plain package names.
     """
@@ -141,24 +141,25 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     declared: dict[str, list[Path]] = {}
     local = charter_file.parent.resolve()
     folders = {local: set(named)}
-    odd_cases = "DE4SDV_ODDMonitoringVerificationEvidence"
-    assurance = {name for name in named if name.endswith("VerificationEvidence") and name != odd_cases}
+    split_domains = {
+        "odd": ("DE4SDV_ODDMonitoring", "adas-ad"),
+        "hmi": ("DE4SDV_HmiDisplay", "hmi"),
+    }
+    scoped_cases = {prefix + "VerificationEvidence" for prefix, _ in split_domains.values()}
+    assurance = {name for name in named if name.endswith("VerificationEvidence")} - scoped_cases
     owners: dict[str, Path] = {}
-    if local.parts[-2:] == ("features", "odd"):
-        # Inspect all three locations for duplicates, even if a copy is in
-        # the wrong folder. Only the exact migrated packages may resolve there.
-        adas = local.parent.parent / "shared-assets/adas-ad"
+    if local.parent.name == "features" and local.name in split_domains:
+        prefix, domain = split_domains[local.name]
+        design = local.parent.parent / "shared-assets" / domain
         verification = local.parent.parent / "shared-assets/verification"
-        folders[adas] = folders[verification] = set(named)
-        owners = dict.fromkeys((
-            "DE4SDV_ODDMonitoringOperationalContext",
-            "DE4SDV_ODDMonitoringCapabilityClassification",
-            "DE4SDV_ODDMonitoringNeedsRequirements",
-            "DE4SDV_ODDMonitoringFunctionalArchitecture",
-            "DE4SDV_ODDMonitoringLogicalArchitecture",
-            "DE4SDV_ODDMonitoringPhysicalSoftwareRealization",
-        ), adas)
-        owners[odd_cases] = verification
+        design_layers = (
+            "OperationalContext", "CapabilityClassification", "NeedsRequirements",
+            "FunctionalArchitecture", "LogicalArchitecture", "PhysicalSoftwareRealization",
+        )
+        owners = {prefix + layer: design for layer in design_layers}
+        owners[prefix + "VerificationEvidence"] = verification
+        # A duplicate in any of the charter's three folders is ambiguous.
+        folders[design] = folders[verification] = set(named)
     elif local.parent.name == "features" and assurance:
         folders[local.parent.parent / "shared-assets/verification"] = assurance
     if local.parts[-2:] == ("features", "driving"):
@@ -182,7 +183,7 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
         for path in sorted(folder.glob("*.sysml")):
             # A charter names global packages. Indentation does not determine ownership.
             code = verification_code(path.read_text(encoding="utf-8"))
-            for match in _PACKAGE_RE.finditer(code):
+            for match in PACKAGE_RE.finditer(code):
                 package = match[1]
                 if package in expected and code.count("{", 0, match.start()) == code.count("}", 0, match.start()):
                     declared.setdefault(package, []).append(path)

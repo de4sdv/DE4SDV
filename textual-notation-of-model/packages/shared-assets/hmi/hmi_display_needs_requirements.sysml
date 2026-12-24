@@ -1,5 +1,5 @@
-/*
- * DE4SDV HMI display stakeholder needs and requirements.
+/* DE4SDV HMI display stakeholder needs and requirements. Refactor equivalence: baseline/pre-mbple-consolidation-2026-12
+ * (1ff71fdc). See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md. Sources: ../../features/hmi/upstream.md.
  *
  * INC-HMI-001, phase 4: the stakeholder needs of the HMI display, the system
  * of interest the charter declares. Each need is held by the parties the

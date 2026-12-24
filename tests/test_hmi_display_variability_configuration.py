@@ -28,17 +28,18 @@ import re
 from itertools import zip_longest
 from pathlib import Path
 
-from sysml_shapes import strip_comments
+from sysml_shapes import charter_package_files, strip_comments
 from test_hmi_display_framing import APPROVAL, PAST_BEHAVIOR
 from test_hmi_display_functional_architecture import EXCLUDED_WORD_SHA256
 from test_hmi_display_physical_software_realization import BANNED_WORD_SHA256, LAUNCH_PHRASE
 
 ROOT = Path(__file__).resolve().parents[1]
 HMI = ROOT / "textual-notation-of-model" / "packages" / "features" / "hmi"
+DESIGN = HMI.parents[1] / "shared-assets/hmi"
 SLICE = HMI / "hmi_display_variability_configuration.sysml"
-PHYSICAL = HMI / "hmi_display_physical_software_realization.sysml"
+PHYSICAL = DESIGN / "hmi_display_physical_software_realization.sysml"
 FRAMING = HMI / "hmi_display_framing.sysml"
-NEEDS = HMI / "hmi_display_needs_requirements.sysml"
+NEEDS = DESIGN / "hmi_display_needs_requirements.sysml"
 VIEWS_INDEX = HMI / "VIEWS.md"
 GUIDE = ROOT / "docs" / "guides" / "hmi-display-increment.md"
 NAMING_DOC = ROOT / "docs" / "naming" / "naming-conventions.md"
@@ -220,11 +221,11 @@ def test_the_configured_product_pairs_the_projection_with_the_display_realizatio
     own = _own(_product_body())
     assert re.findall(r"\b(?:ref\s+)?part\s+(\w+)\s*:", own) == ["platformStack", "displayRealization"]
     assert f"part platformStack : {PROJECTION};" in own
-    assert "part displayRealization : HmiDisplayPhysicalSystem;" in own
+    assert "part displayRealization : HmiDisplaySoftwareRealization;" in own
     assert ":>>" not in _product_body(), "the product redefines no feature of its parts"
     assert "ref part" not in own, "the product composes both of its parts"
     code = _code(SLICE)
-    assert re.search(rf"\bprivate import {PHYSICAL_PACKAGE}::HmiDisplayPhysicalSystem;", code)
+    assert re.search(rf"\bprivate import {PHYSICAL_PACKAGE}::HmiDisplaySoftwareRealization;", code)
     assert "DriverAssistanceVisionPilotSCOREConfiguredProduct" not in code, "no specialization of DRIVING-CONFIG-002"
     projections = _projections()
     assert PROJECTION in projections and len(projections) >= 6, "the scan must see the committed projections"
@@ -300,7 +301,7 @@ def test_the_configured_product_traces_the_realization_and_the_three_gaps_it_inh
     for short, name in [*PRODUCT_GAPS.items(), BENCH_GAP]:
         assert re.search(rf"\bitem <'{short}'> {name} : IncrementGap\s*\{{", physical), short
     assert BENCH_GAP[1] not in code
-    assert re.search(r"(?m)^  part hmiDisplayPhysicalSystem : HmiDisplayPhysicalSystem\s*\{", physical)
+    assert re.search(r"(?m)^  part hmiDisplayPhysicalSystem : HmiDisplaySoftwareRealization\s*\{", physical)
 
 
 # -- the receipt -----------------------------------------------------------------------------------------------------
@@ -389,10 +390,11 @@ def test_no_link_sits_in_a_feature_model_document_or_another_hmi_package() -> No
     assert len(documents) >= 30, "the population of the check must not be vacuous"
     for path in documents:
         text = path.read_text(encoding="utf-8")
-        for name in ("DE4SDV_HmiDisplay", "hmiDisplaySystem", "HmiDisplayPhysicalSystem", IDENTITY):
+        for name in ("DE4SDV_HmiDisplay", "hmiDisplaySystem", "HmiDisplaySoftwareRealization", IDENTITY):
             assert name not in text, (path.name, name)
         assert not re.search(r"\bREQ-HMI-0\d\d\b", text), path.name
-    for path in sorted(HMI.glob("hmi_display_*.sysml")):
+    files = set(HMI.glob("hmi_display_*.sysml")) | set(DESIGN.glob("hmi_display_*.sysml"))
+    for path in sorted(files | set(charter_package_files(FRAMING, "hmiDisplayCharter"))):
         if path not in (NEEDS, FRAMING):
             assert "DE4SDV_SDVProductLineFeatureModel" not in _code(path), path.name
 
@@ -441,7 +443,8 @@ def test_the_owner_direction_is_one_comment_about_the_product_line_gap() -> None
     raw = FRAMING.read_text(encoding="utf-8")
     match = re.search(r"\bcomment\s+about\s+gapHmiDisplayInProductLine\s*/\*(.*?)\*/", raw, re.S)
     assert match and " ".join(re.sub(r"^\s*\*\s?", "", match.group(1), flags=re.M).split()) == OWNER_DIRECTION
-    assert sum(_doc_texts(path).count(OWNER_DIRECTION) for path in HMI.glob("*.sysml")) == 1
+    files = set(HMI.glob("*.sysml")) | set(DESIGN.glob("*.sysml")) | set(charter_package_files(FRAMING, "hmiDisplayCharter"))
+    assert sum(_doc_texts(path).count(OWNER_DIRECTION) for path in files) == 1
 # ---- end of the unit --------------------------------------------------------------------------------------------
 
 
@@ -508,8 +511,8 @@ def test_the_guide_describes_phase_9_and_names_phase_10_next() -> None:
     raw_section = _guide_section()
     assert all(len(line) <= 79 or "](" in line for line in raw_section.splitlines()), "the guide wraps at 79"
     section = " ".join(raw_section.split())
-    for text in (IDENTITY, f"`{CONFIGURATION_NAME}`", f"`{PROJECTION}`", "`HmiDisplayPhysicalSystem`",
-                 "valid, and the governed scope does not admit it", "the privileged PLE authority run does not start",
+    for text in (IDENTITY, f"`{CONFIGURATION_NAME}`", f"`{PROJECTION}`", "`HmiDisplaySoftwareRealization`",
+                 "valid, and the governed scope does not admit it", "can trigger the privileged PLE authority workflow",
                  "Two bindings", "The operating system of the SDV Media VM stays unbound",
                  "So the stack is not their only owner", "GAP-HMI-001, GAP-HMI-003 and GAP-HMI-006. GAP-HMI-002",
                  "GAP-HMI-002 is not among them", "2026-11-17", f"({GUIDE_LINK})"):
@@ -541,10 +544,11 @@ GUIDE_BLOCKS: list[str] = [
      "judge (Phase 3). They come with the configuration, and this increment claims nothing of them. The receipt "
      "records the configuration as **valid, and the governed scope does not admit it**, for the reasons that the "
      "driver-assistance increment states. The same configuration configures DRIVING-CONFIG-002: a configuration "
-     "can configure more than one configured product. No feature model, configuration, receipt or projection "
-     "changes, so the privileged PLE authority run does not start."),
+     "can configure more than one configured product. The display reuses the existing selection and projection. "
+     "Changes to shared SysML assets can trigger the privileged PLE authority workflow even when the selection "
+     "stays the same."),
     ("- **The configured product.** `HMI-CONFIG-001` types its platform stack by the projection "
-     "`DriverAssistanceVisionPilotSCOREReference` and composes the Phase 8 realization `HmiDisplayPhysicalSystem`. "
+     "`DriverAssistanceVisionPilotSCOREReference` and composes the Phase 8 realization `HmiDisplaySoftwareRealization`. "
      "Two bindings bind the central computer's platform and hypervisor, referenced by Phase 8, to the selected "
      "Linux and KVM. KVM runs in the kernel of the main-side operating system. The operating system of the SDV "
      "Media VM stays unbound. No source that DE4SDV keeps names it, and the stack has no layer for a VM of the "
@@ -705,13 +709,13 @@ SKELETON = """\
 package DE4SDV_HmiDisplayVariabilityConfiguration {
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_HmiDisplayPhysicalSoftwareRealization::HmiDisplayPhysicalSystem;
+  private import DE4SDV_HmiDisplayPhysicalSoftwareRealization::HmiDisplaySoftwareRealization;
   private import DE4SDV_ProductLine::ProductLineConfiguredProduct;
   private import Views::*;
   part def HmiDisplayVisionPilotSCOREConfiguredProduct :> ProductLineConfiguredProduct {
     doc /*…*/
     part platformStack : DriverAssistanceVisionPilotSCOREReference;
-    part displayRealization : HmiDisplayPhysicalSystem;
+    part displayRealization : HmiDisplaySoftwareRealization;
     binding centralComputerOSBoundToSelectedOperatingSystem bind displayRealization.centralComputer.os =\
  platformStack.osPlatform;
     binding centralComputerHypervisorBoundToSelectedHypervisor bind displayRealization.centralComputer.hypervisor =\

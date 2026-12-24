@@ -8,7 +8,7 @@ The first look shows the scene drawing app's own drawing of a scene on a
 test host. The display draws the scene that the driving candidate gives.
 However, the candidate gives no scene at its boundary yet. Whether the
 scene can leave the candidate's process without changing what it perceives
-and plans is open (`gapHmiSceneOutput`, `hmi_display_framing.sysml:292-311`).
+and plans is open (`gapHmiSceneOutput` in `hmi_display_framing.sysml`).
 Until the candidate gives a scene, a context stand-in gives the display
 its scenes.
 
@@ -49,7 +49,7 @@ Common to all six:
 - `captureTime` = 100.0 s for the first scene, then 0.1 s later for each
   next one, up to 100.5 s. This matches the MAP-HMI-SCENE rate of one
   scene per 0.1 s of simulation time
-  (`hmi_display_physical_software_realization.sysml:713`).
+  (`sceneIngressMappingRecord::timingQualityAndState` in the realization).
 
 Each object uses (`ahead` m, `left` m, `level`). The acted-on pair uses
 `actedOnObjectDistance` in m and `actedOnObjectSpeed` in m/s, negative
@@ -86,44 +86,42 @@ and carry no timing meaning.
 
 ## Model elements
 
-The model files named here lie in
-`textual-notation-of-model/packages/features/hmi/`.
+The [HMI design](../../../textual-notation-of-model/packages/shared-assets/hmi/)
+is separate from the [framing](../../../textual-notation-of-model/packages/features/hmi/hmi_display_framing.sysml)
+and the [verification cases](../../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml).
 
 - The context stand-in: the scene reaches the display as a Data Tunnel
   topic. The model states it is one "that a context stand-in publishes,
   since the scene's way out of the candidate is open"
-  (`hmi_display_physical_software_realization.sysml:464-466`).
-  `phase8SceneOutputHeld` (`hmi_display_physical_software_realization.sysml:927-934`)
+  ([`HmiDisplaySDVCoreGuest`](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml)).
+  The comment `phase8SceneOutputHeld` in the same realization
   states: "what stands in, and how, is decided with the scene's way out of
   the candidate".
-- The form: `DisplaySceneMessage`
-  (`hmi_display_physical_software_realization.sysml:167-186`),
-  `DisplayScenePoint` and `DisplaySceneObject` (lines 188-205), the
-  inherited fields of `DisplaySceneInput`
-  (`hmi_display_functional_architecture.sysml:466-477`), and the units
-  of MAP-HMI-SCENE
-  (`hmi_display_physical_software_realization.sysml:712`).
-- The terms that the scenes exercise (`hmi_display_needs_requirements.sysml:350-356`):
+- The form: `DisplaySceneMessage`, `DisplayScenePoint` and
+  `DisplaySceneObject` in the realization, the inherited fields of
+  [`DisplaySceneInput`](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_functional_architecture.sysml),
+  and the units of MAP-HMI-SCENE (`sceneIngressMappingRecord::dataTypeAndUnit`).
+- See [`termsHmiDisplayRequirements`](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml).
   `level` is 1 for the same lane, 2 for the adjacent lane, and any other
   class as given. An object that the system acts on is valid below 150 m;
   a scene with its closest object at 150 m or more has none. The closest
   object is "the nearest detection of the first level, or of the second
   when that one is nearer, a cut-in"
-  (`hmi_display_needs_requirements.sysml:446`).
+  (REQ-HMI-002, `rationale`).
 - What is out of scope: the simulator's own record of the scene
-  (`hmiSimulatorTruthOutOfScope`, `hmi_display_framing.sysml:194-200`).
+  (`hmiSimulatorTruthOutOfScope` in the framing).
 
 ## What it is not
 
 The stand-in verifies nothing. "The scene that the cases read is the one
 that the context stand-in of phase 8 publishes"
-(`hmi_display_verification_evidence.sysml:39-41`). A verdict of
-REQ-HMI-001 or REQ-HMI-002 "holds for the scenes of that stand-in, not
-for an output of the candidate"
-(`hmi_display_verification_evidence.sysml:1109-1117`). No case has
+(`hmi_verification.sysml:39-41`). A verdict of
+REQ-HMI-001 or REQ-HMI-002 holds only for the scenes of that stand-in,
+not for an output of the candidate
+(`hmi_verification.sysml:1176-1182`). No case has
 started and no evidence record exists; every claim of the slice is a
 claim to be proven
-(`hmi_display_verification_evidence.sysml:1166-1172`). The scenes claim
+(`hmi_verification.sysml:1232-1237`). The scenes claim
 no realism and stand for no run.
 
 ## Regenerate and check

@@ -32,7 +32,7 @@
 package DE4SDV_HmiDisplayVariabilityConfiguration {
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_HmiDisplayPhysicalSoftwareRealization::HmiDisplayPhysicalSystem;
+  private import DE4SDV_HmiDisplayPhysicalSoftwareRealization::HmiDisplaySoftwareRealization;
   private import DE4SDV_ProductLine::ProductLineConfiguredProduct;
   private import Views::*;
 
@@ -79,7 +79,7 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
      * 9.
      */
     part platformStack : DriverAssistanceVisionPilotSCOREReference;
-    part displayRealization : HmiDisplayPhysicalSystem;
+    part displayRealization : HmiDisplaySoftwareRealization;
     binding centralComputerOSBoundToSelectedOperatingSystem
       bind displayRealization.centralComputer.os = platformStack.osPlatform;
     binding centralComputerHypervisorBoundToSelectedHypervisor

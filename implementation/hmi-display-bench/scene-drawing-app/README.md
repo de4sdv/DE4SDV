@@ -20,39 +20,38 @@ look renders this view on a test host; this folder makes no image.
 
 ## Model elements it realizes
 
-The model files named here lie in
-`textual-notation-of-model/packages/features/hmi/`.
+The [HMI design](../../../textual-notation-of-model/packages/shared-assets/hmi/)
+is separate from the [framing](../../../textual-notation-of-model/packages/features/hmi/hmi_display_framing.sysml)
+and the [verification cases](../../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml).
 
-- `SceneDrawingApplication`
-  (`hmi_display_physical_software_realization.sysml:348-371`), its drawing
-  part only. Lines 352-355: "with the object that the system acts on, when
-  the scene has one, as an element of its own, in the scene area".
+- [`SceneDrawingApplication`](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml),
+  its drawing part only. When the scene has an object that the system acts
+  on, the app draws it as a separate element in the scene area.
   It "draws neither the vehicle speed nor the collision warning and gives
-  no sound" (lines 359-360). It is "a build item, named here, not claimed" (lines
-  350-351). The scene drawer of the logical architecture is allocated to
-  it (lines 673-675).
-- The scene: `DisplaySceneMessage` (lines 167-186), `DisplayScenePoint`
-  (lines 188-195), `DisplaySceneObject` (lines 197-205), and the fields it
-  inherits from `DisplaySceneInput`
-  (`hmi_display_functional_architecture.sysml:466-477`). The Java classes
-  `DisplayScene`, `ScenePoint` and `SceneObject` keep the model's field
+  no sound". It is "a build item, named here, not claimed".
+  `drawerToSceneDrawingApplication` allocates the logical `sceneDrawer` to
+  `sceneDrawingApp` in the IVI VM.
+- The scene: `DisplaySceneMessage`, `DisplayScenePoint` and
+  `DisplaySceneObject` in the same realization, plus the fields the message
+  inherits from [`DisplaySceneInput`](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_functional_architecture.sysml).
+  The Java classes `DisplayScene`, `ScenePoint` and `SceneObject` keep the model's field
   names: `captureTime`, `lanePoints`, `pathPoints`, `sceneObjects`,
   `actedOnObjectDistance`, `actedOnObjectSpeed`, `ahead`, `left`,
   `objectPosition`, `level`.
 - The terms: level, object that the system acts on, distance, speed of the
-  closest object (`hmi_display_needs_requirements.sysml:343-361`).
-- The drawing clauses of REQ-HMI-001 and REQ-HMI-002
-  (`hmi_display_needs_requirements.sysml:432-450`) are what the rules below
-  serve. Their cases VC-HMI-001 and VC-HMI-002
-  (`hmi_display_verification_evidence.sysml:646-678`) have not started;
+  closest object (see [`termsHmiDisplayRequirements`](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml)).
+- The rules below serve the drawing clauses of REQ-HMI-001 and REQ-HMI-002
+  (`successCriteria` in `hmi_display_needs_requirements.sysml`).
+  Their cases VC-HMI-001 and VC-HMI-002
+  (`hmi_verification.sysml:731-760`) have not started;
   nothing here runs them.
 
 The look of the scene is out of the model's scope
-(`hmi_display_framing.sysml:228-233`). The four looks and the chase look's
+(`hmiHumanFactorsOutOfScope` in the framing). The four looks and the chase look's
 two palettes are start settings of the app. Each is one of "the settings
 of its start, verbatim" that the display identity records
-(`hmi_display_needs_requirements.sysml:425`); no model element is added
-for them. Rendering them on a test host for the first look follows the
+("Display identity" in `termsHmiDisplayRequirements`). The model adds no
+element for them. Rendering them on a test host for the first look follows the
 owner decision of 2026-11-27.
 
 ## What the drawing core does
@@ -74,9 +73,9 @@ and strip looks; the chase look's are in its own section.
 
 - Lane points: one `LANE_POINT` per point, never joined. The scene gives
   one ordered list with no line index
-  (`hmi_display_physical_software_realization.sysml:183`).
+  (`DisplaySceneMessage::lanePoints`).
 - Path: one `PATH` polyline through the path points in their order
-  (line 184).
+  (`DisplaySceneMessage::pathPoints`).
 - Objects: one `OBJECT` mark per object, centred on its `objectPosition`.
   Level 1 is a filled circle, and level 2 is a filled diamond. Any other
   level is a filled triangle with its number to its right, each in its own
@@ -88,7 +87,7 @@ and strip looks; the chase look's are in its own section.
   spaces, speed). The bar sits on no object's mark, around none, and in no
   object's colour. The scene names no object as that one, and choosing one
   would be an estimate of the display's own
-  (`hmi_display_needs_requirements.sysml:446`).
+  (REQ-HMI-002, `rationale`).
 - When an acted-on distance lies outside a look's range, it gets one
   `ACTED_ON_BAR_OUTSIDE_RANGE` at the range's nearest edge. This applies to
   the `ROAD` look below 5 m and any look with a far edge below 150 m. The
@@ -116,7 +115,7 @@ as ARGB ints, public for the pixel checks of the render cases.
 
 `ActedOnLabel` writes the distance rounded to the whole metre. It writes
 the closest object's speed times 3.6, rounded to the whole km/h with its
-sign (`hmi_display_needs_requirements.sysml:444-448`). Both round half
+sign (REQ-HMI-002, `successCriteria`). Both round half
 away from zero on the exact binary value of the number. A positive speed
 reads "+", a negative one "-" (ASCII), and a speed that rounds to zero
 reads "0 km/h", never "-0 km/h". Tests pin these examples: 18.4 m reads
@@ -125,8 +124,9 @@ reads "0 km/h", never "-0 km/h". Tests pin these examples: 18.4 m reads
 
 `DisplayScene` throws `IllegalArgumentException` on an acted-on distance
 without a speed or a speed without a distance. It also refuses a distance
-outside 0 m to below 150 m (`hmi_display_needs_requirements.sysml:353-356`),
-as the scene form does. Its constructor refuses a NaN distance too, since
+outside 0 m to below 150 m, as the scene form does. See "Object that the
+system acts on" in `termsHmiDisplayRequirements` for the upper limit.
+Its constructor refuses a NaN distance too, since
 the range check holds for none. `SceneMapping.of`, and so
 `SceneLayout.layout`, refuses a null look and an area without pixels;
 the `SceneView` constructor refuses a null look. The tests pin each
@@ -181,7 +181,7 @@ look fit. Each mapping has an inverse, and the tests pin
 `toScene(toPixel(p))` equal to `p` within 1e-6 m over each look's range.
 This makes a tolerance of a drawn position statable later. However, how a
 drawn position is read against the scene is unset (GAP-HMI-003,
-`hmi_display_physical_software_realization.sysml:977-986`), and nothing
+`gapHmiDrawingToleranceUnset` in the realization), and nothing
 here states one.
 
 Sizes are fractions of the shorter side of the area. They are 0.005 for
@@ -218,7 +218,7 @@ its own that are never values. Its rules, each pinned by
    high) seen from behind. Perspective sets its size, and its rear centre
    sits at its position. The scene gives no object type or size. A car
    stands in because candidate targets are vehicles (pedestrian/bicycle
-   out of scope, `driver_assistance_framing.sysml:168`). Body colour
+   out of scope, see [`pedestrianAndBicycleTargetsOutOfScope`](../../../textual-notation-of-model/packages/features/driving/driver_assistance_framing.sysml)). Body colour
    matches level (1, 2, or other), shaded into distance fog:
    `fog = clamp((ahead - 20 m)/140 m, 0, 0.8)`. Each car has a soft
    shadow, glass, roof, and light bar, drawn far to near.
@@ -351,11 +351,11 @@ on-guest Cuttlefish execution are not yet performed.
 
 It verifies nothing. It meets no requirement and runs no verification
 case. No evidence record exists, and every claim of the slice is a claim
-to be proven (`hmi_display_verification_evidence.sysml:1166-1172`). The
+to be proven (`hmi_verification.sysml:1232-1237`). The
 first-look scenes come from a context stand-in. Any verdict read on them
-holds for that stand-in, not for a candidate output (lines 1109-1117).
+holds for that stand-in, not for a candidate output (lines 1176-1182).
 While the drawing tolerance is not set, VC-HMI-001 gives no pass,
-whatever a frame shows (lines 1158-1164).
+whatever a frame shows (lines 1224-1228).
 
 ## Tests
 

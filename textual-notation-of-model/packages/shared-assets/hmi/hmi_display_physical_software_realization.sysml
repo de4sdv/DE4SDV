@@ -1,5 +1,5 @@
-/*
- * DE4SDV HMI display physical and software realization.
+/* DE4SDV HMI display physical and software realization. Refactor equivalence: baseline/pre-mbple-consolidation-2026-12
+ * (1ff71fdc). See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md. Sources: ../../features/hmi/upstream.md.
  *
  * INC-HMI-001, phase 8: the physical and software realization of the HMI
  * display. What software, hardware and deployment elements realize the three
@@ -97,7 +97,7 @@
  *   the identity recording service and of the composition, and the image of
  *   the SDV Core VM, so a change to one of them records another display
  *   identity.
- * - HmiDisplayPhysicalSystem specializes the framing's HmiDisplaySystem, the
+ * - HmiDisplaySoftwareRealization specializes the framing's HmiDisplaySystem, the
  *   system of interest, so that the realization in HMI-CONFIG-001 is the
  *   subject of the requirements that the cases of phase 10 verify.
  *   HmiDisplaySystem declares no feature.
@@ -582,8 +582,8 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      * platform stack only. On the bench, the guest host of INC-DRIVING-001
      * stands in for it, with the SDV Media VM as a third guest
      * (asmHmiRendererWithoutGraphicsCard). No element of the bench is modeled
-     * here. No E/E realization declares the central computer yet; once one
-     * does, this realization imports it and no longer declares it.
+     * here. VehicleEERealization owns the central computer. The display model
+     * does not yet bind this role to that node.
      */
     port iviPlaneIn : DisplayPlaneIn;
     port rendererPlaneIn : DisplayPlaneIn;
@@ -597,7 +597,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     bind displayFrameOut = planeComposition.displayFrameOut;
   }
 
-  #PhysicalSoftwareRealization part def HmiDisplayPhysicalSystem :> DE4SDV_HmiDisplayFraming::HmiDisplaySystem {
+  #PhysicalSoftwareRealization part def HmiDisplaySoftwareRealization :> DE4SDV_HmiDisplayFraming::HmiDisplaySystem {
     doc /*
      * The physical realization of the HMI display in the vehicle: the central
      * computer and its three VMs.
@@ -683,7 +683,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     }
   }
 
-  part hmiDisplayPhysicalSystem : HmiDisplayPhysicalSystem {
+  part hmiDisplayPhysicalSystem : HmiDisplaySoftwareRealization {
     doc /*
      * The HMI display as the views draw it: the one usage of the physical
      * definition. It depicts the realization of the context's hmiDisplay and
@@ -709,7 +709,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
   /* ───────────── The path requirement, carried by the realization that places the paths ───────────── */
 
   dependency physicalSystemCarriesRendererSplitAndInputPaths
-    from HmiDisplayPhysicalSystem to reqRendererSplitAndInputPaths;
+    from HmiDisplaySoftwareRealization to reqRendererSplitAndInputPaths;
 
   /* ───────────── System-to-software signal mappings (the method's phase 8 exit rule) ─────────────
    * One per crossing of an information item into a software contract, each
@@ -1013,6 +1013,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      * the renderer learns when the newest value of each input reached the SDV
      * Core VM, where the values reach the display, is open.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   item <'GAP-HMI-002'> gapHmiBenchSpeedFeed : IncrementGap {
@@ -1022,6 +1023,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      * bench feeds the simulator's speed into the vehicle data of the SDV Core
      * VM yet, and which element does is open.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   item <'GAP-HMI-003'> gapHmiDrawingToleranceUnset : IncrementGap {
@@ -1033,6 +1035,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      * drawing; until then the gap stays open. If the drawing does not set it
      * first, it goes to the baseline open.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   item <'GAP-HMI-006'> gapHmiRendererSpeedUnitImperial : IncrementGap {
@@ -1052,6 +1055,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      * code, cluster design, and localization assets. Those changes stay open
      * alongside gapHmiRendererCollisionWarning and GAP-HMI-001.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   /* ───────────── Concerns and views of the phase ───────────── */

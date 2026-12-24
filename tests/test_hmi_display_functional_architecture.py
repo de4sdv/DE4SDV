@@ -43,10 +43,11 @@ from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 HMI = ROOT / "textual-notation-of-model/packages/features/hmi"
-MODEL = HMI / "hmi_display_functional_architecture.sysml"
-NEEDS_REQUIREMENTS = HMI / "hmi_display_needs_requirements.sysml"
+DESIGN = HMI.parents[1] / "shared-assets/hmi"
+MODEL = DESIGN / "hmi_display_functional_architecture.sysml"
+NEEDS_REQUIREMENTS = DESIGN / "hmi_display_needs_requirements.sysml"
 FRAMING = HMI / "hmi_display_framing.sysml"
-OPERATIONAL_CONTEXT = HMI / "hmi_display_operational_context.sysml"
+OPERATIONAL_CONTEXT = DESIGN / "hmi_display_operational_context.sysml"
 DRIVING_FUNCTIONS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad" / \
     "driver_assistance_functional_architecture.sysml"
 GUIDE = ROOT / "docs/guides/hmi-display-increment.md"
@@ -309,7 +310,9 @@ EXCLUDED_WORD_SHA256 = "647d177cca8601046a3cb39e12f55bec5790bfcbc42199dd5fcf0632
 
 #: The texts of record of the design, pinned whole.
 HEADER_PARAGRAPHS = [
-    "DE4SDV HMI display functional architecture.",
+    "DE4SDV HMI display functional architecture. "
+    "Refactor equivalence: baseline/pre-mbple-consolidation-2026-12 (1ff71fdc). "
+    "See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.",
     "INC-HMI-001, phase 6: the functions of the HMI display and the requirements of phase 5 each carries. Five "
     "functions record the display identity, draw the scene, judge the currency of what the display shows, show the "
     "content and give the collision warning. Every requirement but REQ-HMI-009 is allocated to a function. "
@@ -566,7 +569,7 @@ GUIDE_NEXT = (
     "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
     "from the cases to implementation before the probes, and claim no runtime gate.")
 GUIDE_HEADING = "## Functional architecture (Phase 6)"
-GUIDE_LINK = "../../textual-notation-of-model/packages/features/hmi/hmi_display_functional_architecture.sysml"
+GUIDE_LINK = "../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_functional_architecture.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML functional architecture]({GUIDE_LINK}): the Phase 6 functional architecture of the HMI "
                     "display.")
 #: The guide's bullet of each function, after its name, pinned whole, in order.
@@ -633,7 +636,7 @@ GUIDE_PROCESS_PARAGRAPH = (
 #: The guide's opening paragraph of the section.
 GUIDE_OPENING_PARAGRAPH = (
     "The [functional "
-    "architecture](../../textual-notation-of-model/packages/features/hmi/hmi_display_functional_architecture.sysml) "
+    "architecture](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_functional_architecture.sysml) "
     "breaks the HMI display down into five functions:")
 #: The guide's paragraph of the flow, after the function bullets.
 GUIDE_FLOW_PARAGRAPH = (

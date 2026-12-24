@@ -17,48 +17,41 @@ writes through `dump`, so the same scenes give the same bytes.
 
 The file is a carrier of System 2, the test environment. It is not the
 bench's contract. On the bench, the scene travels as the Data Tunnel topic
-of `sceneTopicToIVIOverDataTunnel`
-(`hmi_display_physical_software_realization.sysml:613-618`), which is built
+of [`sceneTopicToIVIOverDataTunnel`](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml), which is built
 later. The message inside the file is the display's own form,
 `DisplaySceneMessage`, field for field.
 
 ## Model elements it carries
 
-The model files named here lie in
-`textual-notation-of-model/packages/features/hmi/`.
+The [HMI design](../../../textual-notation-of-model/packages/shared-assets/hmi/)
+is separate from the [framing](../../../textual-notation-of-model/packages/features/hmi/hmi_display_framing.sysml)
+and the [verification cases](../../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml).
 
-- `DisplaySceneMessage`
-  (`hmi_display_physical_software_realization.sysml:167-186`):
+- `DisplaySceneMessage` in `hmi_display_physical_software_realization.sysml`:
   `lanePoints` and `pathPoints`, each `DisplayScenePoint[0..*] ordered`, and
-  `sceneObjects : DisplaySceneObject[0..*]` (lines 183-185).
-- From `DisplaySceneInput`
-  (`hmi_display_functional_architecture.sysml:466-477`): `captureTime`
-  (line 474), `actedOnObjectDistance [0..1]` (line 475) and
-  `actedOnObjectSpeed [0..1]` (line 476).
-- `DisplayScenePoint`
-  (`hmi_display_physical_software_realization.sysml:188-195`): `ahead` and
-  `left`, in m.
-- `DisplaySceneObject`
-  (`hmi_display_physical_software_realization.sysml:197-205`):
+  `sceneObjects : DisplaySceneObject[0..*]`.
+- From [`DisplaySceneInput`](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_functional_architecture.sysml):
+  `captureTime`, `actedOnObjectDistance [0..1]` and `actedOnObjectSpeed [0..1]`.
+- `DisplayScenePoint` in the realization: `ahead` and `left`, in m.
+- `DisplaySceneObject` in the realization:
   `objectPosition` and `level`, an integer. `level` is 1 for the same lane,
   2 for the adjacent lane, "and any other class as the scene gives it".
-- MAP-HMI-SCENE
-  (`hmi_display_physical_software_realization.sysml:701-719`): the fields
-  (line 711) and units (line 712). Capture time is in simulation seconds,
-  and positions and distance are in m. Closest-object speed is in m/s,
+- MAP-HMI-SCENE (`sceneIngressMappingRecord` in the realization): the fields
+  (`softwareContractField`) and units (`dataTypeAndUnit`). Capture time is
+  in simulation seconds, and positions and distance are in m.
+  Closest-object speed is in m/s,
   negative while it approaches. The rate is one scene per 0.1 s of
-  simulation time (line 713), which the form does not check; "none on the
-  path" (line 714).
+  simulation time (`timingQualityAndState`), which the form does not check.
+  The `transformationRule` specifies "none on the path".
 - The term "object that the system acts on"
-  (`hmi_display_needs_requirements.sysml:353-356`): valid below 150 m. A
+  in [`termsHmiDisplayRequirements`](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml): valid below 150 m. A
   scene whose closest object lies at 150 m or more (150 m included) has
   none.
 
-`obstacleDistance` (line 182 of the realization) is the COVESA VSS typing of
-the same distance at the port. The model defines it as "the value in m of
-the inherited actedOnObjectDistance" (lines 179-180). The file carries the
-distance once, as `actedOnObjectDistance`, and has no `obstacleDistance`
-key.
+`DisplaySceneMessage::obstacleDistance` is the COVESA VSS typing of
+the same distance at the port. Its value is the inherited
+`actedOnObjectDistance` in m. The file carries the distance once, as
+`actedOnObjectDistance`, and has no `obstacleDistance` key.
 
 ## The form (carrier version 1)
 
@@ -111,12 +104,12 @@ The validator refuses every document that breaks one of these rules:
   string, no boolean as a number, no null. `level` is an integer, never
   `1.0`.
 - `actedOnObjectDistance` and `actedOnObjectSpeed` are both present or both
-  absent. The realization states: "when the scene has an object that the
-  system acts on, its distance and the speed of the closest object" (lines
-  175-176). When present, the distance is at least 0 m and below 150 m.
-- `captureTime` increases strictly from each scene to the next: the newest
-  value of an input is the one with the latest time
-  (`hmi_display_needs_requirements.sysml:396-397`).
+  absent. `DisplaySceneMessage` carries both values when the scene has
+  an object that the system acts on. When present, the distance is at
+  least 0 m and below 150 m.
+- `captureTime` increases strictly from each scene to the next. The newest
+  input value has the latest time
+  ("Time of a value" in `termsHmiDisplayRequirements`).
 
 The loader also refuses non-JSON files, invalid Unicode text, or objects
 with repeated keys. A repeated key would otherwise let the last value
@@ -163,8 +156,8 @@ PYTHONPATH=implementation/hmi-display-bench/scene-form \
 
 The form verifies nothing. It meets no requirement and runs no
 verification case. No evidence record exists, and every claim of the slice
-is a claim to be proven (`hmi_display_verification_evidence.sysml:1166-1172`). A file
+is a claim to be proven (`hmi_verification.sysml:1232-1237`). A file
 in this form holds the scenes of a stand-in or of a replay. It is no output
 of the candidate at its boundary, which gives no scene yet. A verdict read
 on these scenes holds for them, not for a candidate output
-(`hmi_display_verification_evidence.sysml:1109-1117`).
+(`hmi_verification.sysml:1176-1182`).

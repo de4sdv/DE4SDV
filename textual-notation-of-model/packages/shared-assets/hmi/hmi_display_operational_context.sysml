@@ -1,5 +1,5 @@
-/*
- * DE4SDV HMI display: Phase 2 operational context.
+/* DE4SDV HMI display: Phase 2 operational context. Refactor equivalence: baseline/pre-mbple-consolidation-2026-12
+ * (1ff71fdc). See configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md.
  *
  * INC-HMI-001, phase 2: what happens in the world of the HMI display. The
  * candidate application of the driver-assistance increment gives its scene and
@@ -31,7 +31,8 @@ package DE4SDV_HmiDisplayOperationalContext {
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
-  private import DE4SDV_HmiDisplayFraming::*;
+  private import DE4SDV_HmiDisplayFraming::HmiDisplaySystem;
+  private import DE4SDV_HmiDisplayFraming::hmiDriverSupervisionConcern;
   private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;
   private import DE4SDV_DriverAssistanceOperationalContext::VehicleSpeed;
   private import DE4SDV_DriverAssistanceOperationalContext::WarningRequest;
