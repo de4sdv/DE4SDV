@@ -21,7 +21,7 @@ from de4sdv.semantic.living_scope import (
 from de4sdv.semantic.relation_checks import SAF_CATALOGUE, SAF_DOMAINS
 from increment_model_fixtures import cut_method_builder, ref
 from scripts import generate_view_index, list_view_folders
-from sysml_shapes import MODEL_ROOT, braced_body, strip_comments
+from sysml_shapes import MODEL_ROOT, braced_body, code_with_offsets, strip_comments
 from test_revision_index import _traversal
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -163,6 +163,79 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "subject vehicleNetwork = vehicle.vehicleNetwork;" in network
     platform_reqs = braced_body(integration, "requirement platformSoftwareRequirements : PlatformSoftwareRequirements")
     assert "subject platformSoftware = vehicle.vehicleBaseServices;" in platform_reqs
+
+
+def _logical_members(body: str) -> list[str]:
+    # These integration roots contain only direct, typed composite parts.
+    declarations = " ".join(body.split()).removeprefix("doc ")
+    assert declarations.endswith(";")
+    return sorted(member.strip() for member in declarations[:-1].split(";"))
+
+
+def test_vehicle_composes_one_adas_subsystem_and_exposes_its_logical_parts() -> None:
+    code = code_with_offsets(VEHICLE_LOGICAL_FILE.read_text(encoding="utf-8"))
+    vehicle = braced_body(code, "part def VehicleLogicalSystem :> VehicleSystem")
+    assert "private import DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem;" in code
+    assert _logical_members(vehicle) == [
+        "part adas : ADASLogicalSystem",
+        "part vehicleBaseServices : VehicleBaseServicesLogicalSystem",
+        "part vehicleNetwork : VehicleNetworkLogicalSystem",
+    ]
+    view = braced_body(code, "view vehicleLogicalStructureView")
+    assert sorted(re.findall(r"\bexpose\s+([^;]+);", view)) == sorted([
+        "vehicleLogicalSystem", "vehicleLogicalSystem::vehicleNetwork",
+        "vehicleLogicalSystem::vehicleBaseServices", "vehicleLogicalSystem::adas",
+        "vehicleLogicalSystem::adas::vehicleTargetAEBS", "vehicleLogicalSystem::adas::closedLoopDriving",
+        "vehicleLogicalSystem::adas::driverAssistance", "vehicleLogicalSystem::adas::oddMonitoring",
+    ])
+
+
+def test_adas_composes_existing_logical_roots_without_making_candidates_mandatory() -> None:
+    source = ADAS_AD_DIR / "adas_logical_architecture.sysml"
+    assert source.is_file(), "The vehicle has no ADAS/AD logical composition"
+    code = code_with_offsets(source.read_text(encoding="utf-8"))
+    package = braced_body(code, "package DE4SDV_ADASLogicalArchitecture")
+    assert "#LogicalArchitecture" not in package  # Integration root, not a second allocation layer.
+    body = braced_body(package, "part def ADASLogicalSystem")
+    expected = [
+        ("vehicleTargetAEBS", "VehicleTargetAEBSLogicalSystem", "", "AEBS", "aebs"),
+        ("closedLoopDriving", "ClosedLoopDrivingLogicalSystem", "[0..1]", "ClosedLoopDriving", "closed_loop_driving"),
+        ("driverAssistance", "DriverAssistanceLogicalSystem", "[0..1]", "DriverAssistance", "driver_assistance"),
+        ("oddMonitoring", "ODDComplianceMonitorLogicalSystem", "[0..1]", "ODDMonitoring", "odd_monitoring"),
+    ]
+    assert _logical_members(body) == sorted(
+        f"part {role} : {kind}{bounds}" for role, kind, bounds, _, _ in expected
+    )
+    # Keep feature selection out of the integration package, including its imports.
+    imports, definition = package.split("part def ADASLogicalSystem")
+    assert sorted(" ".join(imports.split()).removesuffix(";").split("; ")) == sorted(
+        f"private import DE4SDV_{prefix}LogicalArchitecture::{kind}" for _, kind, _, prefix, _ in expected
+    )
+    assert definition.strip() == "{" + body + "}"
+    for _, kind, _, prefix, stem in expected:
+        owner = f"DE4SDV_{prefix}LogicalArchitecture"
+        provider = ADAS_AD_DIR / f"{stem}_logical_architecture.sysml"
+        definitions = braced_body(code_with_offsets(provider.read_text(encoding="utf-8")), f"package {owner}")
+        assert re.search(rf"#LogicalArchitecture\s+part def {kind}\b", definitions)
+
+
+def test_nested_logical_integration_distinguishes_grouping_from_allocation_slots() -> None:
+    b = cut_method_builder("nested-logical")
+    grouping = b.package("Grouping", source=SHARED_ASSETS_PREFIX + "adas-ad/group.sysml")
+    vehicle = b.package("Assembly", source=SHARED_ASSETS_PREFIX + "vehicle/assembly.sysml")
+    system = b.definition("PartDefinition", "System", vehicle)
+    group = b.definition("PartDefinition", "Group", grouping)
+    component = b.definition("PartDefinition", "Component", grouping)
+    b.annotate(component, b.kernel_definition("LogicalArchitecture"))
+    slot = b.usage("PartUsage", "component", group, [component], membership="FeatureMembership", isComposite=True)
+    nested = b.usage("PartUsage", "group", system, [group], membership="FeatureMembership", isComposite=True)
+    peer = b.usage("PartUsage", "peer", system, [component], membership="FeatureMembership", isComposite=True)
+    view = ModelView(b.elements, _traversal(b), sources=b.sources)
+    roots = set(rc.structural_logical_integration_roots(view))
+    assert {system["@id"], group["@id"]} <= roots
+    slots = set(rc.logical_integration_slots(view))
+    assert {slot["@id"], peer["@id"]} <= slots
+    assert nested["@id"] not in slots
 
 
 def test_vehicle_owns_the_central_computer_and_binds_the_network_role() -> None:

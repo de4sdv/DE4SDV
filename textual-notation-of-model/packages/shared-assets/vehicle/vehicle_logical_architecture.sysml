@@ -9,6 +9,7 @@
 
 package DE4SDV_VehicleLogicalArchitecture {
   private import DE4SDV_VehicleSystem::VehicleSystem;
+  private import DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem;
   private import DE4SDV_VehicleNetworkLogicalArchitecture::VehicleNetworkLogicalSystem;
   private import DE4SDV_PlatformSoftwareLogicalArchitecture::VehicleBaseServicesLogicalSystem;
   private import DE4SDV_Stakeholders::SystemsEngineer;
@@ -19,11 +20,12 @@ package DE4SDV_VehicleLogicalArchitecture {
 
   part def VehicleLogicalSystem :> VehicleSystem {
     doc /*
-     * Level 1 Logical Reference Architecture root (SAF Conceptual Domain).
-     * Composes Level 2 hardware- and platform-agnostic logical vehicle domains
-     * only. Additional Level 2 domains join as they consolidate into
-     * shared-assets/.
+     * The vehicle owns the ADAS/AD subsystem alongside the network and
+     * base services. ADAS/AD groups the logical components for driving,
+     * emergency braking and ODD monitoring.
+     * This decomposition selects no software or hardware.
      */
+    part adas : ADASLogicalSystem;
     part vehicleNetwork : VehicleNetworkLogicalSystem;
     part vehicleBaseServices : VehicleBaseServicesLogicalSystem;
   }
@@ -36,8 +38,7 @@ package DE4SDV_VehicleLogicalArchitecture {
 
   concern vehicleLogicalStructureConcern : ConceptualStructureConcern {
     doc /*
-     * Reviewers need to inspect the hardware-agnostic Level 1 logical vehicle
-     * root and its Level 2 subsystem composition boundary.
+     * Which logical parts belong to ADAS/AD and which belong directly to the vehicle?
      */
     subject vehicle : VehicleLogicalSystem;
     stakeholder systemsEngineer : SystemsEngineer;
@@ -52,6 +53,12 @@ package DE4SDV_VehicleLogicalArchitecture {
     expose vehicleLogicalSystem;
     expose vehicleLogicalSystem::vehicleNetwork;
     expose vehicleLogicalSystem::vehicleBaseServices;
+    expose vehicleLogicalSystem::adas;
+    expose vehicleLogicalSystem::adas::vehicleTargetAEBS;
+    expose vehicleLogicalSystem::adas::closedLoopDriving;
+    expose vehicleLogicalSystem::adas::driverAssistance;
+    expose vehicleLogicalSystem::adas::oddMonitoring;
+    attribute maxCompartmentEntries = 0;
     render asTreeDiagram;
   }
 }

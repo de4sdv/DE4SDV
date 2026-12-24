@@ -1121,7 +1121,8 @@ def logical_integration_slots(
     view: ModelView, *, scope: Iterable[str] | None = None
 ) -> tuple[str, ...]:
     """Composed ``#LogicalArchitecture`` domain slots inside structural logical integration roots
-    (for example ``vehicleLogicalSystem::adas`` typed by ``ADASLogicalSystem``)."""
+    (for example ``ADASLogicalSystem::vehicleTargetAEBS``). A part typed only by
+    another unanchored integration root is not itself an anchored slot."""
     logical_lin = _optional_kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)
     if not logical_lin:
         return ()
