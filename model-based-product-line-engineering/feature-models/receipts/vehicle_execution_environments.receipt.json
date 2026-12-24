@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "9c76b20916ca268a39dc14a7972604b809387ca8fd0b51af7f8a5f5c19041ebe",
+    "content_sha256": "dccd0696d8fadcfde24392e23f490eb22eb5263c5044ac16de67c41326b44fc0",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "f40ea11d7f0ccb8e37571835c9bc120af212557c7b495ff1b157d45c02457bd7"
+    "sha256": "65dafb6bc546a2cc7696c5cb40769105ffc2cee051a5c5d933f146ff0ef6bbbe"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -496,8 +496,8 @@
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "4c3518e580a9d5441f770daaa5801693a03aba1b",
-    "executor_revision": "4c3518e580a9d5441f770daaa5801693a03aba1b"
+    "bundle_git_commit": "2fa38c282498516e0a1412488f43a95eea9c6470",
+    "executor_revision": "2fa38c282498516e0a1412488f43a95eea9c6470"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -767,15 +767,63 @@
     },
     {
       "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_functional_architecture.sysml",
+      "sha256": "d22fde6b304c416aa77f615ce23f9fa82f6ba4693e20d1950ad520582a078071",
+      "size": 39432
+    },
+    {
+      "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_logical_architecture.sysml",
+      "sha256": "e8b920cb0ea36b32dd24585177b4bfc8995a520adacde8e67f0cf447691fd248",
+      "size": 19384
+    },
+    {
+      "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml",
+      "sha256": "375d3da14f73facf806fa7e94765b5e78e00e6e698d616533a31fff29255687e",
+      "size": 77808
+    },
+    {
+      "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_operational_context.sysml",
+      "sha256": "a69ac8aff0028f2cf2c9947ddcfe8c0725b0ae1344f2aa07dfdad0d09b4a0c18",
+      "size": 17317
+    },
+    {
+      "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml",
+      "sha256": "9023ec3b3ad6188edb20f110cd87ef25aa76279aab1eaac7c83e453952824402",
+      "size": 122914
+    },
+    {
+      "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_functional_architecture.sysml",
       "sha256": "418add3021ad72d02eaec733661a3fe61093a43f05037d3b3dc5335c4221f229",
       "size": 36042
     },
     {
       "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_logical_architecture.sysml",
+      "sha256": "9ca8bff76760cc0f7a45a1c0aa5da5f909df37b7c922ce645286df65ff9d78a5",
+      "size": 16529
+    },
+    {
+      "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml",
+      "sha256": "8e747d746dc6eabac8e57fb551afc50244b8740fdbe85802bb3170c71a73e129",
+      "size": 52794
+    },
+    {
+      "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_operational_context.sysml",
       "sha256": "481b0e8eecdc033120559c505b2b23070809a03a8c6e2be998e2bd006bf7a459",
       "size": 20076
+    },
+    {
+      "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml",
+      "sha256": "4f695d705e6be7446be97df6337a2f52fbb5a43bf41a8caf548b5092fd53b4a9",
+      "size": 100210
     },
     {
       "authority": "reviewed",
@@ -899,6 +947,12 @@
     },
     {
       "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+      "sha256": "3f59e23e16c0f5dd50d46a0d54d92fdae856e750ccfedadab350f4993488e1fb",
+      "size": 106010
+    },
+    {
+      "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
       "sha256": "307f4e9e158e2d8c9e6b76f102306f7505a05b17b159144fdd1856cf6223238e",
       "size": 245535
@@ -924,8 +978,16 @@
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml": "ba17d6827a880dd60d5536367e8d418076a79676fc49255f2bb5494b73ebd758",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml": "ea69f353affa48c22bccfbd34f3b75750e144b842361be22345b552559321ad4",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml": "543c9667cda94d49c5aec88d7e5e83459c78ea6a963ec3bbc9b62d8301707724",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_functional_architecture.sysml": "ca4b746251c68c40cae1140b0cf58a4af31e39fba2f3c48f27267a6e92fc7576",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_logical_architecture.sysml": "9c6aaaf8a852f60f83168eee27839eaa13002bd7e44e4c0127115b24f20f6b66",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml": "0d907cd1918dbda113af47b1faf200d2cb7506e1c3d4de22cc0c1fa049853a6c",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_operational_context.sysml": "7e77196987c3548ef8f572994b5beb29b40a3013e3e46e948537e87659e67fde",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml": "4e1b91eee5d7338a0dc9f3ef92c7da2e57875cbb0499fe8f7b30e0bd43cc37c5",
     "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_functional_architecture.sysml": "d4b1d3dcb0d7b739805c177d004c77b313bf0f4ff3123c6492c9b43a7193560f",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_logical_architecture.sysml": "780db49ddcb9714419cb30d577979794ae8362604d7b96cd7f4bd23a0b869d48",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml": "d7028dd456e080227a3a3a27e4f17b9549b8a0c46d8d2dacacf3e5d75aca924c",
     "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_operational_context.sysml": "334a963ed0d9a9ff3ceb6416a6034a38f818b7d648581cc83e25ab0c30b6396e",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml": "a84a544541d5f4293f70b4be5a838c0fb8f85bbc31a732aa17177557ee8807fb",
     "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml": "e48f6d9f9a05ae555497dbb84fccb01269ee701ff7dbc7f2c519ac82710567c2",
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_functional_architecture.sysml": "8d0e49d3e05ab9391adb7d8ace64f22c6dbbdb9619e24b8e082256a59e0040e3",
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_logical_architecture.sysml": "32523e3101e384182ade59d7685ad8e8cc3c48d43e1d4029bf7ad0ffa8084c17",
@@ -946,6 +1008,7 @@
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml": "acb6a2eb5e8e25426a19acf30934f395fb07c80a9e38e7e0b514892d5ca1706c",
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_requirements.sysml": "83a242a47d32db0442e4e1e759ffe27e2d70a66f21120bee56205239206ce95f",
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml": "21441da9c58d2f7b4f82fca757777162de4598969b5eff7a9963e154de53f0a1",
+    "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml": "b219dfb80a701ecafc581e70ddcbcc7c7163f68b30b08bddb30dde1209c47c6d",
     "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml": "303b10a94b76c56b3fb8824b26679963bc3ad82a9f4dbb03ea555fccb4d0012a",
     "textual-notation-of-model/packages/shared-assets/verification/ee_verification.sysml": "3fe0e858c76a63f714572c3f71dc3015ae660d6a31c4150fe7072fce56a3ed02",
     "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml": "32463415a6833e3fab285b10fcc1e4dcf549fdc3a3aba5783517422fb55459dc"
