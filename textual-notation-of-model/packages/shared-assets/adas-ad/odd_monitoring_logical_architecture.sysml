@@ -2,7 +2,7 @@
  * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
  * packages/features/odd/. Baseline record:
  * configuration-management/baselines/bl-odd-001-p11.md.
- * The package body is unchanged. No new run or verdict.
+ * The allocations and exchanges are unchanged. No new run or verdict.
  *
  * DE4SDV Operational Design Domain (ODD) monitoring logical architecture.
  *
@@ -290,8 +290,8 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
      * back to any upstream element. Zero ports or connections touch the
      * independent emergency braking path. This definition names no platform,
      * process, transport, serialization format, or signal catalogue.
-     * oddComplianceMonitorLogicalSystem is its usage for the views, which draw
-     * usages. It depicts the context's oddComplianceMonitor, whose definition
+     * The local views show oddComplianceMonitorLogicalSystem.
+     * It depicts the context's oddComplianceMonitor, whose definition
      * ODDComplianceMonitorLogicalSystem specializes, and is bound to nothing.
      */
     part oddRulesetAuthority : ODDRulesetAuthority;
@@ -329,9 +329,8 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
 
   part oddComplianceMonitorLogicalSystem : ODDComplianceMonitorLogicalSystem {
     doc /*
-     * The runtime ODD monitor as the views draw it: the one usage of the
-     * logical definition. It depicts the context's oddComplianceMonitor and is
-     * bound to nothing.
+     * The local views use this part to show the runtime ODD monitor.
+     * It depicts the context's oddComplianceMonitor and is bound to nothing.
      */
   }
 

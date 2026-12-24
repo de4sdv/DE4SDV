@@ -214,11 +214,10 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
      * commander. The command goes from the vehicle commander to the
      * actuation gateway. REQ-DRIVING-014 constrains these exchanges. The
      * software realization places them. No exchange runs from the state
-     * publisher or the actuation
-     * gateway back into the loop. This definition names no computer, process,
-     * transport or technology. closedLoopDrivingLogicalSystem is its usage
-     * for the views, which draw usages; it is the same system as the
-     * context's drivingSystem, not a second one.
+     * publisher or the actuation gateway back into the loop.
+     * This definition names no computer, process, transport or technology.
+     * The local views show closedLoopDrivingLogicalSystem.
+     * It represents the same system as the context's drivingSystem, not a second one.
      */
     part inputConditioner : InputConditioner;
     part planner : TrajectoryPlanner;
@@ -265,7 +264,7 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
   }
 
   part closedLoopDrivingLogicalSystem : ClosedLoopDrivingLogicalSystem {
-    doc /* The driving system as the views draw it: the one usage of the logical definition, the same system as the context's drivingSystem. */
+    doc /* The local views use this part to show the same system as the context's drivingSystem. */
   }
 
   /* ─────────────── Function-to-logical-element allocations (allocatedTo) ─────────────── */

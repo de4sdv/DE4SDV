@@ -152,6 +152,23 @@ vehicle. The simulated rig represents the hardware groups only.
 `vehicleSensingIntegrationGap` tracks product bindings, signal semantics,
 drivers and placement. No new runtime evidence follows from this split.
 
+### Logical ownership of driving and ODD monitoring
+
+**Update on 2026-12-24.** The [vehicle structure](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_logical_architecture.sysml)
+places [ADAS/AD](../../textual-notation-of-model/packages/shared-assets/adas-ad/adas_logical_architecture.sysml)
+beside the network and base services. Vehicle-target AEBS is common.
+Closed-loop driving, driver assistance and ODD monitoring are optional
+parts of ADAS/AD. Under `REQ-ODD-012`, the ODD monitor must not command,
+gate or override the state of the independent emergency braking path.
+
+The view shows ownership, not a valid combination of options. The
+component views still show their own reference usages. The vehicle
+reuses their definitions, not the usages or the results of past runs.
+The method recognizes the component parts as logical allocation targets.
+The enclosing `adas` part groups them. It is not itself an allocation target.
+`vehicleLogicalDomainsConsolidationGap` tracks the missing product
+bindings, logical sensing interfaces and HMI integration.
+
 ## Context
 
 ADR 0029 established `textual-notation-of-model/packages/shared-assets/` as the

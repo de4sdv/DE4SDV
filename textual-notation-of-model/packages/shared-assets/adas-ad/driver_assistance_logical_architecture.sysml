@@ -175,9 +175,8 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
      * elements, and the candidate record that of REQ-DRIVING-044. No exchange
      * runs from the driving commander to another element. This definition
      * names no computer, process, transport or technology.
-     * driverAssistanceLogicalSystem is its usage for the views, which draw
-     * usages; it is the same system as the context's candidateSystem, not a
-     * second one.
+     * The local views show driverAssistanceLogicalSystem.
+     * It represents the same system as the context's candidateSystem, not a second one.
      */
     part identityRecorder : CandidateIdentityRecorder;
     part vehicleAheadAssessor : VehicleAheadAssessor;
@@ -208,7 +207,7 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
   }
 
   part driverAssistanceLogicalSystem : DriverAssistanceLogicalSystem {
-    doc /* The driver-assistance system as the views draw it: the one usage of the logical definition, the same system as the context's candidateSystem. */
+    doc /* The local views use this part to show the same system as the context's candidateSystem. */
   }
 
   /* ─────────────── Function-to-logical-element allocations (allocatedTo) ─────────────── */

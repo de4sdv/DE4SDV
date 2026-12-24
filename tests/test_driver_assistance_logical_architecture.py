@@ -6,7 +6,7 @@ DefineLogicalArchitecture rule (each function allocated to a logical element by 
 logical element carries a function). These pins hold what review settled on top of it:
 
 - the decomposition subject is the system of interest: DriverAssistanceLogicalSystem specializes the functional
-  boundary of phase 6, keeps its four ports and owns the four elements; its one usage,
+  boundary of phase 6, keeps its four ports and owns the four elements; its local usage,
   driverAssistanceLogicalSystem, exists for the views (SysIDE draws usages, not definitions) and is the same system
   as the context's candidateSystem, not a second one;
 - four elements, one per function (owner decision of 2026-11-15): the identity recorder, the vehicle-ahead
@@ -215,11 +215,12 @@ def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_fou
     body = _system_body()
     owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*[;{]", body, re.M)
     assert owned == [(usage, definition) for usage, (definition, _) in ELEMENTS.items()]
-    # one usage of the logical definition, for the views (SysIDE draws usages); no usage of the boundary
+    # One usage in this package for its views; no usage of the boundary.
     assert re.findall(rf"^\s*part\s+(\w+)\s*:\s*{SYSTEM}\s*[{{;=]", code, re.M) == [SYSTEM_USAGE]
     assert not re.search(rf"\bpart\s+\w+\s*:\s*{BOUNDARY}\b", code)
     assert "the same system as the context's candidateSystem" in _doc(f"part def {SYSTEM} :> {BOUNDARY}")
     assert "the same system as the context's candidateSystem" in _doc(f"part {SYSTEM_USAGE} : {SYSTEM}")
+    assert "the one usage" not in _doc(f"part {SYSTEM_USAGE} : {SYSTEM}")
     # the boundary ports are inherited, never redeclared
     assert not re.search(r"^\s*port\s+\w+\s*:", body, re.M)
 

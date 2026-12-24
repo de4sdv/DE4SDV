@@ -38,9 +38,12 @@ package DE4SDV_VehicleSystem {
 
   item vehicleLogicalDomainsConsolidationGap : IncrementGap {
     doc /*
-     * ADAS/AD and HMI/Cockpit logical subsystems are still migrating from
-     * legacy feature slices into VehicleLogicalSystem alongside the vehicle
-     * network.
+     * The product-line team must bind the optional ADAS/AD parts and
+     * check their presence and absence in the generated products.
+     * The vehicle team must still define the logical sensing interfaces
+     * and integrate HMI/Cockpit. The candidate display depends on both
+     * VisionPilot and the Android SDV guest. It cannot represent every
+     * member's display.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }

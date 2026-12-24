@@ -14,12 +14,12 @@
   <path d="M 18,52 H 222 V 66 A 6,6 0 0 1 216,72 H 12 V 58 A 6,6 0 0 1 18,52 Z" fill="#BDDCFF" fill-opacity="1.000" stroke="#1045A0" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 472,432 H 810 V 518 A 6,6 0 0 1 804,524 H 466 V 438 A 6,6 0 0 1 472,432 Z" fill="#BDDCFF" fill-opacity="1.000" stroke="#1045A0" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 18,52 H 804 A 6,6 0 0 1 810,58 V 518 A 6,6 0 0 1 804,524 H 18 A 6,6 0 0 1 12,518 V 58 A 6,6 0 0 1 18,52 Z" fill="none" stroke="#1045A0" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 34,88 H 467 A 6,6 0 0 1 473,94 V 291 A 6,6 0 0 1 467,297 H 34 A 6,6 0 0 1 28,291 V 94 A 6,6 0 0 1 34,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 34,88 H 467 A 6,6 0 0 1 473,94 V 124 H 28 V 94 A 6,6 0 0 1 34,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <polyline points="28,124 473,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="28,182 473,182" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="28,264 473,264" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 34,88 H 467 A 6,6 0 0 1 473,94 V 291 A 6,6 0 0 1 467,297 H 34 A 6,6 0 0 1 28,291 V 94 A 6,6 0 0 1 34,88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 34,90 H 467 A 6,6 0 0 1 473,96 V 281 A 6,6 0 0 1 467,287 H 34 A 6,6 0 0 1 28,281 V 96 A 6,6 0 0 1 34,90 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 34,90 H 467 A 6,6 0 0 1 473,96 V 126 H 28 V 96 A 6,6 0 0 1 34,90 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <polyline points="28,126 473,126" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="28,172 473,172" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="28,254 473,254" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 34,90 H 467 A 6,6 0 0 1 473,96 V 281 A 6,6 0 0 1 467,287 H 34 A 6,6 0 0 1 28,281 V 96 A 6,6 0 0 1 34,90 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 528,88 H 733 A 6,6 0 0 1 739,94 V 152 A 6,6 0 0 1 733,158 H 528 A 6,6 0 0 1 522,152 V 94 A 6,6 0 0 1 528,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 528,177 H 788 A 6,6 0 0 1 794,183 V 207 A 6,6 0 0 1 788,213 H 528 A 6,6 0 0 1 522,207 V 183 A 6,6 0 0 1 528,177 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 528,233 H 773 A 6,6 0 0 1 779,239 V 297 A 6,6 0 0 1 773,303 H 528 A 6,6 0 0 1 522,297 V 239 A 6,6 0 0 1 528,233 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -38,23 +38,23 @@
   <path d="M 528,323 H 736 A 6,6 0 0 1 742,329 V 353 A 6,6 0 0 1 736,359 H 528 A 6,6 0 0 1 522,353 V 329 A 6,6 0 0 1 528,323 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
   <path d="M 528,379 H 725 A 6,6 0 0 1 731,385 V 409 A 6,6 0 0 1 725,415 H 528 A 6,6 0 0 1 522,409 V 385 A 6,6 0 0 1 528,379 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
   <polyline points="486.312,158 522,158" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="486.312,184.5 513.875,184.5 513.875,196 522,196" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="486.312,192.4 505.875,192.4 505.875,268 522,268" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="486.312,200.5 517.875,200.5 517.875,341 522,341" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="486.312,208.5 497.875,208.5 497.875,397 522,397" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="486.312,180.5 513.875,180.5 513.875,196 522,196" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="486.312,188.4 505.875,188.4 505.875,268 522,268" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="486.312,196.5 517.875,196.5 517.875,341 522,341" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="486.312,204.5 497.875,204.5 497.875,397 522,397" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <g transform="translate(473,158) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
-  <g transform="translate(473,184.5) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(473,180.5) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
-  <g transform="translate(473,192.4) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(473,188.4) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
-  <g transform="translate(473,200.5) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(473,196.5) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
-  <g transform="translate(473,208.5) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(473,204.5) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
   <text x="20" y="64" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«view»</tspan><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700"> oddMonitoringLogicalStructureView</tspan></text>
@@ -65,20 +65,19 @@
   <text x="474" y="492" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">expose oddComplianceMonitorLogicalSystem::oddEngagementGate</tspan></text>
   <text x="474" y="504" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">expose oddComplianceMonitorLogicalSystem::oddStatusPublisher</tspan></text>
   <text x="474" y="516" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">filter not (@ SysML::AllocationUsage)</tspan></text>
-  <text x="250.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
-  <text x="250.5" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddComplianceMonitorLogicalSystem : ODDComplianceMonitorLogicalSystem</tspan></text>
-  <text x="250.5" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="36" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The runtime ODD monitor as the views draw it: the one usage of the</tspan></text>
-  <text x="36" y="162" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">logical definition. It depicts the context's oddComplianceMonitor and is</tspan></text>
-  <text x="36" y="174" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">bound to nothing.</tspan></text>
-  <text x="250.5" y="192.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="36" y="208" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^onboardObservationIn : ODDOnboardObservationInbound</tspan></text>
-  <text x="36" y="220" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^externalWorldObservationIn : ODDExternalWorldObservationInbound</tspan></text>
-  <text x="36" y="232" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^activationRequestIn : ODDAssistanceActivationRequestInbound</tspan></text>
-  <text x="36" y="244" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^engagementGateOut : ODDEngagementGateOutbound</tspan></text>
-  <text x="36" y="256" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^statusPublicationOut : ODDStatusPublicationOutbound</tspan></text>
-  <text x="250.5" y="274.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">perform actions</tspan></text>
-  <text x="36" y="290" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^oddMonitoringFunctionalFlow ::&gt; oddMonitoringFunctionalFlow : ODDMonitoringFunctionalFlow</tspan></text>
+  <text x="250.5" y="102" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="250.5" y="118" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddComplianceMonitorLogicalSystem : ODDComplianceMonitorLogicalSystem</tspan></text>
+  <text x="250.5" y="136.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="36" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The local views use this part to show the runtime ODD monitor.</tspan></text>
+  <text x="36" y="164" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">It depicts the context's oddComplianceMonitor and is bound to nothing.</tspan></text>
+  <text x="250.5" y="182.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="36" y="198" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^onboardObservationIn : ODDOnboardObservationInbound</tspan></text>
+  <text x="36" y="210" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^externalWorldObservationIn : ODDExternalWorldObservationInbound</tspan></text>
+  <text x="36" y="222" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^activationRequestIn : ODDAssistanceActivationRequestInbound</tspan></text>
+  <text x="36" y="234" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^engagementGateOut : ODDEngagementGateOutbound</tspan></text>
+  <text x="36" y="246" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^statusPublicationOut : ODDStatusPublicationOutbound</tspan></text>
+  <text x="250.5" y="264.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">perform actions</tspan></text>
+  <text x="36" y="280" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^oddMonitoringFunctionalFlow ::&gt; oddMonitoringFunctionalFlow : ODDMonitoringFunctionalFlow</tspan></text>
   <text x="630.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="630.5" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^oddRulesetAuthority : ODDRulesetAuthority</tspan></text>
   <text x="630.5" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
