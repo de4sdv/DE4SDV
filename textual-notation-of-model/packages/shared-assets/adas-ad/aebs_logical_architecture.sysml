@@ -484,42 +484,40 @@ package DE4SDV_AEBSLogicalArchitecture {
    */
   allocation def FunctionalToSystemResponsibility;
 
-  allocation acquireStateAllocation : FunctionalToSystemResponsibility
-    allocate vehicleTargetAEBSFunctionalFlow.acquireState
-    to system.stateAcquisition;
+  allocation def AEBSResponsibility {
+    doc /* The same assignments apply to the standalone AEBS and the AEBS in the vehicle.
+         * Intervention decision decides the request. Emergency coordination coordinates it. */
+    end response : VehicleTargetAEBSFunctionalFlow;
+    end aebs : VehicleTargetAEBSLogicalSystem;
 
-  allocation assessRiskPathAllocation : FunctionalToSystemResponsibility
-    allocate vehicleTargetAEBSFunctionalFlow.assessRisk
-    to system.egoPathPrediction;
-  allocation assessRiskTargetAllocation : FunctionalToSystemResponsibility
-    allocate vehicleTargetAEBSFunctionalFlow.assessRisk
-    to system.targetProcessing;
-  allocation assessRiskEvaluationAllocation : FunctionalToSystemResponsibility
-    allocate vehicleTargetAEBSFunctionalFlow.assessRisk
-    to system.collisionRiskEvaluation;
+    allocation acquireStateAllocation : FunctionalToSystemResponsibility
+      allocate response.acquireState to aebs.stateAcquisition;
 
-  allocation requestWarningAllocation : FunctionalToSystemResponsibility
-    allocate vehicleTargetAEBSFunctionalFlow.requestWarning
-    to system.warningManagement;
+    allocation assessRiskPathAllocation : FunctionalToSystemResponsibility
+      allocate response.assessRisk to aebs.egoPathPrediction;
+    allocation assessRiskTargetAllocation : FunctionalToSystemResponsibility
+      allocate response.assessRisk to aebs.targetProcessing;
+    allocation assessRiskEvaluationAllocation : FunctionalToSystemResponsibility
+      allocate response.assessRisk to aebs.collisionRiskEvaluation;
 
-  allocation evaluateOverrideAllocation : FunctionalToSystemResponsibility
-    allocate vehicleTargetAEBSFunctionalFlow.evaluateOverride
-    to system.interventionDecision;
+    allocation requestWarningAllocation : FunctionalToSystemResponsibility
+      allocate response.requestWarning to aebs.warningManagement;
+    allocation evaluateOverrideAllocation : FunctionalToSystemResponsibility
+      allocate response.evaluateOverride to aebs.interventionDecision;
 
-  allocation requestBrakingDecisionAllocation : FunctionalToSystemResponsibility
-    allocate vehicleTargetAEBSFunctionalFlow.requestBraking
-    to system.interventionDecision;
-  allocation requestBrakingCoordinationAllocation : FunctionalToSystemResponsibility
-    allocate vehicleTargetAEBSFunctionalFlow.requestBraking
-    to system.emergencyCoordination;
+    allocation requestBrakingDecisionAllocation : FunctionalToSystemResponsibility
+      allocate response.requestBraking to aebs.interventionDecision;
+    allocation requestBrakingCoordinationAllocation : FunctionalToSystemResponsibility
+      allocate response.requestBraking to aebs.emergencyCoordination;
 
-  allocation monitorFailureAllocation : FunctionalToSystemResponsibility
-    allocate vehicleTargetAEBSFunctionalFlow.monitorFailure
-    to system.healthSupervision;
+    allocation monitorFailureAllocation : FunctionalToSystemResponsibility
+      allocate response.monitorFailure to aebs.healthSupervision;
+    allocation recordEvidenceAllocation : FunctionalToSystemResponsibility
+      allocate response.recordEvidence to aebs.evidenceRecording;
+  }
 
-  allocation recordEvidenceAllocation : FunctionalToSystemResponsibility
-    allocate vehicleTargetAEBSFunctionalFlow.recordEvidence
-    to system.evidenceRecording;
+  allocation aebsAssignment : AEBSResponsibility
+    allocate vehicleTargetAEBSFunctionalFlow to system;
 
   /* ──────────────────────────────────────────
    * Concerns and human-reviewable views
@@ -570,12 +568,8 @@ package DE4SDV_AEBSLogicalArchitecture {
     expose system::emergencyCoordination;
     expose system::healthSupervision;
     expose system::evidenceRecording;
-    /*
-     * This is a decomposition view. The tree renderer may list ports owned by
-     * the exposed parts, but it does not render the bind and flow edges below.
-     * Port connectivity is defined in VehicleTargetAEBSLogicalSystem and
-     * selected by aebsSystemInternalExchangeView.
-     */
+    // The function mapping view shows assignments. This tree shows ownership.
+    filter not (@ SysML::AllocationUsage);
     render asTreeDiagram;
   }
 
@@ -584,14 +578,10 @@ package DE4SDV_AEBSLogicalArchitecture {
       frame conceptualInternalExchangeConcern;
     }
 
-    /*
-     * The selection includes boundary ports, bindings, flows and components.
-     * The diagram shows the boundary bindings as endpoint pairs. It does not
-     * show the internal flows. Read their direction and endpoints in the
-     * flow statements of VehicleTargetAEBSLogicalSystem.
-     */
+    // Select the system's ports, bindings and flows, not the allocation ends.
     expose system;
     expose system::**;
+    filter not (@ SysML::AllocationUsage);
     attribute depth = -1;
     attribute showAnnotationRows = false;
     attribute maxCompartmentEntries = 0;
@@ -625,7 +615,7 @@ package DE4SDV_AEBSLogicalArchitecture {
       attribute :>> representation = Rep::name;
     }
     view :>> cellView {
-      expose DE4SDV_AEBSLogicalArchitecture::*;
+      expose DE4SDV_AEBSLogicalArchitecture::AEBSResponsibility::*;
       attribute :>> direction = SysideViews::MatrixTraceabilityDirection::row2col;
     }
   }

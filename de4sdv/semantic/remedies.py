@@ -84,6 +84,7 @@ from .relation_checks import (
     signal_mappings,
     stated_texts,
 )
+from .responsibility import responsibilities
 
 #: Ontology classes whose validated kernel bindings name a type a remedy needs (binding keys).
 STAKEHOLDER_CLASS = "Stakeholder"
@@ -1110,8 +1111,10 @@ def _successor(request: _Request, mapping: Any) -> Remedy:
 
 
 #: How the other end of an allocation remedy may be given.
-_ALLOCATION_NOTE = ("{other} may also be an existing element, of this increment or a baseline; an end written as a "
-                    "feature chain (a.b) is read as its last feature, and the allocation needs no type.")
+_ALLOCATION_NOTE = ("{other} may also be an existing element of this increment or a baseline. "
+                    "For a direct pair the last feature identifies the end. On a logical integration path, "
+                    "keep the complete path and name each grouping with a ref part on the allocation. "
+                    "For a decomposed action, bind a binary allocation definition with subordinate assignments.")
 
 
 def _end_pair(request: _Request, rows: Sequence[Mapping[str, Any]], *, inverse: bool) -> Mapping[str, Any]:
@@ -1915,6 +1918,13 @@ def _architecture_allocation_valid(request: _Request) -> Remedy:
         lines.notes.append("Records allocation structure only; claims no realization, deployment, execution, or runtime behavior.")
         return lines.remedy("ensure each non-kernel allocation in scope uses one valid allocatedTo end pair")
     alloc_label = view.label(request.subject)
+    resolution = responsibilities(view, request.scope).get(request.subject)
+    if resolution and resolution.problem:
+        lines.notes.append(resolution.problem)
+        lines.notes.append("Keep the actual usage path. Reference each intermediate grouping with a ref part "
+                           "on the assignment. Bind each decomposed action to a binary allocation definition "
+                           "and cover its subactions relative to the two ends.")
+        return lines.remedy(f"repair the responsibility path of {alloc_label}")
     ends, problem = allocation_ends(view).get(request.subject, ((), ""))
     unperformed_action: str | None = None
     if not problem and len(ends) == 2 and request.scope is not None:

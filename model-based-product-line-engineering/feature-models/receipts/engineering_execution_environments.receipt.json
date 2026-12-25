@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "7a5deef92a6773628dc094cf46d795aa9a623aa6320a3afb3ba3e3cf8459dee2",
+    "content_sha256": "e8f83a77b664671e77157effad8db903cd062669ef388dd315dbf23c3cda3b73",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "a2e7a100b0eae5674fed555904ca50471ddf5305e9d766cadc3320f645017359"
+    "sha256": "9fa9e497cdae346bed13646a7320416d3af827fdb0d9ce74bfe9abbb977c8b5d"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -690,8 +690,8 @@
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "1b6cccd1bc61ba78e6ff6d26673c2e68d30e1ccd",
-    "executor_revision": "1b6cccd1bc61ba78e6ff6d26673c2e68d30e1ccd"
+    "bundle_git_commit": "05f4f63d9543b4d0dbb57aaf6fe52bf49c5c17ce",
+    "executor_revision": "05f4f63d9543b4d0dbb57aaf6fe52bf49c5c17ce"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -944,8 +944,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml",
-      "sha256": "2bbea638d6ea67080a49d539095fed4ea405afbb70132164710969de73f85c6b",
-      "size": 26531
+      "sha256": "05f001055888c0829f650217222ef3824dad1bce5c18f15761098844d61bb050",
+      "size": 26375
     },
     {
       "authority": "reviewed",
@@ -1166,8 +1166,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_logical_architecture.sysml",
-      "sha256": "8bfe4699d11acf0996fecded9a715a3bb905b36da61bae5756f53607bca89e8a",
-      "size": 3831
+      "sha256": "60363037f5bbbfc23c880a3596e45c6b1d455b2885d5212863ad1b1d8471264b",
+      "size": 3808
     },
     {
       "authority": "reviewed",
@@ -1229,7 +1229,7 @@
     "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml": "248ac13a6a5902d1f5d4bd06e4162eaefdd42147e8987d1bcd7e3690a4d90771",
     "textual-notation-of-model/packages/shared-assets/adas-ad/adas_logical_architecture.sysml": "9e96f0daa293cab7049080c32733e8f1ee11cae44ba25e5120f330305252e78b",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml": "2d90925b8801fa012ab704913b03ab1afc79d472f220a3f2570b23d0161354b9",
-    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml": "e89a15809bdbf86dea313c59280a71a639e64a5d43ce09795ce1c93f43a7f536",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml": "54b1fd5b27991f76f97aef1a65df2323412679f88f5a26454475bf9663375cf1",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml": "ba17d6827a880dd60d5536367e8d418076a79676fc49255f2bb5494b73ebd758",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml": "ea69f353affa48c22bccfbd34f3b75750e144b842361be22345b552559321ad4",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_physical_software_realization.sysml": "543c9667cda94d49c5aec88d7e5e83459c78ea6a963ec3bbc9b62d8301707724",
@@ -1266,7 +1266,7 @@
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_operational_context.sysml": "efe94bf34077fa521d4ef06e54c5ba72245238f6e31c270ccc5bb49f73bdafe0",
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml": "7840831f28e224160b8649d46b06bd7278b9f874c821f0f9b234e30736df1298",
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_functional_architecture.sysml": "4f39190f19d00e158af16f754e38d7f4ec9fbb0c8234105fec3d39fc58c05497",
-    "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_logical_architecture.sysml": "c957528cb3ec7d82b8e081e11561083668d48d9ea8b454be6f69a3944c18a207",
+    "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_logical_architecture.sysml": "f25b8028fc4d274f58be11d006b47aae67cd896b07c5d5cc7368353acf3090c2",
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_operational_context.sysml": "30bddec1abafe3105e3323880528d85f783fd52b3dbd4b883487304a7f3251e2",
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml": "acb6a2eb5e8e25426a19acf30934f395fb07c80a9e38e7e0b514892d5ca1706c",
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_requirements.sysml": "83a242a47d32db0442e4e1e759ffe27e2d70a66f21120bee56205239206ce95f",

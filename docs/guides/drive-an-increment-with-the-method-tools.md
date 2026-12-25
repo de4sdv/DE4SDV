@@ -223,18 +223,18 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   `allocatedTo` from every native allocation's ends. It also covers the native
   SysML relations `frame`, `stakeholder`, `subject`, and `verify` from their
   memberships. A relation check reads only the model, never method fields.
-- **Allocations (phases 6 to 8).** `allocatedTo` counts an
-  `allocation <name> allocate <source> to <target>;`, typed or not, when its
-  two ends ground in one valid end pair:
+- **Allocations (phases 6 to 8).** Write a direct assignment as
+  `allocation <name> allocate <source> to <target>;`. With or without a
+  type, `allocatedTo` requires one valid end pair:
   - requirement to function (leaf composite `ActionUsage` performed or owned by
     the charter's `systemOfInterest`);
-  - function to logical element (leaf composite `PartUsage` beneath a
-    `#LogicalArchitecture` root); or
+  - function to logical element (a leaf composite `PartUsage` beneath a
+    `#LogicalArchitecture` root or a responsible subsystem as described below); or
   - logical element to physical element (composite `PartUsage` beneath a
     concrete `#PhysicalEERealization` or `#PhysicalSoftwareRealization` root).
 
-  An end written as a feature chain (`fixtureFlow.fnA`) counts as its last
-  feature. Near misses never block and appear with the gap without counting
+  The last feature in `fixtureFlow.fnA` identifies the end. The path
+  identifies the use. Near misses never block and appear with the gap without counting
   as the trace:
   - a plain dependency from the subject to an element of the target class; or
   - a dependency from such an element back to the subject.
@@ -249,6 +249,24 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   remove the named allocation. When an end is an action outside the
   increment's `systemOfInterest`, the remedy names the `perform` statement
   that makes it a function.
+
+  **Who owns the result?** Decide this in phase 7. Check the required result,
+  who decides it and who coordinates it. Record the decision on the assignment:
+
+  - Start at the actual logical root. Allocate to the nearest responsible part.
+  - For each grouping on the way, add one `ref part` inside the allocation.
+    Reference the full path to that grouping. Do not also allocate the same work to it.
+  - If the function decomposes, type the assignment with a binary `allocation def`.
+    Declare the action end first and the subsystem end second.
+    Allocate subactions relative to those ends. Repeat until each leaf has an owner.
+
+  For example, [the vehicle](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_logical_architecture.sysml)
+  assigns `vehicleCollisionResponse` to `vehicleLogicalSystem.adas.vehicleTargetAEBS`.
+  Its `groupedByAdas` reference stops at `vehicleLogicalSystem.adas`.
+  [AEBS](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml)
+  defines `AEBSResponsibility` once. Both applications bind the same internal
+  assignments. Removing the vehicle application leaves a gap even if the
+  standalone application still works. Do not add a function to fill a level.
 
   Absence is not established while any allocation is unreadable. In that case,
   the subject is reported as unreadable ("N allocations cannot be read, so

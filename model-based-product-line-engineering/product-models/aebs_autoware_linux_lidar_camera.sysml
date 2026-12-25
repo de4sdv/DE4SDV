@@ -6,8 +6,8 @@
  * Shared-assets model: textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml
  * Shared-assets model SHA-256: 82b6bccaa9e76eaff6e76300f7fb1ffb4655851efb6f875ca3cc2558f308aa43
  * Receipt: model-based-product-line-engineering/feature-models/receipts/sdv_product_line.receipt.json
- * Receipt SHA-256: cecd0e8c1c85ad77978f24e5a3a035572b4aba33559510c02c4153307b7d39a1
- * Elements SHA-256: a2e7a100b0eae5674fed555904ca50471ddf5305e9d766cadc3320f645017359
+ * Receipt SHA-256: efc508f05ae1a0d424b5e4f923e01e8b675f6cc017f0103c5307d16dfce3f4f4
+ * Elements SHA-256: 9fa9e497cdae346bed13646a7320416d3af827fdb0d9ce74bfe9abbb977c8b5d
  * Feature configuration: model-based-product-line-engineering/feature-configurations/aebs_autoware_linux_lidar_camera.sysml (aebsAutowareLinuxLidarCamera)
  * Feature configuration SHA-256: 6ba75fb8536161871757d388d44131749f0d4e53fb4b0a192d8007a2825e491a
  * PLEML feature model: model-based-product-line-engineering/feature-models/sdv_product_line.sysml

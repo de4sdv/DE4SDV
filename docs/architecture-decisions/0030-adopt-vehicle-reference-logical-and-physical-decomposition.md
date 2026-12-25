@@ -212,6 +212,22 @@ The journey link does not trigger a response. The model does not resolve
 warning presentation, brake actuation or the override criteria. It does not
 prove fault containment. `GAP-MW-029` remains open.
 
+### Responsibility boundaries in the logical vehicle
+
+**Update on 2026-12-25.** Apply [rule 12](../../methodologies/sysmod-sysmlv2/increment-workflow.md#method-rules-and-the-increment-workflow-model)
+at each responsibility boundary. Keep the levels and architecture layers
+below. A part can group other parts for one responsibility and own another.
+Decide from the required result, interfaces and decision authority.
+
+For collision response, `vehicleCollisionAssignment` names AEBS as the
+responsible subsystem. Its `groupedByAdas` reference keeps ADAS/AD on the
+path without assigning it a decision. The [AEBS logical architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml)
+owns the ten subordinate assignments. `aebsAssignment` applies them to
+the standalone system. The vehicle uses the same definition without
+naming the internal components. For the separate path observation,
+`groupedByServices` identifies base services as a grouping for the health proxy.
+Neither assignment selects a configuration or closes an evidence gap.
+
 ## Context
 
 ADR 0029 established `textual-notation-of-model/packages/shared-assets/` as the

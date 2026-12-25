@@ -163,11 +163,25 @@ end pair applies, exactly what the `realizedBy` alias served).
 The successor traversal reads a connector's ends as the method checks do
 (`de4sdv/semantic/relation_checks.py`). It reads each end's
 EndFeatureMembership, then its authored ReferenceSubsetting. An allocation end
-written as a feature chain is read as its last chaining feature. It never reads
-derived `source`
-or `target` keys; the licensed export has no `source`. The end pair of an
+written as a feature chain takes its endpoint identity from the last chaining
+feature. The traversal never reads derived `source` or `target` keys.
+The licensed export has no `source`. The end pair of an
 allocation is the method's too: the one pair both ends ground in through the
 validated kernel bindings. The viewer's Ask reads `allocatedTo` the same way.
+
+For logical integration, `de4sdv/semantic/responsibility.py` retains the
+ordered paths. A direct part reference on an assignment identifies an
+intermediate grouping for that responsibility. The two ordered ends of an
+allocation definition bind its nested assignments to the actual usages.
+The reader checks membership, typing and coverage at each binding. It does
+not count a declaration in an unused definition as a trace.
+
+An `allocatedTo` witness for a bound assignment includes `responsibility_paths`.
+Each entry lists the `source`, `target` and `allocations` IDs in root-to-leaf
+order. Two applications can share a leaf pair without sharing a path.
+Scoped checks require the root allocation in scope and the corresponding
+action on the system of interest. A path does not select a product or
+establish satisfaction, verification or execution.
 
 An answer is `incomplete`, never an absence, in these cases:
 

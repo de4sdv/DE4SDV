@@ -163,10 +163,9 @@ KNOWN_PRESENTATION_NOTES = {
         "They are not additional message paths."
     ),
     "aebsSystemInternalExchangeView": (
-        "The nine pairs of `«end»` labels under `=` identify boundary "
-        "delegations. They do not show the internal flows. For their "
-        "direction and endpoints, read the `flow` statements in "
-        "`VehicleTargetAEBSLogicalSystem`."
+        "The `=` labels mark nine boundary bindings. The `«flow»` labels "
+        "identify 17 internal flows by payload type. For direction and exact "
+        "endpoints, read the `flow` statements in `VehicleTargetAEBSLogicalSystem`."
     ),
     "aebsSimulationPhysicalStructureView": (
         "The tree lists some ports without their types. Repeated rows within a part "

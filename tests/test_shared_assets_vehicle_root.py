@@ -105,9 +105,9 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     logical_view = braced_body(log_code, "view vehicleLogicalStructureView")
     assert "viewpoint selectedLogicalStructureViewpoint : SystemStructureDefinitionViewpoint" in logical_view
     assert "frame vehicleLogicalStructureConcern;" in logical_view
-    assert "expose vehicleLogicalSystem;" in logical_view
-    assert "expose vehicleLogicalSystem::vehicleNetwork;" in logical_view
-    assert "expose vehicleLogicalSystem::vehicleBaseServices;" in logical_view
+    assert "expose VehicleLogicalSystem;" in logical_view
+    assert "expose VehicleLogicalSystem::vehicleNetwork;" in logical_view
+    assert "expose VehicleLogicalSystem::vehicleBaseServices;" in logical_view
     assert "render asTreeDiagram;" in logical_view
 
     # Neither mixed platform catalogue belongs to the vehicle.
@@ -271,11 +271,13 @@ def test_vehicle_composes_one_adas_subsystem_and_exposes_its_logical_parts() -> 
     ]
     view = braced_body(code, "view vehicleLogicalStructureView")
     assert "filter not (@ SysML::AllocationUsage);" in view
+    # Show each role at its declaring owner, not through an allocation end.
+    adas = "DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem"
     assert sorted(re.findall(r"\bexpose\s+([^;]+);", view)) == sorted([
-        "vehicleLogicalSystem", "vehicleLogicalSystem::vehicleNetwork",
-        "vehicleLogicalSystem::vehicleBaseServices", "vehicleLogicalSystem::adas",
-        "vehicleLogicalSystem::adas::vehicleTargetAEBS", "vehicleLogicalSystem::adas::closedLoopDriving",
-        "vehicleLogicalSystem::adas::driverAssistance", "vehicleLogicalSystem::adas::oddMonitoring",
+        "VehicleLogicalSystem", "VehicleLogicalSystem::vehicleNetwork",
+        "VehicleLogicalSystem::vehicleBaseServices", "VehicleLogicalSystem::adas",
+        adas, f"{adas}::vehicleTargetAEBS", f"{adas}::closedLoopDriving",
+        f"{adas}::driverAssistance", f"{adas}::oddMonitoring",
     ])
 
 
@@ -830,7 +832,7 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     veh_log_pkg = b.package("DE4SDV_VehicleLogicalArchitecture", source=veh_log_src)
     b.relationship("MembershipImport", veh_log_pkg, importedMembership=dict(veh_sys_def["owningRelationship"]))
     logical_def = b.definition("PartDefinition", "VehicleLogicalSystem", veh_log_pkg, specializes=[veh_sys_def])
-    logical_usage = b.usage("PartUsage", "vehicleLogicalSystem", veh_log_pkg, [logical_def])
+    b.usage("PartUsage", "vehicleLogicalSystem", veh_log_pkg, [logical_def])
 
     logical_concern = b.usage("ConcernUsage", "vehicleLogicalStructureConcern", veh_log_pkg, [conceptual_concern_def])
     b.subject(logical_concern, logical_def)
@@ -845,7 +847,7 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
         membership="FeatureMembership",
     )
     b.frame(logical_vp, logical_concern)
-    b.relationship("MembershipExpose", logical_view, importedMembership=dict(logical_usage["owningRelationship"]))
+    b.relationship("MembershipExpose", logical_view, importedMembership=dict(logical_def["owningRelationship"]))
 
     veh_phys_pkg = b.package("DE4SDV_VehiclePhysicalArchitecture", source=veh_phys_src)
     for imported in (veh_sys_def, platform_def, motion_def, sensors_def, software_def):

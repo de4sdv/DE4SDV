@@ -29,6 +29,7 @@ from de4sdv.sysml_api.errors import IdentityNotFoundError
 
 from .increment_scope import ModelView
 from .model_contract import STRUCTURAL_ENDPOINT_ANCHORS, STRUCTURAL_USAGE_ENDPOINTS
+from .responsibility import responsibilities
 from .relation_checks import (
     MethodSideInput,
     allocation_ends,
@@ -67,10 +68,10 @@ def connectors(view: ModelView, relation: str) -> dict[str, tuple[tuple[str, ...
             if view.index.typed_by(connection) & carriers}
 
 
-def end_pair(view: ModelView, relation: str, source: str, target: str) -> str:
+def end_pair(view: ModelView, relation: str, source: str, target: str, connector: str | None = None) -> str:
     """The end pair a fact grounds in; refuses anything but exactly one."""
     if relation == ALLOCATED_TO:
-        rows = allocation_pairs(view, relation, source, target)
+        rows = allocation_pairs(view, relation, source, target, allocation_id=connector)
     else:
         rows = list((view.contract.profile.get("relations") or {}).get(relation) or ())
     if len(rows) != 1:
@@ -113,12 +114,18 @@ def method_facts(view: ModelView, relation: str) -> tuple[frozenset[Fact], tuple
             continue
         if not ends:
             continue  # a connector that owns no end is no fact
+        if relation == ALLOCATED_TO:
+            context = responsibilities(view).get(connector)
+            if context and context.problem:
+                if context.unreadable:
+                    problems.append(f"{view.label(connector)}: {context.problem}")
+                continue
         directions = [(ends[0], ends[1])] if relation == ALLOCATED_TO else [(ends[0], ends[1]), (ends[1], ends[0])]
         for subject, other in directions:
             if other not in targets_of(subject):
                 continue
             try:
-                found.add((subject, other, end_pair(view, relation, subject, other), connector))
+                found.add((subject, other, end_pair(view, relation, subject, other, connector), connector))
             except (IdentityNotFoundError, MethodSideInput) as error:
                 problems.append(f"{view.label(connector)}: {error}")
     return frozenset(found), tuple(problems)
