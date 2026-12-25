@@ -393,25 +393,63 @@ def test_payload_paths_do_not_match_port_delegations():
     assert _delegations(pair[:-1] + ["::> node.sensorIn.payload"]) != expected
 
 
-def test_vehicle_exchange_views_identify_each_delegation_when_rendered_as_end_pairs():
+def _view_section(view):
     index = (ADAS / "VIEWS.md").read_text(encoding="utf-8")
-    for view, source, count in (
-        ("aebsPhysicalSoftwareDelegationView", "aebs_physical_software_realization.sysml", 13),
-        ("aebsSystemInternalExchangeView", "aebs_logical_architecture.sysml", 9),
-    ):
-        labels = _diagram_labels(ADAS, view)
-        expected = re.findall(r"\bbind (\w+) = (\w+\.\w+);", _code(source))
-        assert len(expected) == count
-        assert _delegations(labels) == Counter((f"::> {a}", f"::> {b}") for a, b in expected)
-        assert labels.count("«end»") == 2 * count
-        section = index.split(f"### `{view}`", 1)[1].split("\n##", 1)[0]
-        assert "**Presentation note:**" in section and "«end»" in section
-        if view == "aebsSystemInternalExchangeView":
-            assert "They do not show the internal flows." in section
-            assert "`VehicleTargetAEBSLogicalSystem`" in section
-            assert "renderer draws bind and flow edges" not in (ADAS / source).read_text(encoding="utf-8")
-        else:
-            assert "They are not additional message paths." in section
+    return index.split(f"### `{view}`", 1)[1].split("\n##", 1)[0]
+
+
+def test_physical_software_delegations_use_end_pairs():
+    view = "aebsPhysicalSoftwareDelegationView"
+    labels = _diagram_labels(ADAS, view)
+    expected = re.findall(r"\bbind (\w+) = (\w+\.\w+);", _code("aebs_physical_software_realization.sysml"))
+    assert labels.count("=") == len(expected) == 13
+    assert _delegations(labels) == Counter((f"::> {a}", f"::> {b}") for a, b in expected)
+    assert labels.count("«end»") == 2 * len(expected)
+    section = _view_section(view)
+    assert "**Presentation note:**" in section and "«end»" in section
+    assert "They are not additional message paths." in section
+
+
+def test_logical_exchange_shows_boundary_bindings_and_internal_flow_labels():
+    view = "aebsSystemInternalExchangeView"
+    source = "aebs_logical_architecture.sysml"
+    code = _code(source)
+    system = braced_body(code, "part def VehicleTargetAEBSLogicalSystem")
+    labels = _diagram_labels(ADAS, view)
+    assert not {"«end»", "«allocate»", "«end ref»"}.intersection(labels)
+
+    # Syside groups inherited port and item rows by part, then labels each
+    # binding with the two port names. Never guess an owner for an ambiguous end.
+    owners = {}
+    endpoints = Counter()
+    owner = None
+    for i, label in enumerate(labels):
+        if label == "«part»":
+            owner = labels[i + 1].removeprefix("^").split(" : ")[0]
+        elif re.fullmatch(r"\^\w+", label):
+            assert owner and label[1:] not in owners
+            owners[label[1:]] = owner
+        elif re.fullmatch(r"\^\w+\.\w+", label):
+            endpoints[f"{owner}.{label[1:]}"] += 1
+
+    bindings = re.findall(r"\bbind (\w+) = (\w+\.\w+);", system)
+    assert len(owners) == labels.count("=") == len(bindings) == 9
+    pairs = [labels[i + 1:i + 3] for i, label in enumerate(labels) if label == "="]
+    assert Counter((outer, f"{owners[inner]}.{inner}") for outer, inner in pairs) == Counter(bindings)
+
+    flows = re.findall(r"\bflow from (\w+\.\w+\.\w+) to (\w+\.\w+\.\w+);", system)
+    assert labels.count("«flow»") == len(flows) == 17
+    assert endpoints == Counter(end for flow in flows for end in flow)
+    types = dict(re.findall(r"\bout item (\w+) : (\w+);", code))
+    assert Counter(labels[i + 1] for i, label in enumerate(labels) if label == "«flow»") == Counter(
+        f"of {types[start.rsplit('.', 1)[1]]}" for start, _ in flows
+    )
+
+    section = _view_section(view)
+    assert "**Presentation note:**" in section and "«end»" not in section
+    assert "nine boundary bindings" in section and "17 internal flows" in section
+    assert "`VehicleTargetAEBSLogicalSystem`" in section
+    assert "renderer draws bind and flow edges" not in (ADAS / source).read_text(encoding="utf-8")
 
 
 def test_native_software_exposes_the_delegated_ports_and_not_a_second_transport():

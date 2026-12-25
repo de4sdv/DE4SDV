@@ -68,7 +68,8 @@ Reviewers need typed boundary and internal exchanges, direction, and delegation 
 - **Render:** `asInterconnectionDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
-- **Presentation note:** The nine pairs of `«end»` labels under `=` identify boundary delegations. They do not show the internal flows. For their direction and endpoints, read the `flow` statements in `VehicleTargetAEBSLogicalSystem`.
+- **Presentation note:** This is a dense review artifact; open the SVG at full size rather than reading it from the page thumbnail.
+- **Presentation note:** The `=` labels mark nine boundary bindings. The `«flow»` labels identify 17 internal flows by payload type. For direction and exact endpoints, read the `flow` statements in `VehicleTargetAEBSLogicalSystem`.
 
 ![aebsSystemInternalExchangeView](diagrams/diagram-aebsSystemInternalExchangeView.svg)
 
