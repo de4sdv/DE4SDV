@@ -101,12 +101,15 @@ from .relation_checks import (
     compute_node_lineage,
     endpoint_in_class,
     inside_execution_environment,
+    integrated_functions,
     kernel_lineage,
+    leaf_actions_of,
     native_allocation_rows,
     performed_system_functions,
     software_to_node_assignments,
     structural_layer_parts,
 )
+from .responsibility import responsibilities
 from .revision_index import MultiplicityError
 
 #: The governed ``MethodPhase`` literals of the method kernel, by phase number.
@@ -345,10 +348,14 @@ def _architecture_subjects_for_role(
         source, target = ends
         if target in found:
             continue
+        context = responsibilities(view, increment).get(allocation)
+        if context and (context.problem or (role == "LogicalElement" and context.refined)):
+            continue  # An integration assignment does not create another physical obligation.
         if not any(endpoint_in_class(view, target, cls, increment=increment) for cls in target_classes):
             continue
         grounded = [row for relation in relations
-                    for row in allocation_pairs(view, relation, source, target, increment=increment)]
+                    for row in allocation_pairs(view, relation, source, target, increment=increment,
+                                                allocation_id=allocation)]
         if any(row in wanted for row in grounded):
             found.append(target)
     return list(ordered(view, found))
@@ -526,7 +533,15 @@ def _parameter_subjects(spec: me.ObligationSpec, ctx: me.EvaluationContext) -> t
         return list(architecture_allocations_in_scope(view, increment)), diagnostics
     if role:
         try:
-            return _architecture_subjects_for_role(view, increment, role, rows), diagnostics
+            subjects = _architecture_subjects_for_role(view, increment, role, rows)
+            if role == "Function" and spec.phase == CANONICAL_PHASE_LITERALS[7]:
+                # The composing use owes the assignment, not a leaf declared by the supplier.
+                integrated = integrated_functions(view, increment)
+                if integrated:
+                    outside = {leaf for action in integrated for leaf in leaf_actions_of(view, action)}
+                    outside.difference_update(scope_closure(view, increment))
+                    subjects = list(ordered(view, sorted(set(subjects).difference(outside).union(integrated))))
+            return subjects, diagnostics
         except MethodSideInput as missing:
             raise me.SubjectResolutionError(me.INPUT_UNAVAILABLE, diagnostics=(missing.detail,),
                                             missing=(missing.marker,))

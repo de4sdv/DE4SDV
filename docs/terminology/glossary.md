@@ -30,6 +30,8 @@
 | Model kind | Conventions for a type of model, such as the allowed rows, columns and cell meanings of a function allocation matrix. |
 | Correspondence | A relationship between architecture description elements, such as the link from an operational performer to a system context role. |
 | Decomposition level | Where an element sits in a particular whole-to-part hierarchy. A change from specification to realization changes abstraction, not necessarily decomposition level. |
+| Responsibility boundary | The logical part that owes a particular result in a given usage and configuration. It can assign subordinate work to its own parts. |
+| Structural grouping | An intermediate part on an allocation path that does not own this result. A reference on the allocation identifies it for this responsibility only. |
 | O/R/F/L/P (ORFLP) | DE4SDV shorthand for questions about operation, requirements, functions, logical structure and physical realization. See the [SAF viewpoint map](../../methodologies/sysmod-sysmlv2/saf-viewpoint-map.md). |
 | Increment | A bounded, reviewable unit of DE4SDV work that answers one engineering question and leaves behind reviewable artifacts. Work follows the 12-phase increment workflow, ending at a baseline decision. |
 | Phase | One step of the 12-phase increment workflow executed inside an increment (0 framing … 11 baseline). Phases are workflow steps; they never receive identifiers and never name enduring model partitions. See [naming conventions](../naming/naming-conventions.md). |

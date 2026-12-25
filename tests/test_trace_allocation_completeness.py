@@ -182,6 +182,7 @@ PAIRS = {
     "LogicalRoleToFunction": (FUNCTION, LOGICAL),  # allocates functions to logical roles
     "LogicalRoleToPhysicalRealization": (LOGICAL, PHYSICAL),
     "FunctionalToSystemResponsibility": (FUNCTION, LOGICAL),
+    "AEBSResponsibility": (FUNCTION, LOGICAL),
     "LogicalToPhysicalSoftwareCandidate": (LOGICAL, PHYSICAL),
     # AEBS core slices (pre-existing allocations, now pinned too).
     "AvailableLogicalToPhysicalSoftwareRealization": (LOGICAL, PHYSICAL),
@@ -200,7 +201,7 @@ EXCLUDED_ALLOCATION_DEFS = {
 ALLOCATION_FILES = {
     VEHICLE_F: ((VEHICLE_F, MW_N, MW_F), {(REQUIREMENT, FUNCTION): 1}, {}, (REQUIREMENT, FUNCTION)),
     VEHICLE_L: ((VEHICLE_L, VEHICLE_F, ADAS_L, AEBS_F, AEBS_L, MW_F, MW_L),
-                {(FUNCTION, LOGICAL): 4}, {}, (FUNCTION, LOGICAL)),
+                {(FUNCTION, LOGICAL): 2}, {}, (FUNCTION, LOGICAL)),
     VIS_F: ((VIS_F, VIS_N), {(REQUIREMENT, FUNCTION): 10}, {}, None),
     VIS_L: ((VIS_L, VIS_F), {(FUNCTION, LOGICAL): 8}, {}, None),
     VIS_P: ((VIS_P, VIS_L), {(LOGICAL, PHYSICAL): 9}, {}, None),
@@ -212,7 +213,7 @@ ALLOCATION_FILES = {
         "reqEvidenceResponsibility": (REQUIREMENT, FUNCTION),
         "traceMaintenanceResponsibility": (FUNCTION, LOGICAL),
     }),
-    AEBS_L: ((AEBS_L, AEBS_F), {(FUNCTION, LOGICAL): 10}, {}, None),
+    AEBS_L: ((AEBS_L, AEBS_F), {(FUNCTION, LOGICAL): 11}, {}, None),
     AEBS_P: ((AEBS_P, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 13}, None),
     AEBS_NOMINAL: ((AEBS_NOMINAL, AEBS_L), {(LOGICAL, PHYSICAL): 3},
                    {"SystemToSoftwareSignalMappingCandidate": 13}, None),
@@ -314,7 +315,7 @@ def lineage(codes, name, seen=None):
 # may precede the declared name, and a usage may have more than one type (``part adapter : A, B``).
 USAGE = (
     r"\b(?:ref\s+)?(?:#(?:LogicalArchitecture|PhysicalEERealization|PhysicalSoftwareRealization)\s+)?"
-    r"(?:part|action|requirement)\s+(?:(?::>>|redefines)\s+)?(?:<'[^']*'>\s*)?{name}"
+    r"(?:part|action|requirement|end)\s+(?:(?::>>|redefines)\s+)?(?:<'[^']*'>\s*)?{name}"
     r"(?:\s*:\s*(\w+(?:\s*,\s*\w+)*)(?:\s*:>>\s*systemOfInterest\b)?)?\s*([{{;])"
 )
 
@@ -480,19 +481,23 @@ def test_intervention_allocates_requests_and_protection_through_the_composed_veh
     package = braced_body(code, "package DE4SDV_VehicleLogicalArchitecture")
     members = direct(package)
     aebs = "vehicleLogicalSystem.adas.vehicleTargetAEBS"
-    expected = [
-        ("vehicleWarningRequest", "vehicleCollisionResponse.requestWarning", f"{aebs}.warningManagement"),
-        ("vehicleInterventionDecision", "vehicleCollisionResponse.requestBraking", f"{aebs}.interventionDecision"),
-        ("vehicleInterventionCoordination", "vehicleCollisionResponse.requestBraking", f"{aebs}.emergencyCoordination"),
-        ("vehicleProtectionObservation", "vehiclePathProtection", "vehicleLogicalSystem.vehicleBaseServices.healthProxy"),
+    assert allocations(members) == [
+        ("vehicleCollisionAssignment", "AEBSResponsibility", "vehicleCollisionResponse", aebs),
+        ("vehicleProtectionObservation", "", "vehiclePathProtection", "vehicleLogicalSystem.vehicleBaseServices.healthProxy"),
     ]
-    assert sorted(allocations(members)) == sorted((n, "", s, t) for n, s, t in expected)
+    assert "private import DE4SDV_AEBSLogicalArchitecture::AEBSResponsibility;" in members
+    for name, group in (("vehicleCollisionAssignment", "adas"), ("vehicleProtectionObservation", "vehicleBaseServices")):
+        assignment = block(package, package.index("{", members.index("allocation " + name)))
+        assert re.fullmatch(rf"\s*ref part \w+ references vehicleLogicalSystem\.{group};\s*", assignment)
     # This root assigns responsibilities. It does not sequence or gate the two actions.
     imports = [
         "private import DE4SDV_VehicleFunctionalArchitecture::vehicleCollisionResponse;",
         "private import DE4SDV_VehicleFunctionalArchitecture::vehiclePathProtection;",
     ]
-    allowed = imports + [f"allocation {n} allocate {s} to {t};" for n, s, t in expected]
+    allowed = imports + [
+        f"allocation vehicleCollisionAssignment : AEBSResponsibility allocate vehicleCollisionResponse to {aebs} {{",
+        "allocation vehicleProtectionObservation allocate vehiclePathProtection to vehicleLogicalSystem.vehicleBaseServices.healthProxy {",
+    ]
     references = re.compile(
         r"\b(?:DE4SDV_VehicleFunctionalArchitecture|vehicleCollisionResponse|vehiclePathProtection|healthProxy)\b"
     )
@@ -501,15 +506,40 @@ def test_intervention_allocates_requests_and_protection_through_the_composed_veh
         assert sorted(" ".join(s.split()) for s in statements if references.search(s)) == sorted(allowed)
     assert not re.search(r"\b(?:action|perform|succession|first|then|bind|flow|message|connect|connection|"
                          r"if|guard|accept|send|transition)\b", package)
-    # Match the responsibilities on the actual component reference usages, not just their types.
-    local = [(s, t) for _, _, s, t in allocations(code_of(AEBS_L))]
-    for _, source, target in expected:
-        if target.startswith(aebs + "."):
-            assert (source.replace("vehicleCollisionResponse", "vehicleTargetAEBSFunctionalFlow"),
-                    target.replace(aebs, "system")) in local
+    assert not re.search(r"\b(?:warningManagement|interventionDecision|emergencyCoordination)\b", package)
     assert ("platformSoftwareFunctionalFlow::protectSafetyPath", "vehicleBaseServicesLogicalSystem::healthProxy") in [
         (s, t) for _, _, s, t in allocations(code_of(MW_L))
     ]
+
+
+def test_aebs_binds_the_same_ten_assignments_locally_and_in_the_vehicle():
+    package = braced_body(code_with_offsets(AEBS_L.read_text()), "package DE4SDV_AEBSLogicalArchitecture")
+    assert allocations(direct(package)) == [
+        ("aebsAssignment", "AEBSResponsibility", "vehicleTargetAEBSFunctionalFlow", "system")]
+    body = braced_body(package, "allocation def AEBSResponsibility")
+    assert re.findall(r"\bend (\w+) : (\w+);", direct(body)) == [
+        ("response", "VehicleTargetAEBSFunctionalFlow"), ("aebs", "VehicleTargetAEBSLogicalSystem")]
+    expected = {
+        "acquireState": ("stateAcquisition",),
+        "assessRisk": ("egoPathPrediction", "targetProcessing", "collisionRiskEvaluation"),
+        "requestWarning": ("warningManagement",),
+        "evaluateOverride": ("interventionDecision",),
+        "requestBraking": ("interventionDecision", "emergencyCoordination"),
+        "monitorFailure": ("healthSupervision",),
+        "recordEvidence": ("evidenceRecording",),
+    }
+    assert sorted((kind, s, t) for _, kind, s, t in allocations(direct(body))) == sorted(
+        ("FunctionalToSystemResponsibility", f"response.{s}", f"aebs.{t}")
+        for s, targets in expected.items() for t in targets)
+    matrix = braced_body(package, "view aebsSystemFunctionMappingView")
+    assert "expose DE4SDV_AEBSLogicalArchitecture::AEBSResponsibility::*;" in matrix
+
+
+def test_native_logical_method_declares_responsibility_checks():
+    text = (KERNEL / "de4sdv_increment_workflow.sysml").read_text()
+    gate = text.split("metadata logicalArchitectureAllocationValid :", 1)[1].split(":>> check", 1)[0]
+    for term in ("nearest", "grouping", "subaction", "usage path", "unreadable"):
+        assert term in gate
 
 
 def test_vehicle_assigns_platform_services_and_application_to_their_own_nodes():
@@ -627,12 +657,19 @@ def test_every_model_allocation_file_is_governed():
     assert found == set(ALLOCATION_FILES), sorted(str(p.relative_to(ROOT)) for p in found ^ set(ALLOCATION_FILES))
 
 
-def test_recorded_composite_deviations_are_never_allocation_endpoints():
+def test_recorded_composite_deviations_only_bind_as_complete_responsibility_applications():
     ends = set()
+    applications = []
     for path, (files, _, _, _) in ALLOCATION_FILES.items():
-        for _, kind, source, target in allocations(code_of(path)):
+        for name, kind, source, target in allocations(code_of(path)):
+            if kind == "AEBSResponsibility":
+                assert resolve(source, files) == "VehicleTargetAEBSFunctionalFlow"
+                assert resolve(target, files) == "VehicleTargetAEBSLogicalSystem"
+                applications.append((path, name))
+                continue
             if kind not in EXCLUDED_ALLOCATION_DEFS:
                 ends |= {*types_of(resolve(source, files)), *types_of(resolve(target, files))}
+    assert set(applications) == {(AEBS_L, "aebsAssignment"), (VEHICLE_L, "vehicleCollisionAssignment")}
     assert len(ends) >= 55, "the scan must resolve the allocation endpoints"
     assert not ends & AEBS_CORE_COMPOSITE_DEVIATIONS
 

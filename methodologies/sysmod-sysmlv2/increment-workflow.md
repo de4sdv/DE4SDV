@@ -200,7 +200,8 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
     Each function allocates to at least one logical element.
     Each logical element allocates to at least one physical element.
     The trace uses `allocatedTo`: native `allocate <source> to <target>;`.
-    A feature-chain end (`a.b`) resolves to its last feature.
+    The last feature of a chain (`a.b`) identifies the end. Keep the path
+    to check the assignment in its actual context.
     Plain dependencies do not count; checks report them as near misses.
     Non-kernel allocations in scope outside approved end pairs also appear
     in uncovered-element gaps and fail the blocking allocation check.
@@ -214,6 +215,26 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
     boundary.
     Phase 7 discovers logical elements as leaf composite parts under
     `#LogicalArchitecture` roots and allocation targets.
+    **Responsibility-driven recursive allocation.** During logical design,
+    identify the part that owes the result. Review its interfaces, decisions
+    and coordination duties. Containment alone does not assign responsibility.
+    On each integration path, allocate to the nearest responsible part.
+    For each intermediate grouping, put one `ref part` on that allocation.
+    Reference the exact path from the root to the grouping. A grouping
+    cannot take the same responsibility on that path.
+
+    For a decomposed responsibility, apply a binary `allocation def` to
+    the actual function and subsystem. Its nested allocations start at the
+    ordered ends. Cover every leaf subaction. Repeat at each subordinate
+    responsibility boundary. Do not copy functions to match a grouping.
+
+    Check each local use of an external decomposition, not its supplier's
+    leaves. Also check each local use of a flow that an in-scope allocation
+    definition refines. Keep local leaf checks. A definition alone gives no
+    coverage. An assignment for another usage or configuration does not count.
+    A missing or conflicting assignment fails. An unresolved path gives
+    `INDETERMINATE`. The subsystem assignment adds no physical obligation.
+
     Phase 8 discovers physical elements as composite parts under
     `#PhysicalEERealization` and `#PhysicalSoftwareRealization` roots and
     allocation targets.

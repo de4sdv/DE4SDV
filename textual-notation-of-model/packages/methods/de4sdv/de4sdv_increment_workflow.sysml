@@ -487,18 +487,31 @@ package DE4SDV_IncrementWorkflow {
          * function of the increment allocates to at least one logical element
          * through native `allocate`. Logical elements are the leaf composite
          * parts under a `#LogicalArchitecture` root and the targets of in-scope
-         * allocations. Advisory: each logical element carries a function. */
+         * allocations. Assign each integrated function to its nearest responsible part.
+         * A subsystem assignment binds its internal allocations, not another physical obligation.
+         * Advisory: each logical element carries a function. */
     attribute :>> phase = MethodPhase::phase7_logicalArchitecture;
     in action functions[1..*];
     out part logicalElements[1..*];
     in allocation architectureAllocations[0..*];
 
     metadata functionAllocatedToLogicalElement : MethodCheck about functions {
-      doc /* Each function of the increment allocates to at least one logical element. Responsibility assignment only; no realization or transitivity claim. */
+      doc /* Each function of the increment allocates to at least one logical element.
+           * Check each local use of a flow whose leaves belong to another scope.
+           * Also check each local use of the action type at the first end of an in-scope allocation definition with nested assignments.
+           * Check the actual use even if its assignment is missing. Keep local leaf checks.
+           * Responsibility assignment only; no realization or transitivity claim. */
       :>> check = "allocatedTo";
     }
     metadata logicalArchitectureAllocationValid : MethodCheck about architectureAllocations {
-      doc /* Each non-kernel allocation in scope grounds in one valid allocatedTo end pair without overlapping or unrecognized layer anchors. Allocation structure only; no satisfaction claim. */
+      doc /* Each non-kernel allocation in scope grounds in one valid allocatedTo end pair without overlapping or unrecognized layer anchors.
+           * On each logical integration path, allocate to the nearest responsible part.
+           * Declare each intermediate grouping by a direct ref part on that assignment. Reference the exact prefix of the target usage path.
+           * A grouping cannot take the same responsibility. Bind a decomposed action to a binary allocation definition.
+           * Its nested allocations start at the ordered ends and cover each leaf subaction on that usage path.
+           * Apply this rule recursively. An unused definition gives no coverage.
+           * Keep each usage and configuration separate. Missing or conflicting assignments fail. An unreadable path is indeterminate.
+           * Allocation structure only; no satisfaction claim. */
       :>> check = "architectureAllocationValid";
     }
     metadata logicalArchitecturePurity : MethodCheck about logicalElements {

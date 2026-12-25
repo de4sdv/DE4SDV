@@ -113,6 +113,7 @@ from .relation_checks import (
     compute_node_lineage,
     conflicting_layer_anchor_reason,
     inside_execution_environment,
+    integrated_functions,
     is_non_integration_root,
     is_variant_member,
     logical_integration_slots,
@@ -2214,6 +2215,7 @@ def evaluate_domain(
     logical_anchor_roots: list[str] = []
     logical_int_roots: list[str] = []
     logical_int_slots: list[str] = []
+    integration_actions: tuple[str, ...] = ()
     logical_error: str | None = None
     try:
         logical_parts = list(
@@ -2222,6 +2224,8 @@ def evaluate_domain(
         logical_anchor_roots = list(anchor_roots(view, LOGICAL_ARCHITECTURE_ANCHOR, scope=domain.scope_closure))
         logical_int_roots = list(structural_logical_integration_roots(view, scope=domain.scope_closure))
         logical_int_slots = list(logical_integration_slots(view, scope=domain.scope_closure))
+        if has_soi:
+            integration_actions = integrated_functions(view, adapter)
     except (IdentityNotFoundError, MethodSideInput) as exc:
         logical_error = str(exc)
 
@@ -2261,7 +2265,8 @@ def evaluate_domain(
         ordered(view, [*logical_anchor_roots, *logical_int_roots, *unpopulated_logical_roots])
     )
 
-    if logical_parts or logical_purity_subjects or logical_error is not None:
+    logical_actions = list(dict.fromkeys([*(functions if logical_parts or logical_int_slots else ()), *integration_actions]))
+    if logical_parts or logical_purity_subjects or logical_actions or logical_error is not None:
         active_phases.append("phase7_logicalArchitecture")
         if logical_error is not None:
             gates.append(_indeterminate_gate(
@@ -2277,11 +2282,11 @@ def evaluate_domain(
                 detail=logical_error,
             ))
         else:
-            if functions and (logical_parts or logical_int_slots):
+            if logical_actions:
                 gates.append(_run_subject_check(
                     view, adapter, gate_id="functionAllocatedToLogicalElement",
                     phase="phase7_logicalArchitecture", check_id="allocatedTo",
-                    subjects=functions, required=True, domain_scope=domain,
+                    subjects=logical_actions, required=True, domain_scope=domain,
                 ))
             if logical_purity_subjects:
                 gates.append(_run_subject_check(
@@ -2514,7 +2519,7 @@ def evaluate_domain(
         "incrementHasFunction": not (functions or func_reqs or functions_error or func_req_unbound),
         "functionalRequirementAllocatedToFunction": not (func_reqs or functions_error or func_req_unbound),
         "functionCarriesRequirement": not functions,
-        "functionAllocatedToLogicalElement": not (functions and (logical_parts or logical_int_slots)),
+        "functionAllocatedToLogicalElement": not logical_actions,
         "logicalElementCarriesFunction": not logical_parts,
         "logicalArchitecturePurity": not logical_purity_subjects,
         "logicalElementAllocatedToPhysicalElement": not (logical_parts and (physical_parts or physical_int_roots)),

@@ -28,6 +28,7 @@ from urllib.parse import unquote, urlsplit
 from de4sdv.sysml_api.errors import IdentityNotFoundError
 from de4sdv.sysml_api.repository import element_id, reference_ids
 from .increment_scope import ModelView
+from .responsibility import responsibilities
 from .kernel_binding_index import KernelBindingIndex
 from .query import SemanticQueryService
 from .relation_checks import (LOGICAL_ARCHITECTURE_ANCHOR, PHYSICAL_REALIZATION_ANCHOR,
@@ -495,7 +496,12 @@ class SuccessorTraversal(SemanticTraversal):
                             raise IdentityNotFoundError("usage endpoint typing evidence is missing or unresolved")
                     if (sources[0] if inverse else targets[0]) not in reached:
                         continue  # the ends ground in no end pair: supported absence
-                    pairs = allocation_pairs(view, canonical, sources[0], targets[0])
+                    resolution = responsibilities(view).get(element_id(rel))
+                    if resolution and resolution.problem:
+                        continue  # another usage with the same leaf pair cannot rescue this witness
+                    paths = ({"responsibility_paths": [path.witness() for path in resolution.paths]}
+                             if resolution else {})
+                    pairs = allocation_pairs(view, canonical, sources[0], targets[0], allocation_id=element_id(rel))
                     if len(pairs) != 1:
                         raise IdentityNotFoundError("overlapping endpoint identity routing")
                     row = pairs[0]
@@ -508,7 +514,7 @@ class SuccessorTraversal(SemanticTraversal):
                              target_root=_allocation_endpoint_root(view, tgt_cls),
                              native_source=sources[0], native_target=targets[0], context_id=context,
                              carrier=_end_pair_carrier(row), canonical_predicate=canonical,
-                             claim_boundary=CLAIM_BOUNDARY)))
+                             claim_boundary=CLAIM_BOUNDARY, **paths)))
                     continue
                 if len(self._governed_meanings(rel, left, right, resolver_for)) > 1:
                     raise IdentityNotFoundError("carrier grounds under overlapping governed endpoint meanings")

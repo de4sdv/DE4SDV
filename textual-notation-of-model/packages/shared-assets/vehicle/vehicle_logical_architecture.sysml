@@ -12,6 +12,7 @@ package DE4SDV_VehicleLogicalArchitecture {
   private import DE4SDV_VehicleFunctionalArchitecture::vehicleCollisionResponse;
   private import DE4SDV_VehicleFunctionalArchitecture::vehiclePathProtection;
   private import DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem;
+  private import DE4SDV_AEBSLogicalArchitecture::AEBSResponsibility;
   private import DE4SDV_VehicleNetworkLogicalArchitecture::VehicleNetworkLogicalSystem;
   private import DE4SDV_PlatformSoftwareLogicalArchitecture::VehicleBaseServicesLogicalSystem;
   private import DE4SDV_Stakeholders::SystemsEngineer;
@@ -38,27 +39,20 @@ package DE4SDV_VehicleLogicalArchitecture {
      */
   }
 
-  // Assign the vehicle's actions to parts of this vehicle. Each domain keeps
-  // its internal allocations on its own reference usages.
+  // ADAS groups the parts for this response. AEBS owns the decisions and
+  // allocates the subactions. A request does not establish delivery or actuation.
+  allocation vehicleCollisionAssignment : AEBSResponsibility
+    allocate vehicleCollisionResponse to vehicleLogicalSystem.adas.vehicleTargetAEBS {
+    ref part groupedByAdas references vehicleLogicalSystem.adas;
+  }
 
-  // A warning request does not establish that the driver receives a warning.
-  allocation vehicleWarningRequest
-    allocate vehicleCollisionResponse.requestWarning
-    to vehicleLogicalSystem.adas.vehicleTargetAEBS.warningManagement;
-
-  // AEBS decides and coordinates the request. The logical request expresses
-  // intent. It does not specify the handoff to the brakes.
-  allocation vehicleInterventionDecision
-    allocate vehicleCollisionResponse.requestBraking
-    to vehicleLogicalSystem.adas.vehicleTargetAEBS.interventionDecision;
-  allocation vehicleInterventionCoordination
-    allocate vehicleCollisionResponse.requestBraking
-    to vehicleLogicalSystem.adas.vehicleTargetAEBS.emergencyCoordination;
-
+  // For this observation only, base services groups the reporting part.
   // The health proxy reports path status. It has no command authority.
   allocation vehicleProtectionObservation
     allocate vehiclePathProtection
-    to vehicleLogicalSystem.vehicleBaseServices.healthProxy;
+    to vehicleLogicalSystem.vehicleBaseServices.healthProxy {
+    ref part groupedByServices references vehicleLogicalSystem.vehicleBaseServices;
+  }
 
   concern vehicleLogicalStructureConcern : ConceptualStructureConcern {
     doc /*

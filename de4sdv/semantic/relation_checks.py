@@ -71,6 +71,7 @@ _T = TypeVar("_T")
 from de4sdv.sysml_api.errors import IdentityNotFoundError
 from de4sdv.sysml_api.repository import reference_ids
 
+from . import responsibility
 from .increment_scope import (
     IncrementScope,
     ModelView,
@@ -373,14 +374,23 @@ def allocation_pairs(
     target: str,
     *,
     increment: IncrementScope | None = None,
+    allocation_id: str | None = None,
 ) -> list[Mapping[str, Any]]:
     """The end pairs of ``relation`` an allocation from ``source`` to ``target`` grounds in (validated
     kernel lineage or structural layer anchors). When ``increment`` is given, ``Function`` endpoints
     must be performed or owned by that increment's ``systemOfInterest`` (or a composite part inside it).
     Raises :class:`MethodSideInput` when a class has no validated kernel binding."""
+    context = responsibility.responsibilities(view, increment).get(allocation_id) if allocation_id else None
+    if context and allocation_id is not None:
+        if not context.paths or allocation_ends(view)[allocation_id][0] != (source, target):
+            return []
+    # A standalone application binds a subsystem root, not an extra leaf for phase 8.
+    standalone = context and context.refined and any(
+        p.source[-1] == source and p.target == (target,) for p in context.paths)
     return [row for _name, row in native_allocation_rows(view, relation)
             if endpoint_in_class(view, source, str(row["sourceClass"]), increment=increment)
-            and endpoint_in_class(view, target, str(row["targetClass"]), increment=increment)]
+            and (endpoint_in_class(view, target, str(row["targetClass"]), increment=increment)
+                 or (standalone and row["sourceClass"] == "Function" and row["targetClass"] == "LogicalElement"))]
 
 
 def allocation_hops(view: ModelView, relation: str, subject_id: str, *,
@@ -401,6 +411,7 @@ def allocation_hops(view: ModelView, relation: str, subject_id: str, *,
     classes = _end_classes(rows)
     hops: list[tuple[str, str]] = []
     problems: list[str] = []
+    contexts = responsibility.responsibilities(view, increment)
     for allocation, (ends, problem) in sorted(allocation_ends(view).items()):
         if problem:
             problems.append(f"{element_name(view, allocation)}: {problem}")
@@ -413,6 +424,13 @@ def allocation_hops(view: ModelView, relation: str, subject_id: str, *,
         source, target = ends
         if (target if incoming else source) != subject_id:
             continue
+        context = contexts.get(allocation)
+        if context and context.unreadable:
+            detail = context.problem or "another application of this assignment cannot be read"
+            problems.append(f"{element_name(view, allocation)}: {detail}")
+        if context and not context.paths:
+            continue
+
         overlap_anchors = [end for end in ends if has_overlapping_layer_anchors(view, end)]
         if overlap_anchors:
             problems.append(
@@ -432,7 +450,8 @@ def allocation_hops(view: ModelView, relation: str, subject_id: str, *,
                             f"more than one of {', '.join(classes)}")
             continue
         other = source if incoming else target
-        if allocation_pairs(view, relation, source, target, increment=increment) and other not in (o for o, _a in hops):
+        if (allocation_pairs(view, relation, source, target, increment=increment, allocation_id=allocation)
+                and other not in (o for o, _a in hops)):
             hops.append((other, allocation))
     return hops, problems
 
@@ -470,11 +489,11 @@ def ungrounded_allocations(
     """The other ends of the readable binary allocations between the subject and another element, in
     either direction, that ground in none of the end pairs of ``relation`` (model order)."""
     others: list[str] = []
-    for _allocation, (ends, problem) in sorted(allocation_ends(view).items()):
+    for allocation, (ends, problem) in sorted(allocation_ends(view).items()):
         if problem or len(ends) != 2 or subject_id not in ends or ends[0] == ends[1]:
             continue
         other = ends[1] if ends[0] == subject_id else ends[0]
-        if not allocation_pairs(view, relation, *ends, increment=increment) and other not in others:
+        if not allocation_pairs(view, relation, *ends, increment=increment, allocation_id=allocation) and other not in others:
             others.append(other)
     return others
 
@@ -932,7 +951,7 @@ _CONTEXT_CONTAINER_NAMES = frozenset({"SystemContext", "OperationalContext", "Op
 _PRODUCT_MODELS_PREFIX = "model-based-product-line-engineering/product-models/"
 
 
-def _memo_view_context(view: ModelView, name: str, factory: Callable[[], _T]) -> _T:
+def _memo_view_context(view: ModelView, name: str | tuple, factory: Callable[[], _T]) -> _T:
     """Memoize a view-context-dependent value on ``view.index`` without cross-view poisoning.
 
     Views with empty ``sources`` (such as bare traversal views) use a plain memo slot, while
@@ -1643,6 +1662,27 @@ def performed_system_functions(view: ModelView, increment: IncrementScope) -> tu
     return tuple(ordered(view, leaves))
 
 
+def integrated_functions(view: ModelView, increment: IncrementScope) -> tuple[str, ...]:
+    """Local performances that reuse an external or explicitly refined decomposition.
+
+    Discover the obligation independently of any allocation. The composing architecture
+    owes an assignment for the actual usage, not for the other domain's leaf declarations.
+    """
+    inside = set(scope_closure(view, increment))
+    refined_types: set[str] = set()
+    for definition in view.index.elements_of_type("AllocationDefinition"):
+        if definition not in inside or not view.index.owned_members(definition, "AllocationUsage"):
+            continue
+        roles = [k for k in view.index.owned_members(definition) if view.element(k).get("isEnd")]
+        if len(roles) == 2:
+            refined_types.update(view.index.typed_by(roles[0]))
+    return tuple(ordered(view, [
+        action for action in performed_system_actions(view, increment) if action in inside
+        and (not refined_types.isdisjoint(type_lineage(view, action))
+             or any(leaf not in inside for leaf in leaf_actions_of(view, action)))
+    ]))
+
+
 def endpoint_in_class(
     view: ModelView,
     element_id: str,
@@ -1742,6 +1782,14 @@ def validate_architecture_allocation(
         )
     source, target = ends
     source_name, target_name = element_name(view, source), element_name(view, target)
+    context = responsibility.responsibilities(view, increment).get(allocation_id)
+    if context and context.problem:
+        return ArchitectureAllocationJudgment(
+            status="indeterminate" if context.unreadable else "violated",
+            diagnostic=f"{name} ({source_name} -> {target_name}): {context.problem}",
+            marker=MODEL_WITNESS_PREFIX + relation if context.unreadable else "",
+            source=source, target=target,
+        )
     if has_overlapping_layer_anchors(view, source) or has_overlapping_layer_anchors(view, target):
         offending = source if has_overlapping_layer_anchors(view, source) else target
         return ArchitectureAllocationJudgment(
@@ -1762,7 +1810,7 @@ def validate_architecture_allocation(
             source=source,
             target=target,
         )
-    if not allocation_pairs(view, relation, source, target, increment=increment):
+    if not allocation_pairs(view, relation, source, target, increment=increment, allocation_id=allocation_id):
         typed = view.index.typed_by(allocation_id)
         kind_label = "typed allocation" if typed else "untyped allocation"
         return ArchitectureAllocationJudgment(
@@ -1932,14 +1980,14 @@ def information_ports(view: ModelView, element: str) -> list[str]:
 
 def feature_chain(view: ModelView, feature: str) -> tuple[str, ...]:
     """The chaining features of a feature chain (``a.b``), in order; any other feature as itself. Raises
-    :class:`IdentityNotFoundError` when the chain ends in a feature that is not in the bound revision."""
+    :class:`IdentityNotFoundError` when a link cannot be read in the bound revision."""
     chainings = view.index.owned_relationships(feature, "FeatureChaining")
     if not chainings:
         return (feature,)
-    chain = tuple(found for chaining in chainings for found in reference_ids(chaining.get("chainingFeature")))
-    if not chain or chain[-1] not in view.index.by_id:
-        raise IdentityNotFoundError(f"feature chain {feature!r} ends in a feature that is not in the bound revision")
-    return chain
+    links = [reference_ids(link.get("chainingFeature")) for link in chainings]
+    if any(len(ids) != 1 or ids[0] not in view.index.by_id for ids in links):
+        raise IdentityNotFoundError(f"feature chain {feature!r} has an unresolved link in the bound revision")
+    return tuple(ids[0] for ids in links)
 
 
 def allocation_end_chains(view: ModelView) -> Mapping[str, tuple[tuple[tuple[str, ...], ...], str]]:
