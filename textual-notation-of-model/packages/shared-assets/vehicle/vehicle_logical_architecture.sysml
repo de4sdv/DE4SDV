@@ -9,6 +9,8 @@
 
 package DE4SDV_VehicleLogicalArchitecture {
   private import DE4SDV_VehicleSystem::VehicleSystem;
+  private import DE4SDV_VehicleFunctionalArchitecture::vehicleCollisionResponse;
+  private import DE4SDV_VehicleFunctionalArchitecture::vehiclePathProtection;
   private import DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem;
   private import DE4SDV_VehicleNetworkLogicalArchitecture::VehicleNetworkLogicalSystem;
   private import DE4SDV_PlatformSoftwareLogicalArchitecture::VehicleBaseServicesLogicalSystem;
@@ -36,6 +38,28 @@ package DE4SDV_VehicleLogicalArchitecture {
      */
   }
 
+  // Assign the vehicle's actions to parts of this vehicle. Each domain keeps
+  // its internal allocations on its own reference usages.
+
+  // A warning request does not establish that the driver receives a warning.
+  allocation vehicleWarningRequest
+    allocate vehicleCollisionResponse.requestWarning
+    to vehicleLogicalSystem.adas.vehicleTargetAEBS.warningManagement;
+
+  // AEBS decides and coordinates the request. The logical request expresses
+  // intent. It does not specify the handoff to the brakes.
+  allocation vehicleInterventionDecision
+    allocate vehicleCollisionResponse.requestBraking
+    to vehicleLogicalSystem.adas.vehicleTargetAEBS.interventionDecision;
+  allocation vehicleInterventionCoordination
+    allocate vehicleCollisionResponse.requestBraking
+    to vehicleLogicalSystem.adas.vehicleTargetAEBS.emergencyCoordination;
+
+  // The health proxy reports path status. It has no command authority.
+  allocation vehicleProtectionObservation
+    allocate vehiclePathProtection
+    to vehicleLogicalSystem.vehicleBaseServices.healthProxy;
+
   concern vehicleLogicalStructureConcern : ConceptualStructureConcern {
     doc /*
      * Which logical parts belong to ADAS/AD and which belong directly to the vehicle?
@@ -58,6 +82,7 @@ package DE4SDV_VehicleLogicalArchitecture {
     expose vehicleLogicalSystem::adas::closedLoopDriving;
     expose vehicleLogicalSystem::adas::driverAssistance;
     expose vehicleLogicalSystem::adas::oddMonitoring;
+    filter not (@ SysML::AllocationUsage);
     attribute maxCompartmentEntries = 0;
     render asTreeDiagram;
   }

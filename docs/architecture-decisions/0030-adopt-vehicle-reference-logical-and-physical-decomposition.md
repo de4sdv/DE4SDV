@@ -182,6 +182,36 @@ Each story retains its own subject, actors and operating conditions.
 A change to a local story calls for a review of the journey.
 The links do not prescribe a sequence or select a product.
 
+### Vehicle response to a forward collision risk
+
+**Update on 2026-12-25.** A middleware failure must not cause an uncontrolled
+emergency intervention. The [vehicle functional boundary](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_functional_architecture.sysml)
+performs two actions separately:
+
+- `vehicleCollisionResponse` uses the existing vehicle-target AEBS flow.
+  AEBS assesses risk, requests a warning under the warning conditions and
+  evaluates driver override. Braking requires the activation conditions and
+  no overriding condition that prevents intervention.
+- `vehiclePathProtection` uses the platform function for `REQ-MW-006`.
+  Its inputs concern middleware health and lifecycle status. Its output
+  reports path protection status. The AEBS flow does not wait for that status.
+
+Keep the vehicle allocations with the architecture that takes responsibility
+for the work.
+The functional package assigns `REQ-MW-006` to `vehiclePathProtection`.
+The [vehicle logical architecture](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_logical_architecture.sysml)
+imports the two actions and assigns them to parts of the same vehicle.
+The functional package does not need to import the logical parts.
+
+AEBS warning management handles the warning request.
+Intervention decision and emergency coordination share
+responsibility for the braking request. The base services health proxy
+reports path status. It neither authorizes nor carries the braking request.
+
+The journey link does not trigger a response. The model does not resolve
+warning presentation, brake actuation or the override criteria. It does not
+prove fault containment. `GAP-MW-029` remains open.
+
 ## Context
 
 ADR 0029 established `textual-notation-of-model/packages/shared-assets/` as the
