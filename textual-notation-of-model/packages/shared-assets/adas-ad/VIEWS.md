@@ -80,7 +80,7 @@ Reviewers need every AEBS functional action allocated to one or more conceptual 
 - **Viewpoint:** `selectedSystemFunctionMappingViewpoint` (`SystemFunctionMappingViewpoint`)
 - **View type:** `MVD::MatrixView`
 - **Concern:** `conceptualFunctionMappingConcern`
-- **Exposes:** `vehicleTargetAEBSFunctionalFlow::acquireState`, `vehicleTargetAEBSFunctionalFlow::assessRisk`, `vehicleTargetAEBSFunctionalFlow::requestWarning`, `vehicleTargetAEBSFunctionalFlow::evaluateOverride`, `vehicleTargetAEBSFunctionalFlow::requestBraking`, `vehicleTargetAEBSFunctionalFlow::monitorFailure`, `vehicleTargetAEBSFunctionalFlow::recordEvidence`, `system::stateAcquisition`, `system::egoPathPrediction`, `system::targetProcessing`, `system::collisionRiskEvaluation`, `system::interventionDecision`, `system::warningManagement`, `system::emergencyCoordination`, `system::healthSupervision`, `system::evidenceRecording`, `DE4SDV_AEBSLogicalArchitecture::*`
+- **Exposes:** `vehicleTargetAEBSFunctionalFlow::acquireState`, `vehicleTargetAEBSFunctionalFlow::assessRisk`, `vehicleTargetAEBSFunctionalFlow::requestWarning`, `vehicleTargetAEBSFunctionalFlow::evaluateOverride`, `vehicleTargetAEBSFunctionalFlow::requestBraking`, `vehicleTargetAEBSFunctionalFlow::monitorFailure`, `vehicleTargetAEBSFunctionalFlow::recordEvidence`, `system::stateAcquisition`, `system::egoPathPrediction`, `system::targetProcessing`, `system::collisionRiskEvaluation`, `system::interventionDecision`, `system::warningManagement`, `system::emergencyCoordination`, `system::healthSupervision`, `system::evidenceRecording`, `DE4SDV_AEBSLogicalArchitecture::AEBSResponsibility::*`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
 

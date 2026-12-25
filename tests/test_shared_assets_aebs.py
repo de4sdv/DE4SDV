@@ -127,7 +127,18 @@ def test_vehicle_performs_the_flow_used_at_both_allocation_ends():
     assert set(responsibilities) == leaves
     links = re.findall(rf"\ballocate (\w+) to {prefix}\.(\w+);", needs)
     assert Counter(links) == Counter((req, leaf) for leaf, (req, _) in responsibilities.items() if req)
-    allocations = re.findall(rf"\ballocate {flow}\.(\w+) to system\.(\w+);", logical)
+    # Resolve the assignment at the same occurrence that the vehicle performs.
+    assert re.findall(r"\ballocation (\w+) : AEBSResponsibility allocate (\w+) to (\w+);", logical) == [
+        ("aebsAssignment", flow, "system")
+    ]
+    assert logical.count("part system : VehicleTargetAEBSLogicalSystem;") == 1
+    recipe = _body(logical, "allocation def AEBSResponsibility")
+    assert re.findall(r"\bend (\w+) : (\w+);", recipe) == [
+        ("response", flow_type), ("aebs", "VehicleTargetAEBSLogicalSystem")
+    ]
+    allocations = re.findall(r"\ballocate response\.(\w+) to aebs\.(\w+);", recipe)
+    assert recipe.count("allocate ") == len(allocations)
+    assert f"allocate {flow}." not in logical
     assert Counter(allocations) == Counter(
         (leaf, element) for leaf, (_, elements) in responsibilities.items() for element in elements
     )
@@ -356,6 +367,23 @@ def _delegations(labels):
         for marker, first, left, second, right in zip(labels, labels[1:], labels[2:], labels[3:], labels[4:])
         if (marker, first, second) == ("=", "«end»", "«end»")
     )
+
+
+def test_logical_views_exclude_allocations_but_keep_the_system_and_its_exchanges():
+    code = _code("aebs_logical_architecture.sysml")
+    system = braced_body(code, "part def VehicleTargetAEBSLogicalSystem")
+    roles = re.findall(r"\bpart (\w+) : \w+;", system)
+    assert len(set(roles)) == len(roles) == 9
+    structure = _body(code, "view aebsSystemStructureView")
+    exchange = _body(code, "view aebsSystemInternalExchangeView")
+    for view in (structure, exchange):
+        assert re.findall(r"\bfilter ([^;]+);", view) == ["not (@ SysML::AllocationUsage)"]
+    assert Counter(re.findall(r"\bexpose ([^;]+);", structure)) == Counter(
+        ["system", *(f"system::{role}" for role in roles)]
+    )
+    assert re.findall(r"\bexpose ([^;]+);", exchange) == ["system", "system::**"]
+    assert "render asInterconnectionDiagram;" in exchange
+    assert "attribute depth = -1;" in exchange
 
 
 def test_payload_paths_do_not_match_port_delegations():

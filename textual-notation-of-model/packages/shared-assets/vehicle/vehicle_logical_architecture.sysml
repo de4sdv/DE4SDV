@@ -35,7 +35,7 @@ package DE4SDV_VehicleLogicalArchitecture {
 
   part vehicleLogicalSystem : VehicleLogicalSystem {
     doc /*
-     * Reference usage of VehicleLogicalSystem for structural view exposure.
+     * The vehicle assignments use the parts of this logical system.
      */
   }
 
@@ -68,14 +68,16 @@ package DE4SDV_VehicleLogicalArchitecture {
       frame vehicleLogicalStructureConcern;
     }
 
-    expose vehicleLogicalSystem;
-    expose vehicleLogicalSystem::vehicleNetwork;
-    expose vehicleLogicalSystem::vehicleBaseServices;
-    expose vehicleLogicalSystem::adas;
-    expose vehicleLogicalSystem::adas::vehicleTargetAEBS;
-    expose vehicleLogicalSystem::adas::closedLoopDriving;
-    expose vehicleLogicalSystem::adas::driverAssistance;
-    expose vehicleLogicalSystem::adas::oddMonitoring;
+    // Show each role under its owner. The type of adas links the two trees.
+    expose VehicleLogicalSystem;
+    expose VehicleLogicalSystem::vehicleNetwork;
+    expose VehicleLogicalSystem::vehicleBaseServices;
+    expose VehicleLogicalSystem::adas;
+    expose DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem;
+    expose DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem::vehicleTargetAEBS;
+    expose DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem::closedLoopDriving;
+    expose DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem::driverAssistance;
+    expose DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem::oddMonitoring;
     filter not (@ SysML::AllocationUsage);
     attribute maxCompartmentEntries = 0;
     render asTreeDiagram;

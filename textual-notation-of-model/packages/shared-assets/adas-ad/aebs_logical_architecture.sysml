@@ -568,12 +568,8 @@ package DE4SDV_AEBSLogicalArchitecture {
     expose system::emergencyCoordination;
     expose system::healthSupervision;
     expose system::evidenceRecording;
-    /*
-     * This is a decomposition view. The tree renderer may list ports owned by
-     * the exposed parts, but it does not render the bind and flow edges below.
-     * Port connectivity is defined in VehicleTargetAEBSLogicalSystem and
-     * selected by aebsSystemInternalExchangeView.
-     */
+    // The function mapping view shows assignments. This tree shows ownership.
+    filter not (@ SysML::AllocationUsage);
     render asTreeDiagram;
   }
 
@@ -582,14 +578,10 @@ package DE4SDV_AEBSLogicalArchitecture {
       frame conceptualInternalExchangeConcern;
     }
 
-    /*
-     * The selection includes boundary ports, bindings, flows and components.
-     * The diagram shows the boundary bindings as endpoint pairs. It does not
-     * show the internal flows. Read their direction and endpoints in the
-     * flow statements of VehicleTargetAEBSLogicalSystem.
-     */
+    // Select the system's ports, bindings and flows, not the allocation ends.
     expose system;
     expose system::**;
+    filter not (@ SysML::AllocationUsage);
     attribute depth = -1;
     attribute showAnnotationRows = false;
     attribute maxCompartmentEntries = 0;

@@ -10,6 +10,7 @@ import threading
 import pytest
 from test_trace_vocabulary_traversal import fixture_service, rebuild, ROOT, REVISION
 from model_contract_fixtures import model_service
+from sysml_shapes import braced_body, strip_comments
 from de4sdv.semantic.trace_vocabulary_traversal import route_successor_bindings
 from de4sdv.sysml_api.errors import IdentityNotFoundError
 
@@ -118,8 +119,11 @@ def test_authored_slice_wires_existing_occurrence_not_duplicate_model():
     assert 'action def AcquireVehicleAndTargetState {' in functional
     assert 'part def StateAcquisitionAndNormalization {' in logical
     assert '#LogicalArchitecture' in logical
-    assert 'allocate vehicleTargetAEBSFunctionalFlow.acquireState' in logical
-    assert 'to system.stateAcquisition;' in logical
+    code = ' '.join(strip_comments(logical).split())
+    recipe = braced_body(code, 'allocation def AEBSResponsibility')
+    assert 'allocate response.acquireState to aebs.stateAcquisition;' in recipe
+    assert code.count('allocation aebsAssignment : AEBSResponsibility '
+                      'allocate vehicleTargetAEBSFunctionalFlow to system;') == 1
     assert 'to DE4SDV_AEBSFunctionalArchitecture::vehicleTargetAEBSFunctionalFlow.acquireState;' in needs
     assert 'connection commonCapabilityValidationPlanning : ValidationPlanningAssociation' in needs
     assert 'connection pedestrianResponseSourceProvenance : RegulatorySourceAssociation' in needs

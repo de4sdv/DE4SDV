@@ -36,7 +36,7 @@ Which logical parts belong to ADAS/AD and which belong directly to the vehicle?
 - **Source:** `vehicle_logical_architecture.sysml`
 - **Viewpoint:** `selectedLogicalStructureViewpoint` (`SystemStructureDefinitionViewpoint`)
 - **Concern:** `vehicleLogicalStructureConcern`
-- **Exposes:** `vehicleLogicalSystem`, `vehicleLogicalSystem::vehicleNetwork`, `vehicleLogicalSystem::vehicleBaseServices`, `vehicleLogicalSystem::adas`, `vehicleLogicalSystem::adas::vehicleTargetAEBS`, `vehicleLogicalSystem::adas::closedLoopDriving`, `vehicleLogicalSystem::adas::driverAssistance`, `vehicleLogicalSystem::adas::oddMonitoring`
+- **Exposes:** `VehicleLogicalSystem`, `VehicleLogicalSystem::vehicleNetwork`, `VehicleLogicalSystem::vehicleBaseServices`, `VehicleLogicalSystem::adas`, `DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem`, `DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem::vehicleTargetAEBS`, `DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem::closedLoopDriving`, `DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem::driverAssistance`, `DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem::oddMonitoring`
 - **Render:** `asTreeDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
