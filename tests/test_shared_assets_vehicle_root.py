@@ -165,6 +165,61 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "subject platformSoftware = vehicle.vehicleBaseServices;" in platform_reqs
 
 
+def test_vehicle_journey_binds_the_vehicle_and_actors_to_one_operating_situation() -> None:
+    source = VEHICLE_DIR / "vehicle_operational_context.sysml"
+    assert source.is_file(), "The vehicle has no operating context"
+    code = _sensing_code(source)
+    assert "private import DE4SDV_VehicleSystem::VehicleSystem;" in code
+    assert "private import DE4SDV_OperationalContext::SystemContext;" in code
+    context = braced_body(code, "part vehicleOperationalContext : SystemContext")
+    assert context.split() == (
+        "part vehicle : VehicleSystem :>> systemOfInterest; part driver : Driver[1] :> actors; "
+        "part roadEnvironment : RoadEnvironment[1] :> actors; part traffic : OperationalTarget[0..*] :> actors;"
+    ).split()
+    definition = braced_body(code, "use case def DriveInTraffic :> SYSMODSystemUseCaseBase")
+    assert definition.split() == (
+        "subject vehicle : VehicleSystem; actor driver : Driver; "
+        "actor roadEnvironment : RoadEnvironment; actor traffic : OperationalTarget[0..*]; "
+        "attribute redefines ucMotivation = ; attribute redefines ucTrigger = ; "
+        "attribute redefines ucResult = ; objective { }"
+    ).split()
+    story = braced_body(code, "use case driveInTraffic : DriveInTraffic")
+    assert story.split() == (
+        "subject vehicle = vehicleOperationalContext::vehicle; "
+        "actor driver = vehicleOperationalContext::driver; "
+        "actor roadEnvironment = vehicleOperationalContext::roadEnvironment; "
+        "actor traffic : OperationalTarget[0..*] = vehicleOperationalContext::traffic;"
+    ).split()
+
+
+def test_vehicle_journey_references_local_stories_without_requiring_them() -> None:
+    source = VEHICLE_DIR / "vehicle_operational_context.sysml"
+    assert source.is_file(), "The vehicle has no journey linking the local stories"
+    code = _sensing_code(source)
+    stories = {
+        "collisionSituation": "DE4SDV_AEBSOperationalContext::vehicleTargetForwardCollisionStory",
+        "closedLoopSituation": "DE4SDV_ClosedLoopDrivingOperationalContext::driveBoundedScenarioClosedLoop",
+        "assistanceSituation": "DE4SDV_DriverAssistanceOperationalContext::driverAssistanceStory",
+        "supervisionSituation": "DE4SDV_ODDMonitoringOperationalContext::oddMonitoringStory",
+        "displaySituation": "DE4SDV_HmiDisplayOperationalContext::hmiDisplayStory",
+    }
+    links = re.findall(r"\bdependency (\w+) from driveInTraffic to ([\w:]+);", code)
+    assert sorted(links) == sorted(stories.items())
+    assert len(re.findall(r"\bdependency\b", code)) == len(links)
+    assert not re.search(r"\b(?:include|filter|FeatureBinding|perform)\b", code)
+    for suffix in ("Context", "Story"):
+        name = f"vehicleOperational{suffix}"
+        concern = braced_body(code, f"concern {name}Concern : Operational{suffix}Concern")
+        assert "subject vehicle : VehicleSystem;" in concern
+        view = braced_body(code, f"view {name}View")
+        assert re.findall(r"\bframe (\w+);", view) == [name + "Concern"]
+        assert "render asTreeDiagram;" in view
+        expected = ["vehicleOperationalContext", "vehicleOperationalContext::*"] if suffix == "Context" else [
+            "driveInTraffic", "driveInTraffic::*", *stories, *stories.values(),
+        ]
+        assert sorted(re.findall(r"\bexpose ([^;]+);", view)) == sorted(expected)
+
+
 def _logical_members(body: str) -> list[str]:
     # These integration roots contain only direct, typed composite parts.
     declarations = " ".join(body.split()).removeprefix("doc ")
