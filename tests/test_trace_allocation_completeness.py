@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 import pytest
-from sysml_shapes import code_with_offsets, strip_comments
+from sysml_shapes import braced_body, code_with_offsets, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 FEATURES = ROOT / "textual-notation-of-model/packages/features"
@@ -60,7 +60,6 @@ EE_SW = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_software
 ADAS_L = SHARED_ASSETS / "adas-ad/adas_logical_architecture.sysml"
 VEHICLE_F = SHARED_ASSETS / "vehicle/vehicle_functional_architecture.sysml"
 VEHICLE_L = SHARED_ASSETS / "vehicle/vehicle_logical_architecture.sysml"
-VEHICLE_ALLOC = SHARED_ASSETS / "vehicle/vehicle_function_allocations.sysml"
 VEHICLE_P = SHARED_ASSETS / "vehicle/vehicle_physical_architecture.sysml"
 PLATFORM_SW = SHARED_ASSETS / "platform-software/platform_physical_software_realization.sysml"
 ODD_N = SHARED_ASSETS / "adas-ad/odd_monitoring_needs_requirements.sysml"
@@ -200,8 +199,8 @@ EXCLUDED_ALLOCATION_DEFS = {
 # test_every_model_allocation_file_is_governed derives the file set.
 ALLOCATION_FILES = {
     VEHICLE_F: ((VEHICLE_F, MW_N, MW_F), {(REQUIREMENT, FUNCTION): 1}, {}, (REQUIREMENT, FUNCTION)),
-    VEHICLE_ALLOC: ((VEHICLE_ALLOC, VEHICLE_F, VEHICLE_L, ADAS_L, AEBS_F, AEBS_L, MW_F, MW_L),
-                    {(FUNCTION, LOGICAL): 4}, {}, (FUNCTION, LOGICAL)),
+    VEHICLE_L: ((VEHICLE_L, VEHICLE_F, ADAS_L, AEBS_F, AEBS_L, MW_F, MW_L),
+                {(FUNCTION, LOGICAL): 4}, {}, (FUNCTION, LOGICAL)),
     VIS_F: ((VIS_F, VIS_N), {(REQUIREMENT, FUNCTION): 10}, {}, None),
     VIS_L: ((VIS_L, VIS_F), {(FUNCTION, LOGICAL): 8}, {}, None),
     VIS_P: ((VIS_P, VIS_L), {(LOGICAL, PHYSICAL): 9}, {}, None),
@@ -474,17 +473,12 @@ def test_assurance_allocation_resolves_the_typed_system_context_role():
 
 
 def test_intervention_allocates_requests_and_protection_through_the_composed_vehicle():
-    assert VEHICLE_ALLOC.is_file(), "No vehicle-specific intervention allocations"
     assert allocations(code_of(VEHICLE_F)) == [
         ("vehiclePathIsolation", "", "DE4SDV_PlatformSoftwareNeedsRequirements::reqIsolateSafetyPath", "vehiclePathProtection"),
     ]
-    code = code_of(VEHICLE_ALLOC)
-    package = block(code, code.index("{"))
-    imports = [
-        "private import DE4SDV_VehicleFunctionalArchitecture::vehicleCollisionResponse",
-        "private import DE4SDV_VehicleFunctionalArchitecture::vehiclePathProtection",
-        "private import DE4SDV_VehicleLogicalArchitecture::vehicleLogicalSystem",
-    ]
+    code = code_with_offsets(VEHICLE_L.read_text(encoding="utf-8"), keep_identifiers=True)
+    package = braced_body(code, "package DE4SDV_VehicleLogicalArchitecture")
+    members = direct(package)
     aebs = "vehicleLogicalSystem.adas.vehicleTargetAEBS"
     expected = [
         ("vehicleWarningRequest", "vehicleCollisionResponse.requestWarning", f"{aebs}.warningManagement"),
@@ -492,9 +486,21 @@ def test_intervention_allocates_requests_and_protection_through_the_composed_veh
         ("vehicleInterventionCoordination", "vehicleCollisionResponse.requestBraking", f"{aebs}.emergencyCoordination"),
         ("vehicleProtectionObservation", "vehiclePathProtection", "vehicleLogicalSystem.vehicleBaseServices.healthProxy"),
     ]
-    # This package may relate the two structures, never sequence or connect their actions.
-    statements = [" ".join(s.split()) for s in package.split(";") if s.strip()]
-    assert sorted(statements) == sorted(imports + [f"allocation {n} allocate {s} to {t}" for n, s, t in expected])
+    assert sorted(allocations(members)) == sorted((n, "", s, t) for n, s, t in expected)
+    # This root assigns responsibilities. It does not sequence or gate the two actions.
+    imports = [
+        "private import DE4SDV_VehicleFunctionalArchitecture::vehicleCollisionResponse;",
+        "private import DE4SDV_VehicleFunctionalArchitecture::vehiclePathProtection;",
+    ]
+    allowed = imports + [f"allocation {n} allocate {s} to {t};" for n, s, t in expected]
+    references = re.compile(
+        r"\b(?:DE4SDV_VehicleFunctionalArchitecture|vehicleCollisionResponse|vehiclePathProtection|healthProxy)\b"
+    )
+    for scope in (members, package):  # Require direct ownership and reject nested uses, too.
+        statements = re.findall(r"[^;{}]+[;{}]", scope)
+        assert sorted(" ".join(s.split()) for s in statements if references.search(s)) == sorted(allowed)
+    assert not re.search(r"\b(?:action|perform|succession|first|then|bind|flow|message|connect|connection|"
+                         r"if|guard|accept|send|transition)\b", package)
     # Match the responsibilities on the actual component reference usages, not just their types.
     local = [(s, t) for _, _, s, t in allocations(code_of(AEBS_L))]
     for _, source, target in expected:

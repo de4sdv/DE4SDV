@@ -270,6 +270,7 @@ def test_vehicle_composes_one_adas_subsystem_and_exposes_its_logical_parts() -> 
         "part vehicleNetwork : VehicleNetworkLogicalSystem",
     ]
     view = braced_body(code, "view vehicleLogicalStructureView")
+    assert "filter not (@ SysML::AllocationUsage);" in view
     assert sorted(re.findall(r"\bexpose\s+([^;]+);", view)) == sorted([
         "vehicleLogicalSystem", "vehicleLogicalSystem::vehicleNetwork",
         "vehicleLogicalSystem::vehicleBaseServices", "vehicleLogicalSystem::adas",

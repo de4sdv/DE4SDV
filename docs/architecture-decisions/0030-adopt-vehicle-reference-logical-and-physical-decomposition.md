@@ -196,12 +196,17 @@ performs two actions separately:
   Its inputs concern middleware health and lifecycle status. Its output
   reports path protection status. The AEBS flow does not wait for that status.
 
-The [vehicle allocations](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_function_allocations.sysml)
-connect the two actions to parts of one logical vehicle. The mapping imports
-both descriptions so neither has to import the other. It assigns warning
-requests to warning management and braking requests to intervention decision
-and emergency coordination. The base services health proxy reports status.
-It neither authorizes nor carries the braking request.
+Keep the vehicle allocations with the architecture that takes responsibility
+for the work.
+The functional package assigns `REQ-MW-006` to `vehiclePathProtection`.
+The [vehicle logical architecture](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_logical_architecture.sysml)
+imports the two actions and assigns them to parts of the same vehicle.
+The functional package does not need to import the logical parts.
+
+AEBS warning management handles the warning request.
+Intervention decision and emergency coordination share
+responsibility for the braking request. The base services health proxy
+reports path status. It neither authorizes nor carries the braking request.
 
 The journey link does not trigger a response. The model does not resolve
 warning presentation, brake actuation or the override criteria. It does not
