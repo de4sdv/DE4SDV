@@ -57,6 +57,10 @@ EE_F = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_functional_archite
 EE_L = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_logical_architecture.sysml"
 EE_P = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml"
 EE_SW = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml"
+ADAS_L = SHARED_ASSETS / "adas-ad/adas_logical_architecture.sysml"
+VEHICLE_F = SHARED_ASSETS / "vehicle/vehicle_functional_architecture.sysml"
+VEHICLE_L = SHARED_ASSETS / "vehicle/vehicle_logical_architecture.sysml"
+VEHICLE_ALLOC = SHARED_ASSETS / "vehicle/vehicle_function_allocations.sysml"
 VEHICLE_P = SHARED_ASSETS / "vehicle/vehicle_physical_architecture.sysml"
 PLATFORM_SW = SHARED_ASSETS / "platform-software/platform_physical_software_realization.sysml"
 ODD_N = SHARED_ASSETS / "adas-ad/odd_monitoring_needs_requirements.sysml"
@@ -106,6 +110,7 @@ LAYER_ANCHORS = {
 }
 # Governed plain SysML v2 definitions per file: zero marker bases on any definition.
 GOVERNED = {
+    VEHICLE_F: {"VehicleFunctionalBoundary"},
     AEBS_NOMINAL: {"NominalAEBSCoordinatorRole"},
     VIS_F: {"ObserveAEBSSources", "AssembleVisualizationFrame", "ValidateFrame", "SuperviseHealth",
             "TransportFrame", "PublishToDisplayService", "RenderAEBSState",
@@ -169,6 +174,7 @@ GOVERNED = {
 }
 # Domain bases allowed on plain SysML v2 definitions (non-marker domain specialization).
 ALLOWED_DOMAIN_BASES = {
+    VEHICLE_F: {"VehicleSystem"},
     EE_P: {"ComputeNode"},
 }
 # Allocation definition -> governed end pair. Excluded mappings stay outside.
@@ -193,6 +199,9 @@ EXCLUDED_ALLOCATION_DEFS = {
 # This table must name EVERY model file that contains a native allocation:
 # test_every_model_allocation_file_is_governed derives the file set.
 ALLOCATION_FILES = {
+    VEHICLE_F: ((VEHICLE_F, MW_N, MW_F), {(REQUIREMENT, FUNCTION): 1}, {}, (REQUIREMENT, FUNCTION)),
+    VEHICLE_ALLOC: ((VEHICLE_ALLOC, VEHICLE_F, VEHICLE_L, ADAS_L, AEBS_F, AEBS_L, MW_F, MW_L),
+                    {(FUNCTION, LOGICAL): 4}, {}, (FUNCTION, LOGICAL)),
     VIS_F: ((VIS_F, VIS_N), {(REQUIREMENT, FUNCTION): 10}, {}, None),
     VIS_L: ((VIS_L, VIS_F), {(FUNCTION, LOGICAL): 8}, {}, None),
     VIS_P: ((VIS_P, VIS_L), {(LOGICAL, PHYSICAL): 9}, {}, None),
@@ -238,7 +247,7 @@ ALLOCATION_FILES = {
 }
 LINEAGE_FILES = (VIS_F, VIS_L, VIS_P, VIS_N, MW_F, MW_L, MW_P, AEBS_P, AEBS_F, AEBS_L, AEBS_NOMINAL, AEBS_SIM, AEBS_NEEDS, AEBS_ASSURANCE,
                  DRIVING_F, DRIVING_L, DRIVING_P, ASSIST_F, ASSIST_L, ASSIST_P, HMI_F, HMI_L, HMI_P, EE_F,
-                 EE_L, EE_P, EE_SW, ODD_F, ODD_L, ODD_P,
+                 EE_L, EE_P, EE_SW, ODD_F, ODD_L, ODD_P, VEHICLE_F, VEHICLE_L, ADAS_L,
                  KERNEL / "de4sdv_requirements_kernel.sysml")
 AEBS_CORE_COMPOSITE_DEVIATIONS = {"VehicleTargetAEBSFunctionalFlow", "VehicleTargetAEBSLogicalSystem"}
 
@@ -462,6 +471,39 @@ def test_assurance_allocation_resolves_the_typed_system_context_role():
     assert resolve(owner, (AEBS_ASSURANCE,)) == "AEBSTraceStewardshipLogicalSystem"
     with pytest.raises(AssertionError, match="recordEvidence"):
         resolve("assuranceContext.engineeringTeam.recordEvidence", (AEBS_ASSURANCE, AEBS_F))
+
+
+def test_intervention_allocates_requests_and_protection_through_the_composed_vehicle():
+    assert VEHICLE_ALLOC.is_file(), "No vehicle-specific intervention allocations"
+    assert allocations(code_of(VEHICLE_F)) == [
+        ("vehiclePathIsolation", "", "DE4SDV_PlatformSoftwareNeedsRequirements::reqIsolateSafetyPath", "vehiclePathProtection"),
+    ]
+    code = code_of(VEHICLE_ALLOC)
+    package = block(code, code.index("{"))
+    imports = [
+        "private import DE4SDV_VehicleFunctionalArchitecture::vehicleCollisionResponse",
+        "private import DE4SDV_VehicleFunctionalArchitecture::vehiclePathProtection",
+        "private import DE4SDV_VehicleLogicalArchitecture::vehicleLogicalSystem",
+    ]
+    aebs = "vehicleLogicalSystem.adas.vehicleTargetAEBS"
+    expected = [
+        ("vehicleWarningRequest", "vehicleCollisionResponse.requestWarning", f"{aebs}.warningManagement"),
+        ("vehicleInterventionDecision", "vehicleCollisionResponse.requestBraking", f"{aebs}.interventionDecision"),
+        ("vehicleInterventionCoordination", "vehicleCollisionResponse.requestBraking", f"{aebs}.emergencyCoordination"),
+        ("vehicleProtectionObservation", "vehiclePathProtection", "vehicleLogicalSystem.vehicleBaseServices.healthProxy"),
+    ]
+    # This package may relate the two structures, never sequence or connect their actions.
+    statements = [" ".join(s.split()) for s in package.split(";") if s.strip()]
+    assert sorted(statements) == sorted(imports + [f"allocation {n} allocate {s} to {t}" for n, s, t in expected])
+    # Match the responsibilities on the actual component reference usages, not just their types.
+    local = [(s, t) for _, _, s, t in allocations(code_of(AEBS_L))]
+    for _, source, target in expected:
+        if target.startswith(aebs + "."):
+            assert (source.replace("vehicleCollisionResponse", "vehicleTargetAEBSFunctionalFlow"),
+                    target.replace(aebs, "system")) in local
+    assert ("platformSoftwareFunctionalFlow::protectSafetyPath", "vehicleBaseServicesLogicalSystem::healthProxy") in [
+        (s, t) for _, _, s, t in allocations(code_of(MW_L))
+    ]
 
 
 def test_vehicle_assigns_platform_services_and_application_to_their_own_nodes():

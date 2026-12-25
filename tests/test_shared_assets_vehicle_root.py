@@ -220,6 +220,39 @@ def test_vehicle_journey_references_local_stories_without_requiring_them() -> No
         assert sorted(re.findall(r"\bexpose ([^;]+);", view)) == sorted(expected)
 
 
+def test_vehicle_performs_collision_response_without_a_platform_gate() -> None:
+    source = VEHICLE_DIR / "vehicle_functional_architecture.sysml"
+    assert source.is_file(), "The vehicle has no intervention behavior"
+    code = " ".join(code_with_offsets(source.read_text(encoding="utf-8")).split())
+    package = braced_body(code, "package DE4SDV_VehicleFunctionalArchitecture")
+    assert "private import DE4SDV_VehicleSystem::VehicleSystem;" in package
+    boundary = braced_body(package, "part def VehicleFunctionalBoundary :> VehicleSystem")
+    assert boundary.strip() == "perform vehicleCollisionResponse; perform vehiclePathProtection;"
+    assert "private import DE4SDV_AEBSFunctionalArchitecture::VehicleTargetAEBSFunctionalFlow;" in package
+    assert "private import DE4SDV_PlatformSoftwareFunctionalArchitecture::ProtectEmergencyInterventionPath;" in package
+    assert "action vehicleCollisionResponse : VehicleTargetAEBSFunctionalFlow;" in package
+    assert "action vehiclePathProtection : ProtectEmergencyInterventionPath;" in package
+    links = re.findall(r"\bdependency (\w+) from (\w+) to ([\w:]+);", package)
+    assert len(re.findall(r"\bdependency\b", package)) == len(links)
+    assert sorted(links) == [
+        ("protectedRequest", "vehiclePathProtection", "vehicleCollisionResponse::requestBraking"),
+        ("responseDuringJourney", "vehicleCollisionResponse", "DE4SDV_VehicleOperationalContext::driveInTraffic"),
+    ]
+    # No common enclosing action, ordering constraint or exchange between the two performances.
+    assert len(re.findall(r"\baction\b", package)) == 2
+    assert not re.search(r"\b(?:filter|FeatureBinding|include|satisfy|port|succession|first|then|bind|flow|message|"
+                         r"connect|connection|if|accept|send|transition)\b", package)
+    concern = braced_body(package, "concern vehicleFunctionalBehaviorConcern : FunctionalBehaviorConcern")
+    assert "subject vehicle : VehicleFunctionalBoundary;" in concern
+    view = braced_body(package, "view vehicleFunctionBreakdownView")
+    assert "frame vehicleFunctionalBehaviorConcern;" in view
+    assert re.findall(r"\bexpose ([^;]+);", view) == [
+        "VehicleFunctionalBoundary", "vehicleCollisionResponse", "vehiclePathProtection",
+        "vehiclePathIsolation", "DE4SDV_PlatformSoftwareNeedsRequirements::reqIsolateSafetyPath",
+    ]
+    assert "render asTreeDiagram;" in view
+
+
 def _logical_members(body: str) -> list[str]:
     # These integration roots contain only direct, typed composite parts.
     declarations = " ".join(body.split()).removeprefix("doc ")
