@@ -1,68 +1,15 @@
 /*
- * DE4SDV closed-loop driving capability: Phase 0 framing, Phase 1 concerns and
- * the baseline decision of Phase 11.
- * One increment spans framing, realization and CARLA verification.
- * The framing asserts no implementation, runtime result or product-line
- * admission; the baseline decision states what the increment reached.
+ * Shared closed-loop driving boundary for the AutoE2E candidate.
+ * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
+ * configuration-management/baselines/bl-driving-001-p11.md.
+ * Scope labels cite the original INC-DRIVING-001 record. The baseline
+ * accepts no runtime evidence. The assumptions and gap dispositions remain
+ * with the driving function. This move admits no product.
  */
 package DE4SDV_ClosedLoopDrivingFraming {
   private import DE4SDV_IncrementGovernance::*;
-  private import DE4SDV_RequirementsKernel::*;
-  private import DE4SDV_IncrementWorkflow::IncrementCharter;
-  private import DE4SDV_MethodProcess::*;
-  private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
-  private import Views::*;
-
-  occurrence def ClosedLoopDrivingIncrement :> EngineeringIncrement;
-
-  occurrence <'INC-DRIVING-001'> closedLoopDrivingIncrement : ClosedLoopDrivingIncrement {
-    doc /*
-     * Owner-requested camera-based automated-driving capability, not a
-     * middleware audit or an extension of the existing AEBS behavior.
-     * AutoE2E, Eclipse S-CORE and AAOS SDV are integration candidates named
-     * by the owner; CARLA is the enabling closed-loop verification environment.
-     * All phases retain this identity. This package holds Phase 0, the
-     * Phase 1 concerns and the baseline decision of Phase 11.
-     */
-  }
-
-  requirement closedLoopDrivingProblem : ProblemStatement {
-    subject closedLoopDrivingSubject : ClosedLoopDrivingIncrement;
-    stakeholder systemsEngineer : SystemsEngineer;
-    stakeholder verificationEngineer : VerificationEngineer;
-    stakeholder productLineEngineer : ProductLineEngineer;
-    stakeholder maintainer : Maintainer;
-    doc /*
-     * How can DE4SDV demonstrate a camera-based driving capability in which
-     * learned plans actually determine simulated vehicle commands through the
-     * integration path? How can an operator observe genuine plan, vehicle,
-     * and health state at the same time? How can the capability keep usable
-     * wall-clock timing and explicit behavior when input or planning becomes
-     * unavailable?
-     */
-  }
-
-  item closedLoopDrivingQuestion : IncrementEngineeringQuestion {
-    doc /*
-     * Can a real, pinned AutoE2E checkpoint influence steering and acceleration
-     * in CARLA through an Eclipse S-CORE planning/control path? Can the
-     * integration also deliver actual plan/state/health to AAOS SDV Core,
-     * Gateway, and IVI? Can the scene progress at wall-clock pace and support genuine smooth
-     * capture at the same time? A prediction overlay on CARLA autopilot does
-     * not answer this.
-     */
-  }
-
-  item closedLoopDrivingDecision : IncrementLifecycleDecision {
-    doc /*
-     * Decide whether to retain the proposed closed-loop integration after
-     * evidence for inference feasibility, observed feedback, bounded stale-plan
-     * handling and honest timing. An infeasible model or integration calls
-     * for an explicit redirect or hold, not an undisclosed autopilot substitute.
-     */
-  }
 
   part def ClosedLoopDrivingSystem {
     doc /*
@@ -74,49 +21,6 @@ package DE4SDV_ClosedLoopDrivingFraming {
      */
   }
   part candidateDrivingSystem : ClosedLoopDrivingSystem;
-
-  item closedLoopDrivingScope : IncrementScope {
-    doc /*
-     * One bounded closed-loop driving scenario with real model inference,
-     * S-CORE on the functional planning/control path, and genuine AAOS SDV
-     * observation. CARLA execution and its evidence belong to Phase 10 of
-     * this same increment. Readiness probes are brought forward to phases
-     * 6 through 8; implementation is not part of this framing slice.
-     */
-  }
-
-  item learnedDrivingInScope : InScopeItem {
-    doc /* Real checkpoint output influences vehicle actuation; no hidden bypass. */
-  }
-  item integrationAndObservationInScope : InScopeItem {
-    doc /* S-CORE functional-path integration and AAOS plan/state/health observation. */
-  }
-  item feedbackAndTimingInScope : InScopeItem {
-    doc /* Closed-loop behavior, failure handling and separately measured time domains. */
-  }
-  item closedLoopEvidenceInScope : InScopeItem {
-    doc /* CARLA scenarios, reproducible configuration, hop logs and actual capture. */
-  }
-
-  item roadDeploymentOutOfScope : OutOfScopeItem {
-    doc /* On-road operation, production readiness, safety approval or certification. */
-  }
-  item existingAEBSBehaviorOutOfScope : OutOfScopeItem {
-    doc /* Changing AEBS emergency intervention or reusing its evidence as driving proof. */
-  }
-  item modelTrainingOutOfScope : OutOfScopeItem {
-    doc /* New training, dataset acquisition campaigns or an undisclosed checkpoint swap. */
-  }
-
-  part closedLoopVerificationEnvironment : System2EngineeringAndAssuranceSystem {
-    doc /*
-     * CARLA sensor rendering and vehicle dynamics, candidate cloud GPU and
-     * KVM hosts, integration instrumentation and capture enable engineering
-     * and verification. They are not vehicle features or contents of the
-     * candidate System 1 driving-function boundary. AAOS observation uses
-     * real software, without declaring a production driver-HMI capability.
-     */
-  }
 
   item asmEngineeringUse : IncrementAssumption {
     doc /*
@@ -224,11 +128,13 @@ package DE4SDV_ClosedLoopDrivingFraming {
   }
   item gapProductLineAdmission : IncrementGap {
     doc /*
-     * ADR 0014 bounds the existing AEBS product line. This proposal does not
-     * admit a new member or change that decision. Phase 3 must classify the
-     * driving capability and identify needed owner scope decisions; Phase 9
-     * must establish configuration applicability before any member-product
-     * claim. Simulator or cloud selection must not become a vehicle feature.
+     * ADR 0014 governs admission. ADR 0023 adds an Autoware member with
+     * S-CORE Integrated, not the AutoE2E reference. The reference selects
+     * AutoE2E instead of Autoware and no LiDAR. A member decision must
+     * address both differences and identify the runtime for the common
+     * Vehicle-Target AEBS. It must preserve the independence of the
+     * protected emergency command path. Simulator or cloud selection must
+     * not become a vehicle feature.
      *
      * At the baseline decision: phase 3 classified the capability and named
      * the owner scope decisions (memberDecisionScopeInputs). Phase 9 gave
@@ -273,67 +179,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  item closedLoopDrivingCharter : IncrementCharter {
-    ref occurrence :>> increment = closedLoopDrivingIncrement;
-    ref part :>> systemOfInterest = candidateDrivingSystem;
-    attribute :>> owner = "Orkun Yilmaz";
-    attribute :>> applicablePhases = (
-      MethodPhase::phase0_incrementFraming,
-      MethodPhase::phase1_concernFraming,
-      MethodPhase::phase2_operationalContext,
-      MethodPhase::phase3_capabilityClassification,
-      MethodPhase::phase4_needs,
-      MethodPhase::phase5_requirements,
-      MethodPhase::phase6_functionalArchitecture,
-      MethodPhase::phase7_logicalArchitecture,
-      MethodPhase::phase8_physicalRealization,
-      MethodPhase::phase9_variabilityConfiguration,
-      MethodPhase::phase10_vvEvidence,
-      MethodPhase::phase11_baseline
-    );
-    attribute :>> expectedArtifacts = (
-      "DE4SDV_ClosedLoopDrivingFraming",
-      "DE4SDV_ClosedLoopDrivingOperationalContext",
-      "DE4SDV_ClosedLoopDrivingCapabilityClassification",
-      "DE4SDV_ClosedLoopDrivingNeedsRequirements",
-      "DE4SDV_ClosedLoopDrivingFunctionalArchitecture",
-      "DE4SDV_ClosedLoopDrivingLogicalArchitecture",
-      "DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization",
-      "DE4SDV_ClosedLoopDrivingVariabilityConfiguration",
-      "DE4SDV_ClosedLoopDrivingVerificationEvidence"
-    );
-    attribute :>> expectedReviewEvidence = (
-      "independent review of the owner question, System 1/2 boundary and nonclaims",
-      "repository, smoke and focused regression checks on the reviewed changes",
-      "exact-head licensed SysML validation and Syside-generated framing view"
-    );
-    doc /*
-     * Expected artifacts name only content present now, not future packages.
-     * Review evidence is expected, not asserted available by this declaration.
-     */
-  }
-
-  dependency scopeToDrivingQuestion
-    from closedLoopDrivingScope to closedLoopDrivingQuestion;
-  dependency drivingQuestionToProblem
-    from closedLoopDrivingQuestion to closedLoopDrivingProblem;
-
-  concern closedLoopDrivingBoundary : IncrementBoundaryConcern {
-    subject increment : ClosedLoopDrivingIncrement;
-    stakeholder systemsEngineer : SystemsEngineer;
-    stakeholder verificationEngineer : VerificationEngineer;
-    doc /*
-     * Systems engineers and verification engineers need the owner-selected
-     * closed loop kept distinct from a trajectory preview. They also need the
-     * framing proposal kept distinct from realized, tested, or accepted scope.
-     */
-  }
-
-  /* Phase 1: one concern per question of the in-scope items, held by the
-   * stakeholders whose interest it states, not only by the roles that check
-   * the answer. Each is typed by the SAF concern that asks its question; the
-   * views of later phases answer it. The framing viewpoint frames all of them
-   * until then. */
+  // Scope labels trace the original questions. ADAS/AD owns the stakeholder concerns.
   concern drivenAlongTheRouteConcern : OperationalCapabilityConcern {
     doc /*
      * learnedDrivingInScope, operational part. Vehicle occupants need the
@@ -439,108 +285,5 @@ package DE4SDV_ClosedLoopDrivingFraming {
     stakeholder verificationEngineer : VerificationEngineer;
     stakeholder maintainer : Maintainer;
     stakeholder reviewer : OpenSourceReviewer;
-  }
-
-  item closedLoopDrivingBaselineDecision : IncrementBaselineDecision {
-    doc /*
-     * BL-DRIVING-001-P11. The baseline of INC-DRIVING-001 accepts the
-     * closed-loop driving integration as built: the model of phases 0 to 10
-     * and the bench that implements it. The pinned AutoE2E checkpoint plans
-     * inside an Eclipse S-CORE FEO agent. Its commands reach the simulated
-     * vehicle through the actuation adapter alone. Plan, vehicle state, and
-     * health reach the observer on the IVI VM of AAOS SDV as a typed message.
-     * This answers the framing decision (closedLoopDrivingDecision): the
-     * integration is retained, on the drafts named below and not on evidence
-     * of record.
-     *
-     * It accepts no evidence. The increment closes without evidence records.
-     * The owner ended its runs on 2026-11-11. The recorded runs were made on
-     * the bench's branches before the merge, and the merged bench has not
-     * run. Every verification case and every requirement keeps NotStarted.
-     * The verdicts of the bench's evaluators are drafts. Three closed-loop
-     * runs followed the corrections of GAP-DRIVING-012 and judged 23 cases.
-     * Of those 23 cases, 12 pass in all three runs, and VC-DRIVING-001 fails
-     * in two. Six cases (VC-DRIVING-002, -005, -011, -012, -016, and -033)
-     * are inconclusive in all three runs for evidence the runs did not
-     * record. Twelve cases have no pass and no fail in any recorded run:
-     * - those six and VC-DRIVING-035, inconclusive wherever they were judged;
-     * - VC-DRIVING-014, -024, and -028, whose faults no run injected;
-     * - VC-DRIVING-018 and -019, whose runs were not made.
-     *
-     * Accepted as known limits, still open in this baseline:
-     * - the bounded deviation of the motion history (GAP-DRIVING-010);
-     * - the route from which the checkpoint takes no turn (GAP-DRIVING-011);
-     * - the lane it does not keep (GAP-DRIVING-012);
-     * - the planning period kept with almost no margin (GAP-DRIVING-013);
-     * - the performance limits of gapClosedLoopPerformance;
-     * - the input and feedback limits of gapModelInputAndFeedback.
-     *
-     * Deferred to a later increment:
-     * - FEO outside the pinned S-CORE baseline (GAP-DRIVING-001);
-     * - the unproven parity of the planner stack (GAP-DRIVING-003);
-     * - the evidence of record for the typed topic (GAP-DRIVING-006);
-     * - the three-host bench on the merged tree (GAP-DRIVING-007);
-     * - the environment's identity in the evidence record (GAP-DRIVING-009);
-     * - the runs gapTransportAndControl still asks for;
-     * - the member decision of gapProductLineAdmission;
-     * - the clearances of gapAdoptionAndRights;
-     * - the campaign of gapBoundedCloudCampaign.
-     *
-     * No gap is withdrawn.
-     *
-     * No driving-quality, real-time, safety, certification, compliance,
-     * homologation or membership claim follows from this baseline, and no
-     * acceptance of evidence. The bench is engineering equipment, and its
-     * sensors and vehicle dynamics are simulated.
-     */
-    attribute :>> disposition = LifecycleDisposition::accepted;
-  }
-
-  view closedLoopDrivingFramingView {
-    viewpoint closedLoopDrivingFramingViewpoint : IncrementFramingViewpoint {
-      frame closedLoopDrivingBoundary;
-      frame drivenAlongTheRouteConcern;
-      frame checkpointCommandAuthorityConcern;
-      frame scoreCommandPathConcern;
-      frame aaosObservationFidelityConcern;
-      frame degradedInputBehaviorConcern;
-      frame timeDomainHonestyConcern;
-      frame reproducibleClosedLoopEvidenceConcern;
-    }
-    expose ClosedLoopDrivingIncrement;
-    expose closedLoopDrivingIncrement;
-    expose closedLoopDrivingProblem;
-    expose closedLoopDrivingQuestion;
-    expose closedLoopDrivingDecision;
-    expose closedLoopDrivingBaselineDecision;
-    expose candidateDrivingSystem;
-    expose closedLoopDrivingScope;
-    expose closedLoopDrivingBoundary;
-    expose drivenAlongTheRouteConcern;
-    expose checkpointCommandAuthorityConcern;
-    expose scoreCommandPathConcern;
-    expose aaosObservationFidelityConcern;
-    expose degradedInputBehaviorConcern;
-    expose timeDomainHonestyConcern;
-    expose reproducibleClosedLoopEvidenceConcern;
-    expose learnedDrivingInScope;
-    expose integrationAndObservationInScope;
-    expose feedbackAndTimingInScope;
-    expose closedLoopEvidenceInScope;
-    expose roadDeploymentOutOfScope;
-    expose existingAEBSBehaviorOutOfScope;
-    expose modelTrainingOutOfScope;
-    expose closedLoopDrivingCharter;
-    expose closedLoopVerificationEnvironment;
-    expose asmEngineeringUse;
-    expose asmSourceAuthenticity;
-    expose asmCandidateReuse;
-    expose gapClosedLoopPerformance;
-    expose gapModelInputAndFeedback;
-    expose gapTransportAndControl;
-    expose gapProductLineAdmission;
-    expose gapAdoptionAndRights;
-    expose gapBoundedCloudCampaign;
-    render asTreeDiagram;
   }
 }

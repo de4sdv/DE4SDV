@@ -32,6 +32,7 @@ import re
 
 import pytest
 
+from driving_sources import FRAMING
 from sysml_shapes import braced_body, strip_comments, verification_code
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +40,6 @@ DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 MODEL = ADAS / "closed_loop_driving_physical_software_realization.sysml"
 LOGICAL = ADAS / "closed_loop_driving_logical_architecture.sysml"
-FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 EXTENSIONS = ROOT / "textual-notation-of-model/libraries/covesa-vss-sysmlv2/DE4SDV_VSS_Extensions.sysml"
 GUIDE = ROOT / "docs/guides/closed-loop-driving-increment.md"
 PACKAGE = "DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization"
@@ -644,15 +644,9 @@ def _body_of_definition(name: str) -> str:
     return braced_body(_code(), f"part def {name}")
 
 
-def test_the_charter_names_the_package_after_the_logical_architecture():
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "item closedLoopDrivingCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
-    assert artifacts
-    names = re.findall(r'"([^"]+)"', artifacts.group(1))
-    assert names.index(PACKAGE) == names.index(LOGICAL_PACKAGE) + 1 == len(names) - 3
-    assert names[-2:] == ["DE4SDV_ClosedLoopDrivingVariabilityConfiguration",
-                          "DE4SDV_ClosedLoopDrivingVerificationEvidence"], "phases 9 and 10 follow phase 8 in the charter"
+def test_the_shared_domain_owns_the_driving_software():
+    assert MODEL.parent == FRAMING.parent
+    assert "IncrementCharter" not in _code()
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
 
 
@@ -1316,7 +1310,7 @@ def test_the_phase_1_physical_concerns_are_framed_here_in_their_domain_and_the_l
         "framed, never redeclared"
     import test_views_per_phase as views
 
-    assert views.KNOWN_DEVIATIONS[("INC-DRIVING-001", CONTEXT_VIEW)] == ((8,), "PhysicalContextExchangeViewpoint")
+    assert views.KNOWN_DEVIATIONS[("shared-assets/adas-ad", CONTEXT_VIEW)] == ((8,), "PhysicalContextExchangeViewpoint")
     assert "PhysicalContextExchangeViewpoint" not in views.CANONICAL[8], "pinned as a deviation until the method lists it"
 
 

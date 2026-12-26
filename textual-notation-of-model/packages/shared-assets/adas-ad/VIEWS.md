@@ -349,12 +349,12 @@ Systems engineers and software developers need the exchanges between the driving
 
 ### `closedLoopDrivingNeedsView`
 
-Systems engineers and open-source reviewers need the stakeholder needs of the driving system with their statements, sources, and planned stakeholder reviews.
-
 - **Source:** `closed_loop_driving_needs_requirements.sysml`
 - **Viewpoint:** `selectedNeedsViewpoint` (`StakeholderRequirementDefinitionViewpoint`)
 - **View type:** `TVD::TableView`
-- **Concern:** `closedLoopDrivingNeedsConcern`
+- **Concern:** `closedLoopDrivingNeedsConcern` — Systems engineers and open-source reviewers need the stakeholder needs of the driving system with their statements, sources, and planned stakeholder reviews.
+- **Concern:** `timeDomainHonestyConcern` — Verification engineers and systems engineers need each timing claim to name its time domain.
+- **Concern:** `reproducibleClosedLoopEvidenceConcern` — Verification engineers, maintainers, and open-source reviewers need closed-loop claims tied to evidence another engineer can rerun.
 - **Exposes:** `needDrivenAlongTheRoute`, `needPlansAndCommandsThroughSCORE`, `needLiveStateForAAOS`, `needLoopIndependentOfAAOS`, `needDefinedResponseToDegradedInputOrPlan`, `needTimesMeasurableInTheirOwnDomain`, `needRunsIdentifyCheckpointAndConfiguration`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
@@ -635,12 +635,11 @@ Systems engineers and software developers need the exchanges between the logical
 
 ### `driverAssistanceNeedsView`
 
-Systems engineers and product-line engineers need the stakeholder needs of the candidate driver-assistance system, with their statements, sources, and planned stakeholder reviews.
-
 - **Source:** `driver_assistance_needs_requirements.sysml`
 - **Viewpoint:** `selectedNeedsViewpoint` (`StakeholderRequirementDefinitionViewpoint`)
 - **View type:** `TVD::TableView`
-- **Concern:** `driverAssistanceNeedsConcern`
+- **Concern:** `driverAssistanceNeedsConcern` — Systems engineers and product-line engineers need the stakeholder needs of the candidate driver-assistance system, with their statements, sources, and planned stakeholder reviews.
+- **Concern:** `candidateVerdictConcern` — Product-line engineers and verification engineers need the lifecycle decision to rest on a pass or fail for each requirement and scenario.
 - **Exposes:** `needWarnAndBrakeForVehicleAhead`, `needNoReactionWithoutImminentCollision`, `needWarningRequestForTheDriver`, `needRunsIdentifyTheCandidate`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
@@ -663,12 +662,11 @@ Systems engineers and product-line engineers need the stakeholder needs of the c
 
 ### `driverAssistanceRequirementsView`
 
-Compliance engineers and verification engineers need each requirement of the driver-assistance system traced to the need it derives from.
-
 - **Source:** `driver_assistance_needs_requirements.sysml`
 - **Viewpoint:** `selectedRequirementDefinitionViewpoint` (`SystemRequirementDefinitionViewpoint`)
 - **View type:** `TVD::TableView`
-- **Concern:** `driverAssistanceRequirementTraceConcern`
+- **Concern:** `driverAssistanceRequirementTraceConcern` — Compliance engineers and verification engineers need each requirement of the driver-assistance system traced to the need it derives from.
+- **Concern:** `vehicleTargetCriteriaConcern` — Compliance engineers and verification engineers need each criterion for a vehicle target traced to UNECE R152; simulation makes no statement about compliance or type approval.
 - **Exposes:** `reqEmergencyBrakingForImminentCollision`, `reqImpactSpeedWithinLimit`, `reqDrivingCommandOverSCORE`, `reqDetectableDrivingCommand`, `reqWithholdWarningRequest`, `reqWithholdEmergencyBraking`, `reqWarningRequestBeforeEmergencyBraking`, `reqWarningRequestOverSCORE`, `reqRecordCandidateIdentity`
 
 - **Diagram status:** Published from the committed SysIDE SVG.

@@ -16,20 +16,18 @@ from pathlib import Path
 
 import pytest
 
-from sysml_shapes import charter_package_files
+from driving_sources import FRAMING, closed_loop_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
 SLICE = ROOT / "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 REQUIREMENTS = ADAS / "closed_loop_driving_needs_requirements.sysml"
-FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 PHYSICAL = ADAS / "closed_loop_driving_physical_software_realization.sysml"
 VARIABILITY = DRIVING / "closed_loop_driving_variability_configuration.sysml"
 GUIDE = ROOT / "docs" / "guides" / "closed-loop-driving-increment.md"
 WORKFLOW = ROOT / "methodologies" / "sysmod-sysmlv2" / "increment-workflow.md"
-#: the files of the packages this increment's charter names; the driving folder holds more than one increment
-INCREMENT_FILES = charter_package_files(FRAMING, "closedLoopDrivingCharter")
+DRIVING_FILES = closed_loop_sources()
 
 PACKAGE = "DE4SDV_ClosedLoopDrivingVerificationEvidence"
 BENCH_DEF = "ClosedLoopDrivingVerificationBench"
@@ -68,7 +66,7 @@ CLAIMS = {
 COUNTER_CLAIMS = {
     "SimulatedSensorsAndDynamics": ("asmSimulatedSensorsStandForTheVehicles", PHYSICAL),
     "NoRealTimeOnTarget": ("gapClosedLoopPerformance", FRAMING),
-    "NoSafetyOrCertification": ("roadDeploymentOutOfScope", FRAMING),
+    "NoSafetyOrCertification": ("asmEngineeringUse", FRAMING),
     "NoMembership": ("gapProductLineAdmission", FRAMING),
     "CheckpointRightsAndTransfer": ("gapAdoptionAndRights", FRAMING),
     "BoundedFaults": ("gapModelInputAndFeedback", FRAMING),
@@ -164,8 +162,8 @@ def test_closed_loop_cases_have_one_assurance_owner_and_keep_their_baseline() ->
     packages = ROOT / "textual-notation-of-model/packages"
     owner = packages / "shared-assets/verification/closed_loop_driving_verification_evidence.sysml"
     assert list(packages.rglob(owner.name)) == [owner]
-    assert SLICE == owner and owner in INCREMENT_FILES
-    assert [path for path in INCREMENT_FILES if path.parent == owner.parent] == [owner]
+    assert SLICE == owner and owner in DRIVING_FILES
+    assert [path for path in DRIVING_FILES if path.parent == owner.parent] == [owner]
     header = owner.read_text(encoding="utf-8").split("package DE4SDV_", 1)[0]
     assert "baseline/pre-mbple-consolidation-2026-12" in header
     assert "configuration-management/baselines/bl-driving-001-p11.md" in header
@@ -200,7 +198,7 @@ def test_the_case_ids_are_unique_in_the_model() -> None:
     assert len(set(ids)) == len(ids), "a verification-case id is declared once in the model"
     # the cases of this increment are the ones its own packages declare: another increment of the driving folder
     # takes the next numbers of the same series
-    driving = [i for path in INCREMENT_FILES
+    driving = [i for path in DRIVING_FILES
                for i in re.findall(r"<'(VC-DRIVING-[A-Z0-9-]+)'>", path.read_text(encoding="utf-8"))]
     assert len(driving) == CASE_COUNT
 
@@ -282,11 +280,23 @@ def test_each_case_collects_by_test_and_analyzes_against_the_requirement() -> No
         assert re.search(r"\bsubject verifiedBench : ClosedLoopDrivingVerificationBench;", body), name
 
 
+def test_shared_verification_owns_the_environment_outside_the_driving_function() -> None:
+    header = r"\bpart closedLoopVerificationEnvironment : System2EngineeringAndAssuranceSystem \{"
+    assert _body(_code(SLICE), header).split() == ["{", "doc", "}"]
+    doc = _body(_docs(SLICE), header)
+    assert "CARLA sensor rendering and vehicle dynamics" in doc
+    assert "not vehicle features or contents of the candidate System 1 driving-function boundary" in doc
+    assert "without declaring a production driver-HMI capability" in doc
+    assert "closedLoopVerificationEnvironment" not in _code(FRAMING)
+    assert "The shared verification package owns `closedLoopVerificationEnvironment`." in _docs(GUIDE)
+
+
 def test_every_case_is_performed_by_the_verification_system_once() -> None:
     system = _body(_code(SLICE), r"\bpart closedLoopDrivingVerificationSystem \{")
     performed = re.findall(r"\bperform (\w+);", system)
     assert sorted(performed) == sorted(usage for usage, _, _ in _usages().values())
     assert len(performed) == len(set(performed)) == CASE_COUNT
+    assert re.findall(r"\bperform (\w+);", _code(SLICE)) == performed
     code = " ".join(_code(SLICE).split())
     assert ("dependency verificationSystemIsTheClosedLoopVerificationEnvironment from closedLoopDrivingVerificationSystem "
             "to closedLoopVerificationEnvironment;") in code
@@ -384,7 +394,7 @@ def test_the_environment_gap_is_deferred_and_names_the_probes_and_the_capture() 
     assert "side by side and both clocks visible" not in doc and "nothing of phase 10 is built before they are read" not in doc
     head = " ".join(raw[:raw.index("package ")].split())
     assert "stay open until then" not in head and "fixed by the readiness probes" in head
-    ids = sorted(set(re.findall(r"GAP-DRIVING-\d{3}", "".join(p.read_text(encoding="utf-8") for p in INCREMENT_FILES))))
+    ids = sorted(set(re.findall(r"GAP-DRIVING-\d{3}", "".join(p.read_text(encoding="utf-8") for p in DRIVING_FILES))))
     # GAP-DRIVING-009 took the next free number; GAP-DRIVING-010 (the history-mask decision of 2026-11-09),
     # GAP-DRIVING-011 (the route decision of 2026-11-10), GAP-DRIVING-012 (the lane decision of 2026-11-10) and
     # GAP-DRIVING-013 (the deadline decision of 2026-11-10) are the newest since. Numbers are taken in order and never
@@ -441,6 +451,8 @@ def test_the_assurance_view_frames_the_two_phase_1_assurance_concerns_and_links_
     usages = [u for u, _, _ in _usages().values()]
     for name in ([f"{s}Claim" for s in CLAIMS] + [f"{s}Argument" for s in CLAIMS] + [f"counterClaim{s}" for s in COUNTER_CLAIMS]
                  + usages + [RECORD, BENCH_DEF, "gapDrivingVerificationEnvironmentOpen"]
+                 + ["closedLoopVerificationEnvironment", "closedLoopDrivingVerificationSystem",
+                    "verificationSystemIsTheClosedLoopVerificationEnvironment", "environmentGapOnVerificationSystem"]
                  + [f"claimSupportedBy{s[0].upper() + s[1:]}Argument" for s in CLAIMS] + [f"{s}ArgumentCitesCases" for s in CLAIMS]
                  + [f"counterClaim{s}BoundTo" for s in COUNTER_CLAIMS]
                  + [target for target, _ in COUNTER_CLAIMS.values()]):
@@ -449,7 +461,11 @@ def test_the_assurance_view_frames_the_two_phase_1_assurance_concerns_and_links_
     assert "render asTreeDiagram;" in view and "attribute maxCompartmentEntries = 0;" in view
     concern = _body(code, r"\bconcern drivingArgumentationAssuranceConcern : ArgumentationAssuranceConcern \{")
     assert re.findall(r"\bstakeholder \w+ : (\w+);", concern) == ["SystemsEngineer", "VerificationEngineer", "OpenSourceReviewer"]
-    assert "Systems engineers, verification engineers and open-source reviewers need" in _docs(SLICE)
+    scope = _body(SLICE.read_text(encoding="utf-8"), r"\bconcern drivingArgumentationAssuranceConcern : ArgumentationAssuranceConcern \{")
+    question = " ".join(re.sub(r"^\s*\*\s?", "", scope, flags=re.M).split())
+    assert ("Systems engineers, verification engineers and open-source reviewers need to distinguish "
+            "closed-loop driving from a trajectory preview.") in question
+    assert "They must distinguish the proposal from what was realized, tested or accepted." in question
 
 
 def test_the_views_per_phase_list_names_the_assurance_viewpoint_for_phase_10() -> None:
@@ -460,13 +476,20 @@ def test_the_views_per_phase_list_names_the_assurance_viewpoint_for_phase_10() -
     assert "`VerificationCaseDefinitionViewpoint` (DE4SDV)" in phase10.group(0)
 
 
-# -- the charter and the guide --------------------------------------------------------------------
+def test_no_safety_claim_is_bound_to_the_engineering_use_assumption() -> None:
+    code = " ".join(_code(SLICE).split())
+    assert "from counterClaimNoSafetyOrCertification to asmEngineeringUse;" in code
+    assert "roadDeploymentOutOfScope" not in code
+    assert "private import DE4SDV_ClosedLoopDrivingFraming::asmEngineeringUse;" in code
+    assert "expose asmEngineeringUse;" in code
+    raw = SLICE.read_text(encoding="utf-8")
+    claim = _body(raw, r"\bitem counterClaimNoSafetyOrCertification : ClosedLoopDrivingCounterClaim \{")
+    assert "roadDeploymentOutOfScope, existingAEBSBehaviorOutOfScope" in claim
+    assert "No safety, cybersecurity, compliance, certification" in claim
 
 
-def test_the_charter_names_the_phase_10_package_last() -> None:
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", FRAMING.read_text(encoding="utf-8"), re.S)
-    assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[-2:] == [
-        "DE4SDV_ClosedLoopDrivingVariabilityConfiguration", PACKAGE]
+def test_verification_owns_the_cases_and_the_bench() -> None:
+    assert SLICE.parent == FRAMING.parent.parent / "verification"
     assert re.search(rf"\bpackage {PACKAGE}\s*\{{", _code(SLICE))
 
 

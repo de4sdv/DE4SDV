@@ -77,7 +77,25 @@
     "DE4SDV_PlatformSCOREPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/platform-software/platform_score_software_realization.sysml",
     "DE4SDV_PlatformSoftwareVerification": "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml",
     "DE4SDV_MiddlewareAutowareAAOSSDVConfiguredMember": "model-based-product-line-engineering/product-models/middleware_autoware_aaos_sdv_configured_member.sysml",
-    "DE4SDV_MiddlewareAutowareSCOREConfiguredProduct": "model-based-product-line-engineering/product-models/middleware_autoware_score_configured_product.sysml"
+    "DE4SDV_MiddlewareAutowareSCOREConfiguredProduct": "model-based-product-line-engineering/product-models/middleware_autoware_score_configured_product.sysml",
+    "DE4SDV_ClosedLoopDrivingCapabilityClassification": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_capability_classification.sysml",
+    "DE4SDV_ClosedLoopDrivingFraming": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_framing.sysml",
+    "DE4SDV_ClosedLoopDrivingFunctionalArchitecture": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_functional_architecture.sysml",
+    "DE4SDV_ClosedLoopDrivingLogicalArchitecture": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_logical_architecture.sysml",
+    "DE4SDV_ClosedLoopDrivingNeedsRequirements": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml",
+    "DE4SDV_ClosedLoopDrivingOperationalContext": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_operational_context.sysml",
+    "DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml",
+    "DE4SDV_ClosedLoopDrivingVerificationEvidence": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+    "DE4SDV_DriverAssistanceCapabilityClassification": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_capability_classification.sysml",
+    "DE4SDV_DriverAssistanceFraming": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_framing.sysml",
+    "DE4SDV_DriverAssistanceFunctionalArchitecture": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_functional_architecture.sysml",
+    "DE4SDV_DriverAssistanceLogicalArchitecture": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_logical_architecture.sysml",
+    "DE4SDV_DriverAssistanceNeedsRequirements": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml",
+    "DE4SDV_DriverAssistanceOperationalContext": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_operational_context.sysml",
+    "DE4SDV_DriverAssistancePhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml",
+    "DE4SDV_DriverAssistanceVerificationEvidence": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+    "DE4SDV_ClosedLoopDrivingVariabilityConfiguration": "textual-notation-of-model/packages/features/driving/closed_loop_driving_variability_configuration.sysml",
+    "DE4SDV_DriverAssistanceVariabilityConfiguration": "textual-notation-of-model/packages/features/driving/driver_assistance_variability_configuration.sysml"
   },
   "created": "2026-08-29T14:14:52Z",
   "checksum": {
@@ -394,6 +412,78 @@
       "algorithm": "NONE"
     },
     "model-based-product-line-engineering/product-models/middleware_autoware_score_configured_product.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_capability_classification.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_framing.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_functional_architecture.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_logical_architecture.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_operational_context.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_capability_classification.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_framing.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_functional_architecture.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_logical_architecture.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_operational_context.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/features/driving/closed_loop_driving_variability_configuration.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/features/driving/driver_assistance_variability_configuration.sysml": {
       "value": "",
       "algorithm": "NONE"
     }

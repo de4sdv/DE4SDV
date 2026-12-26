@@ -3,13 +3,12 @@
 from pathlib import Path
 import re
 
+from driving_sources import ASSISTANCE_FRAMING as FRAMING, original_assistance_framing
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
-DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
-FRAMING = DRIVING / "driver_assistance_framing.sysml"
 MODEL = ADAS / "driver_assistance_operational_context.sysml"
 PACKAGE = "DE4SDV_DriverAssistanceOperationalContext"
 FRAMING_PACKAGE = "DE4SDV_DriverAssistanceFraming"
@@ -101,7 +100,7 @@ def test_the_increment_has_exactly_one_operational_context_named_in_the_charter(
     contexts = re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", code)
     contexts += re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", framing)
     assert contexts == [CONTEXT]
-    charter = braced_body(framing, "item driverAssistanceCharter : IncrementCharter")
+    charter = braced_body(strip_comments(original_assistance_framing()), "item driverAssistanceCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts and PACKAGE in re.findall(r'"([^"]+)"', artifacts.group(1))
 
@@ -248,12 +247,12 @@ def test_operational_views_frame_operational_concerns_and_expose_phase_two():
         assert re.findall(r"\bstakeholder\s+\w+\s*:\s*\w+\s*;", concern_body), frames[0]
 
 
-def test_dependencies_trace_the_story_and_the_context_to_phase_zero():
+def test_dependencies_trace_the_story_and_the_context_to_living_concerns_and_gaps():
     code = _code()
     deps = re.findall(r"\bdependency\s+(\w+)\s+from\s+([\w:]+)\s+to\s+([\w:]+)\s*;", code)
     found = {(client, supplier) for _, client, supplier in deps}
     expected = {
-        (STORY, f"{FRAMING_PACKAGE}::driverAssistanceProblem"),
+        (STORY, f"{FRAMING_PACKAGE}::vehicleTargetResponseConcern"),
         (STORY, f"{FRAMING_PACKAGE}::gapVehicleTargetCriteria"),
         (f"{CONTEXT}::scorePath", f"{FRAMING_PACKAGE}::asmBenchReuse"),
         (f"{CONTEXT}::aaosSDVGuest", f"{FRAMING_PACKAGE}::asmBenchReuse"),
@@ -267,7 +266,7 @@ def test_dependencies_trace_the_story_and_the_context_to_phase_zero():
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
     for _, supplier in expected:
         name = supplier.split("::")[-1]
-        assert re.search(rf"\b(?:requirement|part|item)\s+{name}\s*:", framing), f"{name} is a phase 0 record"
+        assert re.search(rf"\b(?:concern|part|item)\s+{name}\s*:", framing), f"{name} is a living record"
 
 
 def test_the_guide_places_each_scenario_in_the_declared_conditions():

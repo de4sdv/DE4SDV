@@ -10,12 +10,11 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from sysml_shapes import braced_body, charter_package_files, strip_comments
+from driving_sources import ASSISTANCE_FRAMING as FRAMING, assistance_sources, original_assistance_framing
+from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
-DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
-FRAMING = DRIVING / "driver_assistance_framing.sysml"
 CONTEXT = ADAS / "driver_assistance_operational_context.sysml"
 MODEL = ADAS / "driver_assistance_needs_requirements.sysml"
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
@@ -315,7 +314,7 @@ def test_the_package_declares_exactly_the_needs_of_phase_4_with_unique_short_nam
     assert re.findall(r"(?m)^package\s+(\w+)\s*\{", code) == [PACKAGE], "one global package per file"
     declared = re.findall(r"\brequirement\s+<'([^']+)'>\s+(\w+)\s*:\s*StakeholderNeedCandidate\b", code)
     assert declared == [(short, name) for name, (short, _roles, _concern) in NEEDS.items()]
-    others = [path.name for path in charter_package_files(FRAMING, "driverAssistanceCharter") if path != MODEL
+    others = [path.name for path in assistance_sources() if path != MODEL
               and re.search(r"<'NEED-DRIVING-\d{3}'>", path.read_text(encoding="utf-8"))]
     assert not others, f"the needs of the increment are declared only here: {others}"
     # NEED-DRIVING-001 to 007 belong to INC-DRIVING-001; this increment continues the numbering.
@@ -347,8 +346,7 @@ def test_each_need_is_held_by_holders_of_its_first_source_concern():
 
 def test_every_non_boundary_concern_of_phase_1_is_named_in_a_source():
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    concerns = {name for name, kind in re.findall(r"\bconcern\s+(\w+)\s*:\s*(\w+)\s*\{", framing)
-                if kind != "IncrementBoundaryConcern"}
+    concerns = set(re.findall(r"\bconcern\s+(\w+)\s*:\s*\w+\s*\{", framing))
     assert concerns == PHASE1_CONCERNS
     named = set()
     for name in NEEDS:
@@ -457,8 +455,11 @@ def test_two_tables_frame_the_needs_concern_and_show_needs_and_planned_reviews()
     exposed = {}
     for view in views:
         body = braced_body(code, f"view {view} : TVD::TableView")
-        assert re.search(rf"\bviewpoint\s+\w+\s*:\s*StakeholderRequirementDefinitionViewpoint\s*\{{\s*frame\s+"
-                         rf"{concerns[0]}\s*;\s*\}}", body), view
+        questions = [concerns[0]]
+        if view == "driverAssistanceNeedsView":
+            questions.append("candidateVerdictConcern")
+        vp = re.search(r"\bviewpoint\s+\w+\s*:\s*StakeholderRequirementDefinitionViewpoint\s*\{([^{}]*)\}", body)
+        assert vp and re.findall(r"\bframe\s+(\w+)\s*;", vp[1]) == questions, view
         assert "attribute :>> includeReferenceElements = true;" in body, view
         exposed[view] = re.findall(r"\bexpose\s+([^;]+);", body)
     plan_names = list(_plans().values())
@@ -475,14 +476,13 @@ def test_two_tables_frame_the_needs_concern_and_show_needs_and_planned_reviews()
     assert "CT::documentation;" in plans_body and "CT::reqId" not in plans_body
 
 
-def test_the_charter_lists_the_needs_package():
-    framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "item driverAssistanceCharter : IncrementCharter")
+def test_the_original_charter_lists_the_needs_package():
+    charter = braced_body(strip_comments(original_assistance_framing()), "item driverAssistanceCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
     assert names.index(PACKAGE) == names.index("DE4SDV_DriverAssistanceCapabilityClassification") + 1
-    assert MODEL in charter_package_files(FRAMING, "driverAssistanceCharter")
+    assert MODEL in assistance_sources()
 
 
 def test_the_guide_has_a_phase_4_section_and_names_phase_5_next():

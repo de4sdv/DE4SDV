@@ -14,8 +14,8 @@ suffix fails here so the mapping is extended deliberately. A package that
 holds needs and requirements belongs to phases 4 and 5 and may use the
 viewpoints of both.
 
-The scope is living shared assets and the packages that live increment charters
-list in ``expectedArtifacts``. The views the merged increments published before the
+The scope includes shared assets, configured driving subjects and the packages
+that live charters list in ``expectedArtifacts``. The views the merged increments published before the
 decision are pinned as the known deviations and left alone: retyping them would
 reopen accepted phases for a method tidy-up. A new deviation fails; a pinned
 one that disappears fails too, so the list stays honest. For the context and
@@ -42,8 +42,6 @@ DE4SDV_CATALOGUE = PACKAGES / "methods" / "de4sdv" / "de4sdv_method_concerns_and
 
 #: increment -> (file declaring the charter, charter name)
 CHARTERS = {
-    "INC-DRIVING-001": ("features/driving/closed_loop_driving_framing.sysml", "closedLoopDrivingCharter"),
-    "INC-DRIVING-002": ("features/driving/driver_assistance_framing.sysml", "driverAssistanceCharter"),
     "INC-HMI-001": ("features/hmi/hmi_display_framing.sysml", "hmiDisplayCharter"),
     "INC-ODD-001": ("features/odd/odd_monitoring_framing.sysml", "oddMonitoringCharter"),
 }
@@ -90,16 +88,11 @@ KNOWN_DEVIATIONS = {
         (8,), "PhysicalInterfaceDefinitionViewpoint"),
     ("shared-assets/verification", "aebsSimulationPhysicalInterfaceView"): (
         (8,), "PhysicalInterfaceDefinitionViewpoint"),
-    ("INC-DRIVING-001", "closedLoopDrivingRequirementsView"): ((4, 5), "SystemRequirementTraceabilityViewpoint"),
-    ("INC-DRIVING-001", "closedLoopDrivingRequirementVerificationView"): (
-        (4, 5), "SystemRequirementTraceabilityViewpoint"),
     ("shared-assets/adas-ad", "closedLoopDrivingRequirementsView"): ((4, 5), "SystemRequirementTraceabilityViewpoint"),
     ("shared-assets/adas-ad", "closedLoopDrivingRequirementVerificationView"): (
         (4, 5), "SystemRequirementTraceabilityViewpoint"),
     # phase 8 frames a phase 1 concern of the Physical domain whose view the list does not name yet: what the
     # physical system exchanges with the AAOS SDV guests (a method PR proposes the entry)
-    ("INC-DRIVING-001", "closedLoopDrivingPhysicalContextExchangeView"): ((8,), "PhysicalContextExchangeViewpoint"),
-    # The same view is also read through its living package, as for the Phase 4 and 5 tables.
     ("shared-assets/adas-ad", "closedLoopDrivingPhysicalContextExchangeView"): (
         (8,), "PhysicalContextExchangeViewpoint"),
     ("shared-assets/verification", "aebsVisualizationRequirementTraceView"): ((4, 5), "SystemRequirementTraceabilityViewpoint"),
@@ -259,6 +252,11 @@ def _views() -> list[tuple[str, str, tuple[int, ...], str, str]]:
             for owner, view, viewpoint in _file_views(paths[0]):
                 assert owner == package, (paths[0], view, owner, package)
                 found.append((increment, package, phases, view, viewpoint))
+    # These configured subjects are not yet replaced by unified product models.
+    for path in sorted((PACKAGES / "features/driving").glob("*.sysml")):
+        for package, view, viewpoint in _file_views(path):
+            assert package_files[package] == [path]
+            found.append(("features/driving", package, _phases_of(package), view, viewpoint))
     # Living domains have no charter. Enumerate source files independently of
     # the package suffix map so that a new, unclassified view cannot vanish.
     root = PACKAGES / "shared-assets"
@@ -558,6 +556,83 @@ def test_a_second_owner_cannot_reuse_a_pinned_view(live_views, name):
 @pytest.mark.parametrize("increment", sorted(CHARTERS))
 def test_each_live_increment_is_in_scope(increment, live_views):
     assert any(view[0] == increment for view in live_views)
+
+
+@pytest.mark.parametrize("prefix", ["closedLoopDriving", "driverAssistance"])
+def test_driving_views_keep_the_boundary_and_the_configured_subject_separate(live_views, prefix):
+    stem = "DE4SDV_" + prefix[0].upper() + prefix[1:]
+    actual = [(scope, package, phases, name) for scope, package, phases, name, _ in live_views
+              if package in {stem + "Framing", stem + "VariabilityConfiguration"}]
+    assert sorted(actual) == sorted([
+        ("features/driving", stem + "VariabilityConfiguration", (9,), prefix + "ProductLineConfigurationView"),
+        ("features/driving", stem + "VariabilityConfiguration", (9,), prefix + "ProductModelAssemblyView"),
+    ])
+
+
+# The domain's own viewpoints must cover its concerns. A separate assurance
+# view shows what the evidence establishes, not what the candidate needs.
+DRIVING_QUESTIONS = {
+    "closed_loop_driving": ("closedLoopDriving", {
+        "OperationalStoryView": {"drivenAlongTheRouteConcern"},
+        "SCOREPathExchangeView": {"scoreCommandPathConcern", "checkpointCommandAuthorityConcern"},
+        "PhysicalContextExchangeView": {"aaosObservationFidelityConcern", "checkpointCommandAuthorityConcern"},
+        "RequirementFunctionMappingView": {"degradedInputBehaviorConcern"},
+        "ModeDependenceTableView": {"degradedInputBehaviorConcern"},
+        "NeedsView": {"timeDomainHonestyConcern", "reproducibleClosedLoopEvidenceConcern"},
+    }),
+    "driver_assistance": ("driverAssistance", {
+        "OperationalStoryView": {"vehicleTargetResponseConcern"},
+        "PhysicalLogicalMappingView": {"emergencyBrakingIndependenceConcern"},
+        "SystemProcessView": {"driverWarningSequenceConcern"},
+        "SCOREPathExchangeView": {"scoreCommandAndWarningPathConcern", "emergencyBrakingIndependenceConcern"},
+        "RequirementsView": {"vehicleTargetCriteriaConcern"},
+        "NeedsView": {"candidateVerdictConcern"},
+    }),
+}
+
+
+@pytest.mark.parametrize("stem", DRIVING_QUESTIONS)
+def test_driving_questions_are_framed_by_the_views_that_address_them(stem):
+    prefix, expected = DRIVING_QUESTIONS[stem]
+    adas = PACKAGES / "shared-assets/adas-ad"
+    boundary = adas / f"{stem}_framing.sysml"
+    assert boundary.is_file(), f"{stem}: missing shared boundary"
+    source = _code(boundary)
+    package, = PACKAGE.findall(source)
+    questions = set(re.findall(r"\bconcern\s+(\w+)\s*:", source))
+    assert questions == set().union(*expected.values())
+    limits = set(re.findall(r"\bitem\s+(\w+)\s*:\s*Increment(?:Gap|Assumption)\b", source))
+    assert len(limits) == (9 if stem == "closed_loop_driving" else 14)
+    verification = PACKAGES / "shared-assets/verification"
+    views = {}
+    for folder in (adas, verification):
+        for path in folder.glob(f"{stem}_*.sysml"):
+            text = _code(path)
+            for owner in PACKAGE.finditer(text):
+                content = _body(text, owner.end() - 1)
+                imports = _direct(content)
+                for view in VIEW.finditer(_top_level_mask(content)):
+                    assert view[1] not in views, view[1]
+                    views[view[1]] = (folder, imports, _body(content, view.end() - 1))
+    for suffix, wanted in {**expected, "AssuranceView": expected["NeedsView"]}.items():
+        name = prefix + suffix
+        assert name in views, name
+        folder, imports, body = views[name]
+        assert folder == (verification if suffix == "AssuranceView" else adas), name
+        vp, = VIEWPOINT.finditer(_top_level_mask(body))
+        frames = _direct(_body(body, body.index("{", vp.end())))
+        framed = re.findall(r"\bframe\s+([\w:]+)\s*;", frames)
+        assert not {f.split("::")[-1] for f in framed} & limits, name
+        for concern in wanted:
+            assert framed.count(concern) == 1, (name, concern)
+            assert f"private import {package}::{concern};" in imports, (name, concern)
+        if suffix == "AssuranceView":
+            exposed = re.findall(r"\bexpose\s+([\w:]+)\s*;", _direct(body))
+            for item in limits:
+                qualified = f"{package}::{item}"
+                assert exposed.count(item) + exposed.count(qualified) == 1, item
+                if item in exposed:
+                    assert f"private import {qualified};" in imports, item
 
 
 def test_hmi_design_views_keep_their_chartered_packages_and_phases(live_views):

@@ -1,12 +1,12 @@
-"""Content pins for the closed-loop driving increment, not semantic validation."""
+"""Living AutoE2E driving assets and the historical decisions they cite, not semantic validation."""
 
 from pathlib import Path
 import re
 
-from sysml_shapes import braced_body, charter_package_files, strip_comments
+from driving_sources import FRAMING as MODEL, ORIGINAL, SNAPSHOT, closed_loop_sources, original_framing
+from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = ROOT / "textual-notation-of-model/packages/features/driving/closed_loop_driving_framing.sysml"
 PACKAGE = "DE4SDV_ClosedLoopDrivingFraming"
 CONTEXT_PACKAGE = "DE4SDV_ClosedLoopDrivingOperationalContext"
 CLASSIFICATION_PACKAGE = "DE4SDV_ClosedLoopDrivingCapabilityClassification"
@@ -18,9 +18,28 @@ VARIABILITY_PACKAGE = "DE4SDV_ClosedLoopDrivingVariabilityConfiguration"
 EVIDENCE_PACKAGE = "DE4SDV_ClosedLoopDrivingVerificationEvidence"
 
 
-def test_increment_has_its_own_phase_zero_contract():
-    assert MODEL.is_file(), "the owner's closed-loop question needs a framing model"
-    code = strip_comments(MODEL.read_text(encoding="utf-8"))
+def test_shared_driving_boundary_does_not_repeat_the_work_package():
+    assert MODEL.is_file(), "ADAS/AD must own the closed-loop driving boundary"
+    assert not (ROOT / ORIGINAL).exists()
+    raw = MODEL.read_text(encoding="utf-8")
+    code = strip_comments(raw)
+    assert f"package {PACKAGE} {{" in code
+    assert "baseline/pre-mbple-consolidation-2026-12" in raw
+    assert "configuration-management/baselines/bl-driving-001-p11.md" in raw
+    assert not re.search(
+        r"\b(?:EngineeringIncrement|ClosedLoopDrivingIncrement|ProblemStatement|IncrementEngineeringQuestion|"
+        r"IncrementCharter|IncrementScope|IncrementLifecycleDecision|IncrementBaselineDecision|"
+        r"InScopeItem|OutOfScopeItem|expectedArtifacts)\b", code,
+    )
+    assert re.findall(r"\bpart def (\w+)", code) == ["ClosedLoopDrivingSystem"]
+    assert re.findall(r"\bpart (\w+) : ClosedLoopDrivingSystem;", code) == ["candidateDrivingSystem"]
+    declaration = "part def ClosedLoopDrivingSystem"
+    assert braced_body(raw, declaration) == braced_body(original_framing(), declaration)
+    assert not re.search(r"\b(?:IncrementBoundaryConcern|IncrementFramingViewpoint|view|viewpoint)\b", code)
+
+
+def test_original_work_package_still_resolves_at_the_pre_consolidation_snapshot():
+    code = strip_comments(original_framing())
     assert "occurrence def ClosedLoopDrivingIncrement :> EngineeringIncrement" in code
     assert re.search(
         r"occurrence\s+<'INC-DRIVING-001'>\s+closedLoopDrivingIncrement\s*:\s*ClosedLoopDrivingIncrement",
@@ -66,7 +85,9 @@ def test_phase_zero_keeps_risks_and_nonclaims_visible():
         "gapModelInputAndFeedback": ("IncrementGap", ("calibration", "history", "acceleration/curvature", "domain shift",
                                                       "read through the bounded deviation of asmSourceAuthenticity")),
         "gapTransportAndControl": ("IncrementGap", ("S-CORE", "AAOS", "existing AEBS", "control")),
-        "gapProductLineAdmission": ("IncrementGap", ("ADR 0014", "Phase 3", "Phase 9")),
+        "gapProductLineAdmission": ("IncrementGap", ("ADR 0014", "ADR 0023", "AutoE2E instead of Autoware",
+                                                        "no LiDAR", "the protected emergency command path",
+                                                        "Simulator or cloud selection must not become a vehicle feature.")),
         "gapAdoptionAndRights": ("IncrementGap", ("maintainers", "checkpoint", "before deep adoption")),
         "gapBoundedCloudCampaign": ("IncrementGap", ("authorization", "shutdown", "credit")),
     }
@@ -77,21 +98,21 @@ def test_phase_zero_keeps_risks_and_nonclaims_visible():
         normalized = " ".join(re.sub(r"(?m)^\s*\*\s?", "", documentation).split())
         for phrase in phrases:
             assert phrase in normalized, (name, phrase)
-    assert "part closedLoopVerificationEnvironment : System2EngineeringAndAssuranceSystem" in code
-    assert "OutOfScopeItem" not in braced_body(code, "item closedLoopDrivingScope : IncrementScope")
+    assert "closedLoopVerificationEnvironment" not in code
+    assert "System2EngineeringAndAssuranceSystem" not in code
+    assert "OutOfScopeItem" not in code
     assert not re.search(r"\b(?:verify|satisfy)\s+\w+", code)
 
 
-def test_framing_view_exposes_scope_and_deferred_scope():
-    code = strip_comments(MODEL.read_text(encoding="utf-8"))
-    scope_items = set(re.findall(
-        r"\bitem\s+(\w+)\s*:\s*(?:InScopeItem|OutOfScopeItem)\b", code
-    ))
-    assert scope_items, "the scope-coverage assertion must not be vacuous"
-    view = braced_body(code, "view closedLoopDrivingFramingView")
-    exposed = set(re.findall(r"\bexpose\s+(\w+)\s*;", view))
-    required = scope_items | {"closedLoopDrivingBoundary"}
-    assert required <= exposed, f"framing view omits boundary content: {sorted(required - exposed)}"
+def test_only_the_original_view_assembles_the_scope_and_the_work_decision():
+    history = strip_comments(original_framing())
+    labels = re.findall(r"\bitem\s+(\w+)\s*:\s*(?:InScopeItem|OutOfScopeItem)\b", history)
+    assert len(labels) == 7
+    original_view = braced_body(history, "view closedLoopDrivingFramingView")
+    assert all(f"expose {label};" in original_view for label in labels)
+    assert all(f"expose {name};" in original_view for name in PHASE1_CONCERNS)
+    assert "subject increment : ClosedLoopDrivingIncrement;" in braced_body(
+        history, "concern closedLoopDrivingBoundary : IncrementBoundaryConcern")
 
 
 #: Phase 1: one concern per question of the in-scope items, typed by the SAF concern whose question it
@@ -127,10 +148,8 @@ def test_phase_one_frames_a_concern_for_every_in_scope_question():
     assert "private import SAF_Viewpoints::*;" in code
     assert not re.search(r"\b(?:concern|part) def \w*(?:Concern|Engineer|Expert|Architect|Developer|Maintainer)\b", code), \
         "concern types and stakeholders come from SAF and the kernel, never from the slice"
-    viewpoint = braced_body(code, "viewpoint closedLoopDrivingFramingViewpoint : IncrementFramingViewpoint")
-    view = braced_body(code, "view closedLoopDrivingFramingView")
     declared = dict(re.findall(r"\bconcern\s+(\w+)\s*:\s*(\w+)\s*\{", code))
-    assert set(declared) == set(PHASE1_CONCERNS) | {"closedLoopDrivingBoundary"}
+    assert set(declared) == set(PHASE1_CONCERNS)
     answered = set()
     for name, (kind, scope_item, stakeholders) in PHASE1_CONCERNS.items():
         assert declared[name] == kind, name
@@ -138,12 +157,10 @@ def test_phase_one_frames_a_concern_for_every_in_scope_question():
         parameters = [line.strip() for line in body.splitlines() if line.strip() and line.strip() != "doc"]
         assert parameters[0] == "subject;", f"{name}: the subject is the first parameter"
         assert dict(re.findall(r"\bstakeholder\s+(\w+)\s*:\s*(\w+)\s*;", body)) == stakeholders, name
-        assert f"frame {name};" in viewpoint, f"{name} is not framed by the framing viewpoint"
-        assert f"expose {name};" in view, f"{name} is not shown in the framing view"
         documentation = " ".join(re.sub(r"(?m)^\s*\*\s?", "", braced_body(raw, f"concern {name} : {kind}")).split())
         assert scope_item in documentation, f"{name} does not name the in-scope item it answers"
         answered.add(scope_item)
-    in_scope = set(re.findall(r"\bitem\s+(\w+)\s*:\s*InScopeItem\b", code))
+    in_scope = set(re.findall(r"\bitem\s+(\w+)\s*:\s*InScopeItem\b", strip_comments(original_framing())))
     assert answered == in_scope, f"in-scope items without a concern: {sorted(in_scope - answered)}"
 
 
@@ -194,12 +211,9 @@ def test_the_occupant_holds_the_operational_concern_and_the_two_reuse_concerns()
     assert "route" in degraded_doc, "degraded input includes the route becoming invalid, lost or stale"
     assert "road users" in degraded_doc
 
-    viewpoint = braced_body(code, "viewpoint closedLoopDrivingFramingViewpoint : IncrementFramingViewpoint")
-    assert "frame drivenAlongTheRouteConcern;" in viewpoint
-    assert viewpoint.index("frame drivenAlongTheRouteConcern;") < \
-        viewpoint.index("frame checkpointCommandAuthorityConcern;")
-    view = braced_body(code, "view closedLoopDrivingFramingView")
-    assert "expose drivenAlongTheRouteConcern;" in view
+    original_view = braced_body(strip_comments(original_framing()), "view closedLoopDrivingFramingView")
+    assert original_view.index("frame drivenAlongTheRouteConcern;") < \
+        original_view.index("frame checkpointCommandAuthorityConcern;")
 
     assert "Reviewers need" not in occupant_doc
     story_model = (ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
@@ -212,9 +226,7 @@ def test_the_occupant_holds_the_operational_concern_and_the_two_reuse_concerns()
 
 # -- phase 11: the baseline decision ------------------------------------------------------------------------------
 
-#: The files of the packages this increment's charter names. The driving folder holds more than one increment, so
-#: the checks of this increment read these files and not every file of the folder.
-INCREMENT_FILES = charter_package_files(MODEL, "closedLoopDrivingCharter")
+DRIVING_FILES = closed_loop_sources()
 GUIDE = ROOT / "docs/guides/closed-loop-driving-increment.md"
 BASELINE = "item closedLoopDrivingBaselineDecision : IncrementBaselineDecision"
 #: The disposition the baseline decision gives each gap record of the increment: the six framing gaps by name, the
@@ -359,8 +371,8 @@ def _in_order(statements, text: str, what: str) -> None:
         position = text.index(statement)
 
 
-def test_the_checks_of_this_increment_read_the_nine_packages_its_charter_names():
-    assert sorted(path.name for path in INCREMENT_FILES) == [
+def test_current_driving_checks_cover_both_systems_and_the_configured_subject():
+    assert sorted(path.name for path in DRIVING_FILES) == [
         "closed_loop_driving_capability_classification.sysml",
         "closed_loop_driving_framing.sysml",
         "closed_loop_driving_functional_architecture.sysml",
@@ -376,7 +388,7 @@ def test_the_checks_of_this_increment_read_the_nine_packages_its_charter_names()
 def _gap_records() -> dict[str, str]:
     """Every IncrementGap part of the increment's packages, by short name or else by name, with its body."""
     records = {}
-    for path in INCREMENT_FILES:
+    for path in DRIVING_FILES:
         code = strip_comments(path.read_text(encoding="utf-8"))
         for short, name in re.findall(r"\bitem\s+(?:<'([^']+)'>\s+)?(\w+)\s*:\s*IncrementGap\s*\{", code):
             declaration = f"item <'{short}'> {name} : IncrementGap" if short else f"item {name} : IncrementGap"
@@ -385,12 +397,18 @@ def _gap_records() -> dict[str, str]:
     return records
 
 
-def test_the_increment_has_one_baseline_decision_beside_its_framing_decision():
-    codes = {path.name: strip_comments(path.read_text(encoding="utf-8")) for path in INCREMENT_FILES}
+def test_live_sources_have_no_baseline_decision():
+    codes = {path.name: strip_comments(path.read_text(encoding="utf-8")) for path in DRIVING_FILES}
     declared = [(name, found) for name, code in codes.items()
                 for found in re.findall(r"\bitem\s+(\w+)\s*:\s*(?:\w+::)?IncrementBaselineDecision\b", code)]
-    assert declared == [(MODEL.name, "closedLoopDrivingBaselineDecision")], "exactly one, in the framing package"
-    code = codes[MODEL.name]
+    assert not declared, declared
+    assert MODEL in DRIVING_FILES and len(codes) == len(DRIVING_FILES) == 9
+    assert all("IncrementCharter" not in code for code in codes.values())
+
+
+def test_original_baseline_is_beside_the_original_framing_decision():
+    code = strip_comments(original_framing())
+    assert code.count(BASELINE) == 1
     body = braced_body(code, BASELINE)
     assert re.findall(r"\battribute\s*:>>\s*disposition\s*=\s*LifecycleDisposition::(\w+)\s*;", body) == ["accepted"]
     assert "private import DE4SDV_IncrementGovernance::*;" in code
@@ -403,7 +421,7 @@ def test_the_increment_has_one_baseline_decision_beside_its_framing_decision():
 
 
 def test_the_baseline_decision_states_what_it_accepts_and_what_it_does_not():
-    raw = MODEL.read_text(encoding="utf-8")
+    raw = original_framing()
     assert BASELINE in strip_comments(raw), "the increment has no baseline decision"
     doc = _flat_body(raw, BASELINE)
     assert doc.startswith("doc /* BL-DRIVING-001-P11. The baseline of INC-DRIVING-001 accepts"), doc[:80]
@@ -419,7 +437,7 @@ def test_every_gap_of_the_increment_states_the_disposition_the_baseline_gives_it
 
 
 def test_the_baseline_decision_names_every_gap_under_its_disposition():
-    raw = MODEL.read_text(encoding="utf-8")
+    raw = original_framing()
     assert BASELINE in strip_comments(raw), "the increment has no baseline decision"
     doc = _flat_body(raw, BASELINE)
     heads = {"accepted": "Accepted as known limits, still open in this baseline:",
@@ -450,6 +468,8 @@ def test_each_framing_gap_says_what_the_increment_answered_and_what_stays_open()
 
 def test_the_guide_describes_the_baseline_and_what_it_defers():
     guide = GUIDE.read_text(encoding="utf-8")
+    assert f"](../../{MODEL.relative_to(ROOT).as_posix()})" in guide
+    assert f"](https://github.com/de4sdv/DE4SDV/blob/{SNAPSHOT}/{ORIGINAL})" in guide
     assert "## Baseline (Phase 11)" in guide, "the guide has no baseline section"
     assert guide.index("## Verification and evidence (Phase 10)") < guide.index("## Baseline (Phase 11)") \
         < guide.index("## Next obligation and execution limits")

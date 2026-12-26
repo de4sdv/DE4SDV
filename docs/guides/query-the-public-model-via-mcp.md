@@ -176,7 +176,7 @@ A link does not establish execution, a passing verdict or acceptance.
 ## Name an element, describe a definition
 
 A tool that takes an identifier accepts an element UUID, a declared short name
-(`INC-DRIVING-001`), a unique bare name, or a qualified name. For example,
+(`REQ-DRIVING-001`), a unique bare name, or a qualified name. For example,
 `DE4SDV_IncrementGovernance::EngineeringIncrement` is the qualified-name form
 that `phase_contract` and the Method Check print. A qualified name is computed
 from the model's ownership (the package, then each owning element). It is

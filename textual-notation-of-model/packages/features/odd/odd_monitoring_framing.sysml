@@ -15,7 +15,7 @@ package DE4SDV_ODDMonitoringFraming {
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_DriverAssistanceFraming::driverAssistanceBaselineDecision;
+  private import DE4SDV_DriverAssistanceFraming::candidateDriverAssistanceSystem;
   private import DE4SDV_DriverAssistanceFraming::gapDeclaredOperatingConditions;
   private import SAF_Viewpoints::*;
   private import Views::*;
@@ -477,8 +477,8 @@ package DE4SDV_ODDMonitoringFraming {
     from oddMonitoringScope to oddMonitoringQuestion;
   dependency oddMonitoringQuestionToProblem
     from oddMonitoringQuestion to oddMonitoringProblem;
-  dependency oddMonitoringBuildsOnDrivingBaseline
-    from asmODDBuildsOnDrivingBaseline to driverAssistanceBaselineDecision;
+  dependency oddMonitoringUsesAssistanceCandidate
+    from asmODDBuildsOnDrivingBaseline to candidateDriverAssistanceSystem;
   dependency oddMonitoringAddressesDeclaredConditionsGap
     from oddMonitoringProblem to gapDeclaredOperatingConditions;
 

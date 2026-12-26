@@ -3,12 +3,11 @@
 from pathlib import Path
 import re
 
+from driving_sources import FRAMING
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
-DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
-FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 MODEL = ADAS / "closed_loop_driving_operational_context.sysml"
 PACKAGE = "DE4SDV_ClosedLoopDrivingOperationalContext"
 CONTEXT = "closedLoopDrivingOperationalContext"
@@ -44,23 +43,26 @@ def _doc(raw: str, declaration: str) -> str:
     return " ".join(re.sub(r"(?m)^\s*\*\s?", "", braced_body(raw, declaration)).split())
 
 
-def test_the_increment_has_exactly_one_operational_context():
+def test_the_domain_has_one_driving_context():
     code = _code()
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", code)
     contexts = re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", code)
     contexts += re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", strip_comments(FRAMING.read_text(encoding="utf-8")))
     assert contexts == [CONTEXT]
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")), "item closedLoopDrivingCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
-    assert artifacts and PACKAGE in re.findall(r'"([^"]+)"', artifacts.group(1)), \
-        "the charter's expected artifacts must name the package that now holds phase 2 content"
+    assert MODEL.parent == FRAMING.parent
 
 
-def test_context_holds_the_charter_system_of_interest_and_nothing_else_inside_it():
+def test_story_traces_to_the_occupants_route_concern():
+    code = " ".join(_code().split())
+    assert ("from driveBoundedScenarioClosedLoop to "
+            "DE4SDV_ClosedLoopDrivingFraming::drivenAlongTheRouteConcern;") in code
+
+
+def test_context_holds_the_shared_system_of_interest_as_a_black_box():
     code = _code()
     context = braced_body(code, f"part {CONTEXT} : SystemContext")
-    # The charter declares candidateDrivingSystem : ClosedLoopDrivingSystem; the context redefines its
-    # systemOfInterest by that type, and the system stays a black box until the architecture phases.
+    framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
+    assert "part candidateDrivingSystem : ClosedLoopDrivingSystem;" in framing
     assert re.search(r"\bpart\s+drivingSystem\s*:\s*ClosedLoopDrivingSystem\s*:>>\s*systemOfInterest\s*;", context)
     parts = dict(re.findall(r"(?m)^ {4}part\s+(\w+)\s*:\s*(\w+)", context))
     assert parts == {"drivingSystem": "ClosedLoopDrivingSystem", **CONTEXT_PARTS}

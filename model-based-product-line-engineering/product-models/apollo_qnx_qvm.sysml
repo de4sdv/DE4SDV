@@ -6,8 +6,8 @@
  * Shared-assets model: textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml
  * Shared-assets model SHA-256: 82b6bccaa9e76eaff6e76300f7fb1ffb4655851efb6f875ca3cc2558f308aa43
  * Receipt: model-based-product-line-engineering/feature-models/receipts/sdv_product_line.receipt.json
- * Receipt SHA-256: 133c7928d37c716142796f9dad8466cc1cc8e5813eb9ba9ba8d9442de74411fe
- * Elements SHA-256: fa9624759475193c22401b6d76a9997bf39d7ebebd4a3db57007b695e6cdb890
+ * Receipt SHA-256: 60a0f4de4ad9555fa837aa7dda62d865b711449cdaa8ed1cf1ee669018b9016f
+ * Elements SHA-256: fe751fcd7e816b1295cd8eb1e54518a89e3b8515b94fd3fae77699a434bb1ded
  * Feature configuration: model-based-product-line-engineering/feature-configurations/apollo_qnx_qvm.sysml (apolloQNXQVMVariant)
  * Feature configuration SHA-256: 98d196d4b39b5bef9738048872779a3fa527f4b2dcec694e7ec9eb6f8f5f9169
  * PLEML feature model: model-based-product-line-engineering/feature-models/sdv_product_line.sysml

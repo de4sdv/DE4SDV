@@ -330,10 +330,10 @@ package DE4SDV_DriverAssistanceOperationalContext {
     then done;
   }
 
-  /* Traces to the problem and the boundary decisions. */
-  dependency driverAssistanceStoryAnswersProblem
+  /* Trace the story to the concern of the occupants and road users. */
+  dependency driverAssistanceStoryAnswersVehicleTargetResponse
     from driverAssistanceStory
-    to DE4SDV_DriverAssistanceFraming::driverAssistanceProblem;
+    to DE4SDV_DriverAssistanceFraming::vehicleTargetResponseConcern;
   dependency scorePathOnBenchReuse
     from driverAssistanceOperationalContext::scorePath
     to DE4SDV_DriverAssistanceFraming::asmBenchReuse;

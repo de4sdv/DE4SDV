@@ -1,8 +1,6 @@
-/*
- * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
- * packages/features/driving/. Baseline record:
- * configuration-management/baselines/bl-driving-002-p11.md.
- * The package body is unchanged. No new run or verdict.
+/* Source: baseline/pre-mbple-consolidation-2026-12, packages/features/driving/.
+ * Baseline: configuration-management/baselines/bl-driving-002-p11.md.
+ * The views frame additional concerns. No new run or verdict.
  *
  * Phase 4: each driver-assistance need names its stakeholders and source
  * concern. Its planned review covers the relevant operational scenarios.
@@ -47,6 +45,8 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
   private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
+  private import DE4SDV_DriverAssistanceFraming::candidateVerdictConcern;
+  private import DE4SDV_DriverAssistanceFraming::vehicleTargetCriteriaConcern;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
@@ -494,6 +494,7 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
   view driverAssistanceNeedsView : TVD::TableView {
     viewpoint selectedNeedsViewpoint : StakeholderRequirementDefinitionViewpoint {
       frame driverAssistanceNeedsConcern;
+      frame candidateVerdictConcern;
     }
 
     expose needWarnAndBrakeForVehicleAhead;
@@ -564,6 +565,7 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
   view driverAssistanceRequirementsView : TVD::TableView {
     viewpoint selectedRequirementDefinitionViewpoint : SystemRequirementDefinitionViewpoint {
       frame driverAssistanceRequirementTraceConcern;
+      frame vehicleTargetCriteriaConcern;
     }
 
     expose reqEmergencyBrakingForImminentCollision;

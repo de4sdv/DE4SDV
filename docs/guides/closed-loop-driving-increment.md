@@ -13,9 +13,12 @@ performance, safety or product-line admission claim follows; see
 
 ## Authoritative frame
 
-- [SysML framing model](../../textual-notation-of-model/packages/features/driving/closed_loop_driving_framing.sysml):
-  `INC-DRIVING-001`, its engineering question, charter, scope, open gaps and
-  baseline decision.
+- [Shared driving boundary](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_framing.sysml):
+  the candidate function, assumptions, gaps and concerns. Its story traces
+  to the occupant's expectation of driving along the chosen route.
+- [Original INC-DRIVING-001 scope and decisions](https://github.com/de4sdv/DE4SDV/blob/1ff71fdc0f48bb41aa18f00f38f8d5caf53c6735/textual-notation-of-model/packages/features/driving/closed_loop_driving_framing.sysml):
+  the charter, scope labels and historical decision. Scope names in the shared
+  concerns and counter-claims refer to this record.
 - [SysML operational context](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_operational_context.sysml):
   the system boundary, operational behavior and story. The
   [context and story views](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivingoperationalcontextview)
@@ -41,8 +44,10 @@ performance, safety or product-line admission claim follows; see
   The [assurance view](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md#closedloopdrivingassuranceview)
   shows the supporting arguments. [BL-DRIVING-001-P11](../../configuration-management/baselines/bl-driving-001-p11.md)
   accepts no runtime evidence. Moving the cases changes no verdict.
-- [Syside review views](../../textual-notation-of-model/packages/features/driving/VIEWS.md):
-  the framing and configuration views, not a runtime architecture claim.
+- [Driving needs](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivingneedsview)
+  identify which clocks and which run records reviewers need. The
+  [configuration views](../../textual-notation-of-model/packages/features/driving/VIEWS.md)
+  still describe a candidate, not an admitted product.
 - [Upstream provenance and questions](../../textual-notation-of-model/packages/features/driving/upstream.md).
 - [Bench](../../implementation/closed-loop-driving-bench/README.md): the
   implementation the baseline accepts as built, with its claim boundary and
@@ -92,9 +97,10 @@ Each in-scope item leads to the questions it raises; three items raise two
 questions each, with different stakeholders (owner decisions of 2026-11-02).
 A question is held by the party it serves, not only by the roles that check
 the answer. The vehicle occupants state what they expect of the vehicle. Each
-concern is typed by the SAF concern that asks its question, so its domain says
-which later view answers it. The framing viewpoint frames all seven until
-those views exist.
+concern uses the SAF type that matches the question. The viewpoint of each
+view frames the concerns it addresses. The needs table states the timing
+and reproducibility needs. The assurance view shows which records could
+support a claim and which assumptions and gaps limit it.
 
 - **Learned driving:** `drivenAlongTheRouteConcern`, the vehicle occupants are
   taken along the route the driver chose, by the driving system's own plans.
@@ -230,7 +236,7 @@ success criterion of `REQ-DRIVING-011`.
 
 Each need has its own planned stakeholder review, `SC-DRIVING-005` to
 `SC-DRIVING-011`, watching a Phase 2 scenario. Phase 5 fixes the limits and
-the deadlines. No need covers driving quality: the charter scopes checkpoint
+the deadlines. No need covers driving quality: the original charter scopes checkpoint
 authority, and poor driving is a hold or redirect condition of the performance
 gap. The Phase 4 gates check that each need has a statement, a stakeholder, a
 source, a rationale and a planned review. Review judges whether the needs are
@@ -827,6 +833,11 @@ viewpoint).
 
 ## Verification and evidence (Phase 10)
 
+The shared verification package owns `closedLoopVerificationEnvironment`.
+The assurance view links the case performer to this environment and to the
+missing run identity. The simulated world and capture hosts are not part of
+the driving function.
+
 `closed_loop_driving_verification_evidence.sysml` defines how to check the
 requirements. The shared verification system refers to the configured driving
 software. It does not own it. The case design follows the decisions of 2026-11-06:
@@ -861,8 +872,9 @@ software. It does not own it. The case design follows the decisions of 2026-11-0
   phase 1 concern each, and each carries an argument citing the cases that will
   support it. They cover driven along the route, checkpoint command authority,
   the S-CORE command path, observation fidelity, degraded-input behavior,
-  time-domain honesty and reproducible evidence. Seven counter-claims repeat
-  the framing's non-claims, each tied to the record that keeps it open. They
+  time-domain honesty and reproducible evidence. Seven counter-claims keep
+  the limits explicit. The exclusion of safety and certification claims
+  traces to the engineering use assumption, `asmEngineeringUse`. They
   cover simulated sensors, no real time on target, no safety or certification,
   no membership, checkpoint rights, bounded faults and no verdict yet. A claim
   written before its evidence is a claim to be proven. One tree view of the
@@ -878,10 +890,10 @@ software. It does not own it. The case design follows the decisions of 2026-11-0
 
 ## Baseline (Phase 11)
 
-`closed_loop_driving_framing.sysml` holds the baseline decision of the
-increment, `closedLoopDrivingBaselineDecision` (BL-DRIVING-001-P11), and each
-of the 15 gap records states the disposition the baseline gives it. The
-framing view shows the decision beside the framing decision it answers.
+The original framing records
+`closedLoopDrivingBaselineDecision` (BL-DRIVING-001-P11) beside the
+framing decision. In the shared assets, each of the 15 gap records keeps
+its disposition. Moving the boundary does not renew the baseline.
 
 - **Accepted: the integration as built.** The model of phases 0 to 10 and the
   bench under `implementation/closed-loop-driving-bench/`. The framing

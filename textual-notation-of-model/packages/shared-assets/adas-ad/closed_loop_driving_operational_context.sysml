@@ -288,10 +288,10 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
     then done;
   }
 
-  /* Traces to the problem and the boundary decisions. */
-  dependency drivingStoryAnswersProblem
+  /* Traces to the occupant concern, assumptions and gaps. */
+  dependency drivingStoryAnswersRouteConcern
     from driveBoundedScenarioClosedLoop
-    to DE4SDV_ClosedLoopDrivingFraming::closedLoopDrivingProblem;
+    to DE4SDV_ClosedLoopDrivingFraming::drivenAlongTheRouteConcern;
   dependency aaosSDVGuestOnReuseAssumption
     from closedLoopDrivingOperationalContext::aaosSDVGuest
     to DE4SDV_ClosedLoopDrivingFraming::asmCandidateReuse;

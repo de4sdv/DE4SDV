@@ -1,8 +1,6 @@
-/*
- * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
- * packages/features/driving/. Baseline record:
- * configuration-management/baselines/bl-driving-001-p11.md.
- * The package body is unchanged. No new run or verdict.
+/* Source: baseline/pre-mbple-consolidation-2026-12, packages/features/driving/.
+ * Baseline: configuration-management/baselines/bl-driving-001-p11.md.
+ * The needs view frames additional concerns. No new run or verdict.
  *
  * Each need names its source concern and the stakeholders it serves.
  * The review plans use scenarios from the operational context. Each
@@ -20,6 +18,8 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
+  private import DE4SDV_ClosedLoopDrivingFraming::timeDomainHonestyConcern;
+  private import DE4SDV_ClosedLoopDrivingFraming::reproducibleClosedLoopEvidenceConcern;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
@@ -680,6 +680,8 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   view closedLoopDrivingNeedsView : TVD::TableView {
     viewpoint selectedNeedsViewpoint : StakeholderRequirementDefinitionViewpoint {
       frame closedLoopDrivingNeedsConcern;
+      frame timeDomainHonestyConcern;
+      frame reproducibleClosedLoopEvidenceConcern;
     }
 
     expose needDrivenAlongTheRoute;
