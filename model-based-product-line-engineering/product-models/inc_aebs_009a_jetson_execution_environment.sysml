@@ -6,8 +6,8 @@
  * Shared-assets model: textual-notation-of-model/packages/architecture/execution_environments.sysml
  * Shared-assets model SHA-256: 038fead67448b102502cb49099cda13a671d12b241e09618cd0d11ae5bda6f6a
  * Receipt: model-based-product-line-engineering/feature-models/receipts/engineering_execution_environments.receipt.json
- * Receipt SHA-256: 21e717569d9f4d359c13f85ca28a09085c2cc1a47a0e43d0f2dcbbf65a05e4b4
- * Elements SHA-256: 9fa9e497cdae346bed13646a7320416d3af827fdb0d9ce74bfe9abbb977c8b5d
+ * Receipt SHA-256: 01f9d07ae7bb3b684d6bd0b8a11399d9f8a9049241eb4b703f22c933857312ef
+ * Elements SHA-256: fa9624759475193c22401b6d76a9997bf39d7ebebd4a3db57007b695e6cdb890
  * Feature configuration: model-based-product-line-engineering/feature-configurations/inc_aebs_009a_jetson.sysml (incAEBS009AJetsonExecutionEnvironment)
  * Feature configuration SHA-256: 997c9625bd1974325a41a630e044eab20a13d8d2d53383de18250c0ebe77af61
  * PLEML feature model: model-based-product-line-engineering/feature-models/engineering_execution_environments.sysml
