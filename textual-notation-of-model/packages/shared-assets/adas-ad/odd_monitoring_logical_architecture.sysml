@@ -2,7 +2,7 @@
  * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
  * packages/features/odd/. Baseline record:
  * configuration-management/baselines/bl-odd-001-p11.md.
- * The allocations and exchanges are unchanged. No new run or verdict.
+ * The function owners and exchanges are unchanged. No new run or verdict.
  *
  * DE4SDV Operational Design Domain (ODD) monitoring logical architecture.
  *
@@ -14,9 +14,10 @@
  * phase 6 functional boundary. ODDComplianceMonitorLogicalSystem specializes
  * ODDComplianceMonitorFunctionalBoundary under the LogicalArchitecture anchor,
  * keeps its five boundary ports, and owns five logical elements. All phase 2
- * context elements stay outside and undivided. Functions stay in phase 6, and
- * native untyped allocations (allocatedTo) assign each function to its
- * carrying logical element. An allocation assigns responsibility only; it
+ * context elements stay outside and undivided. Functions stay in phase 6.
+ * ODDMonitoringResponsibility assigns each function to its logical element.
+ * The standalone monitor and the vehicle use these assignments.
+ * An allocation assigns responsibility only; it
  * makes no realization, deployment, safety, or runtime claim.
  *
  * Five logical elements carry seven functions (owner decision of 2026-12-05).
@@ -336,27 +337,28 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
 
   /* Function-to-logical-element allocations (allocatedTo) */
 
-  allocation oddLoadRulesetAllocation
-    allocate ODDMonitoringFunctionalFlow::oddLoadProjectedODDRuleset
-    to ODDComplianceMonitorLogicalSystem::oddRulesetAuthority;
-  allocation oddRecordRunIdentityAllocation
-    allocate ODDMonitoringFunctionalFlow::oddRecordMonitorRunIdentity
-    to ODDComplianceMonitorLogicalSystem::oddRulesetAuthority;
-  allocation oddSuperviseCODAllocation
-    allocate ODDMonitoringFunctionalFlow::oddSuperviseCODObservations
-    to ODDComplianceMonitorLogicalSystem::oddObservationSupervisor;
-  allocation oddEvaluateComplianceAllocation
-    allocate ODDMonitoringFunctionalFlow::oddEvaluateCODCompliance
-    to ODDComplianceMonitorLogicalSystem::oddComplianceEvaluator;
-  allocation oddTriggerDisengagementAllocation
-    allocate ODDMonitoringFunctionalFlow::oddTriggerControlledDisengagement
-    to ODDComplianceMonitorLogicalSystem::oddEngagementGate;
-  allocation oddGateEngagementAllocation
-    allocate ODDMonitoringFunctionalFlow::oddGateHighwayEngagement
-    to ODDComplianceMonitorLogicalSystem::oddEngagementGate;
-  allocation oddPublishStatusAllocation
-    allocate ODDMonitoringFunctionalFlow::oddPublishMonitorStatus
-    to ODDComplianceMonitorLogicalSystem::oddStatusPublisher;
+  allocation def ODDMonitoringResponsibility {
+    end oddBehavior : ODDMonitoringFunctionalFlow;
+    end oddOwner : ODDComplianceMonitorLogicalSystem;
+
+    allocation oddLoadRulesetAllocation
+      allocate oddBehavior.oddLoadProjectedODDRuleset to oddOwner.oddRulesetAuthority;
+    allocation oddRecordRunIdentityAllocation
+      allocate oddBehavior.oddRecordMonitorRunIdentity to oddOwner.oddRulesetAuthority;
+    allocation oddSuperviseCODAllocation
+      allocate oddBehavior.oddSuperviseCODObservations to oddOwner.oddObservationSupervisor;
+    allocation oddEvaluateComplianceAllocation
+      allocate oddBehavior.oddEvaluateCODCompliance to oddOwner.oddComplianceEvaluator;
+    allocation oddTriggerDisengagementAllocation
+      allocate oddBehavior.oddTriggerControlledDisengagement to oddOwner.oddEngagementGate;
+    allocation oddGateEngagementAllocation
+      allocate oddBehavior.oddGateHighwayEngagement to oddOwner.oddEngagementGate;
+    allocation oddPublishStatusAllocation
+      allocate oddBehavior.oddPublishMonitorStatus to oddOwner.oddStatusPublisher;
+  }
+
+  allocation oddMonitoringAssignment : ODDMonitoringResponsibility
+    allocate oddMonitoringFunctionalFlow to oddComplianceMonitorLogicalSystem;
 
   /* Views */
 
@@ -415,16 +417,16 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
       attribute :>> representation = Rep::name;
     }
     view :>> columnView {
-      expose ODDComplianceMonitorLogicalSystem::oddRulesetAuthority;
-      expose ODDComplianceMonitorLogicalSystem::oddObservationSupervisor;
-      expose ODDComplianceMonitorLogicalSystem::oddComplianceEvaluator;
-      expose ODDComplianceMonitorLogicalSystem::oddEngagementGate;
-      expose ODDComplianceMonitorLogicalSystem::oddStatusPublisher;
+      expose oddComplianceMonitorLogicalSystem::oddRulesetAuthority;
+      expose oddComplianceMonitorLogicalSystem::oddObservationSupervisor;
+      expose oddComplianceMonitorLogicalSystem::oddComplianceEvaluator;
+      expose oddComplianceMonitorLogicalSystem::oddEngagementGate;
+      expose oddComplianceMonitorLogicalSystem::oddStatusPublisher;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
     }
     view :>> cellView {
-      expose DE4SDV_ODDMonitoringLogicalArchitecture::*;
+      expose DE4SDV_ODDMonitoringLogicalArchitecture::ODDMonitoringResponsibility::*;
       attribute :>> direction = SysideViews::MatrixTraceabilityDirection::row2col;
     }
   }

@@ -80,6 +80,10 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     ):
         gap_body = braced_body(sys_code, f"item {gap_name} : IncrementGap")
         assert "attribute :>> disposition = LifecycleDisposition::deferred;" in gap_body, gap_name
+    coordination = braced_body(sys_code, "item <'GAP-VEHICLE-001'> vehicleCommandCoordinationGap : IncrementGap")
+    assert "attribute :>> disposition = LifecycleDisposition::deferred;" in coordination
+    warning = braced_body(sys_code, "item <'GAP-VEHICLE-002'> vehicleWarningPresentationGap : IncrementGap")
+    assert "attribute :>> disposition = LifecycleDisposition::deferred;" in warning
     assert "EngineeringIncrement" not in sys_code
     assert "IncrementCharter" not in sys_code
 
@@ -220,37 +224,136 @@ def test_vehicle_journey_references_local_stories_without_requiring_them() -> No
         assert sorted(re.findall(r"\bexpose ([^;]+);", view)) == sorted(expected)
 
 
-def test_vehicle_performs_collision_response_without_a_platform_gate() -> None:
+def test_vehicle_performs_candidate_flows_without_gating_emergency_braking() -> None:
+    from test_trace_allocation_completeness import direct
+
     source = VEHICLE_DIR / "vehicle_functional_architecture.sysml"
-    assert source.is_file(), "The vehicle has no intervention behavior"
     code = " ".join(code_with_offsets(source.read_text(encoding="utf-8")).split())
     package = braced_body(code, "package DE4SDV_VehicleFunctionalArchitecture")
+    members = direct(package)
     assert "private import DE4SDV_VehicleSystem::VehicleSystem;" in package
+    actions = {
+        "vehicleCollisionResponse": ("AEBS", "VehicleTargetAEBSFunctionalFlow"),
+        "vehiclePathProtection": ("PlatformSoftware", "ProtectEmergencyInterventionPath"),
+        "vehicleClosedLoopDriving": ("ClosedLoopDriving", "ClosedLoopDrivingFunctionalFlow"),
+        "vehicleDriverAssistance": ("DriverAssistance", "DriverAssistanceFunctionalFlow"),
+        "vehicleODDSupervision": ("ODDMonitoring", "ODDMonitoringFunctionalFlow"),
+    }
     boundary = braced_body(package, "part def VehicleFunctionalBoundary :> VehicleSystem")
-    assert boundary.strip() == "perform vehicleCollisionResponse; perform vehiclePathProtection;"
-    assert "private import DE4SDV_AEBSFunctionalArchitecture::VehicleTargetAEBSFunctionalFlow;" in package
-    assert "private import DE4SDV_PlatformSoftwareFunctionalArchitecture::ProtectEmergencyInterventionPath;" in package
-    assert "action vehicleCollisionResponse : VehicleTargetAEBSFunctionalFlow;" in package
-    assert "action vehiclePathProtection : ProtectEmergencyInterventionPath;" in package
-    links = re.findall(r"\bdependency (\w+) from (\w+) to ([\w:]+);", package)
+    assert boundary.strip() == " ".join(f"perform {name};" for name in actions)
+    assert len(re.findall(r"\bperform\b", package)) == len(actions)
+    for name, (domain, flow) in actions.items():
+        assert members.count(f"private import DE4SDV_{domain}FunctionalArchitecture::{flow};") == 1
+        assert members.count(f"action {name} : {flow};") == 1
+    assert len(re.findall(r"\baction\b", package)) == len(actions)
+
+    # Review dependencies only. No succession, control or data path between the performances.
+    links = re.findall(r"\bdependency (\w+) from ([\w:]+) to ([\w:]+(?:, [\w:]+)*);", members)
     assert len(re.findall(r"\bdependency\b", package)) == len(links)
-    assert sorted(links) == [
+    gap = "DE4SDV_VehicleSystem::vehicleCommandCoordinationGap"
+    warning = "DE4SDV_VehicleSystem::vehicleWarningPresentationGap"
+    assert sorted(links) == sorted([
         ("protectedRequest", "vehiclePathProtection", "vehicleCollisionResponse::requestBraking"),
         ("responseDuringJourney", "vehicleCollisionResponse", "DE4SDV_VehicleOperationalContext::driveInTraffic"),
-    ]
-    # No common enclosing action, ordering constraint or exchange between the two performances.
-    assert len(re.findall(r"\baction\b", package)) == 2
+        ("closedLoopSituationTrace", "vehicleClosedLoopDriving",
+         "DE4SDV_ClosedLoopDrivingOperationalContext::driveBoundedScenarioClosedLoop"),
+        ("assistanceSituationTrace", "vehicleDriverAssistance",
+         "DE4SDV_DriverAssistanceOperationalContext::driverAssistanceStory"),
+        ("supervisionSituationTrace", "vehicleODDSupervision", "DE4SDV_ODDMonitoringOperationalContext::oddMonitoringStory"),
+        ("supervisedHighwayEngagement", "vehicleODDSupervision", "vehicleDriverAssistance"),
+        ("highwayGateConsumer", "vehicleODDSupervision",
+         "DE4SDV_ODDMonitoringFunctionalArchitecture::ODDMonitoringSystemProcess::"
+         "driverAssistanceApplication::oddGateDriverAssistance"),
+        ("reviewDrivingCommand", gap, "vehicleClosedLoopDriving, vehicleClosedLoopDriving::commandVehicle"),
+        ("reviewActuationStop", gap, "vehicleClosedLoopDriving, vehicleClosedLoopDriving::applyCommands"),
+        ("reviewStopDeadline", gap, "DE4SDV_ClosedLoopDrivingNeedsRequirements::reqStopOnLostCommands"),
+        ("reviewAssistanceCommand", gap, "vehicleDriverAssistance, vehicleDriverAssistance::commandVehicle"),
+        ("reviewEmergencyRequest", gap, "vehicleCollisionResponse, vehicleCollisionResponse::requestBraking"),
+        ("reviewDriverOverride", gap, "vehicleCollisionResponse, vehicleCollisionResponse::evaluateOverride"),
+        ("reviewAssistanceWarning", warning, "vehicleDriverAssistance, vehicleDriverAssistance::requestWarning"),
+        ("reviewEmergencyWarning", warning, "vehicleCollisionResponse, vehicleCollisionResponse::requestWarning"),
+        ("reviewWarningOrder", warning,
+         "DE4SDV_DriverAssistanceNeedsRequirements::reqWarningRequestBeforeEmergencyBraking"),
+        ("reviewDriverWarning", warning, "DE4SDV_AEBSNeedsRequirements::reqProvideCollisionWarning"),
+        ("reviewMonitorIsolation", gap, "vehicleODDSupervision, "
+         "DE4SDV_ODDMonitoringNeedsRequirements::reqIssueZeroCommandsToIndependentEmergencyBrakingPath"),
+    ])
     assert not re.search(r"\b(?:filter|FeatureBinding|include|satisfy|port|succession|first|then|bind|flow|message|"
-                         r"connect|connection|if|accept|send|transition)\b", package)
+                         r"connect|connection|if|accept|send|transition|guard|constraint|decide|merge|join)\b", package)
+    for domain, performance, action, definition in (
+        ("closed_loop_driving", "vehicleClosedLoopDriving", "commandVehicle", "CommandVehicle"),
+        ("closed_loop_driving", "vehicleClosedLoopDriving", "applyCommands", "ApplyCommandsAtActuation"),
+        ("driver_assistance", "vehicleDriverAssistance", "commandVehicle", "GiveDrivingCommand"),
+        ("driver_assistance", "vehicleDriverAssistance", "requestWarning", "RequestCollisionWarning"),
+        ("aebs", "vehicleCollisionResponse", "requestWarning", "RequestDriverWarning"),
+        ("aebs", "vehicleCollisionResponse", "evaluateOverride", "EvaluateDriverOverride"),
+        ("aebs", "vehicleCollisionResponse", "requestBraking", "RequestEmergencyBraking"),
+    ):
+        source = ADAS_AD_DIR / f"{domain}_functional_architecture.sysml"
+        flow = braced_body(_sensing_code(source), f"action def {actions[performance][1]}")
+        assert f"action {action} : {definition} {{" in direct(flow)
+    driving = _sensing_code(ADAS_AD_DIR / "closed_loop_driving_functional_architecture.sysml")
+    sequence = direct(braced_body(driving, "action def ClosedLoopDrivingFunctionalFlow"))
+    assert "first commandVehicle then applyCommands;" in sequence
+    assert "flow from commandVehicle.command to applyCommands.command;" in sequence
+    assistance = _sensing_code(ADAS_AD_DIR / "driver_assistance_functional_architecture.sysml")
+    assert "flow from requestWarning.warningState to commandVehicle.warningState;" in direct(
+        braced_body(assistance, "action def DriverAssistanceFunctionalFlow"))
     concern = braced_body(package, "concern vehicleFunctionalBehaviorConcern : FunctionalBehaviorConcern")
     assert "subject vehicle : VehicleFunctionalBoundary;" in concern
     view = braced_body(package, "view vehicleFunctionBreakdownView")
     assert "frame vehicleFunctionalBehaviorConcern;" in view
     assert re.findall(r"\bexpose ([^;]+);", view) == [
-        "VehicleFunctionalBoundary", "vehicleCollisionResponse", "vehiclePathProtection",
+        "VehicleFunctionalBoundary", *actions,
         "vehiclePathIsolation", "DE4SDV_PlatformSoftwareNeedsRequirements::reqIsolateSafetyPath",
     ]
     assert "render asTreeDiagram;" in view
+
+
+def test_vehicle_odd_gate_reaches_only_assistance_and_status_reaches_the_driver() -> None:
+    from test_odd_monitoring_functional_architecture import PARTICIPANTS, PROCESS_FLOWS
+    from test_trace_allocation_completeness import direct
+
+    odd = _sensing_code(ADAS_AD_DIR / "odd_monitoring_functional_architecture.sysml")
+    process = braced_body(odd, "action def ODDMonitoringSystemProcess")
+    members = direct(process)
+    assert len(re.findall(r"\bpart\b", process)) == len(PARTICIPANTS)
+    for role, (typed, bound, actions) in PARTICIPANTS.items():
+        header = f"ref part {role} : {typed} = {bound}"
+        assert header + " {" in members
+        expected = [f"perform action {name} : {definition};" for name, definition in actions.items()]
+        if role == "oddComplianceMonitor":
+            expected.append("perform oddMonitoringFunctionalFlow;")
+        assert braced_body(process, header).strip() == " ".join(expected)
+    flows = re.findall(r"\bflow from ([\w.]+) to ([\w.]+);", members)
+    assert len(re.findall(r"\bflow\b", process)) == len(flows)
+    assert sorted(flows) == sorted(PROCESS_FLOWS)
+    assert not re.search(r"\b(?:bind|connect|connection|message|send|succession|protectedAEBSPath)\b", process)
+    monitor = "oddComplianceMonitor.oddMonitoringFunctionalFlow"
+    carrier = "scorePath.oddCarryExchangesOverSCORE"
+    display = "oddStatusPresentation.oddPresentODDStatus"
+    outputs = [pair for pair in flows if pair[0].startswith((monitor + ".", carrier + ".", display + "."))]
+    assert sorted(outputs) == sorted([
+        (f"{monitor}.gateCommand", f"{carrier}.gateCommand"),
+        (f"{carrier}.carriedGateCommand", "driverAssistanceApplication.oddGateDriverAssistance.gateCommand"),
+        (f"{monitor}.statusRequest", f"{carrier}.statusRequest"),
+        (f"{carrier}.carriedStatusRequest", f"{display}.statusRequest"),
+        (f"{display}.driverNotification", "driver.oddReceiveODDNotification.driverNotification"),
+    ])
+
+    # The statement is English, not a quoted attribute or a documentation note.
+    raw = (ADAS_AD_DIR / "odd_monitoring_needs_requirements.sysml").read_text(encoding="utf-8")
+    code = code_with_offsets(raw, keep_identifiers=True)
+    name = "reqIssueZeroCommandsToIndependentEmergencyBrakingPath"
+    header = re.search(rf"\brequirement\s+<'_+'>\s+{name}\s*:\s*RequirementCandidate\s*\{{", code)
+    assert header and "<'REQ-ODD-012'>" in raw[header.start():header.end()]
+    body = braced_body(code, header[0][:-1])
+    statements = list(re.finditer(r"\brequire\s+constraint\s+statement\s*\{", direct(body)))
+    assert len(statements) == 1
+    pos = header.end() + statements[0].end()
+    assert " ".join(raw[pos:code.index("}", pos)].split()) == (
+        'language "English" /* Across each monitor state in each run, the runtime ODD monitor shall issue '
+        'zero commands, gates or state overrides to the independent emergency braking path. */')
 
 
 def _logical_members(body: str) -> list[str]:

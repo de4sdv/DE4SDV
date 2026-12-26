@@ -2,7 +2,7 @@
  * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
  * packages/features/driving/. Baseline record:
  * configuration-management/baselines/bl-driving-001-p11.md.
- * This move preserves the allocations and exchanges. It adds no run or verdict.
+ * This move preserves the function owners and exchanges. It adds no run or verdict.
  *
  * DE4SDV closed-loop driving logical architecture. Which
  * technology-independent logical elements carry the seven functions?
@@ -12,9 +12,9 @@
  * specializes ClosedLoopDrivingFunctionalBoundary, so it keeps the five
  * boundary ports and adds six logical elements. The context elements stay
  * outside and undivided. The functional architecture owns the functions.
- * Each native allocation (allocatedTo) assigns responsibility for one
- * function to a logical element. It asserts no realization, deployment or
- * runtime result.
+ * ClosedLoopDrivingResponsibility assigns each function to a logical element.
+ * The standalone system and the vehicle use these assignments. They
+ * do not establish realization, deployment or runtime results.
  *
  * Six elements, not seven (decision of 2026-11-06): functions share an
  * element when nothing requires them to be separately placeable, and split
@@ -269,20 +269,28 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
 
   /* ─────────────── Function-to-logical-element allocations (allocatedTo) ─────────────── */
 
-  allocation inputConditioningResponsibility
-    allocate ClosedLoopDrivingFunctionalFlow::assembleInputs to ClosedLoopDrivingLogicalSystem::inputConditioner;
-  allocation runIdentityResponsibility
-    allocate ClosedLoopDrivingFunctionalFlow::identifyRun to ClosedLoopDrivingLogicalSystem::planner;
-  allocation planningResponsibility
-    allocate ClosedLoopDrivingFunctionalFlow::planTrajectory to ClosedLoopDrivingLogicalSystem::planner;
-  allocation supervisionResponsibility
-    allocate ClosedLoopDrivingFunctionalFlow::superviseLoop to ClosedLoopDrivingLogicalSystem::loopSupervisor;
-  allocation commandingResponsibility
-    allocate ClosedLoopDrivingFunctionalFlow::commandVehicle to ClosedLoopDrivingLogicalSystem::vehicleCommander;
-  allocation actuationResponsibility
-    allocate ClosedLoopDrivingFunctionalFlow::applyCommands to ClosedLoopDrivingLogicalSystem::actuationGateway;
-  allocation publicationResponsibility
-    allocate ClosedLoopDrivingFunctionalFlow::publishState to ClosedLoopDrivingLogicalSystem::statePublisher;
+  allocation def ClosedLoopDrivingResponsibility {
+    end drivingBehavior : ClosedLoopDrivingFunctionalFlow;
+    end drivingOwner : ClosedLoopDrivingLogicalSystem;
+
+    allocation inputConditioningResponsibility
+      allocate drivingBehavior.assembleInputs to drivingOwner.inputConditioner;
+    allocation runIdentityResponsibility
+      allocate drivingBehavior.identifyRun to drivingOwner.planner;
+    allocation planningResponsibility
+      allocate drivingBehavior.planTrajectory to drivingOwner.planner;
+    allocation supervisionResponsibility
+      allocate drivingBehavior.superviseLoop to drivingOwner.loopSupervisor;
+    allocation commandingResponsibility
+      allocate drivingBehavior.commandVehicle to drivingOwner.vehicleCommander;
+    allocation actuationResponsibility
+      allocate drivingBehavior.applyCommands to drivingOwner.actuationGateway;
+    allocation publicationResponsibility
+      allocate drivingBehavior.publishState to drivingOwner.statePublisher;
+  }
+
+  allocation closedLoopDrivingAssignment : ClosedLoopDrivingResponsibility
+    allocate closedLoopDrivingFunctionalFlow to closedLoopDrivingLogicalSystem;
 
   /* ─────────────────────────────── Views ─────────────────────────────── */
 
@@ -342,17 +350,17 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
       attribute :>> representation = Rep::name;
     }
     view :>> columnView {
-      expose ClosedLoopDrivingLogicalSystem::inputConditioner;
-      expose ClosedLoopDrivingLogicalSystem::planner;
-      expose ClosedLoopDrivingLogicalSystem::loopSupervisor;
-      expose ClosedLoopDrivingLogicalSystem::vehicleCommander;
-      expose ClosedLoopDrivingLogicalSystem::actuationGateway;
-      expose ClosedLoopDrivingLogicalSystem::statePublisher;
+      expose closedLoopDrivingLogicalSystem::inputConditioner;
+      expose closedLoopDrivingLogicalSystem::planner;
+      expose closedLoopDrivingLogicalSystem::loopSupervisor;
+      expose closedLoopDrivingLogicalSystem::vehicleCommander;
+      expose closedLoopDrivingLogicalSystem::actuationGateway;
+      expose closedLoopDrivingLogicalSystem::statePublisher;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
     }
     view :>> cellView {
-      expose DE4SDV_ClosedLoopDrivingLogicalArchitecture::*;
+      expose DE4SDV_ClosedLoopDrivingLogicalArchitecture::ClosedLoopDrivingResponsibility::*;
       attribute :>> direction = SysideViews::MatrixTraceabilityDirection::row2col;
     }
   }

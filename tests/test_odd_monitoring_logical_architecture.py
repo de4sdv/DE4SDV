@@ -11,7 +11,7 @@ function). These pins hold what the design decides on top of it:
   ODDComplianceMonitorLogicalSystem specializes the phase 6 functional boundary
   under the #LogicalArchitecture anchor, keeps its five ports, and owns the five
   logical elements; its local usage, oddComplianceMonitorLogicalSystem, exists for
-  the views (SysIDE draws usages, not definitions), depicts the context's
+  the views and the local assignment, depicts the context's
   oddComplianceMonitor, and is bound to nothing;
 - five logical elements for seven functions (owner decision of 2026-12-05):
   oddRulesetAuthority carries oddLoadProjectedODDRuleset and
@@ -20,8 +20,7 @@ function). These pins hold what the design decides on top of it:
   oddEvaluateCODCompliance, oddEngagementGate carries
   oddTriggerControlledDisengagement and oddGateHighwayEngagement, and
   oddStatusPublisher carries oddPublishMonitorStatus;
-- each function allocated to its logical element by untyped native allocations
-  from the definition-nested function usages of phase 6;
+- one reusable assignment for each function and its responsible logical element;
 - the exchanges as connections between typed ports: five delegations from the
   inherited boundary ports and six internal exchanges in one acyclic graph;
   onboard and external world observations stay on separate inputs into
@@ -76,6 +75,7 @@ BOUNDARY = "ODDComplianceMonitorFunctionalBoundary"
 SOI = "ODDComplianceMonitorSystem"
 FLOW = "ODDMonitoringFunctionalFlow"
 FLOW_USAGE = "oddMonitoringFunctionalFlow"
+RESPONSIBILITY = "ODDMonitoringResponsibility"
 
 #: Each logical element of the system, in the order of owned parts -> (definition, carried functions).
 ELEMENTS = {
@@ -207,7 +207,7 @@ CONNECTION_KINDS = {
     "oddGateEventToPublisherExchange": "exchange",
 }
 
-#: The seven untyped allocations in Phase 6 flow order: (allocation name, function usage, logical part usage).
+#: The seven nested allocations in Phase 6 flow order: (allocation name, function usage, logical part usage).
 ALLOCATIONS = [
     ("oddLoadRulesetAllocation", "oddLoadProjectedODDRuleset", "oddRulesetAuthority"),
     ("oddRecordRunIdentityAllocation", "oddRecordMonitorRunIdentity", "oddRulesetAuthority"),
@@ -234,8 +234,8 @@ VIEWS = {
         "MVD::MatrixView",
         None,
         [f"{FLOW_USAGE}::{function}" for function in FUNCTIONS]
-        + [f"{SYSTEM}::{element}" for element in ELEMENTS]
-        + [f"{PACKAGE}::*"],
+        + [f"{SYSTEM_USAGE}::{element}" for element in ELEMENTS]
+        + [f"{PACKAGE}::{RESPONSIBILITY}::*"],
         ["oddMonitoringFunctionMappingConcern"],
         "oddFunctionMappingViewpoint",
     ),
@@ -299,6 +299,7 @@ DECLARED_NAMES = {
     *(port for ports in PORTS.values() for port, _ in ports),
     *(c for c, _, _ in CONNECTIONS),
     SYSTEM_USAGE,
+    RESPONSIBILITY, "oddBehavior", "oddOwner", "oddMonitoringAssignment",
     *(a for a, _, _ in ALLOCATIONS),
     *CATALOGUE_CONCERNS,
     *VIEWS,
@@ -319,6 +320,7 @@ USAGE_KINDS = (
     "occurrence",
     "connection",
     "allocation",
+    "end",
     "concern",
     "view",
     "viewpoint",
@@ -369,7 +371,7 @@ HEADER_PARAGRAPHS = [
     (
         "Refactor equivalence: baseline/pre-mbple-consolidation-2026-12, packages/features/odd/. "
         "Baseline record: configuration-management/baselines/bl-odd-001-p11.md. "
-        "The allocations and exchanges are unchanged. No new run or verdict."
+        "The function owners and exchanges are unchanged. No new run or verdict."
     ),
     "DE4SDV Operational Design Domain (ODD) monitoring logical architecture.",
     (
@@ -381,8 +383,8 @@ HEADER_PARAGRAPHS = [
         "ODDComplianceMonitorLogicalSystem specializes ODDComplianceMonitorFunctionalBoundary under the "
         "LogicalArchitecture anchor, keeps its five boundary ports, and owns five logical elements. "
         "All phase 2 context elements stay outside and undivided. "
-        "Functions stay in phase 6, and native untyped allocations (allocatedTo) assign each function to its "
-        "carrying logical element. "
+        "Functions stay in phase 6. ODDMonitoringResponsibility assigns each function to its logical element. "
+        "The standalone monitor and the vehicle use these assignments. "
         "An allocation assigns responsibility only; it makes no realization, deployment, safety, or runtime claim."
     ),
     (
@@ -610,14 +612,15 @@ GUIDE_MODEL_LINK = "../../textual-notation-of-model/packages/shared-assets/adas-
 GUIDE_FRAME_BULLET = (
     f"[SysML logical architecture]({GUIDE_MODEL_LINK}): "
     "`DE4SDV_ODDMonitoringLogicalArchitecture`, holding five logical elements, eleven connections, seven "
-    "function allocations and three review views."
+    "nested function allocations, one monitor assignment and three review views."
 )
 
 GUIDE_OPENING = (
     f"Phase 7 gives the runtime ODD monitor five logical elements in `{PACKAGE}`. "
     "`ODDComplianceMonitorLogicalSystem` specializes `ODDComplianceMonitorFunctionalBoundary` under the "
     "`LogicalArchitecture` anchor, so it keeps the five boundary ports. "
-    "Native untyped allocations assign each of the seven Phase 6 functions to its carrying logical element. "
+    "`ODDMonitoringResponsibility` assigns each of the seven functions to its logical element. "
+    "The standalone monitor and the vehicle use these assignments. "
     "On 2026-12-05, the owner chose five logical elements for seven functions. "
     "Functions share a logical element when nothing asks for separate placement. "
     "They split where a requirement constrains an exchange, an observability boundary isolates observation "
@@ -678,7 +681,8 @@ GUIDE_VIEWS = (
     "function-to-logical-element mapping matrix (`oddMonitoringFunctionMappingView`) and the internal "
     "exchange interconnection diagram (`oddMonitoringInternalExchangeView`). "
     "`tests/test_odd_monitoring_logical_architecture.py` pins the five elements, eleven connections, "
-    "acyclic one-way flow, seven allocations, three views, package skeleton and guide parity."
+    "acyclic one-way flow, seven nested allocations, the monitor assignment, three views, "
+    "package skeleton and guide parity."
 )
 
 TEST_FILE = "tests/test_odd_monitoring_logical_architecture.py"
@@ -785,27 +789,22 @@ oddStatusPublisher.oddStatusGateEventIn;
   part oddComplianceMonitorLogicalSystem : ODDComplianceMonitorLogicalSystem {
     doc /*…*/
   /* Function-to-logical-element allocations (allocatedTo) */
-  allocation oddLoadRulesetAllocation allocate \
-ODDMonitoringFunctionalFlow::oddLoadProjectedODDRuleset to \
-ODDComplianceMonitorLogicalSystem::oddRulesetAuthority;
-  allocation oddRecordRunIdentityAllocation allocate \
-ODDMonitoringFunctionalFlow::oddRecordMonitorRunIdentity to \
-ODDComplianceMonitorLogicalSystem::oddRulesetAuthority;
-  allocation oddSuperviseCODAllocation allocate \
-ODDMonitoringFunctionalFlow::oddSuperviseCODObservations to \
-ODDComplianceMonitorLogicalSystem::oddObservationSupervisor;
-  allocation oddEvaluateComplianceAllocation allocate \
-ODDMonitoringFunctionalFlow::oddEvaluateCODCompliance to \
-ODDComplianceMonitorLogicalSystem::oddComplianceEvaluator;
-  allocation oddTriggerDisengagementAllocation allocate \
-ODDMonitoringFunctionalFlow::oddTriggerControlledDisengagement to \
-ODDComplianceMonitorLogicalSystem::oddEngagementGate;
-  allocation oddGateEngagementAllocation allocate \
-ODDMonitoringFunctionalFlow::oddGateHighwayEngagement to \
-ODDComplianceMonitorLogicalSystem::oddEngagementGate;
-  allocation oddPublishStatusAllocation allocate \
-ODDMonitoringFunctionalFlow::oddPublishMonitorStatus to \
-ODDComplianceMonitorLogicalSystem::oddStatusPublisher;
+  allocation def ODDMonitoringResponsibility {
+    end oddBehavior : ODDMonitoringFunctionalFlow;
+    end oddOwner : ODDComplianceMonitorLogicalSystem;
+    allocation oddLoadRulesetAllocation allocate oddBehavior.oddLoadProjectedODDRuleset to oddOwner.oddRulesetAuthority;
+    allocation oddRecordRunIdentityAllocation allocate oddBehavior.oddRecordMonitorRunIdentity to \
+oddOwner.oddRulesetAuthority;
+    allocation oddSuperviseCODAllocation allocate oddBehavior.oddSuperviseCODObservations to \
+oddOwner.oddObservationSupervisor;
+    allocation oddEvaluateComplianceAllocation allocate oddBehavior.oddEvaluateCODCompliance to \
+oddOwner.oddComplianceEvaluator;
+    allocation oddTriggerDisengagementAllocation allocate oddBehavior.oddTriggerControlledDisengagement to \
+oddOwner.oddEngagementGate;
+    allocation oddGateEngagementAllocation allocate oddBehavior.oddGateHighwayEngagement to oddOwner.oddEngagementGate;
+    allocation oddPublishStatusAllocation allocate oddBehavior.oddPublishMonitorStatus to oddOwner.oddStatusPublisher;
+  allocation oddMonitoringAssignment : ODDMonitoringResponsibility allocate oddMonitoringFunctionalFlow to \
+oddComplianceMonitorLogicalSystem;
   /* Views */
   concern oddMonitoringLogicalStructureConcern : ConceptualStructureConcern {
     doc /*…*/
@@ -842,15 +841,15 @@ ODDComplianceMonitorLogicalSystem::oddStatusPublisher;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
     view :>> columnView {
-      expose ODDComplianceMonitorLogicalSystem::oddRulesetAuthority;
-      expose ODDComplianceMonitorLogicalSystem::oddObservationSupervisor;
-      expose ODDComplianceMonitorLogicalSystem::oddComplianceEvaluator;
-      expose ODDComplianceMonitorLogicalSystem::oddEngagementGate;
-      expose ODDComplianceMonitorLogicalSystem::oddStatusPublisher;
+      expose oddComplianceMonitorLogicalSystem::oddRulesetAuthority;
+      expose oddComplianceMonitorLogicalSystem::oddObservationSupervisor;
+      expose oddComplianceMonitorLogicalSystem::oddComplianceEvaluator;
+      expose oddComplianceMonitorLogicalSystem::oddEngagementGate;
+      expose oddComplianceMonitorLogicalSystem::oddStatusPublisher;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
     view :>> cellView {
-      expose DE4SDV_ODDMonitoringLogicalArchitecture::*;
+      expose DE4SDV_ODDMonitoringLogicalArchitecture::ODDMonitoringResponsibility::*;
       attribute :>> direction = SysideViews::MatrixTraceabilityDirection::row2col;
   concern oddMonitoringInternalExchangeConcern : ConceptualInternalExchangeConcern {
     doc /*…*/
@@ -927,13 +926,12 @@ def _connections() -> list[tuple[str, str, str]]:
 
 
 def _allocations() -> list[tuple[str, str, str]]:
-    code = _code()
-    rows = re.findall(r"\ballocation\s+(\w+)(?:\s*:\s*([\w:]+))?\s+allocate\s+(\S+)\s+to\s+([^\s;{]+)\s*;", code)
-    assert all(not typed for _, typed, _, _ in rows), "allocations are untyped, as in phase 6"
-    assert len(rows) == len(re.findall(r"\ballocation\b", code)) == len(re.findall(r"\ballocate\b", code)), (
-        "every allocation has the one form"
+    import test_trace_allocation_completeness as trace
+
+    return trace.subsystem_assignments(
+        MODEL, PACKAGE, RESPONSIBILITY, "oddMonitoringAssignment",
+        "oddBehavior", "oddOwner", FLOW, SYSTEM, FLOW_USAGE, SYSTEM_USAGE,
     )
-    return [(name, source, target) for name, _, source, target in rows]
 
 
 def _docs() -> list[str]:
@@ -1054,7 +1052,7 @@ def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_fiv
     assert owned == [(usage, definition) for usage, (definition, _) in ELEMENTS.items()]
     assert len(re.findall(r"\bpart\b", body)) == len(ELEMENTS)
     assert re.findall(rf"^\s*part\s+(\w+)\s*:\s*{SYSTEM}\s*[{{;=]", code, re.M) == [SYSTEM_USAGE]
-    assert re.findall(rf"\b(\w+)\s*:(?![:>])\s*{SYSTEM}\b", code) == [SYSTEM_USAGE], "nothing else is typed by it"
+    assert re.findall(rf"\b(\w+)\s*:(?![:>])\s*{SYSTEM}\b", code) == [SYSTEM_USAGE, "oddOwner"]
     assert braced_body(code, f"part {SYSTEM_USAGE} : {SYSTEM}").split() == ["doc"], "the usage adds nothing"
     package = _direct(braced_body(code, f"package {PACKAGE}"))
     assert re.findall(r"\bpart\s+(?!def\b)(\w+)\s*:", package) == [SYSTEM_USAGE]
@@ -1224,7 +1222,7 @@ def test_the_internal_exchanges_match_the_phase_6_cross_element_flows():
 
 def test_each_function_is_allocated_to_the_element_the_owner_decided():
     rows = _allocations()
-    assert rows == [(name, f"{FLOW}::{function}", f"{SYSTEM}::{element}") for name, function, element in ALLOCATIONS]
+    assert rows == ALLOCATIONS
     carried: dict[str, list[str]] = {}
     for _, function, element in ALLOCATIONS:
         carried.setdefault(element, []).append(function)
@@ -1297,13 +1295,13 @@ def test_the_matrix_maps_the_functions_to_the_elements_with_reference_elements()
     columns = braced_body(view, "view :>> columnView")
     cells = braced_body(view, "view :>> cellView")
     assert re.findall(r"\bexpose\s+([\w:]+)\s*;", rows) == [f"{FLOW_USAGE}::{function}" for function in FUNCTIONS]
-    assert re.findall(r"\bexpose\s+([\w:]+)\s*;", columns) == [f"{SYSTEM}::{element}" for element in ELEMENTS]
+    assert re.findall(r"\bexpose\s+([\w:]+)\s*;", columns) == [f"{SYSTEM_USAGE}::{element}" for element in ELEMENTS]
     for axis in (rows, columns):
         assert re.findall(r"\battribute\s+[^;]+;", axis) == [
             "attribute :>> includeReferenceElements = true;",
             "attribute :>> representation = Rep::name;",
         ]
-    assert re.findall(r"\bexpose\s+([\w:*]+)\s*;", cells) == [f"{PACKAGE}::*"]
+    assert re.findall(r"\bexpose\s+([\w:*]+)\s*;", cells) == [f"{PACKAGE}::{RESPONSIBILITY}::*"]
     assert re.findall(r"\battribute\s+[^;]+;", cells) == [
         "attribute :>> direction = SysideViews::MatrixTraceabilityDirection::row2col;"
     ]
@@ -1380,11 +1378,11 @@ def test_the_package_is_exactly_its_skeleton():
 
 
 def test_the_package_declares_no_name_that_another_model_package_declares():
-    kinds = r"(?:package|part def|port def|part|port|item|connection|allocation|concern|view|viewpoint)"
+    kinds = r"(?:package|part def|port def|part|port|item|connection|allocation def|end|allocation|concern|view|viewpoint)"
     anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     declared = set(anywhere.findall(_code()))
     assert declared == DECLARED_NAMES
-    assert len(declared) == 67, f"expected 67 declared names, got {len(declared)}"
+    assert len(declared) == 71, f"expected 71 declared names, got {len(declared)}"
     assert all(name.startswith(("odd", "ODD")) for name in declared - {PACKAGE}), sorted(
         name for name in declared if not name.startswith(("odd", "ODD"))
     )
@@ -1415,7 +1413,7 @@ def test_the_allocation_file_is_governed_with_its_five_endpoint_definitions():
     assert trace.ODD_L == MODEL
     assert trace.ALLOCATION_FILES[trace.ODD_L] == (
         (trace.ODD_L, trace.ODD_F),
-        {(trace.FUNCTION, trace.LOGICAL): len(ALLOCATIONS)},
+        {(trace.FUNCTION, trace.LOGICAL): len(ALLOCATIONS) + 1},
         {},
         (trace.FUNCTION, trace.LOGICAL),
     )

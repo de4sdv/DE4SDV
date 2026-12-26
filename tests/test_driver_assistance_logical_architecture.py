@@ -12,8 +12,7 @@ logical element carries a function). These pins hold what review settled on top 
 - four elements, one per function (owner decision of 2026-11-15): the identity recorder, the vehicle-ahead
   assessor, the warning requester and the driving commander; the driving commander is the one command source, and
   the emergency braking stays a mode of its one function;
-- each function allocated to its own element, by untyped native allocations from the definition-nested function
-  usages phase 6 allocated the requirements to;
+- one reusable assignment for each function and its own logical element;
 - the exchanges as connections between typed ports: the boundary items delegated from the inherited ports, the
   vehicle speed to two elements, and inside the assessment, the warning state and the candidate record in the order
   of the functional flow; the warning state carries the order of REQ-DRIVING-042 across two elements and the
@@ -48,6 +47,7 @@ SYSTEM_USAGE = "driverAssistanceLogicalSystem"
 BOUNDARY = "DriverAssistanceFunctionalBoundary"
 FLOW = "DriverAssistanceFunctionalFlow"
 FLOW_USAGE = "driverAssistanceFunctionalFlow"
+RESPONSIBILITY = "DriverAssistanceResponsibility"
 
 #: Each logical element of the system, in the order of the functional flow -> (definition, the function it carries).
 ELEMENTS = {
@@ -113,7 +113,7 @@ VIEWS = {
                      ["driverAssistanceLogicalStructureConcern"]),
     MATRIX_VIEW: ("MVD::MatrixView", None,
                   [f"{FLOW_USAGE}::{function}" for function in FUNCTIONS]
-                  + [f"{SYSTEM}::{element}" for element in ELEMENTS] + [f"{PACKAGE}::*"],
+                  + [f"{SYSTEM_USAGE}::{element}" for element in ELEMENTS] + [f"{PACKAGE}::{RESPONSIBILITY}::*"],
                   ["driverAssistanceFunctionMappingConcern"]),
     EXCHANGE_VIEW: (None, "render asInterconnectionDiagram;", [SYSTEM_USAGE, f"{SYSTEM_USAGE}::**"],
                     ["driverAssistanceInternalExchangeConcern"]),
@@ -168,9 +168,12 @@ def _connections() -> list[tuple[str, str]]:
 
 
 def _allocations() -> list[tuple[str, str, str]]:
-    rows = re.findall(r"\ballocation\s+(\w+)(?:\s*:\s*(\w+))?\s+allocate\s+(\S+)\s+to\s+([^\s;{]+)\s*;", _code())
-    assert all(not typed for _, typed, _, _ in rows), "allocations are untyped, as in phase 6"
-    return [(name, source, target) for name, _, source, target in rows]
+    import test_trace_allocation_completeness as trace
+
+    return trace.subsystem_assignments(
+        MODEL, PACKAGE, RESPONSIBILITY, "driverAssistanceAssignment",
+        "assistanceBehavior", "assistanceOwner", FLOW, SYSTEM, FLOW_USAGE, SYSTEM_USAGE,
+    )
 
 
 def test_the_charter_names_the_package_after_the_functional_architecture():
@@ -310,9 +313,16 @@ def test_the_constrained_exchanges_carry_the_order_of_their_requirements():
 def test_each_function_is_allocated_to_its_own_element():
     rows = _allocations()
     assert len(rows) == 4
-    expected = {f"{FLOW}::{function}": f"{SYSTEM}::{usage}" for usage, (_, function) in ELEMENTS.items()}
+    # Queries retain the leaf name when moving under the allocation definition.
+    assert set(rows) == {
+        ("candidateIdentityResponsibility", "identifyCandidate", "identityRecorder"),
+        ("vehicleAheadAssessmentResponsibility", "assessVehicleAhead", "vehicleAheadAssessor"),
+        ("collisionWarningResponsibility", "requestWarning", "warningRequester"),
+        ("drivingCommandResponsibility", "commandVehicle", "drivingCommander"),
+    }
+    expected = {function: usage for usage, (_, function) in ELEMENTS.items()}
     assert {source: target for _, source, target in rows} == expected
-    assert sorted(source for _, source, _ in rows) == sorted(f"{FLOW}::{function}" for function in FUNCTIONS)
+    assert sorted(source for _, source, _ in rows) == sorted(FUNCTIONS)
     # the owner's decision of 2026-11-15: four elements, one per function, so no two functions share an element
     assert len({target for _, _, target in rows}) == len(FUNCTIONS)
     assert f"private import {FUNCTIONAL_PACKAGE}::{FLOW};" in _code()
@@ -377,11 +387,11 @@ def test_the_matrix_maps_the_functions_to_the_elements_with_reference_elements()
     columns = braced_body(view, "view :>> columnView")
     cells = braced_body(view, "view :>> cellView")
     assert re.findall(r"\bexpose\s+([\w:]+)\s*;", rows) == [f"{FLOW_USAGE}::{function}" for function in FUNCTIONS]
-    assert re.findall(r"\bexpose\s+([\w:]+)\s*;", columns) == [f"{SYSTEM}::{element}" for element in ELEMENTS]
+    assert re.findall(r"\bexpose\s+([\w:]+)\s*;", columns) == [f"{SYSTEM_USAGE}::{element}" for element in ELEMENTS]
     for axis in (rows, columns):
         assert "attribute :>> includeReferenceElements = true;" in axis
         assert "attribute :>> representation = Rep::name;" in axis
-    assert f"expose {PACKAGE}::*;" in cells
+    assert f"expose {PACKAGE}::{RESPONSIBILITY}::*;" in cells
     assert "attribute :>> direction = SysideViews::MatrixTraceabilityDirection::row2col;" in cells
     assert f"private import {FUNCTIONAL_PACKAGE}::{FLOW_USAGE};" in _code()
     from scripts.render_grid_csv import GRID_METADATA
@@ -436,7 +446,7 @@ def test_the_allocation_file_is_governed_with_its_four_endpoint_definitions():
     import test_trace_allocation_completeness as trace
 
     assert trace.ALLOCATION_FILES[trace.ASSIST_L] == (
-        (trace.ASSIST_L, trace.ASSIST_F), {(trace.FUNCTION, trace.LOGICAL): 4}, {}, (trace.FUNCTION, trace.LOGICAL))
+        (trace.ASSIST_L, trace.ASSIST_F), {(trace.FUNCTION, trace.LOGICAL): 5}, {}, (trace.FUNCTION, trace.LOGICAL))
     assert trace.GOVERNED[trace.ASSIST_L] == {d for d, _ in ELEMENTS.values()}
     assert trace.LAYER_ANCHORS[trace.ASSIST_L] == ("LogicalArchitecture", {SYSTEM})
     assert trace.ASSIST_L in trace.LINEAGE_FILES

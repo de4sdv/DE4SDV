@@ -286,6 +286,65 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   assignments. Removing the vehicle application leaves a gap even if the
   standalone application still works. Do not add a function to fill a level.
 
+  **Compare the commands before assigning authority.** Start with the
+  [vehicle functions](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_functional_architecture.sysml).
+  The two driving configurations select different applications. Compare
+  each candidate with common vehicle-target AEBS. Do not assume both run together.
+
+  - For AutoE2E, follow `vehicleClosedLoopDriving` to `adas.closedLoopDriving`.
+    Compare its motion command with the AEBS request. Retain the actuation
+    gateway as the owner of the stop. [Check both lost commands and producer stalls](closed-loop-driving-increment.md).
+    The ordered flow cannot start `applyCommands` while `commandVehicle` stalls.
+    Defer independent timeout activation and timing to GAP-VEHICLE-001.
+  - For VisionPilot, follow `vehicleDriverAssistance` to `adas.driverAssistance`.
+    The candidate includes emergency braking in its single driving command.
+    That command does not establish an independent emergency path.
+    Retain both `requestWarning` assignments. The assistance warning state
+    feeds its command. REQ-DRIVING-042 requires the request at least 1.0 s
+    of simulation time before its own emergency braking. REQ-AEBS-002
+    requires a warning to the driver, not just a request. Neither replaces
+    the other. Defer coincident presentation to GAP-VEHICLE-002. Before
+    VisionPilot admission, the vehicle team must check for duplicate or
+    suppressed warnings at the driver interface. No shared display follows
+    from these requests.
+  - In the supervised highway case, follow `vehicleODDSupervision` to
+    `adas.oddMonitoring`. The [ODD process](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_functional_architecture.sysml)
+    sends engagement decisions to the assistance application. It sends
+    status separately. [GAP-ODD-001](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_physical_software_realization.sysml)
+    leaves integration of the gate consumer into VisionPilot open.
+    [REQ-ODD-012](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml)
+    forbids monitor commands, gates and state overrides on the independent
+    emergency braking path.
+
+  The paths start at `vehicleLogicalSystem`. They do not prove which parts
+  a product contains. Before either candidate enters the product line as a
+  member, the vehicle team must resolve [GAP-VEHICLE-001](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml).
+  Who can give a command priority, release it or accept a driver override?
+  AEBS checks override in `evaluateOverride` before requesting braking.
+  That local decision gives neither ADAS/AD nor the monitor command authority.
+  The review stops at the vehicle and its driver interface. These assignments
+  change neither the external interfaces nor the driver's duties.
+
+  **Update queries for nested assignments.** Replace the old package prefix
+  with the nested prefix below. Keep the leaf allocation name.
+
+  | Old package prefix | New prefix |
+  | --- | --- |
+  | `DE4SDV_ClosedLoopDrivingLogicalArchitecture::` | `DE4SDV_ClosedLoopDrivingLogicalArchitecture::ClosedLoopDrivingResponsibility::` |
+  | `DE4SDV_DriverAssistanceLogicalArchitecture::` | `DE4SDV_DriverAssistanceLogicalArchitecture::DriverAssistanceResponsibility::` |
+  | `DE4SDV_ODDMonitoringLogicalArchitecture::` | `DE4SDV_ODDMonitoringLogicalArchitecture::ODDMonitoringResponsibility::` |
+
+  A direct package query now returns the application, not its leaves.
+  Start from the standalone or vehicle assignment. Follow its type and
+  substitute the actual action and part for the two ordered ends. Preserve
+  the full paths, including grouping parts. Match a review dependency by
+  both the vehicle action and the inherited leaf, not the leaf ID alone.
+  For example, REQ-DRIVING-028 reaches `applyCommands`. In the vehicle,
+  `vehicleClosedLoopDriving.applyCommands` maps to
+  `vehicleLogicalSystem.adas.closedLoopDriving.actuationGateway`.
+  The standalone assignment instead reaches
+  `closedLoopDrivingLogicalSystem.actuationGateway`.
+
   Absence is not established while any allocation is unreadable. In that case,
   the subject is reported as unreadable ("N allocations cannot be read, so
   absence cannot be established"). That is an input problem, not a gap. Phase
