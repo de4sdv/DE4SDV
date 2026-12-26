@@ -324,7 +324,7 @@ System architects and verification engineers need each function allocated to the
 - **Viewpoint:** `selectedFunctionMappingViewpoint` (`SystemFunctionMappingViewpoint`)
 - **View type:** `MVD::MatrixView`
 - **Concern:** `closedLoopDrivingFunctionMappingConcern`
-- **Exposes:** `closedLoopDrivingFunctionalFlow::identifyRun`, `closedLoopDrivingFunctionalFlow::assembleInputs`, `closedLoopDrivingFunctionalFlow::planTrajectory`, `closedLoopDrivingFunctionalFlow::superviseLoop`, `closedLoopDrivingFunctionalFlow::commandVehicle`, `closedLoopDrivingFunctionalFlow::applyCommands`, `closedLoopDrivingFunctionalFlow::publishState`, `ClosedLoopDrivingLogicalSystem::inputConditioner`, `ClosedLoopDrivingLogicalSystem::planner`, `ClosedLoopDrivingLogicalSystem::loopSupervisor`, `ClosedLoopDrivingLogicalSystem::vehicleCommander`, `ClosedLoopDrivingLogicalSystem::actuationGateway`, `ClosedLoopDrivingLogicalSystem::statePublisher`, `DE4SDV_ClosedLoopDrivingLogicalArchitecture::*`
+- **Exposes:** `closedLoopDrivingFunctionalFlow::identifyRun`, `closedLoopDrivingFunctionalFlow::assembleInputs`, `closedLoopDrivingFunctionalFlow::planTrajectory`, `closedLoopDrivingFunctionalFlow::superviseLoop`, `closedLoopDrivingFunctionalFlow::commandVehicle`, `closedLoopDrivingFunctionalFlow::applyCommands`, `closedLoopDrivingFunctionalFlow::publishState`, `closedLoopDrivingLogicalSystem::inputConditioner`, `closedLoopDrivingLogicalSystem::planner`, `closedLoopDrivingLogicalSystem::loopSupervisor`, `closedLoopDrivingLogicalSystem::vehicleCommander`, `closedLoopDrivingLogicalSystem::actuationGateway`, `closedLoopDrivingLogicalSystem::statePublisher`, `DE4SDV_ClosedLoopDrivingLogicalArchitecture::ClosedLoopDrivingResponsibility::*`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
 
@@ -610,7 +610,7 @@ System architects and verification engineers need each function allocated to the
 - **Viewpoint:** `selectedFunctionMappingViewpoint` (`SystemFunctionMappingViewpoint`)
 - **View type:** `MVD::MatrixView`
 - **Concern:** `driverAssistanceFunctionMappingConcern`
-- **Exposes:** `driverAssistanceFunctionalFlow::identifyCandidate`, `driverAssistanceFunctionalFlow::assessVehicleAhead`, `driverAssistanceFunctionalFlow::requestWarning`, `driverAssistanceFunctionalFlow::commandVehicle`, `DriverAssistanceLogicalSystem::identityRecorder`, `DriverAssistanceLogicalSystem::vehicleAheadAssessor`, `DriverAssistanceLogicalSystem::warningRequester`, `DriverAssistanceLogicalSystem::drivingCommander`, `DE4SDV_DriverAssistanceLogicalArchitecture::*`
+- **Exposes:** `driverAssistanceFunctionalFlow::identifyCandidate`, `driverAssistanceFunctionalFlow::assessVehicleAhead`, `driverAssistanceFunctionalFlow::requestWarning`, `driverAssistanceFunctionalFlow::commandVehicle`, `driverAssistanceLogicalSystem::identityRecorder`, `driverAssistanceLogicalSystem::vehicleAheadAssessor`, `driverAssistanceLogicalSystem::warningRequester`, `driverAssistanceLogicalSystem::drivingCommander`, `DE4SDV_DriverAssistanceLogicalArchitecture::DriverAssistanceResponsibility::*`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
 
@@ -849,7 +849,7 @@ System architects and verification engineers need each function of phase 6 alloc
 - **Viewpoint:** `oddFunctionMappingViewpoint` (`SystemFunctionMappingViewpoint`)
 - **View type:** `MVD::MatrixView`
 - **Concern:** `oddMonitoringFunctionMappingConcern`
-- **Exposes:** `oddMonitoringFunctionalFlow::oddLoadProjectedODDRuleset`, `oddMonitoringFunctionalFlow::oddRecordMonitorRunIdentity`, `oddMonitoringFunctionalFlow::oddSuperviseCODObservations`, `oddMonitoringFunctionalFlow::oddEvaluateCODCompliance`, `oddMonitoringFunctionalFlow::oddTriggerControlledDisengagement`, `oddMonitoringFunctionalFlow::oddGateHighwayEngagement`, `oddMonitoringFunctionalFlow::oddPublishMonitorStatus`, `ODDComplianceMonitorLogicalSystem::oddRulesetAuthority`, `ODDComplianceMonitorLogicalSystem::oddObservationSupervisor`, `ODDComplianceMonitorLogicalSystem::oddComplianceEvaluator`, `ODDComplianceMonitorLogicalSystem::oddEngagementGate`, `ODDComplianceMonitorLogicalSystem::oddStatusPublisher`, `DE4SDV_ODDMonitoringLogicalArchitecture::*`
+- **Exposes:** `oddMonitoringFunctionalFlow::oddLoadProjectedODDRuleset`, `oddMonitoringFunctionalFlow::oddRecordMonitorRunIdentity`, `oddMonitoringFunctionalFlow::oddSuperviseCODObservations`, `oddMonitoringFunctionalFlow::oddEvaluateCODCompliance`, `oddMonitoringFunctionalFlow::oddTriggerControlledDisengagement`, `oddMonitoringFunctionalFlow::oddGateHighwayEngagement`, `oddMonitoringFunctionalFlow::oddPublishMonitorStatus`, `oddComplianceMonitorLogicalSystem::oddRulesetAuthority`, `oddComplianceMonitorLogicalSystem::oddObservationSupervisor`, `oddComplianceMonitorLogicalSystem::oddComplianceEvaluator`, `oddComplianceMonitorLogicalSystem::oddEngagementGate`, `oddComplianceMonitorLogicalSystem::oddStatusPublisher`, `DE4SDV_ODDMonitoringLogicalArchitecture::ODDMonitoringResponsibility::*`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
 

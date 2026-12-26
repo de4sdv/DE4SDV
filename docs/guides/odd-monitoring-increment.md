@@ -62,7 +62,8 @@ Moving the model did not run the bench or change the decision.
   `ODDMonitoringSystemProcess` and `ODDComplianceMonitorFunctionalBoundary`.
 - [SysML logical architecture](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_logical_architecture.sysml):
   `DE4SDV_ODDMonitoringLogicalArchitecture`, holding five logical elements,
-  eleven connections, seven function allocations and three review views.
+  eleven connections, seven nested function allocations, one monitor
+  assignment and three review views.
 - [SysML physical and software realization](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_physical_software_realization.sysml):
   `DE4SDV_ODDMonitoringPhysicalSoftwareRealization`, holding five plain
   SysML v2 software elements, five allocations and seven signal mappings. It
@@ -503,13 +504,13 @@ product-line admission claim is made.
 Phase 7 gives the runtime ODD monitor five logical elements in
 `DE4SDV_ODDMonitoringLogicalArchitecture`. `ODDComplianceMonitorLogicalSystem`
 specializes `ODDComplianceMonitorFunctionalBoundary` under the
-`LogicalArchitecture` anchor, so it keeps the five boundary ports. Native
-untyped allocations assign each of the seven Phase 6 functions to its carrying
-logical element. On 2026-12-05, the owner chose five logical elements for seven
-functions. Functions share a logical element when nothing asks for separate
-placement. They split where a requirement constrains an exchange, an
-observability boundary isolates observation sources or publication stays
-one-way.
+`LogicalArchitecture` anchor, so it keeps the five boundary ports.
+`ODDMonitoringResponsibility` assigns each of the seven functions to its
+logical element. The standalone monitor and the vehicle use these assignments.
+On 2026-12-05, the owner chose five logical elements for seven functions.
+Functions share a logical element when nothing asks for separate placement.
+They split where a requirement constrains an exchange, an observability
+boundary isolates observation sources or publication stays one-way.
 
 - `oddRulesetAuthority` carries `oddLoadProjectedODDRuleset` and
   `oddRecordMonitorRunIdentity` (`REQ-ODD-001`, `REQ-ODD-013`). Both functions
@@ -553,8 +554,8 @@ Three views publish Phase 7: the logical structure tree
 matrix (`oddMonitoringFunctionMappingView`) and the internal exchange
 interconnection diagram (`oddMonitoringInternalExchangeView`).
 `tests/test_odd_monitoring_logical_architecture.py` pins the five elements,
-eleven connections, acyclic one-way flow, seven allocations, three views,
-package skeleton and guide parity.
+eleven connections, acyclic one-way flow, seven nested allocations, the monitor
+assignment, three views, package skeleton and guide parity.
 
 ## Physical and software realization (Phase 8)
 

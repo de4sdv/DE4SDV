@@ -2,7 +2,7 @@
  * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
  * packages/features/driving/. Baseline record:
  * configuration-management/baselines/bl-driving-002-p11.md.
- * This move preserves the allocations and exchanges. It adds no run or verdict.
+ * This move preserves the function owners and exchanges. It adds no run or verdict.
  *
  * DE4SDV driver-assistance logical architecture.
  *
@@ -14,9 +14,9 @@
  * specializes DriverAssistanceFunctionalBoundary, so it keeps the four
  * boundary ports and adds four logical elements. The context elements stay
  * outside and undivided. The functional architecture owns the functions.
- * Each native allocation (allocatedTo) assigns responsibility for one
- * function to a logical element. It asserts no realization, deployment or
- * runtime result.
+ * DriverAssistanceResponsibility assigns each function to a logical element.
+ * The standalone system and the vehicle use these assignments. They
+ * do not establish realization, deployment or runtime results.
  *
  * Four elements, one per function (decision of 2026-11-15). The identity
  * recorder covers the files of the other elements before any command. It
@@ -212,14 +212,22 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
 
   /* ─────────────── Function-to-logical-element allocations (allocatedTo) ─────────────── */
 
-  allocation candidateIdentityResponsibility
-    allocate DriverAssistanceFunctionalFlow::identifyCandidate to DriverAssistanceLogicalSystem::identityRecorder;
-  allocation vehicleAheadAssessmentResponsibility
-    allocate DriverAssistanceFunctionalFlow::assessVehicleAhead to DriverAssistanceLogicalSystem::vehicleAheadAssessor;
-  allocation collisionWarningResponsibility
-    allocate DriverAssistanceFunctionalFlow::requestWarning to DriverAssistanceLogicalSystem::warningRequester;
-  allocation drivingCommandResponsibility
-    allocate DriverAssistanceFunctionalFlow::commandVehicle to DriverAssistanceLogicalSystem::drivingCommander;
+  allocation def DriverAssistanceResponsibility {
+    end assistanceBehavior : DriverAssistanceFunctionalFlow;
+    end assistanceOwner : DriverAssistanceLogicalSystem;
+
+    allocation candidateIdentityResponsibility
+      allocate assistanceBehavior.identifyCandidate to assistanceOwner.identityRecorder;
+    allocation vehicleAheadAssessmentResponsibility
+      allocate assistanceBehavior.assessVehicleAhead to assistanceOwner.vehicleAheadAssessor;
+    allocation collisionWarningResponsibility
+      allocate assistanceBehavior.requestWarning to assistanceOwner.warningRequester;
+    allocation drivingCommandResponsibility
+      allocate assistanceBehavior.commandVehicle to assistanceOwner.drivingCommander;
+  }
+
+  allocation driverAssistanceAssignment : DriverAssistanceResponsibility
+    allocate driverAssistanceFunctionalFlow to driverAssistanceLogicalSystem;
 
   /* ─────────────────────────────── Views ─────────────────────────────── */
 
@@ -274,15 +282,15 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
       attribute :>> representation = Rep::name;
     }
     view :>> columnView {
-      expose DriverAssistanceLogicalSystem::identityRecorder;
-      expose DriverAssistanceLogicalSystem::vehicleAheadAssessor;
-      expose DriverAssistanceLogicalSystem::warningRequester;
-      expose DriverAssistanceLogicalSystem::drivingCommander;
+      expose driverAssistanceLogicalSystem::identityRecorder;
+      expose driverAssistanceLogicalSystem::vehicleAheadAssessor;
+      expose driverAssistanceLogicalSystem::warningRequester;
+      expose driverAssistanceLogicalSystem::drivingCommander;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
     }
     view :>> cellView {
-      expose DE4SDV_DriverAssistanceLogicalArchitecture::*;
+      expose DE4SDV_DriverAssistanceLogicalArchitecture::DriverAssistanceResponsibility::*;
       attribute :>> direction = SysideViews::MatrixTraceabilityDirection::row2col;
     }
   }

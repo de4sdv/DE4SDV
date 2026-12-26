@@ -11,8 +11,14 @@ package DE4SDV_VehicleLogicalArchitecture {
   private import DE4SDV_VehicleSystem::VehicleSystem;
   private import DE4SDV_VehicleFunctionalArchitecture::vehicleCollisionResponse;
   private import DE4SDV_VehicleFunctionalArchitecture::vehiclePathProtection;
+  private import DE4SDV_VehicleFunctionalArchitecture::vehicleClosedLoopDriving;
+  private import DE4SDV_VehicleFunctionalArchitecture::vehicleDriverAssistance;
+  private import DE4SDV_VehicleFunctionalArchitecture::vehicleODDSupervision;
   private import DE4SDV_ADASLogicalArchitecture::ADASLogicalSystem;
   private import DE4SDV_AEBSLogicalArchitecture::AEBSResponsibility;
+  private import DE4SDV_ClosedLoopDrivingLogicalArchitecture::ClosedLoopDrivingResponsibility;
+  private import DE4SDV_DriverAssistanceLogicalArchitecture::DriverAssistanceResponsibility;
+  private import DE4SDV_ODDMonitoringLogicalArchitecture::ODDMonitoringResponsibility;
   private import DE4SDV_VehicleNetworkLogicalArchitecture::VehicleNetworkLogicalSystem;
   private import DE4SDV_PlatformSoftwareLogicalArchitecture::VehicleBaseServicesLogicalSystem;
   private import DE4SDV_Stakeholders::SystemsEngineer;
@@ -52,6 +58,23 @@ package DE4SDV_VehicleLogicalArchitecture {
     allocate vehiclePathProtection
     to vehicleLogicalSystem.vehicleBaseServices.healthProxy {
     ref part groupedByServices references vehicleLogicalSystem.vehicleBaseServices;
+  }
+
+  // Each optional subsystem owns its result when present. ADAS/AD does not
+  // arbitrate the requests. These assignments do not select a configuration.
+  allocation vehicleDrivingAssignment : ClosedLoopDrivingResponsibility
+    allocate vehicleClosedLoopDriving to vehicleLogicalSystem.adas.closedLoopDriving {
+    ref part groupedByAdas references vehicleLogicalSystem.adas;
+  }
+
+  allocation vehicleAssistanceAssignment : DriverAssistanceResponsibility
+    allocate vehicleDriverAssistance to vehicleLogicalSystem.adas.driverAssistance {
+    ref part groupedByAdas references vehicleLogicalSystem.adas;
+  }
+
+  allocation vehicleSupervisionAssignment : ODDMonitoringResponsibility
+    allocate vehicleODDSupervision to vehicleLogicalSystem.adas.oddMonitoring {
+    ref part groupedByAdas references vehicleLogicalSystem.adas;
   }
 
   concern vehicleLogicalStructureConcern : ConceptualStructureConcern {

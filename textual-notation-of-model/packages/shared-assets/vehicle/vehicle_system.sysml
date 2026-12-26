@@ -48,6 +48,41 @@ package DE4SDV_VehicleSystem {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
+  item <'GAP-VEHICLE-001'> vehicleCommandCoordinationGap : IncrementGap {
+    doc /*
+     * Before admitting either driving candidate, the vehicle team must
+     * decide who resolves competing requests and how that authority works.
+     * Compare the common AEBS request with the closed-loop motion command,
+     * including its stop response. For driver assistance, compare it with
+     * the single driving command, including emergency braking. Resolve
+     * priority, release and driver override for each case. Check that loss
+     * of assistance or its ODD gate cannot block the independent request.
+     * ADAS/AD groups the parts. That does not give it command authority.
+     *
+     * For closed-loop driving, distinguish a lost command after production
+     * from a producer that never finishes. The ordered flow waits for the
+     * producer. Before admission, the vehicle team must establish how the
+     * gateway detects silence and starts the stop independently in both cases.
+     * Check timing against REQ-DRIVING-028, including startup without a first
+     * command. Separate logical owners alone do not establish this behavior.
+     */
+    attribute :>> disposition = LifecycleDisposition::deferred;
+  }
+
+  item <'GAP-VEHICLE-002'> vehicleWarningPresentationGap : IncrementGap {
+    doc /*
+     * Retain the separate AEBS and driver-assistance warning requests.
+     * AEBS owes the driver a warning under REQ-AEBS-002. REQ-DRIVING-042
+     * orders the assistance request before its own emergency braking.
+     * Neither request proves delivery or discharges the other obligation.
+     * Before admitting VisionPilot, the vehicle team must decide how to
+     * present coincident requests without hiding a warning or confusing
+     * the driver with duplicates. Keep ODD status distinct. Check both
+     * timing obligations before considering any shared presentation.
+     */
+    attribute :>> disposition = LifecycleDisposition::deferred;
+  }
+
   item vehiclePlatformStackConsolidationGap : IncrementGap {
     doc /*
      * The vehicle assigns the central OS and middleware, three embedded

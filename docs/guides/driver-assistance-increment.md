@@ -560,9 +560,8 @@ functions. The decomposition subject is the system of interest itself.
 `DriverAssistanceLogicalSystem` specializes the functional boundary of Phase 6,
 keeps its four ports, and owns the system's inside, one level below the
 boundary. The context elements of Phase 2 stay outside and undivided. The
-package's one usage of the definition, `driverAssistanceLogicalSystem`, exists
-for the views, which draw usages. It is the same system as the context's
-`candidateSystem`, not a second one.
+local views and the standalone assignment use `driverAssistanceLogicalSystem`.
+It depicts the context's `candidateSystem`, not a second system.
 
 The owner decided on four logical elements, one per function (2026-11-15):
 
@@ -580,10 +579,11 @@ The owner decided on four logical elements, one per function (2026-11-15):
   command source. Emergency braking is a mode of its one function
   (`gapNoSeparateEmergencyFunction` stays open).
 
-Each function is allocated to its element by a native allocation from the
-definition-nested function usage that received Phase 6 requirements. That
-allocation is a responsibility assignment, not a realization, deployment, or
-runtime claim. The exchanges are connections between typed ports. The boundary
+`DriverAssistanceResponsibility` assigns each of the four functions to its own
+logical element. The nested allocations refer to the functions that carry the
+Phase 6 requirements. The standalone system and the vehicle use the same
+assignments. They do not establish realization, deployment or runtime results.
+The exchanges are connections between typed ports. The boundary
 items are delegated from the inherited ports. The front-camera image goes to
 the assessor, and the vehicle speed goes to the assessor and the driving
 commander. The driving command leaves from the driving commander, and the

@@ -517,10 +517,9 @@ technology-independent logical elements realize the seven functions. The
 decomposition subject is the system of interest itself.
 `ClosedLoopDrivingLogicalSystem` specializes the Phase 6 functional boundary,
 keeps its five ports and owns the system's inside one level below the boundary.
-The context elements of Phase 2 stay outside and undivided. The package's
-single usage, `closedLoopDrivingLogicalSystem`, exists because views draw
-usages. It is the same system as the context's `drivingSystem`, not a second
-one.
+The context elements of Phase 2 stay outside and undivided. The local views
+and the standalone assignment use `closedLoopDrivingLogicalSystem`. It depicts
+the context's `drivingSystem`, not a second system.
 
 The owner decided on six logical elements rather than one per function
 (2026-11-06). Functions share an element when nothing requires them to be
@@ -544,10 +543,26 @@ between them or demands that one keeps working when the other does not.
   way; nothing it provides flows back into the loop. It publishes the stop
   with its cause whether the supervisor or the actuation gateway decided it.
 
-A native allocation maps each function to its logical element from the
-definition-nested function usage to which Phase 6 allocated requirements. That
-allocation assigns responsibility only; it makes no realization, deployment or
-runtime claim. The exchanges are connections between typed ports:
+`ClosedLoopDrivingResponsibility` maps the seven functions to the six
+logical elements. Each nested allocation starts at the function that carries
+the Phase 6 requirement. The standalone system and the vehicle use the same
+assignments. They do not establish realization, deployment or runtime results.
+A lost command and a stalled producer are different failures. The
+[functional flow](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_functional_architecture.sysml)
+orders `applyCommands` after `commandVehicle` and passes it the command.
+That order gives no independent start when the producer stalls.
+The [simulation adapter](../../implementation/closed-loop-driving-bench/actuation-adapter/README.md)
+checks on world ticks while a command is in force. It starts the timeout stop
+when the elapsed time since the last actuation exceeds 200 ms. That check
+needs advancing ticks and does not cover silence before the first command.
+
+REQ-DRIVING-028 specifies 200 ms of silence. Its communication-loss test
+allows up to 300 ms after the last arrival. VC-DRIVING-028 remains unexecuted.
+Neither the test design nor the adapter establishes a vehicle guarantee.
+Before admission, the vehicle team must resolve independent activation and
+timing for both failures under GAP-VEHICLE-001.
+
+The exchanges are connections between typed ports:
 
 - Inherited ports delegate boundary items inside; ego motion goes to the input
   conditioner, the vehicle commander and the state publisher.

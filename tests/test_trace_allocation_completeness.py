@@ -183,6 +183,9 @@ PAIRS = {
     "LogicalRoleToPhysicalRealization": (LOGICAL, PHYSICAL),
     "FunctionalToSystemResponsibility": (FUNCTION, LOGICAL),
     "AEBSResponsibility": (FUNCTION, LOGICAL),
+    "ClosedLoopDrivingResponsibility": (FUNCTION, LOGICAL),
+    "DriverAssistanceResponsibility": (FUNCTION, LOGICAL),
+    "ODDMonitoringResponsibility": (FUNCTION, LOGICAL),
     "LogicalToPhysicalSoftwareCandidate": (LOGICAL, PHYSICAL),
     # AEBS core slices (pre-existing allocations, now pinned too).
     "AvailableLogicalToPhysicalSoftwareRealization": (LOGICAL, PHYSICAL),
@@ -200,8 +203,9 @@ EXCLUDED_ALLOCATION_DEFS = {
 # test_every_model_allocation_file_is_governed derives the file set.
 ALLOCATION_FILES = {
     VEHICLE_F: ((VEHICLE_F, MW_N, MW_F), {(REQUIREMENT, FUNCTION): 1}, {}, (REQUIREMENT, FUNCTION)),
-    VEHICLE_L: ((VEHICLE_L, VEHICLE_F, ADAS_L, AEBS_F, AEBS_L, MW_F, MW_L),
-                {(FUNCTION, LOGICAL): 2}, {}, (FUNCTION, LOGICAL)),
+    VEHICLE_L: ((VEHICLE_L, VEHICLE_F, ADAS_L, AEBS_F, AEBS_L, MW_F, MW_L,
+                 DRIVING_F, DRIVING_L, ASSIST_F, ASSIST_L, ODD_F, ODD_L),
+                {(FUNCTION, LOGICAL): 5}, {}, (FUNCTION, LOGICAL)),
     VIS_F: ((VIS_F, VIS_N), {(REQUIREMENT, FUNCTION): 10}, {}, None),
     VIS_L: ((VIS_L, VIS_F), {(FUNCTION, LOGICAL): 8}, {}, None),
     VIS_P: ((VIS_P, VIS_L), {(LOGICAL, PHYSICAL): 9}, {}, None),
@@ -221,11 +225,11 @@ ALLOCATION_FILES = {
     SCORE_P: ((SCORE_P, MW_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 3},
               (LOGICAL, PHYSICAL)),
     DRIVING_F: ((DRIVING_F, DRIVING_N), {(REQUIREMENT, FUNCTION): 35}, {}, (REQUIREMENT, FUNCTION)),
-    DRIVING_L: ((DRIVING_L, DRIVING_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
+    DRIVING_L: ((DRIVING_L, DRIVING_F), {(FUNCTION, LOGICAL): 8}, {}, (FUNCTION, LOGICAL)),
     DRIVING_P: ((DRIVING_P, DRIVING_L), {(LOGICAL, PHYSICAL): 8}, {"SystemToSoftwareSignalMappingCandidate": 9},
                 (LOGICAL, PHYSICAL)),
     ASSIST_F: ((ASSIST_F, ASSIST_N), {(REQUIREMENT, FUNCTION): 12}, {}, (REQUIREMENT, FUNCTION)),
-    ASSIST_L: ((ASSIST_L, ASSIST_F), {(FUNCTION, LOGICAL): 4}, {}, (FUNCTION, LOGICAL)),
+    ASSIST_L: ((ASSIST_L, ASSIST_F), {(FUNCTION, LOGICAL): 5}, {}, (FUNCTION, LOGICAL)),
     ASSIST_P: ((ASSIST_P, ASSIST_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 8},
                (LOGICAL, PHYSICAL)),
     HMI_F: ((HMI_F, HMI_N), {(REQUIREMENT, FUNCTION): 17}, {}, (REQUIREMENT, FUNCTION)),
@@ -241,7 +245,7 @@ ALLOCATION_FILES = {
             (LOGICAL, PHYSICAL)),
     VEHICLE_P: ((VEHICLE_P, EE_SW, EE_P, PLATFORM_SW), {}, {"SoftwareToNodeAssignment": 20}, None),
     ODD_F: ((ODD_F, ODD_N), {(REQUIREMENT, FUNCTION): 18}, {}, (REQUIREMENT, FUNCTION)),
-    ODD_L: ((ODD_L, ODD_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
+    ODD_L: ((ODD_L, ODD_F), {(FUNCTION, LOGICAL): 8}, {}, (FUNCTION, LOGICAL)),
     ODD_P: ((ODD_P, ODD_L), {(LOGICAL, PHYSICAL): 5}, {"SystemToSoftwareSignalMappingCandidate": 7},
             (LOGICAL, PHYSICAL)),
 }
@@ -314,10 +318,16 @@ def lineage(codes, name, seen=None):
 # An optional short name (<'REQ-MW-010'>) or layer anchor metadata (#LogicalArchitecture)
 # may precede the declared name, and a usage may have more than one type (``part adapter : A, B``).
 USAGE = (
-    r"\b(?:ref\s+)?(?:#(?:LogicalArchitecture|PhysicalEERealization|PhysicalSoftwareRealization)\s+)?"
-    r"(?:part|action|requirement|end)\s+(?:(?::>>|redefines)\s+)?(?:<'[^']*'>\s*)?{name}"
-    r"(?:\s*:\s*(\w+(?:\s*,\s*\w+)*)(?:\s*:>>\s*systemOfInterest\b)?)?\s*([{{;])"
+    r"\b(?P<ref>ref\s+)?(?:#(?:LogicalArchitecture|PhysicalEERealization|PhysicalSoftwareRealization)\s+)?"
+    r"(?P<kind>part|action|requirement|end)\s+(?:(?::>>|redefines)\s+)?(?:<'[^']*'>\s*)?{name}"
+    r"(?:\s*:\s*(?P<typing>\w+(?:\s*,\s*\w+)*)(?:\s*:>>\s*systemOfInterest\b)?)?"
+    r"(?:\s*\[0\.\.1\])?\s*(?P<delimiter>[{{;])"
 )
+
+
+def usage(hit, body, name):
+    inline = block(body, hit.end() - 1) if hit["delimiter"] == "{" else ""
+    return hit["typing"] or name, inline, hit["kind"], bool(hit["ref"])
 
 
 def member(body: str, name: str):
@@ -325,8 +335,7 @@ def member(body: str, name: str):
     assert len(hits) <= 1, (name, "ambiguous member")
     if not hits:
         return None
-    hit = hits[0]
-    return hit[1] or name, (block(body, hit.end() - 1) if hit[2] == "{" else "")
+    return usage(hits[0], body, name)
 
 
 def resolve(path: str, files) -> str:
@@ -339,7 +348,7 @@ def resolve(path: str, files) -> str:
     head, rest = segments[0], segments[1:]
     candidates = []
     for code in codes:
-        candidates += [(m[1] or head, block(code, m.end() - 1) if m[2] == "{" else "")
+        candidates += [usage(m, code, head)[:2]
                        for m in re.finditer(USAGE.format(name=re.escape(head)), code)]
         if candidates:
             break  # nearest file wins, mirroring the slice's own package first
@@ -366,8 +375,25 @@ def resolve(path: str, files) -> str:
             if found is not None:
                 break
         assert found is not None, (path, segment)
-        current, inline = found
+        current, inline = found[:2]
     return current
+
+
+def responsibility_end(path, root_file, kind, codes):
+    """Follow this application only. A matching leaf in a sibling cannot fill a missing hop."""
+    code = codes[root_file]
+    scope = block(code, code.index("{"))
+    steps = path.split(".")
+    for index, step in enumerate(steps):
+        found = member(scope, step)
+        assert found is not None, (path, step, "missing endpoint")
+        typed, inline, actual, reference = found
+        assert actual == kind and not reference, (path, actual, reference)
+        if index < len(steps) - 1:
+            # These paths use the type's own members, not inline substitutions.
+            assert inline.strip() in ("", "doc"), (path, "unexpected inline refinement")
+            scope = definition(codes.values(), typed)[1]
+    return typed
 
 
 def no_strings(code):
@@ -473,34 +499,107 @@ def test_assurance_allocation_resolves_the_typed_system_context_role():
         resolve("assuranceContext.engineeringTeam.recordEvidence", (AEBS_ASSURANCE, AEBS_F))
 
 
-def test_intervention_allocates_requests_and_protection_through_the_composed_vehicle():
+def subsystem_assignments(path, package_name, recipe, application, behavior, owner,
+                          flow_type, system_type, flow_usage, system_usage):
+    """Resolve the two formal ends before comparing the local subaction/part pairs."""
+    code = code_with_offsets(path.read_text(encoding="utf-8"), keep_identifiers=True)
+    package = braced_body(code, f"package {package_name}")
+    members = direct(package)
+    assert allocations(members) == [(application, recipe, flow_usage, system_usage)]
+    usage = f"allocation {application} : {recipe} allocate {flow_usage} to {system_usage};"
+    assert usage in " ".join(members.split())
+    assert re.findall(r"\ballocation\s+def\s+(\w+)\s*\{", members) == [recipe]
+    body = braced_body(package, f"allocation def {recipe}")
+    assert re.findall(r"\bend\s+(\w+)\s*:\s*(\w+)\s*;", direct(body)) == [
+        (behavior, flow_type), (owner, system_type)]
+    files = ALLOCATION_FILES[path][0]
+    assert resolve(flow_usage, files) == flow_type
+    assert resolve(system_usage, files) == system_type
+    rows = allocations(direct(body))
+    assert len({name for name, *_ in rows}) == len(rows)
+    assert len(allocations(package)) == len(rows) + 1
+    assert len(re.findall(r"\bend\b", body)) == 2 and "{" not in body
+    pairs = []
+    for name, kind, source, target in rows:
+        assert not kind and source.startswith(behavior + ".") and target.startswith(owner + ".")
+        pairs.append((name, source.split(".", 1)[1], target.split(".", 1)[1]))
+    return pairs
+
+
+def application_pairs(codes, recipe, action, target, functional, logical):
+    """Bind the ordered ends, then check every subaction and part under these roots."""
+    body = direct(recipe)
+    ends = re.findall(r"\bend\s+(\w+)\s*:\s*(\w+)\s*;", body)
+    assert len(ends) == len(re.findall(r"\bend\b", body)) == 2
+    (behavior, flow_type), (owner, system_type) = ends
+    assert responsibility_end(action, functional, "action", codes) == flow_type
+    assert responsibility_end(target, logical, "part", codes) == system_type
+    rows = allocations(body)
+    assert rows and rows == allocations(recipe)
+    pairs = []
+    for name, _, source, destination in rows:
+        assert source.startswith(behavior + ".") and destination.startswith(owner + ".")
+        left = action + source[len(behavior):]
+        right = target + destination[len(owner):]
+        pairs.append((name, left, right, responsibility_end(left, functional, "action", codes),
+                      responsibility_end(right, logical, "part", codes)))
+    return pairs
+
+
+def test_vehicle_assigns_each_performance_through_the_composed_vehicle():
     assert allocations(code_of(VEHICLE_F)) == [
         ("vehiclePathIsolation", "", "DE4SDV_PlatformSoftwareNeedsRequirements::reqIsolateSafetyPath", "vehiclePathProtection"),
     ]
     code = code_with_offsets(VEHICLE_L.read_text(encoding="utf-8"), keep_identifiers=True)
     package = braced_body(code, "package DE4SDV_VehicleLogicalArchitecture")
     members = direct(package)
-    aebs = "vehicleLogicalSystem.adas.vehicleTargetAEBS"
-    assert allocations(members) == [
-        ("vehicleCollisionAssignment", "AEBSResponsibility", "vehicleCollisionResponse", aebs),
+    adas = "vehicleLogicalSystem.adas"
+    assignments = [
+        ("vehicleCollisionAssignment", "AEBSResponsibility", "vehicleCollisionResponse", f"{adas}.vehicleTargetAEBS"),
         ("vehicleProtectionObservation", "", "vehiclePathProtection", "vehicleLogicalSystem.vehicleBaseServices.healthProxy"),
+        ("vehicleDrivingAssignment", "ClosedLoopDrivingResponsibility", "vehicleClosedLoopDriving", f"{adas}.closedLoopDriving"),
+        ("vehicleAssistanceAssignment", "DriverAssistanceResponsibility", "vehicleDriverAssistance", f"{adas}.driverAssistance"),
+        ("vehicleSupervisionAssignment", "ODDMonitoringResponsibility", "vehicleODDSupervision", f"{adas}.oddMonitoring"),
     ]
-    assert "private import DE4SDV_AEBSLogicalArchitecture::AEBSResponsibility;" in members
-    for name, group in (("vehicleCollisionAssignment", "adas"), ("vehicleProtectionObservation", "vehicleBaseServices")):
-        assignment = block(package, package.index("{", members.index("allocation " + name)))
-        assert re.fullmatch(rf"\s*ref part \w+ references vehicleLogicalSystem\.{group};\s*", assignment)
-    # This root assigns responsibilities. It does not sequence or gate the two actions.
-    imports = [
-        "private import DE4SDV_VehicleFunctionalArchitecture::vehicleCollisionResponse;",
-        "private import DE4SDV_VehicleFunctionalArchitecture::vehiclePathProtection;",
-    ]
-    allowed = imports + [
-        f"allocation vehicleCollisionAssignment : AEBSResponsibility allocate vehicleCollisionResponse to {aebs} {{",
-        "allocation vehicleProtectionObservation allocate vehiclePathProtection to vehicleLogicalSystem.vehicleBaseServices.healthProxy {",
-    ]
+    actual = allocations(members)
+    assert actual == assignments
+    owners = {
+        "AEBSResponsibility": ("AEBS", AEBS_F, AEBS_L),
+        "ClosedLoopDrivingResponsibility": ("ClosedLoopDriving", DRIVING_F, DRIVING_L),
+        "DriverAssistanceResponsibility": ("DriverAssistance", ASSIST_F, ASSIST_L),
+        "ODDMonitoringResponsibility": ("ODDMonitoring", ODD_F, ODD_L),
+    }
+    codes = {p: code_with_offsets(p.read_text(encoding="utf-8"), keep_identifiers=True)
+             for p in ALLOCATION_FILES[VEHICLE_L][0]}
+    allowed = []
+    for name, kind, action, target in actual:
+        group = target.rsplit(".", 1)[0]
+        if kind:
+            domain, functional, logical = owners[kind]
+            home = f"DE4SDV_{domain}LogicalArchitecture"
+            assert f"private import {home}::{kind};" in members
+            local = braced_body(codes[logical], f"package {home}")
+            recipe = braced_body(local, f"allocation def {kind}")
+            (_, _, local_action, local_target), = [row for row in allocations(direct(local)) if row[1] == kind]
+            standalone = application_pairs(codes, recipe, local_action, local_target, functional, logical)
+            integrated = application_pairs(codes, recipe, action, target, VEHICLE_F, VEHICLE_L)
+            assert integrated == [
+                (leaf, action + left[len(local_action):], target + right[len(local_target):], source_type, target_type)
+                for leaf, left, right, source_type, target_type in standalone
+            ]
+        else:
+            assert responsibility_end(action, VEHICLE_F, "action", codes) == "ProtectEmergencyInterventionPath"
+            assert responsibility_end(target, VEHICLE_L, "part", codes) == "HealthProxy"
+        header = f"allocation {name}" + (f" : {kind}" if kind else "")
+        assignment = block(package, package.index("{", members.index(header)))
+        assert re.fullmatch(rf"\s*ref part \w+ references {re.escape(group)};\s*", assignment)
+        allowed.extend([f"private import DE4SDV_VehicleFunctionalArchitecture::{action};",
+                        f"{header} allocate {action} to {target} {{"])
     references = re.compile(
-        r"\b(?:DE4SDV_VehicleFunctionalArchitecture|vehicleCollisionResponse|vehiclePathProtection|healthProxy)\b"
+        r"\b(?:DE4SDV_VehicleFunctionalArchitecture|healthProxy|" + "|".join(row[2] for row in assignments) + r")\b"
     )
+    assert len(allocations(package)) == len(assignments)
+    assert len(re.findall(r"\bref part\b", package)) == len(assignments)
     for scope in (members, package):  # Require direct ownership and reject nested uses, too.
         statements = re.findall(r"[^;{}]+[;{}]", scope)
         assert sorted(" ".join(s.split()) for s in statements if references.search(s)) == sorted(allowed)
