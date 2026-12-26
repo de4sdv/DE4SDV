@@ -87,7 +87,7 @@ def parse_increment_id(value: str) -> str:
     if not _INCREMENT_ID.fullmatch(text):
         raise IncrementIdentifierError(
             f"{value!r} is not an increment identifier: expected the registered "
-            "form INC-<SUBJECT>-<SEQ> (for example INC-DRIVING-001), read from the "
+            "form INC-<SUBJECT>-<SEQ> (for example INC-ODD-001), read from the "
             "increment usage's declared short name"
         )
     return text

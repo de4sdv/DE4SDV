@@ -20,6 +20,8 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
+  private import DE4SDV_ClosedLoopDrivingFraming::timeDomainHonestyConcern;
+  private import DE4SDV_ClosedLoopDrivingFraming::reproducibleClosedLoopEvidenceConcern;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
@@ -680,6 +682,8 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   view closedLoopDrivingNeedsView : TVD::TableView {
     viewpoint selectedNeedsViewpoint : StakeholderRequirementDefinitionViewpoint {
       frame closedLoopDrivingNeedsConcern;
+      frame timeDomainHonestyConcern;
+      frame reproducibleClosedLoopEvidenceConcern;
     }
 
     expose needDrivenAlongTheRoute;

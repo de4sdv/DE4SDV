@@ -208,17 +208,16 @@ def test_sysml_short_name_shapes_in_prose_or_strings_are_not_scanned():
 
 
 def test_real_model_short_names_are_on_the_scanned_surface():
-    """The reference increment's short name reaches the scan; the same file with
-    an unregistered subject in that short name fails (planted on a copy)."""
-    framing = ROOT / "textual-notation-of-model/packages/features/driving/closed_loop_driving_framing.sysml"
-    text = framing.read_text(encoding="utf-8")
+    """Use a real short name from the shared driving requirements, then plant a bad subject."""
+    requirements = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+    text = requirements.read_text(encoding="utf-8")
     prepared = check_naming._prepare_text_for_suffix(text, suffix=".sysml")
-    assert "INC-DRIVING-001" in [m.group(0) for m in check_naming._ID_TOKEN.finditer(prepared)]
-    assert _sysml_errors(text, name="framing.sysml") == []
-    planted = text.replace("<'INC-DRIVING-001'>", "<'INC-TEST-001'>", 1)
+    assert "REQ-DRIVING-001" in [m.group(0) for m in check_naming._ID_TOKEN.finditer(prepared)]
+    assert _sysml_errors(text, name="requirements.sysml") == []
+    planted = text.replace("<'REQ-DRIVING-001'>", "<'REQ-TEST-001'>", 1)
     assert planted != text
-    errors = _sysml_errors(planted, name="framing.sysml")
-    assert errors == ["unregistered identifier subject 'TEST' in framing.sysml"], errors
+    errors = _sysml_errors(planted, name="requirements.sysml")
+    assert errors == ["unregistered identifier subject 'TEST' in requirements.sysml"], errors
 
 
 def test_markdown_fenced_example_is_exempt():

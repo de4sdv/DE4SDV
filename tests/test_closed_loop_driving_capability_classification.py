@@ -3,11 +3,10 @@
 from pathlib import Path
 import re
 
+from driving_sources import FRAMING
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
-DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
-FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 MODEL = ADAS / "closed_loop_driving_capability_classification.sysml"
 SCOPE = ROOT / "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml"
@@ -115,9 +114,7 @@ def test_a_view_frames_the_classification_concern_and_exposes_the_candidate():
     assert re.findall(r"\bexpose\s+([^;]+);", view) == [CANDIDATE]
 
 
-def test_the_charter_names_the_classification_package():
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "item closedLoopDrivingCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
-    assert artifacts and PACKAGE in re.findall(r'"([^"]+)"', artifacts.group(1)), \
-        "the charter's expected artifacts must name the package that now holds phase 3 content"
+def test_the_shared_domain_owns_the_driving_classification():
+    assert MODEL.parent == FRAMING.parent
+    assert "IncrementCharter" not in _code()
+    assert f"package {PACKAGE}" in _code()

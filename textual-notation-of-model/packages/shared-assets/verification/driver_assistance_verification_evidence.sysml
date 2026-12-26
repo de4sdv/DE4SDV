@@ -22,7 +22,7 @@
  * command, and no value that comes from a verdict is written by hand. The doc
  * of each case usage opens with its status and states the scenarios, the
  * settings and the runs that the case reads and the bench that it needs. The
- * System 2 test environment is the framing's
+ * System 2 test environment is this verification model's
  * driverAssistanceVerificationEnvironment; GAP-DRIVING-014 records what of its
  * readiness S1 shows. The validation of the needs stays planned in phase 4
  * (SC-DRIVING-016 to SC-DRIVING-019). This slice adds no validation case.
@@ -74,8 +74,8 @@
  * before any run, one per phase 1 concern whose question the cases answer, each
  * supported by an argument that cites the cases; vehicleTargetCriteriaConcern
  * is answered by the requirement definition table of phase 5, and no run
- * answers it. The counter-claims are the framing's non-claims, each tied to the
- * record that keeps it open. A verdict of S1 is a verdict of the pinned
+ * answers it. Each counter-claim links to a living concern, assumption or
+ * gap. A verdict of S1 is a verdict of the pinned
  * candidate on this bench in simulation; this slice makes no acceptance,
  * safety, compliance or certification claim, and no claim about UNECE R152.
  */
@@ -84,20 +84,20 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
   private import DE4SDV_AssuranceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_DriverAssistanceNeedsRequirements::*;
-  private import DE4SDV_DriverAssistanceFraming::driverAssistanceVerificationEnvironment;
+  // S1 remains bound to its campaign. For the original decision see
+  // baseline/pre-mbple-consolidation-2026-12 and
+  // configuration-management/baselines/bl-driving-002-p11.md.
   private import DE4SDV_DriverAssistanceFraming::candidateVerdictConcern;
+  private import DE4SDV_DriverAssistanceFraming::driverWarningSequenceConcern;
+  private import DE4SDV_DriverAssistanceFraming::asmBenchReuse;
   private import DE4SDV_DriverAssistanceFraming::asmSimulatedConfigurationStandsIn;
   private import DE4SDV_DriverAssistanceFraming::gapCameraImageAndGeometry;
-  private import DE4SDV_DriverAssistanceFraming::onRoadOperationOutOfScope;
   private import DE4SDV_DriverAssistanceFraming::gapDeclaredOperatingConditions;
   private import DE4SDV_DriverAssistanceFraming::gapNoSeparateEmergencyFunction;
   private import DE4SDV_DriverAssistanceFraming::gapCandidateBehaviorUnverified;
-  private import DE4SDV_DriverAssistanceFraming::furtherWarningProvisionsOutOfScope;
   private import DE4SDV_DriverAssistanceFraming::gapCandidateAdmission;
   private import DE4SDV_DriverAssistanceFraming::gapUpstreamContactAndRights;
   private import DE4SDV_DriverAssistanceFraming::gapVehicleTargetCriteria;
-  private import DE4SDV_DriverAssistanceFraming::candidateTuningOutOfScope;
-  private import DE4SDV_DriverAssistanceFraming::asmBenchReuse;
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
   private import SAF_Viewpoints::*;
@@ -882,7 +882,7 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * configured product DRIVING-CONFIG-002, which the bench refers to and does
      * not own. assistanceSoftware is its realization of the driver-assistance
      * system, the system of interest: the subject that each verified
-     * requirement binds. The System 2 test environment is the framing's
+     * requirement binds. The System 2 test environment is the shared
      * driverAssistanceVerificationEnvironment, on the three hosts of phase 8;
      * GAP-DRIVING-014 records what of its readiness the judged session S1 shows
      * and what stays open. The bench is not a product selection.
@@ -2263,11 +2263,22 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
     subject verifiedBench :> driverAssistanceVerificationBench;
   }
 
+  part driverAssistanceVerificationEnvironment : System2EngineeringAndAssuranceSystem {
+    doc /*
+     * CARLA renders the camera image and moves the vehicle and the targets.
+     * Cloud hosts, the scenario runner, the evaluators, the capture of the
+     * display and of the sound, and the recordings enable engineering and
+     * verification. They are not vehicle features and not contents of the
+     * candidate System 1 boundary. The capture observes the AAOS SDV and is no
+     * part of it.
+     */
+  }
+
   part driverAssistanceVerificationSystem {
     doc /*
-     * The verification system performs the cases: the System 2 performer, the
-     * framing's driverAssistanceVerificationEnvironment, whose readiness
-     * GAP-DRIVING-014 records as the judged session S1 leaves it.
+     * The System 2 performer executes the verification cases in
+     * driverAssistanceVerificationEnvironment. GAP-DRIVING-014 records the
+     * readiness that S1 shows and what remains open.
      */
     perform emergencyBrakingDemandVerification;
     perform impactSpeedWithinLimitVerification;
@@ -2497,7 +2508,7 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * criterion derived from it and met in simulation holds for the simulated
      * configuration only, and the applicability of the source regulation to the
      * candidate and its interpretation stay open with their owners
-     * (onRoadOperationOutOfScope, gapVehicleTargetCriteria).
+     * (asmSimulatedConfigurationStandsIn, gapVehicleTargetCriteria).
      */
     ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
@@ -2540,7 +2551,7 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * whether and when the display and the sound give the warning is the
      * planned review SC-DRIVING-018 of phase 4, and the haptic mode, the
      * further rules on the warning signals and whether a driver perceives the
-     * warning are not judged (furtherWarningProvisionsOutOfScope).
+     * warning are not judged (driverWarningSequenceConcern).
      */
     ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
@@ -2572,7 +2583,7 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
     doc /*
      * No verdict comes from training the candidate's networks, or from
      * tuning the candidate or a scenario until a case passes: a fail stays a
-     * recorded result (candidateTuningOutOfScope).
+     * recorded result (candidateVerdictConcern).
      */
     ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
@@ -2635,7 +2646,7 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
   dependency counterClaimRenderedCameraImagesBoundTo
     from counterClaimRenderedCameraImages to gapCameraImageAndGeometry;
   dependency counterClaimNoComplianceOrApprovalBoundTo
-    from counterClaimNoComplianceOrApproval to onRoadOperationOutOfScope;
+    from counterClaimNoComplianceOrApproval to asmSimulatedConfigurationStandsIn;
   dependency counterClaimNoComplianceOrApprovalBoundToCriteria
     from counterClaimNoComplianceOrApproval to gapVehicleTargetCriteria;
   dependency counterClaimOutsideDeclaredConditionsBoundTo
@@ -2645,13 +2656,13 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
   dependency counterClaimBuildWithUnmergedChangesBoundTo
     from counterClaimBuildWithUnmergedChanges to gapCandidateBehaviorUnverified;
   dependency counterClaimWarningModesNotJudgedHereBoundTo
-    from counterClaimWarningModesNotJudgedHere to furtherWarningProvisionsOutOfScope;
+    from counterClaimWarningModesNotJudgedHere to driverWarningSequenceConcern;
   dependency counterClaimNoMemberProductBoundTo
     from counterClaimNoMemberProduct to gapCandidateAdmission;
   dependency counterClaimNoUpstreamEndorsementOrRightsBoundTo
     from counterClaimNoUpstreamEndorsementOrRights to gapUpstreamContactAndRights;
   dependency counterClaimNoTuningToPassBoundTo
-    from counterClaimNoTuningToPass to candidateTuningOutOfScope;
+    from counterClaimNoTuningToPass to candidateVerdictConcern;
   dependency counterClaimReusedBenchNotEvidenceBoundTo
     from counterClaimReusedBenchNotEvidence to asmBenchReuse;
   dependency counterClaimBenchOpenNoVerdictBoundTo
@@ -2659,16 +2670,19 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
 
   concern driverAssistanceArgumentationAssuranceConcern : ArgumentationAssuranceConcern {
     doc /*
-     * Product-line engineers, verification engineers and open-source reviewers
-     * need the claims of the increment stated before any run, each with the
-     * argument that will support it and the cases that argument cites, the
-     * record each run retains, and the limits the counter-claims disclose, so
-     * that the lifecycle decision rests on verdicts judged against claims
-     * written first and not fitted to results. The claims were written before
-     * any run, and the verdicts of the judged session S1 are read against them.
+     * Product-line engineers, systems engineers, verification engineers and
+     * open-source reviewers need to distinguish judged behavior from a
+     * demonstration recording. They must distinguish the proposal from what
+     * was realized, tested or accepted. They need each claim stated before
+     * any run, its supporting argument, the cases it cites and the records
+     * each run retains. They need the limits that the counter-claims disclose.
+     * The lifecycle decision must use verdicts against those claims, not claims
+     * fitted to results. The claims predate the runs. The S1 verdicts apply
+     * only to the tested build and simulated configuration.
      */
     subject;
     stakeholder productLineEngineer : ProductLineEngineer;
+    stakeholder systemsEngineer : SystemsEngineer;
     stakeholder verificationEngineer : VerificationEngineer;
     stakeholder reviewer : OpenSourceReviewer;
   }
@@ -2679,14 +2693,14 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
       frame candidateVerdictConcern;
     }
     doc /*
-     * The assurance structure of the increment with the evidence of record: the
-     * five claims, the argument that supports each and the cases it cites, the
-     * nine cases, the evidence record of a run and the record of the analysis,
-     * the sixteen records of the judged session S1, the bench and the
-     * environment gap, and the twelve counter-claims with the records that keep
-     * them open, those records exposed beside them. It frames the phase 1
-     * concern of the Architecture Management domain beside the phase's own
-     * concern, so that it is answered in its domain.
+     * This view shows the five claims about the modified build, their
+     * arguments and the nine cases they cite. It shows the evidence record
+     * of a run and the record of the analysis, the sixteen records of the
+     * judged session S1 and the bench. It shows the twelve counter-claims
+     * beside the records that keep them open, including the environment gap.
+     * It frames the verdict concern with the assurance argument. Assumptions and
+     * open gaps limit the claims. A recording alone does not establish a verdict.
+     * S1 does not establish the behavior of another build or of the independent AEBS.
      */
     expose vehicleTargetResponseClaim;
     expose emergencyBrakingIndependenceClaim;
@@ -2739,18 +2753,23 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
     expose commandFormAnalysisEvidence;
     expose DriverAssistanceVerificationBench;
     expose gapAssistanceVerificationEnvironmentOpen;
+    expose driverAssistanceVerificationEnvironment;
     expose asmSimulatedConfigurationStandsIn;
     expose gapCameraImageAndGeometry;
-    expose onRoadOperationOutOfScope;
     expose gapVehicleTargetCriteria;
     expose gapDeclaredOperatingConditions;
     expose gapNoSeparateEmergencyFunction;
     expose gapCandidateBehaviorUnverified;
-    expose furtherWarningProvisionsOutOfScope;
+    expose driverWarningSequenceConcern;
     expose gapCandidateAdmission;
     expose gapUpstreamContactAndRights;
-    expose candidateTuningOutOfScope;
+    expose candidateVerdictConcern;
     expose asmBenchReuse;
+    expose DE4SDV_DriverAssistanceFraming::asmSimulatorPathUsable;
+    expose DE4SDV_DriverAssistanceFraming::asmProcessorInferenceSufficient;
+    expose DE4SDV_DriverAssistanceFraming::gapWarningOutput;
+    expose DE4SDV_DriverAssistanceFraming::gapScoreIntegration;
+    expose DE4SDV_DriverAssistanceFraming::gapDriverHmiInProductLine;
     expose claimSupportedByVehicleTargetResponseArgument;
     expose claimSupportedByEmergencyBrakingIndependenceArgument;
     expose claimSupportedByDriverWarningSequenceArgument;

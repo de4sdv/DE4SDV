@@ -185,7 +185,7 @@ def test_aebs_assurance_view_explains_each_frame(view, expected) -> None:
 def test_driving_assurance_views_keep_their_imported_concern_explanations() -> None:
     packages = ROOT / "textual-notation-of-model/packages"
     verification = render_markdown(packages / "shared-assets/verification")
-    framing = render_markdown(packages / "features/driving")
+    adas = render_markdown(packages / "shared-assets/adas-ad")
     for view, expected in (
         ("closedLoopDrivingAssuranceView", {
             "timeDomainHonestyConcern": "each timing claim to name its time domain",
@@ -198,7 +198,12 @@ def test_driving_assurance_views_keep_their_imported_concern_explanations() -> N
         rows = _concern_rows(verification, view)
         for name, phrase in expected.items():
             [row] = [line for line in rows if f"`{name}`" in line]
-            assert phrase in row and row in framing.splitlines(), row
+            needs_view = view.removesuffix("AssuranceView") + "NeedsView"
+            assert phrase in row and row in _concern_rows(adas, needs_view), row
+    rows = _concern_rows(adas, "driverAssistanceRequirementsView")
+    [criteria] = [line for line in rows if "`vehicleTargetCriteriaConcern`" in line]
+    assert "each criterion for a vehicle target" in criteria and "no statement about compliance" in criteria
+    assert criteria.endswith("traced to UNECE R152; simulation makes no statement about compliance or type approval.")
 
 
 @pytest.mark.parametrize("view, concern, purpose", [
@@ -210,9 +215,10 @@ def test_driving_assurance_views_keep_their_imported_concern_explanations() -> N
 def test_driving_story_keeps_the_framing_concern_explanation(view, concern, purpose) -> None:
     packages = ROOT / "textual-notation-of-model/packages"
     stories = render_markdown(packages / "shared-assets/adas-ad")
-    framing = render_markdown(packages / "features/driving")
+    configured = render_markdown(packages / "features/driving")
     [row] = [line for line in _concern_rows(stories, view) if f"`{concern}`" in line]
-    assert purpose in row and row in framing.splitlines(), row
+    assert purpose in row and row not in configured.splitlines(), row
+    assert "IncrementFramingViewpoint" not in stories and "IncrementFramingViewpoint" not in configured
 
 
 def test_odd_story_and_state_table_keep_the_framing_questions() -> None:

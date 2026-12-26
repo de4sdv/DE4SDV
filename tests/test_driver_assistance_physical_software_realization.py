@@ -40,13 +40,13 @@ from pathlib import Path
 
 import pytest
 
+from driving_sources import ASSISTANCE_FRAMING as FRAMING, original_assistance_framing
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 MODEL = ADAS / "driver_assistance_physical_software_realization.sysml"
-FRAMING = DRIVING / "driver_assistance_framing.sysml"
 EXTENSIONS = ROOT / "textual-notation-of-model/libraries/covesa-vss-sysmlv2/DE4SDV_VSS_Extensions.sysml"
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 UPSTREAM = DRIVING / "upstream.md"
@@ -802,8 +802,8 @@ def _expand(numbers: str) -> set[int]:
 # -- the charter and the elements ---------------------------------------------------------------------------------
 
 
-def test_the_charter_names_the_package_after_the_logical_architecture():
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
+def test_the_original_charter_names_the_package_after_the_logical_architecture():
+    charter = braced_body(strip_comments(original_assistance_framing()),
                           "item driverAssistanceCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts

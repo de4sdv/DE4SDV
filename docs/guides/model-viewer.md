@@ -161,7 +161,7 @@ A view's card lists the concerns it frames, in the order the model states
 them. `frame` is the SysML v2 statement that frames a concern:
 
 - **own frame** — the view states the frame itself, in its own `viewpoint`
-  usage (`frame closedLoopDrivingBoundary;`), or directly in the view. The
+  usage (`frame drivenAlongTheRouteConcern;`), or directly in the view. The
   `frame concern <name> : <ConcernDefinition>;` form also names the concern
   definition the concern is typed by, and the card shows it after the name.
 - **frame inherited from viewpoint definition `<name>`** — the `viewpoint

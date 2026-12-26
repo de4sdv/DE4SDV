@@ -960,13 +960,16 @@ def test_relationship_and_trace_redesign_elements_stay_in_place():
     # Only the transitional increments still have charters. A living
     # instrument traces directly to the decision without a parallel charter.
     for usage, framing in (
-        ("closedLoopDrivingCharter", "driving/closed_loop_driving_framing.sysml"),
-        ("driverAssistanceCharter", "driving/driver_assistance_framing.sysml"),
         ("hmiDisplayCharter", "hmi/hmi_display_framing.sysml"),
         ("oddMonitoringCharter", "odd/odd_monitoring_framing.sysml"),
     ):
         assert re.search(rf"\bitem\s+{usage}\s*:\s*(?:IncrementTraceObligations|IncrementCharter)\b",
                          code_of(FEATURES / framing))
+    for stem, subject in (("closed_loop_driving", "candidateDrivingSystem"),
+                          ("driver_assistance", "candidateDriverAssistanceSystem")):
+        boundary = code_of(SHARED_ASSETS / f"adas-ad/{stem}_framing.sysml")
+        assert f"part {subject} :" in boundary
+        assert "IncrementCharter" not in boundary and "IncrementTraceObligations" not in boundary
     assurance = code_of(SHARED_ASSETS / "verification/aebs_visualization_assurance.sysml")
     assert "visualizationTraceObligations" not in assurance
     assert re.search(r"\bdependency\s+successorMandate\s+from\s+system2VisualizationInstrument\s+"

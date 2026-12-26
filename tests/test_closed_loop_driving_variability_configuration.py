@@ -15,12 +15,13 @@ from pathlib import Path
 
 import pytest
 
+from driving_sources import FRAMING
+
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
 SLICE = DRIVING / "closed_loop_driving_variability_configuration.sysml"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 PHYSICAL = ADAS / "closed_loop_driving_physical_software_realization.sysml"
-FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 REQUIREMENTS = ADAS / "closed_loop_driving_needs_requirements.sysml"
 MW_SLICE = ROOT / "model-based-product-line-engineering" / "product-models" / (
     "middleware_autoware_score_configured_product.sysml")
@@ -314,7 +315,7 @@ def test_no_driving_requirement_depends_on_the_hmi_display() -> None:
     assert "adds no requirement dependency on hmiDisplay" in _docs(SLICE)
 
 
-# -- the views, the charter and the guide --------------------------------------------------------
+# -- the views, configured subject and guide -----------------------------------------------------
 
 
 def test_the_two_phase_9_views_frame_the_two_concerns() -> None:
@@ -339,12 +340,9 @@ def test_the_two_phase_9_views_frame_the_two_concerns() -> None:
     assert "filter not (@ SysML::AllocationUsage);" in assembly
 
 
-def test_the_charter_names_the_phase_9_package_after_phase_8() -> None:
-    charter = _body(_code(FRAMING), r"\bitem closedLoopDrivingCharter : IncrementCharter\s*\{")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", FRAMING.read_text(encoding="utf-8"), re.S)
-    assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[-3:-1] == [
-        "DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization", PACKAGE]
-    assert charter
+def test_configured_subject_stays_separate_from_driving_and_its_bench() -> None:
+    assert SLICE.parent != FRAMING.parent == PHYSICAL.parent
+    assert "IncrementCharter" not in _code(SLICE)
     assert re.search(rf"\bpackage {PACKAGE}\s*\{{", _code(SLICE))
 
 

@@ -3,19 +3,17 @@
 from pathlib import Path
 import re
 
-from sysml_shapes import braced_body, charter_package_files, strip_comments
+from driving_sources import FRAMING, closed_loop_sources
+from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
-DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
-FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 CONTEXT = ADAS / "closed_loop_driving_operational_context.sysml"
 MODEL = ADAS / "closed_loop_driving_needs_requirements.sysml"
 PACKAGE = "DE4SDV_ClosedLoopDrivingNeedsRequirements"
 CONTEXT_PACKAGE = "DE4SDV_ClosedLoopDrivingOperationalContext"
 SYSTEM_OF_INTEREST = "DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem"
-#: the files of the packages this increment's charter names; the driving folder holds more than one increment
-INCREMENT_FILES = charter_package_files(FRAMING, "closedLoopDrivingCharter")
+DRIVING_FILES = closed_loop_sources()
 
 #: Each need: its short name, the stakeholder roles that hold it, and the FIRST phase 1 concern its
 #: source names. A need is held by the parties it serves, so each role set is a subset of the
@@ -88,14 +86,14 @@ def test_the_needs_are_exactly_the_seven_of_phase_4_with_unique_short_names():
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", code)
     declared = re.findall(r"\brequirement\s+<'([^']+)'>\s+(\w+)\s*:\s*StakeholderNeedCandidate\b", code)
     assert declared == [(short, name) for name, (short, _roles, _concern) in NEEDS.items()]
-    elsewhere = [path.name for path in INCREMENT_FILES if path != MODEL
+    elsewhere = [path.name for path in DRIVING_FILES if path != MODEL
                  and re.search(r"<'NEED-DRIVING-\d{3}'>", path.read_text(encoding="utf-8"))]
     assert not elsewhere, f"NEED-DRIVING short names are declared only here: {elsewhere}"
 
 
 def test_each_need_has_statement_stakeholders_source_rationale_and_the_system_of_interest():
     # The ElaborateNeeds rules: needHasStatement, needHasStakeholder, needHasSource, needHasRationale,
-    # and the advisory needSubjectIsSystemOfInterest (the charter's systemOfInterest, never the increment).
+    # and the advisory needSubjectIsSystemOfInterest (the shared driving subject, never a work package).
     for name, (short, roles, concern) in NEEDS.items():
         body = _need(name)
         assert re.search(rf"\bsubject\s+\w+\s*:>\s*{re.escape(SYSTEM_OF_INTEREST)}\s*;", body), name
@@ -111,8 +109,7 @@ def test_every_non_boundary_concern_of_phase_1_is_named_by_a_need():
     # the phase 8 mapping, checked by SC-DRIVING-005, and named by NEED-DRIVING-001's source. Every other
     # non-boundary concern of phase 1 is the first-named concern of a need and is held by that need's roles.
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    concerns = {name for name, kind in re.findall(r"\bconcern\s+(\w+)\s*:\s*(\w+)\s*\{", framing)
-                if kind != "IncrementBoundaryConcern"}
+    concerns = set(re.findall(r"\bconcern\s+(\w+)\s*:\s*\w+\s*\{", framing))
     assert len(concerns) == 7
     named = set()
     for name, (_short, roles, concern) in NEEDS.items():

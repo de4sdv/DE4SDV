@@ -18,6 +18,7 @@ import re
 import sys
 from pathlib import Path
 
+from driving_sources import ASSISTANCE_FRAMING as DRIVING_FRAMING, original_assistance_framing
 from sysml_shapes import braced_body, strip_comments
 from test_saf_domains import SAF_FILE, _domains
 from test_views_per_phase import _canonical_list
@@ -30,7 +31,6 @@ from scripts import check_naming  # noqa: E402
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
 MODEL = ODD_DIR / "odd_monitoring_framing.sysml"
-DRIVING_FRAMING = ROOT / "textual-notation-of-model/packages/features/driving/driver_assistance_framing.sysml"
 UPSTREAM_RECORD = ODD_DIR / "upstream.md"
 GUIDE = ROOT / "docs/guides/odd-monitoring-increment.md"
 METHOD_TOOLS_GUIDE = ROOT / "docs/guides/drive-an-increment-with-the-method-tools.md"
@@ -468,13 +468,19 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
     assert "from oddMonitoringScope to oddMonitoringQuestion;" in code
     assert "dependency oddMonitoringQuestionToProblem" in code
     assert "from oddMonitoringQuestion to oddMonitoringProblem;" in code
-    assert "dependency oddMonitoringBuildsOnDrivingBaseline" in code
-    assert "from asmODDBuildsOnDrivingBaseline to driverAssistanceBaselineDecision;" in code
+    assert "dependency oddMonitoringUsesAssistanceCandidate" in code
+    assert "private import DE4SDV_DriverAssistanceFraming::candidateDriverAssistanceSystem;" in code
+    assert "driverAssistanceBaselineDecision" not in code
+    assert "from asmODDBuildsOnDrivingBaseline to candidateDriverAssistanceSystem;" in code
     assert "dependency oddMonitoringAddressesDeclaredConditionsGap" in code
     assert "from oddMonitoringProblem to gapDeclaredOperatingConditions;" in code
 
-    # Cross-check cited INC-DRIVING-002 anchors exist verbatim in INC-DRIVING-002 framing.
-    driving_text = DRIVING_FRAMING.read_text(encoding="utf-8")
+    living = strip_comments(DRIVING_FRAMING.read_text(encoding="utf-8"))
+    assert "part candidateDriverAssistanceSystem : DriverAssistanceSystem;" in living
+    assert "item gapDeclaredOperatingConditions : IncrementGap" in living
+    assert "item gapDriverHmiInProductLine : IncrementGap" in living
+    # The decision and the cited campaign limits are historical, not runtime evidence for ODD.
+    driving_text = original_assistance_framing()
     for anchor in (
         "BL-DRIVING-002-P11",
         "driverAssistanceBaselineDecision",

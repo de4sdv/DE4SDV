@@ -27,14 +27,13 @@ import re
 
 import pytest
 
+from driving_sources import FRAMING
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
-DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 MODEL = ADAS / "closed_loop_driving_logical_architecture.sysml"
 FUNCTIONAL = ADAS / "closed_loop_driving_functional_architecture.sysml"
-FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 GUIDE = ROOT / "docs/guides/closed-loop-driving-increment.md"
 PACKAGE = "DE4SDV_ClosedLoopDrivingLogicalArchitecture"
 FUNCTIONAL_PACKAGE = "DE4SDV_ClosedLoopDrivingFunctionalArchitecture"
@@ -188,13 +187,9 @@ def _allocations() -> list[tuple[str, str, str]]:
     )
 
 
-def test_the_charter_names_the_package_after_the_functional_architecture():
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "item closedLoopDrivingCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
-    assert artifacts
-    names = re.findall(r'"([^"]+)"', artifacts.group(1))
-    assert names.index(PACKAGE) == names.index(FUNCTIONAL_PACKAGE) + 1
+def test_the_shared_domain_owns_the_driving_logical_architecture():
+    assert MODEL.parent == FRAMING.parent
+    assert "IncrementCharter" not in _code()
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
 
 

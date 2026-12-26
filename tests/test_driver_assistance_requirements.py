@@ -665,8 +665,9 @@ def test_one_table_defines_each_requirement_with_its_verification_and_frames_the
             framing.append(view)
     assert framing == [VIEW], "one table for phase 5, not two forms of the same requirements"
     body = braced_body(code, f"view {VIEW} : TVD::TableView")
-    assert re.search(rf"\bviewpoint\s+\w+\s*:\s*SystemRequirementDefinitionViewpoint\s*\{{\s*frame\s+{CONCERN}\s*;"
-                     r"\s*\}", body)
+    assert "private import DE4SDV_DriverAssistanceFraming::vehicleTargetCriteriaConcern;" in code
+    vp = re.search(r"\bviewpoint\s+\w+\s*:\s*SystemRequirementDefinitionViewpoint\s*\{([^{}]*)\}", body)
+    assert vp and re.findall(r"\bframe\s+(\w+)\s*;", vp[1]) == [CONCERN, "vehicleTargetCriteriaConcern"]
     assert re.findall(r"\bexpose\s+([^;]+);", body) == list(REQUIREMENTS)
     assert "filter @ SysML::RequirementUsage;" in body
     assert "attribute :>> includeReferenceElements = true;" in body

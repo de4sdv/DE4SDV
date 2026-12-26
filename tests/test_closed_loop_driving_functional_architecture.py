@@ -35,14 +35,13 @@ import re
 
 import pytest
 
+from driving_sources import FRAMING
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
-DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 MODEL = ADAS / "closed_loop_driving_functional_architecture.sysml"
 NEEDS_REQUIREMENTS = ADAS / "closed_loop_driving_needs_requirements.sysml"
-FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 GUIDE = ROOT / "docs/guides/closed-loop-driving-increment.md"
 PACKAGE = "DE4SDV_ClosedLoopDrivingFunctionalArchitecture"
 FLOW = "ClosedLoopDrivingFunctionalFlow"
@@ -359,13 +358,9 @@ def _requirements() -> list[tuple[str, str]]:
     return re.findall(r"\brequirement\s+<'REQ-DRIVING-\d{3}'>\s+(\w+)\s*:\s*(\w+)\s*\{", code)
 
 
-def test_the_charter_names_the_package_after_the_needs_and_requirements():
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "item closedLoopDrivingCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
-    assert artifacts
-    names = re.findall(r'"([^"]+)"', artifacts.group(1))
-    assert names.index(PACKAGE) == names.index("DE4SDV_ClosedLoopDrivingNeedsRequirements") + 1
+def test_the_shared_domain_owns_the_driving_functions():
+    assert MODEL.parent == FRAMING.parent
+    assert "IncrementCharter" not in _code()
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
 
 

@@ -47,6 +47,8 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
   private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
+  private import DE4SDV_DriverAssistanceFraming::candidateVerdictConcern;
+  private import DE4SDV_DriverAssistanceFraming::vehicleTargetCriteriaConcern;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
@@ -494,6 +496,7 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
   view driverAssistanceNeedsView : TVD::TableView {
     viewpoint selectedNeedsViewpoint : StakeholderRequirementDefinitionViewpoint {
       frame driverAssistanceNeedsConcern;
+      frame candidateVerdictConcern;
     }
 
     expose needWarnAndBrakeForVehicleAhead;
@@ -564,6 +567,7 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
   view driverAssistanceRequirementsView : TVD::TableView {
     viewpoint selectedRequirementDefinitionViewpoint : SystemRequirementDefinitionViewpoint {
       frame driverAssistanceRequirementTraceConcern;
+      frame vehicleTargetCriteriaConcern;
     }
 
     expose reqEmergencyBrakingForImminentCollision;

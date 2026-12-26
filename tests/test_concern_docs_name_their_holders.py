@@ -13,8 +13,8 @@ A concern without a doc shows no text that could name the wrong party, so it is
 not checked; the count of documented concerns is pinned so that deleting a doc
 cannot make the check pass.
 
-Charters identify the transitional packages. The shared visualization bench
-has no charter; discover its sources directly under verification.
+Charters identify the remaining HMI and ODD packages. Discover the two driving
+candidates and the shared visualization bench directly from their sources.
 """
 
 from __future__ import annotations
@@ -24,15 +24,13 @@ from pathlib import Path
 
 import pytest
 
+from driving_sources import assistance_sources, closed_loop_sources
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ROOT / "textual-notation-of-model" / "packages"
 
 #: increment -> (file declaring the charter, charter name, test-id prefix, documented concerns at least)
 CHARTERS = {
-    "INC-DRIVING-001": ("features/driving/closed_loop_driving_framing.sysml",
-                        "closedLoopDrivingCharter", "DRIVING001", 12),
-    "INC-DRIVING-002": ("features/driving/driver_assistance_framing.sysml",
-                        "driverAssistanceCharter", "DRIVING002", 7),
     "INC-HMI-001": ("features/hmi/hmi_display_framing.sysml",
                     "hmiDisplayCharter", "HMI001", 12),
     "INC-ODD-001": ("features/odd/odd_monitoring_framing.sysml",
@@ -101,6 +99,10 @@ def _sources():
     for increment, (charter_file, charter, _prefix, _least) in CHARTERS.items():
         for package in _expected_artifacts(charter_file, charter):
             yield increment, package_files[package]
+    for path in closed_loop_sources():
+        yield "ClosedLoop", path
+    for path in assistance_sources():
+        yield "Assistance", path
     folder = PACKAGES / "shared-assets/verification"
     for path in sorted(folder.glob("aebs_visualization_*.sysml")):
         yield "AEBSVisualization", path
@@ -131,11 +133,15 @@ def test_every_charter_package_resolves_to_one_file():
         assert not missing, f"{increment}: packages declared in no single file: {missing}"
 
 
-PREFIXES = {key: entry[2] for key, entry in CHARTERS.items()} | {"AEBSVisualization": "AEBS010"}
+PREFIXES = {key: entry[2] for key, entry in CHARTERS.items()} | {
+    "AEBSVisualization": "AEBS010", "ClosedLoop": "DRIVING001", "Assistance": "DRIVING002",
+}
 
 
 def test_every_scope_keeps_its_documented_concerns():
-    minimum = {key: entry[3] for key, entry in CHARTERS.items()} | {"AEBSVisualization": 7}
+    minimum = {key: entry[3] for key, entry in CHARTERS.items()} | {
+        "AEBSVisualization": 7, "ClosedLoop": 12, "Assistance": 7,
+    }
     for scope, least in minimum.items():
         names = [name for key, name, *_rest in DOCUMENTED if key == scope]
         assert len(names) >= least, f"{scope}: {len(names)} documented concerns, expected at least {least}"
