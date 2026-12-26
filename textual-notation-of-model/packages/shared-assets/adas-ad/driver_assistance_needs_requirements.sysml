@@ -1,8 +1,6 @@
-/*
- * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
- * packages/features/driving/. Baseline record:
- * configuration-management/baselines/bl-driving-002-p11.md.
- * The package body is unchanged. No new run or verdict.
+/* Source: baseline/pre-mbple-consolidation-2026-12, packages/features/driving/.
+ * Baseline: configuration-management/baselines/bl-driving-002-p11.md.
+ * The views frame additional concerns. No new run or verdict.
  *
  * Phase 4: each driver-assistance need names its stakeholders and source
  * concern. Its planned review covers the relevant operational scenarios.
