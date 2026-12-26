@@ -35,6 +35,7 @@ REV = "a" * 40
 OWN_PATHS = {
     ".github/workflows/method-check.yml",
     "scripts/method_check.py",
+    "scripts/check_closure_review.py",
     "scripts/evaluate_increment.py",
     "scripts/export_sysml_api_baseline.py",
     "scripts/check_member_product_applications.py",

@@ -13,6 +13,8 @@ only checks orchestration; one test runs the real entry point.
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -46,6 +48,82 @@ def _gappy(builder: ModelBuilder) -> None:
     need = first.needs[1]
     builder.remove(*[e for e in builder.elements if e.get("@type") == "StakeholderMembership"
                      and e.get("owningRelatedElement", {}).get("@id") == need["@id"]])
+
+
+def test_review_prompts_show_actual_splits_and_common_owners_not_formal_roles(tmp_path: Path) -> None:
+    def assembly(b):
+        pkg = b.package("Assembly", source="textual-notation-of-model/packages/shared-assets/vehicle/a.sysml")
+        system = b.definition("PartDefinition", "Root", pkg)
+        b.annotate(system, b.kernel_definition("LogicalArchitecture"))
+        output = b.usage("PartUsage", "output", system, isComposite=True)
+        monitor = b.usage("PartUsage", "monitor", system, isComposite=True)
+        process = b.definition("ActionDefinition", "Process", pkg)
+        ask = b.usage("ActionUsage", "ask", process, isComposite=True)
+        stop = b.usage("ActionUsage", "stop", process, isComposite=True)
+        recipe = b.definition("AllocationDefinition", "Delivery", pkg)
+        work = b.usage("ReferenceUsage", "work", recipe, [process], isEnd=True)
+        target = b.usage("ReferenceUsage", "target", recipe, [system], isEnd=True)
+        for name, action, part in (("send", ask, output), ("check", ask, monitor), ("cancel", stop, output)):
+            b.allocation(name, recipe, [work, action], [target, part])
+        for i in range(2):
+            root = b.usage("PartUsage", f"unit{i}", pkg, [system])
+            request = b.usage("ActionUsage", f"request{i}", pkg, [process])
+            b.perform(system, request)
+            b.allocation(f"apply{i}", pkg, request, root, typed_by=recipe)
+
+    code, result, summary = _run(tmp_path, _export(tmp_path, assembly), EntryPointSpy({}))
+    assert code == 0, result["errors"]
+    assert "Upward architecture review" in summary
+    review = result["architecture_review"]
+    assert not review["unresolved"]
+    assert {(row["kind"], row["path"], tuple(sorted(row["related"]))) for row in review["prompts"]} == {
+        row for i in range(2) for row in (
+            ("split", f"request{i}.ask", (f"unit{i}.monitor", f"unit{i}.output")),
+            ("shared", f"unit{i}.output", (f"request{i}.ask", f"request{i}.stop")),
+        )
+    }
+    assert "request0.ask" in summary and "unit1.output" in summary
+    assert result["closure_errors"] is None and "External closure records: not checked" in summary
+
+
+@pytest.mark.parametrize("local", ["ignored record", "sidecar", "dirty register"])
+def test_method_check_reports_a_missing_review_separately_from_model_readiness(tmp_path, monkeypatch, local):
+    from test_closure_review import HEADER, REVIEW, ROW, TABLE
+
+    for key in list(os.environ):
+        if key.startswith("GIT_"):
+            monkeypatch.delenv(key)
+    for role in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{role}_NAME", "fixture")
+        monkeypatch.setenv(f"GIT_{role}_EMAIL", "fixture@example.invalid")
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+
+    cm = tmp_path / "configuration-management"
+    records = cm / "baselines"
+    records.mkdir(parents=True)
+    register = cm / "baseline-register.md"
+    register.write_text(TABLE + ROW)
+    git("init", "-q")
+    (tmp_path / ".gitignore").write_text("bl-demo-001.md\n")
+    git("add", ".")
+    git("commit", "-qm", "fixture: register without record")
+    head = git("rev-parse", "HEAD")
+    if local == "ignored record":
+        (records / "bl-demo-001.md").write_text(HEADER + REVIEW)
+    elif local == "sidecar":
+        (records / "bl-demo-001.sha256").write_text("checksum")
+    else:
+        register.write_text("uncommitted local changes")
+    export = _export(tmp_path, git_commit=head)
+    monkeypatch.setattr(method_check, "ROOT", tmp_path)
+    code, result, summary = _run(tmp_path, export, EntryPointSpy({}), revision=head)
+    assert code == 0 and not result["errors"]
+    assert "External closure records: **incomplete**" in summary
+    assert result["closure_errors"] == ["BL-DEMO-001: missing regular record bl-demo-001.md"]
+    assert result["closure_errors"][0] in summary
+    assert method_check._closure_errors(GIT) is None
 
 
 def _without_workflow(builder: ModelBuilder) -> None:

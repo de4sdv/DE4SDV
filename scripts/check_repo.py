@@ -49,6 +49,11 @@ except ImportError:  # Direct execution sets scripts/ as sys.path[0].
     import check_program_links
 
 try:
+    from scripts import check_closure_review
+except ImportError:  # Direct execution sets scripts/ as sys.path[0].
+    import check_closure_review
+
+try:
     from scripts import check_ontology_validation_rules
 except ImportError:  # Direct execution sets scripts/ as sys.path[0].
     import check_ontology_validation_rules
@@ -219,6 +224,7 @@ def main() -> int:
     model_coverage_errors = model_projection_coverage.run_check_errors(root)
     ontology_rule_errors = check_ontology_validation_rules.run_check_errors(root)
     program_link_errors = check_program_links.run_check_errors(root)
+    review_errors = check_closure_review.run_check_errors(root)
     public_hygiene_errors = check_public_hygiene.run_check_errors(root)
 
     if missing:
@@ -303,6 +309,11 @@ def main() -> int:
         for error in program_link_errors:
             print(f"- {error}")
 
+    if review_errors:
+        print("Repository check failed. Upward architecture review errors:")
+        for error in review_errors:
+            print(f"- {error}")
+
     if public_hygiene_errors:
         print("Repository check failed. Public hygiene errors (scripts/check_public_hygiene.py):")
         for error in public_hygiene_errors:
@@ -325,6 +336,7 @@ def main() -> int:
         or model_coverage_errors
         or ontology_rule_errors
         or program_link_errors
+        or review_errors
         or public_hygiene_errors
     ):
         return 1

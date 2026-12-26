@@ -669,7 +669,13 @@ package DE4SDV_IncrementWorkflow {
          * a value that only its definition sets does not count. The record of a
          * resolved gap leaves the model, so every gap of the increment is open.
          * The typing identifies the baseline decision, never a name, and no check
-         * reads the baseline register. Advisory: each applicable phase with
+         * of this step reads the baseline register.
+         * Before closing each increment, review each affected path upwards
+         * until no further impact remains. Compare sibling functions at each
+         * boundary for common work, shared inputs and competing requests.
+         * Record the decision and rationale in the baseline record outside
+         * the model. The review is mandatory. Moving responsibility is not.
+         * Advisory: each applicable phase with
          * content has at least one of its elements in a view of the increment.
          * Also advisory: each concern typed by an SAF concern definition is framed
          * by a viewpoint of an increment view. That viewpoint's definition is an
@@ -814,7 +820,13 @@ package DE4SDV_IncrementWorkflow {
          * Each active architecture step checks the same domain allocations.
          * A verification case can verify a requirement in another domain.
          * Product discovery and receipt parity replace the two legacy
-         * configured-product population and configuration checks. */
+         * configured-product population and configuration checks.
+         * Before closing each increment, review each affected path upwards
+         * until no further impact remains. Compare sibling functions at each
+         * boundary for common work, shared inputs and competing requests.
+         * Record the decision and rationale in the baseline record outside
+         * the model. The review is mandatory. Moving responsibility is not.
+         * Continuous domain checks do not decide whether to consolidate. */
     first start;
     then action frameConcerns[0..1] : FrameConcerns;
     then action specifyOperationalContext[0..1] : SpecifyOperationalContext;

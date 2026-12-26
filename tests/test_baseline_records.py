@@ -99,9 +99,12 @@ def test_baseline_register_uses_consistent_dates_and_anchor_tag() -> None:
     text = BASELINE_REGISTER.read_text(encoding="utf-8")
     assert "BL-DRIVING-001-P11" in text and "| 2026-11-13 |" in text
     assert "merged `3f9f4f30`, pre-squash `508649ba`" in text
-    for line in text.splitlines():
-        if line.startswith("| BL-"):
-            assert "baseline/pre-mbple-consolidation-2026-12" in line, line
+    # Only the migrated baselines use this anchor. New closures have their own tags.
+    historical = {"BL-MW-010-P12", "BL-MW-011-P12", "BL-DRIVING-001-P11", "BL-DRIVING-002-P11",
+                  "BL-EE-001-P11", "BL-EE-002-P11", "BL-ODD-001-P11"}
+    anchored = [line.split("|")[1].strip() for line in text.splitlines()
+                if line.startswith("| BL-") and "baseline/pre-mbple-consolidation-2026-12" in line]
+    assert sorted(anchored) == sorted(historical)
 
 
 def test_github_issue_templates_have_no_stale_paths_or_sysml_v1_terms() -> None:

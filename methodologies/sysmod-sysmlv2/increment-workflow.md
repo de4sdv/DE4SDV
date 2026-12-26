@@ -475,11 +475,39 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
     models and verification benches stay isolated from System 1 models
     (`system2Isolation`). Shared assets do not import feature models
     (`sharedAssetsFreeOfFeatureModelImports`).
+18. **Upward architecture consolidation review.**
+    Before closing each increment, review each affected path upwards
+    until no further impact remains. The review is mandatory. Moving responsibility is not.
+    Start at the changed responsibility. Compare its siblings at the next
+    enclosing level. Repeat if a decision, interface or constraint reaches
+    another boundary. Check which functions can coexist in each affected
+    configuration. Include existing functions, not only the increment's changes.
+
+    - Do functions repeat work or consume the same information? Consider
+      a shared provider. Check timing, independence and failure isolation.
+    - Can requests compete? Identify who can arbitrate them. Check the
+      required result, interfaces and decision authority under rule 12.
+    - Keep local decisions that still belong there. Assign only the common
+      result to its responsible part. Containment alone gives no authority.
+
+    Record the decision and rationale in the baseline record. State the
+    scope, path and reason to stop. If nothing changes, explain why.
+    If the choice remains open, name a deferred gap. If ownership changes,
+    update the allocations, interfaces, traces and affected verification
+    cases. Recheck the affected configurations. Keep past evidence on its
+    original revision.
+
+    The agent proposes candidates. The engineer decides. Method Check
+    reports split functions and shared parts on resolved rule 12 paths.
+    These prompts cover contextual assignments, not all direct pairs,
+    shared inputs or competing requests. Review the latter even without
+    a prompt. A split can be intentional: AEBS separates the braking
+    decision from coordination. Neither task moves to ADAS by default.
 
 [`DE4SDV_IncrementWorkflow`](../../textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml)
 models the living workflow (`LivingModelWorkflow`) across engineering Phases 1 to 10, PLEML product-model validation (`ValidateProductModel`), and View Publication (`PublishViews`). Legacy `IncrementWorkflow` remains alongside it in dual mode for unmigrated `packages/features/` slices only. Each step definition states its phase question, its phase, and the artifacts it reads and produces as typed parameters.
 
-The checks of these rules are `MethodCheck` metadata inside the step definitions, one check per rule clause, each about the step parameter it constrains. The check identifier names the evaluation, an unknown identifier fails closed, and `advisory = true` marks the advisory checks. Declaring a check is not evaluating it, and no check result is a conformance, acceptance, or certification claim.
+Model checks use `MethodCheck` metadata inside the step definitions. Each check names the step parameter it constrains. The check identifier names the evaluation, an unknown identifier fails closed, and `advisory = true` marks the advisory checks. Rule 18 also checks external closure records, not a phase parameter. Declaring a check is not evaluating it, and no check result is a conformance, acceptance, or certification claim.
 
 ## Workflow phases
 
@@ -837,6 +865,7 @@ Each increment PR should answer:
 - Does phase 3 record only the feature candidates the increment adds?
 - Does every element earn its place: a gate, a consumer, or a decision, assumption or gap that a later phase acts on?
 - What trace links exist and what gaps remain?
+- Which responsibilities did you review upwards? Where did you stop and why?
 - What verification method, success criteria, validation scenario, and evidence status are recorded?
 - Are compliance/certification claims avoided or clearly marked as not yet established?
 
@@ -909,9 +938,8 @@ Record every closed engineering baseline outside live SysML roots under
 
 1. Cut an immutable annotated Git tag (`baseline/BL-*` or
    `baseline/<milestone>`) on the exact merged commit.
-2. Add a concise Markdown record `configuration-management/baselines/bl-*.md`
-   naming the tag, commit SHA, scope, retained evidence manifest paths, and open
-   gaps.
+2. Record the tag, commit SHA, scope, evidence manifest paths, open gaps and
+   [rule 18 decisions](../../configuration-management/README.md#upward-architecture-review) in `configuration-management/baselines/bl-*.md`.
 3. Keep runtime verification verdicts permanently bound to their executed
    commit SHA. Refactored models record inspection-based refactor equivalence
    and make zero fresh runtime claims until re-verified.

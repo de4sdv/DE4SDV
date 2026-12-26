@@ -54,6 +54,52 @@ and publishes the release notes. The maintainer also checks that public services
 or downloadable artifacts report the same source revision. A tag is never moved
 after publication; corrections use a new version.
 
+## Upward architecture review
+
+Before closing an increment, ask whether a common decision now belongs
+above the current owner. Follow [rule 18](../methodologies/sysmod-sysmlv2/increment-workflow.md#method-rules-and-the-increment-workflow-model).
+Review the change against the existing system. Do this even if the answer
+is to keep the current design.
+
+Add the decision to `baselines/bl-*.md`. Use the lowercase baseline ID as
+the filename stem. Start the scope cell in the [register](baseline-register.md)
+with the increment ID. Link the record from that cell as shown below.
+
+```text
+INC-<SUBJECT>-<SEQ> Control ([record](baselines/bl-<subject>-<seq>.md))
+```
+
+Example record excerpt, not a baseline decision:
+
+```markdown
+- **Baseline ID:** `BL-<SUBJECT>-<SEQ>`
+- **Increment:** `INC-<SUBJECT>-<SEQ>`
+
+## Upward architecture review
+
+| Scope | Path | Decision | Rationale | Stop reason |
+| --- | --- | --- | --- | --- |
+| Collision response, reference variant | AEBS > ADAS | retain | AEBS owns the request, not vehicle motion | No change to the request interface or authority |
+```
+
+Use one row per scope and path. Name the affected configuration or common
+scope. List the levels from the current owner to the last level reviewed.
+For a change with no architecture impact, name the affected area and explain
+why the review stops there. Use a single continuous table with plain text
+in each cell. Avoid markup, placeholders and literal pipes. Choose one decision:
+
+- `retain`: keep the current assignments.
+- `share`: identify a common provider and its responsibility in the rationale.
+- `coordinate`: identify the owner of the common decision and its authority.
+- `defer GAP-<SUBJECT>-<SEQ>`: cite a deferred model gap.
+  State who will resolve it and when to review it again.
+
+`python scripts/check_repo.py` rejects missing or mismatched records and
+incomplete decision tables. It checks the gap ID format, not gap resolution.
+The seven historical records before rule 18 need no retrospective decision.
+Production releases are separate. A reviewer checks the path, configuration,
+gap link and rationale. The check cannot detect an unrecorded GitHub closure.
+
 ## Change-control expectation
 
 Changes should preserve traceability from:

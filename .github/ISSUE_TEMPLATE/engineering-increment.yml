@@ -59,7 +59,7 @@ body:
     id: exit_criteria
     attributes:
       label: Exit criteria and baseline closure
-      description: List required SysML validation, continuous Method Check targets, verification cases, and baseline tag/record requirements.
+      description: List required SysML validation, continuous Method Check targets, verification cases, and baseline tag/record requirements. Plan the upward architecture review before closure (rule 18).
     validations:
       required: true
   - type: checkboxes
