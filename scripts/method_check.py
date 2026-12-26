@@ -50,6 +50,7 @@ import re
 import subprocess
 import sys
 import time
+from collections import defaultdict
 from pathlib import Path
 from typing import Any, Callable, Mapping, NamedTuple, Sequence
 
@@ -57,7 +58,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from de4sdv.semantic import method_evaluator as me  # noqa: E402
+from de4sdv.semantic import closure_review, method_evaluator as me  # noqa: E402
 from de4sdv.semantic.export_evaluation import (  # noqa: E402
     ExportEvaluationRefused,
     export_view,
@@ -78,6 +79,7 @@ from de4sdv.semantic.living_scope import (  # noqa: E402
     discover_products,
 )
 from de4sdv.semantic.relation_checks import MethodSideInput  # noqa: E402
+from de4sdv.semantic.responsibility import Chain, responsibilities  # noqa: E402
 from de4sdv.semantic.successor_parity import export_parity  # noqa: E402
 from de4sdv.sysml_api.errors import IdentityNotFoundError  # noqa: E402
 
@@ -265,6 +267,10 @@ def check(
         result["errors"].append(f"living-model or PLEML evaluation failed: {error}")
     result["timings"]["living_evaluation_seconds"] = round(time.perf_counter() - living_started, 3)
 
+    try:
+        result["architecture_review"] = _review_prompts(view)
+    except (IdentityNotFoundError, MethodSideInput) as error:
+        result["architecture_review"] = {"prompts": [], "unresolved": [str(error)]}
     del snapshot, view  # each entry-point process loads the export itself
     for increment in discovery.increments:
         entry, errors = _evaluate(increment, export, output_dir, runner)
@@ -272,6 +278,61 @@ def check(
         result["errors"].extend(errors)
     result["timings"]["total_seconds"] = round(time.perf_counter() - started, 3)
     return result
+
+
+def _review_prompts(view: Any) -> dict[str, Any]:
+    """Group actual rule 12 paths by identity, not by formal ends or display names."""
+    def label(path: Chain) -> str:
+        return ".".join(view.index.name_of(i) or i for i in path)
+
+    resolved = responsibilities(view)
+    unresolved = [f"{label((key,))}: {res.problem or 'unreadable application'}"
+                  for key, res in sorted(resolved.items()) if res.problem or res.unreadable]
+    prompts = []
+    for kind in ("split", "shared"):
+        links: dict[Chain, set[Chain]] = defaultdict(set)
+        for res in resolved.values():
+            for path in res.paths:
+                if kind == "split":
+                    links[path.source].add(path.target)
+                else:
+                    links[path.target].add(path.source)
+        for endpoint, others in sorted(links.items()):
+            if len(others) > 1:
+                related = sorted(others, key=lambda ids: (label(ids), ids))
+                prompts.append({"kind": kind, "path": label(endpoint), "ids": list(endpoint),
+                                "related": [label(ids) for ids in related],
+                                "related_ids": [list(ids) for ids in related]})
+    return {"prompts": prompts, "unresolved": unresolved}
+
+
+def _closure_errors(revision: str) -> list[str] | None:
+    """Only report the matching commit's records, never local or ignored files."""
+    def git(*args: str) -> bytes:
+        return subprocess.check_output(["git", *args], cwd=ROOT, stderr=subprocess.PIPE)
+
+    try:
+        if git("rev-parse", "HEAD").decode().strip() != revision:
+            return None
+        register = "configuration-management/baseline-register.md"
+        folder = "configuration-management/baselines/"
+        entries = git("ls-tree", "-rz", revision, "--", register, folder)
+        files: dict[str, str | None] = {}
+        for entry in entries.decode().split("\0"):
+            if not entry:
+                continue
+            info, path = entry.split("\t", 1)
+            name = path.removeprefix(folder)
+            if path != register and not closure_review.RECORD.fullmatch(name):
+                continue
+            mode, _, oid = info.split()
+            files[name] = git("cat-file", "blob", oid).decode() if mode.startswith("100") else None
+        text = files.pop(register, None)
+        if text is None:
+            return ["missing regular engineering baseline register"]
+        return closure_review.check_records(text, files)
+    except (OSError, UnicodeError, subprocess.CalledProcessError):
+        return None
 
 
 def _successor_parity(view: Any) -> dict[str, Any]:
@@ -676,6 +737,28 @@ def render_summary(result: Mapping[str, Any], *, artifact: str | None = None, ru
     if failed_export:
         lines += _export_diagnostics_section([str(line) for line in result.get("export_diagnostics") or []])
 
+    review = result.get("architecture_review")
+    if review:
+        lines += ["### Upward architecture review", "",
+                  "Review before closure, even without prompts. These are contextual assignments only, "
+                  "not conflicts, product selections or instructions to move responsibility.", ""]
+        for row in review["prompts"][:MAX_ROWS]:
+            kind = "Split function" if row["kind"] == "split" else "Shared part"
+            lines.append(f"- {kind} {_code(row['path'])}: " + ", ".join(map(_code, row["related"])))
+        if len(review["prompts"]) > MAX_ROWS:
+            lines.append(f"- All {len(review['prompts'])} prompts are in {RESULT_FILE}.")
+        if review["unresolved"]:
+            lines.append(f"- Incomplete: {len(review['unresolved'])} unresolved inputs. See {RESULT_FILE}.")
+        lines.append("")
+        issues = result.get("closure_errors")
+        if issues is None:
+            lines += ["External closure records: not checked. Run `python scripts/check_repo.py` on the revision.", ""]
+        elif issues:
+            lines += ["External closure records: **incomplete**.", ""]
+            lines += [f"- {_code(error)}" for error in issues[:MAX_ROWS]] + [""]
+        else:
+            lines += ["External closure records: no format errors. This does not establish review coverage.", ""]
+
     if domains:
         lines += [
             "### Living shared-asset domains", "",
@@ -834,6 +917,8 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner = subprocess_runne
         result = export_failure(args.export_failed, args.revision)
     else:
         result = check(args.export, args.revision, args.output_dir, runner=runner)
+        if "architecture_review" in result:
+            result["closure_errors"] = _closure_errors(args.revision)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / RESULT_FILE).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     summary = render_summary(result, artifact=args.artifact, run_id=os.environ.get("GITHUB_RUN_ID"),

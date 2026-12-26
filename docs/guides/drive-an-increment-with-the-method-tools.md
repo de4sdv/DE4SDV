@@ -7,6 +7,24 @@ domains, configured `product-models/`, and legacy transition increments against
 those checks. An agent or person runs the loop **next → author → gaps**: the
 agent authors model content, and the deterministic evaluation judges it.
 
+## Before you close an increment
+
+Run the [upward architecture review](../../configuration-management/README.md#upward-architecture-review)
+even when the domain reports `READY`. In the Method Check report, look for
+one function assigned to several parts or one part serving several functions.
+The JSON field `architecture_review` lists contextual paths and unresolved
+inputs. Compare actual uses in each configuration. Do not treat a shared
+name or a split assignment as a conflict.
+
+For example, AEBS separates the braking decision from coordination.
+If another function can also request braking, review who can arbitrate
+both requests. Keep each local decision unless its authority changes.
+
+Record the result before closure. When the checkout matches the export,
+Method Check reads the committed records. It ignores local edits.
+The repository check enforces the record format even on a records-only PR.
+Neither check decides which part should own the result.
+
 ## Method representation
 
 For an owner-requested Phase 0 example that separates a candidate driving

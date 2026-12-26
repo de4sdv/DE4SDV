@@ -165,7 +165,8 @@ The view shows ownership, not a valid combination of options. The
 component views still show their own reference usages. The vehicle
 reuses their definitions, not the usages or the results of past runs.
 The method recognizes the component parts as logical allocation targets.
-The enclosing `adas` part groups them. It is not itself an allocation target.
+The enclosing `adas` part groups them. It is not the allocation target
+for collision response. Review other responsibilities on their own merits.
 `vehicleLogicalDomainsConsolidationGap` tracks the missing product
 bindings, logical sensing interfaces and HMI integration.
 

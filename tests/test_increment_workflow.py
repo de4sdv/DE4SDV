@@ -465,6 +465,21 @@ def test_the_phase_8_home_in_the_kernel_is_the_steps_own_doc() -> None:
         assert _owned_docs(moved, STEP_8) == [], feature
 
 
+def test_upward_review_precedes_closure_in_both_workflows_and_rule_18() -> None:
+    kernel = WORKFLOW_FILE.read_text(encoding="utf-8")
+    document = WORKFLOW_DOC.read_text(encoding="utf-8")
+    rule = document.partition("18. **Upward architecture consolidation review.")[2].split("\n\n[")[0]
+    homes = {"rule 18": _flat(rule)}
+    for step in ("action def DecideBaseline :> IncrementStep", "action def LivingModelWorkflow"):
+        docs = " ".join(_owned_docs(kernel, step))
+        homes[step] = _flat(re.sub(r"^\s*\*", " ", docs, flags=re.MULTILINE))
+    for home, text in homes.items():
+        assert "Before closing each increment, review each affected path upwards" in text, home
+        assert "until no further impact remains" in text, home
+        assert "Record the decision and rationale in the baseline record" in text, home
+        assert "The review is mandatory. Moving responsibility is not." in text, home
+
+
 STEP_5 = "action def SpecifyRequirements :> IncrementStep"
 
 
