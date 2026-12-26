@@ -58,7 +58,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from de4sdv.semantic import closure_review, method_evaluator as me  # noqa: E402
+from scripts import check_closure_review  # noqa: E402
+from de4sdv.semantic import method_evaluator as me  # noqa: E402
 from de4sdv.semantic.export_evaluation import (  # noqa: E402
     ExportEvaluationRefused,
     export_view,
@@ -323,14 +324,14 @@ def _closure_errors(revision: str) -> list[str] | None:
                 continue
             info, path = entry.split("\t", 1)
             name = path.removeprefix(folder)
-            if path != register and not closure_review.RECORD.fullmatch(name):
+            if path != register and not check_closure_review.RECORD.fullmatch(name):
                 continue
             mode, _, oid = info.split()
             files[name] = git("cat-file", "blob", oid).decode() if mode.startswith("100") else None
         text = files.pop(register, None)
         if text is None:
             return ["missing regular engineering baseline register"]
-        return closure_review.check_records(text, files)
+        return check_closure_review.check_records(text, files)
     except (OSError, UnicodeError, subprocess.CalledProcessError):
         return None
 

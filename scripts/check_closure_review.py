@@ -1,4 +1,4 @@
-"""Rule 18: check external engineering closure records, not SysML or reviewer judgment."""
+"""Check external engineering closure records under rule 18, outside the semantic evaluator."""
 
 from __future__ import annotations
 

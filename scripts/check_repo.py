@@ -49,6 +49,11 @@ except ImportError:  # Direct execution sets scripts/ as sys.path[0].
     import check_program_links
 
 try:
+    from scripts import check_closure_review
+except ImportError:  # Direct execution sets scripts/ as sys.path[0].
+    import check_closure_review
+
+try:
     from scripts import check_ontology_validation_rules
 except ImportError:  # Direct execution sets scripts/ as sys.path[0].
     import check_ontology_validation_rules
@@ -203,7 +208,6 @@ def main() -> int:
     frozen_record_errors = verify_generated_chain.frozen_record_errors(root)
     native_grounding_errors = generate_native_grounding_projection.run_check_errors(root)
     from de4sdv.semantic import (
-        closure_review,
         definition_projection,
         external_reference_contract,
         kernel_vocabulary_projection,
@@ -220,7 +224,7 @@ def main() -> int:
     model_coverage_errors = model_projection_coverage.run_check_errors(root)
     ontology_rule_errors = check_ontology_validation_rules.run_check_errors(root)
     program_link_errors = check_program_links.run_check_errors(root)
-    review_errors = closure_review.run_check_errors(root)
+    review_errors = check_closure_review.run_check_errors(root)
     public_hygiene_errors = check_public_hygiene.run_check_errors(root)
 
     if missing:
