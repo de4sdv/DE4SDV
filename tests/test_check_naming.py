@@ -566,6 +566,77 @@ def _arch_errors(text: str, name: str = "shared-assets/vehicle/fixture.sysml") -
     return check_naming.check_shared_assets_architecture_names_in_text(text, display_path=name)
 
 
+def test_shared_assets_reject_work_package_names_even_without_a_charter():
+    path = "shared-assets/brakes/brake_framing.sysml"
+    errors = _arch_errors("package DE4SDV_BrakeSystem {}", path)
+    assert len(errors) == 1 and path in errors[0] and "ADR 0029" in errors[0]
+    for name in ("DE4SDV_BrakeFraming", "'Brake Framing'"):
+        errors = _arch_errors(f"package <B> /* old name */ {name} {{}}")
+        assert len(errors) == 1 and name in errors[0], errors
+    assert _arch_errors("package/* boundary */BrakeFraming {}")
+
+
+def test_renaming_a_charter_does_not_make_it_a_shared_system():
+    for declaration, marker in (
+        ("item plan : Governance::IncrementCharter;", "IncrementCharter"),
+        ("item boundary : IncrementScope;", "IncrementScope"),
+        ("attribute :>> expectedArtifacts = ();", "expectedArtifacts"),
+        ("item decision : IncrementBaselineDecision;", "IncrementBaselineDecision"),
+        ("occurrence def BrakeWork :> EngineeringIncrement;", "EngineeringIncrement"),
+        ("occurrence <'INC-TEST-001'> work : Governance::EngineeringIncrement;", "EngineeringIncrement"),
+    ):
+        errors = _arch_errors(f"package BrakeSystem {{ {declaration} }}")
+        assert len(errors) == 1 and marker in errors[0], errors
+
+
+def test_shared_assets_reject_an_increment_even_without_a_long_name():
+    for declaration in (
+        "occurrence <'INC-TEST-001'> : Governance::EngineeringIncrement;",
+        "occurrence : EngineeringIncrement;",
+        "occurrence def <W> :> EngineeringIncrement;",
+        "occurrence defined by Governance::EngineeringIncrement;",
+        "occurrence 'brake work' : 'Work Items'::EngineeringIncrement;",
+    ):
+        errors = _arch_errors(f"package BrakeSystem {{ {declaration} }}")
+        assert len(errors) == 1 and "EngineeringIncrement" in errors[0], declaration
+    assert not _arch_errors("ref occurrence <W> : Governance::EngineeringIncrement;")
+
+
+def test_shared_systems_reject_scope_items_and_decisions_without_a_charter():
+    for kind in ("InScopeItem", "IncrementLifecycleDecision", "ProblemStatement"):
+        errors = _arch_errors(f"package BrakeSystem {{ item record : {kind}; }}")
+        assert len(errors) == 1 and kind in errors[0], errors
+    errors = _arch_errors("package BrakeSystem { occurrence def <W> Work :> Governance::EngineeringIncrement; }")
+    assert len(errors) == 1 and "EngineeringIncrement" in errors[0], errors
+
+
+def test_verification_can_describe_test_scope_but_not_own_the_charter():
+    root = "shared-assets/verification/"
+    path = root + "brake_checks.sysml"
+    scenarios = root + "aebs_visualization_operational_context.sysml"
+    assert not _arch_errors("item scenarioRestoration : InScopeItem;", scenarios)
+    assert _arch_errors("item scenarioRestoration : InScopeItem;", path)
+    assert _arch_errors("item plannedWork : InScopeItem;", scenarios)
+    assert _arch_errors("item approval : IncrementLifecycleDecision;", path)
+    assert _arch_errors("item plan : IncrementCharter;", path)
+    assert _arch_errors("package BrakeFraming {}", path)
+
+
+def test_shared_assets_keep_concern_framing_and_baseline_provenance():
+    assert not _arch_errors('''
+        // package OriginalFraming { item c : IncrementCharter; }
+        package BrakeSystem {
+            doc /* IncrementBaselineDecision at baseline/BL-EXAMPLE. */
+            attribute source = "expectedArtifacts in brake_framing.sysml";
+            item premise : IncrementAssumption;
+            item limit : IncrementGap;
+            concern delay : TimingConcern;
+            view timing { viewpoint timingViewpoint { frame delay; } }
+            ref occurrence workUnderReview : EngineeringIncrement;
+        }
+    ''')
+
+
 def test_living_shared_assets_architecture_naming_accepts_canonical_forms_and_english_words():
     """Canonical anchor suffixes, technology-neutral logical roots, English words with ee/os
     substrings, and transitional VehiclePhysicalSystem parts all pass with zero findings."""

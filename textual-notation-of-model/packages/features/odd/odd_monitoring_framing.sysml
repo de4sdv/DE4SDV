@@ -15,8 +15,8 @@ package DE4SDV_ODDMonitoringFraming {
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_DriverAssistanceFraming::candidateDriverAssistanceSystem;
-  private import DE4SDV_DriverAssistanceFraming::gapDeclaredOperatingConditions;
+  private import DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem;
+  private import DE4SDV_DriverAssistanceSystem::gapDeclaredOperatingConditions;
   private import SAF_Viewpoints::*;
   private import Views::*;
 

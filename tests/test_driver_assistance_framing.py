@@ -114,32 +114,30 @@ GAPS = {
     "gapVehicleTargetCriteria": "None exists for a vehicle target.",
     "gapNoSeparateEmergencyFunction": "It has no emergency function apart from that planner.",
     "gapWarningOutput": "That interface carries no warning.",
-    "gapCandidateBehaviorUnverified": "S1 covers the modified build only.",
+    "gapCandidateBehaviorUnverified": "No closed-loop result of the application exists on the DE4SDV bench",
     "gapScoreIntegration": "no binding to Eclipse S-CORE communication and no S-CORE supervision",
     "gapCameraImageAndGeometry": "The simulator's images are not images of that dataset.",
     "gapDeclaredOperatingConditions":
         "The two scenarios in which no reaction is due lie outside the declared conditions",
-    "gapCandidateAdmission": "The VisionPilot reference is valid but outside the planned portfolio.",
+    "gapCandidateAdmission": "The governed scope holds two planned reference members.",
     "gapUpstreamContactAndRights": "The upstream maintainers are not yet involved.",
-    "gapDriverHmiInProductLine": "Whether the acoustic warning is common remains open.",
+    "gapDriverHmiInProductLine": "neither governed member selects it",
 }
 #: gap -> the label of its open point in the guide
 OPEN_POINTS = {
-    "gapVehicleTargetCriteria": "No criteria for a vehicle target",
-    "gapNoSeparateEmergencyFunction": "No emergency function apart from the speed planner",
-    "gapWarningOutput": "No warning output",
+    "gapVehicleTargetCriteria": "Vehicle-target criteria for the common AEBS",
+    "gapNoSeparateEmergencyFunction": "Independence of emergency braking",
+    "gapWarningOutput": "Warning delivery",
     "gapCandidateBehaviorUnverified": "No result for the unmodified application",
-    "gapScoreIntegration": "No Eclipse S-CORE binding",
+    "gapScoreIntegration": "Eclipse S-CORE binding",
     "gapCameraImageAndGeometry": "Simulated images",
     "gapDeclaredOperatingConditions": "Two scenarios outside the declared conditions",
     "gapCandidateAdmission": "No admission",
     "gapUpstreamContactAndRights": "Upstream contact and rights clearance",
     "gapDriverHmiInProductLine": "The HMI display's place in the product line",
 }
-#: Phase 1: concern -> (its SAF or DE4SDV concern definition, the in-scope items its doc names first, its native
-#: stakeholders in order, the sentences that state its question, and the views that answer it as (phase, viewpoint
-#: definition) pairs, read from the doc's answer). One concern per question; a concern is held by the parties whose
-#: interest it states, not only by the roles that check it.
+#: Concern -> (type, original scope items, current holders and question, original phase/viewpoint pairs).
+#: test_views_per_phase checks the actual frame relationships in the living model.
 PHASE1_CONCERNS = {
     "vehicleTargetResponseConcern": (
         "OperationalCapabilityConcern", ("vehicleTargetResponseInScope", "noReactionInScope"),
@@ -157,8 +155,7 @@ PHASE1_CONCERNS = {
          "the emergency braking. They also need to see whether it is a function apart from the speed planner "
          "(gapNoSeparateEmergencyFunction). The product line holds the independence of the protected emergency "
          "command path as common content. They need to see how its braking command keeps it.",
-         "Whether the candidate's braking can stand for the common capability turns on it, and so does the lifecycle "
-         "decision."),
+         "Whether the candidate can provide the common capability remains open."),
         ((8, "PhysicalLogicalMappingViewpoint"), (8, "PhysicalInternalExchangeViewpoint"))),
     "driverWarningSequenceConcern": (
         "SystemProcessConcern", ("driverWarningInScope",),
@@ -167,7 +164,7 @@ PHASE1_CONCERNS = {
          "Safety experts need to see the sequence from the candidate's warning request to both warning modes and to "
          "the start of emergency braking. They also need the timing between those events, independent of the "
          "software that realizes it.",
-         "Whether a driver perceives the warning is out of scope."),
+         "Warning delivery does not establish that the driver perceived the warning."),
         ((6, "SystemProcessViewpoint"),)),
     "scoreCommandAndWarningPathConcern": (
         "PhysicalInternalExchangeConcern", ("scoreCommandPathInScope",),
@@ -177,8 +174,7 @@ PHASE1_CONCERNS = {
          "S-CORE to the AAOS SDV, with no exchange beside S-CORE. They need the boundary interface by which each "
          "output leaves the candidate.",
          "(gapWarningOutput, gapScoreIntegration)",
-         "The candidate's boundary stays as phase 0 draws it. The path is an internal exchange of the realization "
-         "holding the candidate, the S-CORE path, and the AAOS SDV. Phases 6 to 8 decide that realization."),
+         "The path is an internal exchange of the realization holding the candidate, the S-CORE path and the AAOS SDV."),
         ((8, "PhysicalInternalExchangeViewpoint"),)),
     "vehicleTargetCriteriaConcern": (
         "RegulatoryScopeWithoutComplianceClaimConcern", ("vehicleTargetCriteriaInScope",),
@@ -187,13 +183,14 @@ PHASE1_CONCERNS = {
          "UNECE R152; simulation makes no statement about compliance or type approval.",
          "They need the provision it derives from (gapVehicleTargetCriteria), the product-line requirement it "
          "judges, whose obligation it is, and what simulation cannot show.",
-         "A criterion met in simulation holds for the simulated configuration only (asmSimulatedConfigurationStandsIn)."),
+         "A criterion met in simulation holds for the simulated configuration only."),
         ((5, "SystemRequirementDefinitionViewpoint"),)),
     "candidateVerdictConcern": (
         "ArgumentationAssuranceConcern", ("verdictEvidenceInScope",),
         [("productLineEngineer", "ProductLineEngineer"), ("verificationEngineer", "VerificationEngineer")],
-        ("Product-line engineers and verification engineers need the lifecycle decision to rest on a pass or fail "
-         "for each requirement and scenario. Each verdict must bind to the candidate revision that ran and to the "
+        ("Product-line engineers and verification engineers need a verdict for each requirement and scenario, "
+         "including an explicit inconclusive result when evidence is insufficient. "
+         "Each verdict must bind to the candidate revision that ran and to the "
          "simulated configuration.",
          "A build with a change that upstream has not merged is a different candidate, and its verdicts are "
          "reported apart (gapCandidateBehaviorUnverified). A fail stays a recorded result.",
@@ -370,8 +367,7 @@ def test_the_question_the_decision_and_the_boundary_say_what_was_agreed():
                    "- the Eclipse S-CORE path, which carries the driving command to the actuation and the warning "
                    "request to the AAOS SDV; "
                    "- the AAOS SDV, which gives the driver the collision warning on its display and as a sound.",
-                   "The candidate is a proposed application system, not a member product",
-                   "this increment admits no member to the governed product-line scope"):
+                   "The candidate is a proposed application system, not a member product."):
         assert phrase in system, phrase
     environment = _doc("part driverAssistanceVerificationEnvironment : System2EngineeringAndAssuranceSystem",
                        raw=VERIFICATION.read_text(encoding="utf-8"))
@@ -432,21 +428,18 @@ def test_scope_items_are_the_agreed_closed_sets():
         assert statements[identity] in _flat(braced_body(aebs, f"requirement <'{identity}'> {declared[0]} :")), identity
 
 
-def test_assumptions_are_premises_and_gaps_are_open_points():
-    code = _code()
-    assert _declared("IncrementAssumption") == set(ASSUMPTIONS)
-    assert _declared("IncrementGap") == set(GAPS)
+def test_original_assumptions_and_open_questions_are_preserved_at_the_baseline():
+    assert _original_declared("IncrementAssumption") == set(ASSUMPTIONS)
+    assert _original_declared("IncrementGap") == set(GAPS)
     for name, phrases in ASSUMPTIONS.items():
         for phrase in phrases:
-            assert phrase in _doc(f"item {name} : IncrementAssumption"), (name, phrase)
+            assert phrase in _original_doc(f"item {name} : IncrementAssumption"), (name, phrase)
     for name, phrase in GAPS.items():
-        assert phrase in _doc(f"item {name} : IncrementGap"), name
-    assert len(re.findall(r"\battribute\s*:>>\s*disposition\b", code)) == len(GAPS), \
-        "each living gap retains its own disposition; the acceptance decision stays in the original source"
+        assert phrase in _original_doc(f"item {name} : IncrementGap"), name
     # the two premises that a readiness probe discharges say so
     for name in ("asmSimulatorPathUsable", "asmProcessorInferenceSufficient"):
-        assert "readiness probe" in _doc(f"item {name} : IncrementAssumption"), name
-    criteria = _doc("item gapVehicleTargetCriteria : IncrementGap")
+        assert "readiness probe" in _original_doc(f"item {name} : IncrementAssumption"), name
+    criteria = _original_doc("item gapVehicleTargetCriteria : IncrementGap")
     for phrase in ("cover the pedestrian and the bicycle target",
                    "- its detection criteria for a vehicle target; "
                    "- the timing, modality, and observability of its collision warning; "
@@ -456,14 +449,14 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
                    "gives their parameters as guidance, not as a test",
                    "It also has to state whose obligation each criterion is."):
         assert phrase in criteria, phrase
-    emergency = _doc("item gapNoSeparateEmergencyFunction : IncrementGap")
+    emergency = _original_doc("item gapNoSeparateEmergencyFunction : IncrementGap")
     for phrase in ("At the inspected revision",
                    "Whether the candidate's braking can stand for the common capability, or the platform has to "
                    "add an independent function, is open. The lifecycle decision turns on it.",
                    "The product line also holds the independence of the protected emergency command path as "
                    "common content."):
         assert phrase in emergency, phrase
-    warning = _doc("item gapWarningOutput : IncrementGap")
+    warning = _original_doc("item gapWarningOutput : IncrementGap")
     for phrase in ("At the inspected revision",
                    "writes its steering and its acceleration to its vehicle interface",
                    "The warnings go to the application's own visualization and to its own data log, each only "
@@ -474,10 +467,10 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
                    "The data log can give the evaluators a record of the warnings, not the warning for the driver."):
         assert phrase in warning, phrase
     assert "How its driving command, its warning request and its state enter the S-CORE path without a bypass is " \
-           "open." in _doc("item gapScoreIntegration : IncrementGap")
+           "open." in _original_doc("item gapScoreIntegration : IncrementGap")
     hmi = _doc("item gapDriverHmiInProductLine : IncrementGap")
     for phrase in ("ADR 0026 makes the HMI display common to every planned member.",
-                   "On 2026-11-13", "the member's integration mode",
+                   "the member's integration mode",
                    "The standalone member selects the display without an AAOS SDV guest.",
                    "The two integrated members select the display in the AAOS SDV guest.",
                    "The feature hmiDisplay remains optional outside the planned portfolio.",
@@ -485,25 +478,88 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
                    "It cannot provide the System 1 collision warning.",
                    "Whether the acoustic warning is common remains open."):
         assert phrase in hmi, phrase
-    unverified = _doc("item gapCandidateBehaviorUnverified : IncrementGap")
-    for phrase in ("S1 covers the modified build only.",
+    unverified = _original_doc("item gapCandidateBehaviorUnverified : IncrementGap")
+    for phrase in ("No closed-loop result of the application exists",
                    "The inspected revision without them has run on no DE4SDV bench.",
                    "is a different candidate, and its verdicts are reported apart"):
         assert phrase in unverified, phrase
     # the framing states nothing of its own about a defect of the inspected revision, restates no open change of the
     # project, and forecasts no result
     for phrase in ("still has", "relative speed", "wrong sign", "open changes", "likely first result"):
-        assert phrase not in _flat(_raw()), phrase
+        assert phrase not in _flat(original_assistance_framing()), phrase
     admission = _doc("item gapCandidateAdmission : IncrementGap")
     for phrase in ("The governed scope holds three planned reference members.",
                    "ADR 0023", "the independence of the protected emergency command path",
                    "the HMI display", "no Autoware and no LiDAR",
                    "The VisionPilot reference is valid but outside the planned portfolio."):
         assert phrase in admission, phrase
-    rights = _doc("item gapUpstreamContactAndRights : IncrementGap")
+    rights = _original_doc("item gapUpstreamContactAndRights : IncrementGap")
     for phrase in ("show them a result about their project before it is published",
                    "No upstream contact, endorsement or rights clearance is asserted."):
         assert phrase in rights, phrase
+
+
+def test_only_verification_claims_reuse_of_the_evaluator_structure():
+    assert "evaluator" not in _doc("item asmBenchReuse : IncrementAssumption").lower()
+    bench = VERIFICATION.read_text(encoding="utf-8")
+    claim = _doc("item counterClaimReusedBenchNotEvidence : DriverAssistanceCounterClaim", raw=bench)
+    assert "evaluator structure" in claim and "no evidence for this candidate" in claim
+    assert "asmBenchReuse" in claim
+
+
+def test_the_simulator_path_premise_names_the_pairing_that_ran():
+    bench = VERIFICATION.read_text(encoding="utf-8")
+    premise = _doc("item asmSimulatorPathUsable : IncrementAssumption", raw=bench)
+    assert "pinned ROS 2 build with CARLA 0.9.16" in premise
+    assert "without changing its decision logic" in premise
+    assert "simulator release of the driving bench" not in premise
+
+
+def test_operating_conditions_separate_scenario_placement_from_supervision():
+    text = _doc("item gapDeclaredOperatingConditions : IncrementGap")
+    assert "Classify the scenarios by road, weather and speed only." in text
+    assert "The tests do not establish human supervision or assess driver monitoring." in text
+    assert "Report the two groups separately." in text
+
+
+def test_drops_in_the_stop_clause_belong_to_the_separate_run():
+    text = _doc("item gapScoreIntegration : IncrementGap")
+    assert ("The separate S-CORE path stop run tests the stop clause of VC-DRIVING-038. "
+            f"Its judged window contains {STOP_WINDOW['dropped']} dropped images from "
+            f"{STOP_WINDOW['firstTickSimS']:.3f} s to {STOP_WINDOW['lastTickSimS']:.3f} s") in text
+
+
+def test_live_premises_and_evidence_limits_have_their_technical_owners():
+    assert _declared("IncrementAssumption") == {"asmBenchReuse"}
+    assert _declared("IncrementGap") == set(GAPS)
+    bench = VERIFICATION.read_text(encoding="utf-8")
+    for name in ASSUMPTIONS.keys() - {"asmBenchReuse", "asmSimulatorPathUsable"}:
+        text = _doc(f"item {name} : IncrementAssumption", raw=bench)
+        for phrase in ASSUMPTIONS[name]:
+            assert phrase in text, (name, phrase)
+    reuse = _doc("item asmBenchReuse : IncrementAssumption")
+    assert "AAOS SDV display can carry a second application" in reuse
+    assert "does not establish timely delivery" in reuse
+    limits = {
+        "gapVehicleTargetCriteria": ("common AEBS still lacks quantified obligations", "not a prescribed test"),
+        "gapNoSeparateEmergencyFunction": ("no independent protected emergency command path", "0.46 m/s²",
+                                           "a fail for VC-DRIVING-042 because no warning request started"),
+        "gapWarningOutput": ("no warning", "modified build adds a hand-off", "a fail for VC-DRIVING-042"),
+        "gapCandidateBehaviorUnverified": ("S1 covers the modified build only", "014e0e7a", "its own evidence"),
+        "gapScoreIntegration": ("S-CORE Launch Manager", "VC-DRIVING-038 and VC-DRIVING-043 remain inconclusive"),
+        "gapCameraImageAndGeometry": ("does not overturn a failure", "rendered images only"),
+        "gapDeclaredOperatingConditions": ("continuous human driver supervision", "up to 70 mph",
+                                           "SC-DRIVING-012 and SC-DRIVING-013 use highway-type roads",
+                                           "SC-DRIVING-014 and SC-DRIVING-015 lie outside them"),
+        "gapCandidateAdmission": ("valid but outside the planned portfolio", "no Autoware and no LiDAR"),
+        "gapUpstreamContactAndRights": ("No upstream endorsement or rights clearance", "features/driving/upstream.md"),
+        "gapDriverHmiInProductLine": ("acoustic warning is common remains open", "member's integration mode"),
+    }
+    assert limits.keys() == GAPS.keys()
+    for name, phrases in limits.items():
+        text = _doc(f"item {name} : IncrementGap")
+        for phrase in phrases:
+            assert phrase in text, (name, phrase)
 
 
 def test_driving_scope_matches_the_portfolio_not_every_valid_configuration():
@@ -536,8 +592,8 @@ def test_driving_scope_matches_the_portfolio_not_every_valid_configuration():
     assert "The standalone member selects the display without an AAOS SDV guest." in gap
 
 
-def test_the_declared_operating_conditions_place_the_four_scenarios():
-    gap = _doc("item gapDeclaredOperatingConditions : IncrementGap")
+def test_the_original_operating_conditions_place_the_four_scenarios():
+    gap = _original_doc("item gapDeclaredOperatingConditions : IncrementGap")
     for phrase in ("The candidate's documentation declares its hands-free mode only for highways and motorways with "
                    "clearly marked lane lines, in fair weather and visibility. It also requires speeds up to 70 mph "
                    "(about 113 km/h), no construction zones or roadwork, and continuous human driver supervision.",
@@ -573,7 +629,7 @@ def test_shared_assistance_keeps_the_engineering_questions_not_the_work_boundary
     assert dict(re.findall(r"\bconcern\s+(\w+)\s*:\s*(\w+)\s*\{", code)) == {
         name: spec[0] for name, spec in PHASE1_CONCERNS.items()}
     usages = {name for _kind, name, _type in PACKAGE_USAGE.findall(code)}
-    assert usages == {"candidateDriverAssistanceSystem", *PHASE1_CONCERNS, *ASSUMPTIONS, *GAPS}
+    assert usages == {"candidateDriverAssistanceSystem", *PHASE1_CONCERNS, "asmBenchReuse", *GAPS}
 
 
 def test_original_assistance_view_framed_the_work_boundary_and_the_six_questions():
@@ -609,7 +665,7 @@ def test_the_framing_claims_no_verification_no_admission_and_no_compliance():
         assert word in OUT_OF_SCOPE["onRoadOperationOutOfScope"], word
 
 
-def test_no_text_of_the_framing_reports_a_run_an_approval_or_an_admission():
+def test_system_and_guide_do_not_claim_success_or_approval():
     visionpilot = _row(GLOSSARY, "VisionPilot |")
     criterion = _row(GLOSSARY, "Regulation-derived criterion |")
     index_row = _row(INDEX, "[VisionPilot]")
@@ -622,7 +678,7 @@ def test_no_text_of_the_framing_reports_a_run_an_approval_or_an_admission():
         "index row": index_row,
     }
     for name, text in texts.items():
-        assert not PAST_BEHAVIOR.findall(text), f"{name} reports behavior in a run: {PAST_BEHAVIOR.findall(text)}"
+        assert not PAST_BEHAVIOR.findall(text), f"{name} reports behavior rather than case verdicts: {PAST_BEHAVIOR.findall(text)}"
         assert not APPROVAL.findall(text), f"{name}: {APPROVAL.findall(text)}"
     # each of these texts says what the candidate is not, in its own sentence
     assert "In DE4SDV a candidate application under evaluation, not a member product." in visionpilot
@@ -653,7 +709,7 @@ def test_the_package_declares_no_name_that_another_model_package_declares():
     kinds = r"(?:part def|part|item def|item|occurrence def|occurrence|requirement def|requirement|concern def|concern|view def|view|dependency)"
     declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", _code()))
     expected = {"DriverAssistanceSystem", "candidateDriverAssistanceSystem", "assistanceSystemOnVisionPilotFeature",
-                *ASSUMPTIONS, *GAPS, *PHASE1_CONCERNS}
+                "asmBenchReuse", *GAPS, *PHASE1_CONCERNS}
     assert declared == expected
     anywhere = re.compile(rf"(?m)^\s*{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
@@ -680,7 +736,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
     cells_out = [row[1] for row in rows[2:] if row[1]]
     assert cells_in == list(IN_SCOPE.values()), "the table's in-scope column is the model's in-scope items"
     assert cells_out == list(OUT_OF_SCOPE.values()), "the table's out-of-scope column is the model's items"
-    for target in ("../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_framing.sysml",
+    for target in ("../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml",
                    "../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#driverassistancerequirementsview",
                    "../../textual-notation-of-model/packages/features/driving/upstream.md#visionpilot",
                    "../../textual-notation-of-model/packages/features/driving/upstream.md"
@@ -715,8 +771,8 @@ def test_the_guide_lists_each_gap_as_an_open_point_in_the_models_own_words():
     order = re.findall(r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*IncrementGap\b", _code())
     assert order == list(OPEN_POINTS) == list(GAPS), "one open point for each gap, in the model's order"
     guide = GUIDE.read_text(encoding="utf-8")
-    assert "The original questions precede the S1 decision." in guide
-    open_points = guide.split("## What the framing already records as open", 1)[1].split("\n## ", 1)[0]
+    assert "Each point quotes the current system model." in guide
+    open_points = guide.split("## Current gaps and evidence limits", 1)[1].split("\n## ", 1)[0]
     bullets = re.findall(r"(?ms)^- \*\*(.+?)\*\*\s+\(`(\w+)`\)\.\s+(.*?)(?=^- \*\*|\n\n)", open_points)
     assert len(re.findall(r"(?m)^- ", open_points)) == len(bullets), "every bullet has a label and names its gap"
     assert [(name, label) for label, name, _body in bullets] == list(OPEN_POINTS.items())
@@ -869,7 +925,7 @@ def test_the_upstream_record_states_the_comment_of_2026_11_22_once():
 def test_the_gap_records_the_comment_of_2026_11_22_after_its_baseline_paragraph():
     """The older paragraphs of the gap stay as they were written; a dated paragraph after them points to the upstream
     record and states what stays open. The disposition stays deferred."""
-    doc = _flat_body(_raw(), "item gapUpstreamContactAndRights : IncrementGap")
+    doc = _flat_body(original_assistance_framing(), "item gapUpstreamContactAndRights : IncrementGap")
     _in_order(GAP_AFTER_BASELINE, doc, "gap after the baseline")
     for sentence in GAP_AFTER_BASELINE:
         assert doc.count(sentence) == 1, sentence
@@ -884,10 +940,10 @@ def test_the_gap_records_the_comment_of_2026_11_22_after_its_baseline_paragraph(
 def test_the_head_records_the_upstream_comment_decision_under_one_name():
     """The decision has its own dated record in the head of the framing file, stated as a decision and not as a
     quote, and one name wherever it is mentioned."""
-    raw = _raw()
+    raw = original_assistance_framing()
     head = _flat(raw.split("package", 1)[0].replace("*", ""))
     _in_order(HEAD_COMMENT_RECORD, head, "head")
-    assert head.index("bl-driving-002-p11.md") < head.index(HEAD_COMMENT_RECORD[0])
+    assert COMMENT_NAME not in _raw()
     assert head.count(COMMENT_NAME) == 1
     assert not re.search(r"(?i)\bthe owner (?:said|answered|wrote)\b|\"", head), "a decision, never a quote"
     texts = {path.name: _flat(re.sub(r"(?m)^\s*\*\s?", "", path.read_text(encoding="utf-8"))) for path in SLICES}
@@ -901,8 +957,7 @@ def test_the_head_records_the_upstream_comment_decision_under_one_name():
         for retired in RETIRED_CONTACT_SENTENCES:
             assert retired not in text, (where, retired)
     named = [where for where, text in texts.items() if COMMENT_NAME in text]
-    assert named == ["driver_assistance_framing.sysml", "driver_assistance_verification_evidence.sysml", "guide",
-                     "upstream record", "S1 README"], named
+    assert named == ["upstream record", "S1 README"], named
 
 
 def _answers(doc: str) -> set[tuple[int, str]]:
@@ -937,10 +992,11 @@ def test_phase_one_frames_one_concern_for_each_question_of_the_scope():
         assert re.findall(r"\bstakeholder\s+(\w+)\s*:\s*(\w+)\s*;", body) == holders, name
         doc = _concern_doc(name, kind)
         lead = ", ".join(items[:-1]) + (" and " if len(items) > 1 else "") + items[-1]
-        assert doc.startswith(lead), f"{name}: the doc opens with the in-scope items it answers: {doc[:80]}"
+        historical = _original_doc(f"concern {name} : {kind}")
+        assert historical.startswith(lead) and lead not in doc, name
         for sentence in sentences:
             assert sentence in doc, (name, sentence)
-        assert _answers(doc) == set(answer), (name, sorted(_answers(doc)))
+        assert _answers(historical) == set(answer), (name, sorted(_answers(historical)))
         answered.update(items)
     in_scope = _original_declared("InScopeItem")
     assert answered == in_scope, f"in-scope items without a concern: {sorted(in_scope - answered)}"
@@ -973,7 +1029,7 @@ def test_the_phase_one_concerns_claim_no_result_and_name_no_unread_record():
 def test_the_guide_lists_the_phase_one_concerns_with_their_holders():
     guide = GUIDE.read_text(encoding="utf-8")
     assert guide.index("## What the increment judges") < guide.index("## Concerns (Phase 1)") \
-        < guide.index("## What the framing already records as open")
+        < guide.index("## Current gaps and evidence limits")
     section = _flat(guide.split("## Concerns (Phase 1)", 1)[1].split("\n## ", 1)[0])
     bullets = re.findall(r"- \*\*[^*]+\*\* `(\w+)`", section)
     model_order = re.findall(r"\bconcern\s+(\w+)\s*:", _code())
@@ -1377,8 +1433,8 @@ def test_the_baseline_decision_names_every_gap_under_its_disposition():
         assert named == [disposition], (key, disposition, named)
 
 
-def test_each_framing_gap_says_what_the_increment_answered_and_what_stays_open():
-    raw = _raw()
+def test_each_original_gap_retains_the_baseline_answers():
+    raw = original_assistance_framing()
     closing = {"accepted": "Accepted as a known limit; the gap stays open.", "deferred": "Deferred"}
     assert set(FRAMING_GAP_BASELINE_STATEMENTS) == {key for key in GAP_DISPOSITIONS if not key.startswith("GAP-")}
     for name, statements in FRAMING_GAP_BASELINE_STATEMENTS.items():
@@ -1396,7 +1452,7 @@ def test_the_guide_describes_the_baseline_and_what_it_defers():
     guide = GUIDE.read_text(encoding="utf-8")
     assert "## Baseline (Phase 11)" in guide, "the guide has no baseline section"
     assert guide.index("## Verification and evidence (Phase 10)") < guide.index("## Baseline (Phase 11)") \
-        < guide.index("## What the framing already records as open") \
+        < guide.index("## Current gaps and evidence limits") \
         < guide.index("## Next obligation and execution limits")
     section = _flat(guide.split("## Baseline (Phase 11)")[1].split("\n## ")[0])
     for text in ("`driverAssistanceBaselineDecision` (BL-DRIVING-002-P11)",
@@ -1624,8 +1680,10 @@ def test_shared_assistance_boundary_is_not_a_work_package():
     code = _code()
     assert "part candidateDriverAssistanceSystem : DriverAssistanceSystem;" in code
     assert "driverAssistanceVerificationEnvironment" not in code
-    assert braced_body(_raw(), "part def DriverAssistanceSystem") == braced_body(
-        original_assistance_framing(), "part def DriverAssistanceSystem")
+    assert "package DE4SDV_DriverAssistanceSystem {" in code
+    original = braced_body(original_assistance_framing(), "part def DriverAssistanceSystem")
+    assert "Phases 6 to 8" in original
+    assert braced_body(_raw(), "part def DriverAssistanceSystem").startswith(original.split("Phases 6 to 8")[0])
 
 
 def test_assistance_sources_are_free_of_work_charters_scope_lists_and_decisions():
@@ -1656,5 +1714,8 @@ def test_s1_counterclaims_trace_to_the_simulation_assumption_and_live_concerns()
                          ("WarningModesNotJudgedHere", "driverWarningSequenceConcern"),
                          ("NoTuningToPass", "candidateVerdictConcern")):
         assert f"from counterClaim{name} to {target};" in code
-        assert code.count(f"private import DE4SDV_DriverAssistanceFraming::{target};") == 1
+        if target == "asmSimulatedConfigurationStandsIn":
+            assert f"item {target} : IncrementAssumption" in code
+        else:
+            assert code.count(f"private import DE4SDV_DriverAssistanceSystem::{target};") == 1
     assert "from counterClaimNoComplianceOrApproval to gapVehicleTargetCriteria;" in code

@@ -272,7 +272,7 @@ def test_the_system_of_interest_links_to_the_feature_and_the_two_variants() -> N
             "to configuredProduct::platformStack::applicationMiddlewareAdapter;") in code
     assert ("dependency drivingAgentRunsTheSelectedApplication from configuredProduct::drivingSoftware::drivingAgent "
             "to configuredProduct::platformStack::vehicleApplication;") in code
-    assert "dependency configuredProductAdmissionGap from configuredProduct to DE4SDV_ClosedLoopDrivingFraming::gapProductLineAdmission;" in code
+    assert "dependency configuredProductAdmissionGap from configuredProduct to DE4SDV_ClosedLoopDrivingSystem::gapProductLineAdmission;" in code
     assert ("dependency configuredDrivingSoftwareTrace from configuredProduct::drivingSoftware to "
             "DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization::closedLoopDrivingPhysicalSystem::linuxHost::drivingSoftware;") in code
 

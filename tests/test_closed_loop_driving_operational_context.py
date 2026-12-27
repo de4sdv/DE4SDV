@@ -22,7 +22,7 @@ CONTEXT_PARTS = {
     "aaosSDVGuest": "AAOSSDVGuestExecutionDomain",
     "driver": "Driver",
 }
-INPUT_GAP = "DE4SDV_ClosedLoopDrivingFraming::gapModelInputAndFeedback"
+INPUT_GAP = "DE4SDV_ClosedLoopDrivingSystem::gapModelInputAndFeedback"
 
 #: The story: one use case per operational scenario, each with the context parts it involves.
 STORY = "driveBoundedScenarioClosedLoop"
@@ -55,7 +55,7 @@ def test_the_domain_has_one_driving_context():
 def test_story_traces_to_the_occupants_route_concern():
     code = " ".join(_code().split())
     assert ("from driveBoundedScenarioClosedLoop to "
-            "DE4SDV_ClosedLoopDrivingFraming::drivenAlongTheRouteConcern;") in code
+            "DE4SDV_ClosedLoopDrivingSystem::drivenAlongTheRouteConcern;") in code
 
 
 def test_context_holds_the_shared_system_of_interest_as_a_black_box():
@@ -77,7 +77,7 @@ def test_aaos_sdv_is_a_context_role_and_reuses_the_existing_guest():
     assert not re.search(r"\bpart\s+def\s+AAOSSDVGuestExecutionDomain\b", code), "reuse the guest, never redeclare it"
     assert not re.search(r"\bpart\s+drivingSystem\s*:[^;{]*\{", context), "the system of interest declares no parts here"
     assert "dependency" in code and re.search(
-        r"dependency\s+\w+\s+from\s+DrivingStateObserverApplication\s+to\s+DE4SDV_ClosedLoopDrivingFraming::gapTransportAndControl\s*;",
+        r"dependency\s+\w+\s+from\s+DrivingStateObserverApplication\s+to\s+DE4SDV_ClosedLoopDrivingSystem::gapTransportAndControl\s*;",
         code,
     ), "the observing application is the consumer the transport gap says does not exist yet"
 

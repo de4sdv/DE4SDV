@@ -35,9 +35,9 @@ package DE4SDV_ClosedLoopDrivingCapabilityClassification {
     to DE4SDV_AEBSProductLineScope::deferredVariabilitySet::drivingStackVariability;
   dependency autoE2ECandidateAnswersProductLineAdmissionGap
     from autoE2EDrivingStack
-    to DE4SDV_ClosedLoopDrivingFraming::gapProductLineAdmission;
+    to DE4SDV_ClosedLoopDrivingSystem::gapProductLineAdmission;
 
-  comment memberDecisionScopeInputs about DE4SDV_ClosedLoopDrivingFraming::gapProductLineAdmission
+  comment memberDecisionScopeInputs about DE4SDV_ClosedLoopDrivingSystem::gapProductLineAdmission
     /*
      * ADR 0023 added S-CORE Integrated for Autoware. That decision did not
      * admit AutoE2E. The reference configuration uses Eclipse S-CORE and

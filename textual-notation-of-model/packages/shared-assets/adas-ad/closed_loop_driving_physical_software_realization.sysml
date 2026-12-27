@@ -223,12 +223,12 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
   private import DE4SDV_AAOSSDVMiddlewareBoundary::SDVCoreBoundary;
   private import DE4SDV_AAOSSDVMiddlewareBoundary::SDVGatewayOnIVIBoundary;
   private import DE4SDV_AAOSSDVMiddlewareBoundary::DataTunnelPort;
-  private import DE4SDV_ClosedLoopDrivingFraming::ClosedLoopDrivingSystem;
-  private import DE4SDV_ClosedLoopDrivingFraming::gapTransportAndControl;
-  private import DE4SDV_ClosedLoopDrivingFraming::gapModelInputAndFeedback;
-  private import DE4SDV_ClosedLoopDrivingFraming::scoreCommandPathConcern;
-  private import DE4SDV_ClosedLoopDrivingFraming::checkpointCommandAuthorityConcern;
-  private import DE4SDV_ClosedLoopDrivingFraming::aaosObservationFidelityConcern;
+  private import DE4SDV_ClosedLoopDrivingSystem::ClosedLoopDrivingSystem;
+  private import DE4SDV_ClosedLoopDrivingSystem::gapTransportAndControl;
+  private import DE4SDV_ClosedLoopDrivingSystem::gapModelInputAndFeedback;
+  private import DE4SDV_ClosedLoopDrivingSystem::scoreCommandPathConcern;
+  private import DE4SDV_ClosedLoopDrivingSystem::checkpointCommandAuthorityConcern;
+  private import DE4SDV_ClosedLoopDrivingSystem::aaosObservationFidelityConcern;
   private import DE4SDV_ClosedLoopDrivingOperationalContext::CameraImages;
   private import DE4SDV_ClosedLoopDrivingOperationalContext::EgoMotionState;
   private import DE4SDV_ClosedLoopDrivingOperationalContext::Route;
@@ -1023,7 +1023,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bring the verification cases of REQ-DRIVING-003 to -005, -010 and -023 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapModelInputAndFeedback (camera calibration and history priming)";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; system gap gapModelInputAndFeedback (camera calibration and history priming)";
     }
   }
 
@@ -1074,7 +1074,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bring the verification cases of REQ-DRIVING-006, -007 and -025 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapModelInputAndFeedback (coordinate frames)";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; system gap gapModelInputAndFeedback (coordinate frames)";
     }
   }
 
@@ -1098,7 +1098,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bring the verification cases of REQ-DRIVING-001, -013, -015 and -031 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; GAP-DRIVING-003, framing gap gapClosedLoopPerformance (the planning times of the runs are in GAP-DRIVING-013)";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; GAP-DRIVING-003, system gap gapClosedLoopPerformance (the planning times of the runs are in GAP-DRIVING-013)";
     }
   }
 
@@ -1143,7 +1143,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
       attribute :>> softwareContractField = "out: acceleration, steeringAngle, productionTime, planReference, exact";
       attribute :>> dataTypeAndUnit = "out: acceleration float m/s^2 (negative decelerates), steeringAngle float degrees (positive to the left, the sign of Vehicle_Chassis_SteeringWheel_Angle), productionTime wall-clock seconds, planReference string";
       attribute :>> timingQualityAndState = "one command per step from the newest valid plan (REQ-DRIVING-011), stamped (REQ-DRIVING-032); in the stop response a deceleration of 4 m/s^2 with the steering angle held until standstill (REQ-DRIVING-020 to -022); the adapter treats 200 ms of simulation time without a valid command as loss (REQ-DRIVING-028)";
-      attribute :>> transformationRule = "plan to command, at the control horizon, the sample of the plan for the step of the command: the acceleration is the plan's acceleration there; the steering angle is pure pursuit of the plan's path (MAP-DRIVING-PLAN), read with the vehicle at its origin: the target is the first sample after the control horizon that lies at least the lookahead from the origin, the lookahead is 4 m plus 0.8 s times the speed of the vehicle, kept within 4 m and 15 m, and the front-wheel angle is that of the arc from the origin through the target, by the wheelbase the configuration names; both clipped to the vehicle limits it names (REQ-DRIVING-012). The law of the first design, the plan's curvature at the control horizon turned into a front-wheel angle by the wheelbase, stays selectable in the configuration and is not the shipped one: it steered to the right in every command of the two closed-loop runs made with it, where pure pursuit of the same plans asks for almost no steering. The conversion is the control part of the framing gap gapModelInputAndFeedback";
+      attribute :>> transformationRule = "plan to command, at the control horizon, the sample of the plan for the step of the command: the acceleration is the plan's acceleration there; the steering angle is pure pursuit of the plan's path (MAP-DRIVING-PLAN), read with the vehicle at its origin: the target is the first sample after the control horizon that lies at least the lookahead from the origin, the lookahead is 4 m plus 0.8 s times the speed of the vehicle, kept within 4 m and 15 m, and the front-wheel angle is that of the arc from the origin through the target, by the wheelbase the configuration names; both clipped to the vehicle limits it names (REQ-DRIVING-012). The law of the first design, the plan's curvature at the control horizon turned into a front-wheel angle by the wheelbase, stays selectable in the configuration and is not the shipped one: it steered to the right in every command of the two closed-loop runs made with it, where pure pursuit of the same plans asks for almost no steering. The conversion is the control part of the system gap gapModelInputAndFeedback";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bring the verification cases of REQ-DRIVING-011, -012, -014, -020 to -022 and -032 to evidence of record; none is started";
@@ -1167,7 +1167,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
       attribute :>> softwareContractField = "out: throttle, brake, steer, exact per the client library";
       attribute :>> dataTypeAndUnit = "out: throttle and brake float 0..1, steer float -1..1, no unit; in: m/s^2 and degrees";
       attribute :>> timingQualityAndState = "applied on arrival, once per command; the simulation time of the world snapshot is read with each application; after 200 ms of simulation time without a valid command the adapter applies the stop response itself (REQ-DRIVING-028) and holds it until standstill (REQ-DRIVING-022)";
-      attribute :>> transformationRule = "acceleration to throttle or brake by the vehicle's longitudinal response the configuration names, steering angle to the normalized steer by its maximum steering angle, both clipped (REQ-DRIVING-012); the stop response maps 4 m/s^2 of deceleration to a brake value (REQ-DRIVING-020); the conversion is the actuation part of the framing gap gapModelInputAndFeedback";
+      attribute :>> transformationRule = "acceleration to throttle or brake by the vehicle's longitudinal response the configuration names, steering angle to the normalized steer by its maximum steering angle, both clipped (REQ-DRIVING-012); the stop response maps 4 m/s^2 of deceleration to a brake value (REQ-DRIVING-020); the conversion is the actuation part of the system gap gapModelInputAndFeedback";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "identify the vehicle's longitudinal response on the simulator release in a calibration run: the table of the shipped vehicle configuration is a placeholder; then bring the verification cases of REQ-DRIVING-012, -020 to -022 and -028 to evidence of record; none is started";
@@ -1227,7 +1227,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     }
   }
 
-  /* ───────────── What phase 8 settled on the framing's gaps ───────────── */
+  /* ───────────── Realization of the system interfaces ───────────── */
 
   comment phase8TransportSettled about gapTransportAndControl
     /*
@@ -1384,7 +1384,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
      * the tolerance against deployed precision, the recorded inputs for
      * measurement, and the stack source pin in run identity. REQ-DRIVING-035
      * refuses to plan from a checkpoint the configuration does not name.
-     * Checkpoint and data terms stay open (framing gap gapAdoptionAndRights).
+     * Checkpoint and data terms stay open (system gap gapAdoptionAndRights).
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
@@ -1550,10 +1550,11 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
      * step therefore causes a miss. In another run, the agent only planned
      * alongside and wrote checkpoint inputs to disk every 50th frame. That run
      * was in time on 585 of its 600 plans. The limit stays at 100 ms, the
-     * planning period, and a miss is accepted instead of the hold or redirect
-     * that gapClosedLoopPerformance names. Revisit with a faster host, or with
-     * a faster engine for the checkpoint, which changes its numbers and needs
-     * its own parity evidence.
+     * planning period. The accepted miss does not change that limit. The
+     * original hold or redirect condition is in gapClosedLoopPerformance
+     * at baseline/pre-mbple-consolidation-2026-12. Revisit with a faster
+     * host, or with a faster engine for the checkpoint, which changes its
+     * numbers and needs its own parity evidence.
      */
     attribute :>> disposition = LifecycleDisposition::accepted;
   }

@@ -12,7 +12,7 @@ CONTEXT = ADAS / "closed_loop_driving_operational_context.sysml"
 MODEL = ADAS / "closed_loop_driving_needs_requirements.sysml"
 PACKAGE = "DE4SDV_ClosedLoopDrivingNeedsRequirements"
 CONTEXT_PACKAGE = "DE4SDV_ClosedLoopDrivingOperationalContext"
-SYSTEM_OF_INTEREST = "DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem"
+SYSTEM_OF_INTEREST = "DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem"
 DRIVING_FILES = closed_loop_sources()
 
 #: Each need: its short name, the stakeholder roles that hold it, and the FIRST phase 1 concern its

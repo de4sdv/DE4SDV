@@ -192,7 +192,10 @@ def test_driving_assurance_views_keep_their_imported_concern_explanations() -> N
             "reproducibleClosedLoopEvidenceConcern": "evidence another engineer can rerun",
         }),
         ("driverAssistanceAssuranceView", {
-            "candidateVerdictConcern": "a pass or fail for each requirement and scenario",
+            "candidateVerdictConcern": (
+                "a verdict for each requirement and scenario, including an explicit "
+                "inconclusive result when evidence is insufficient."
+            ),
         }),
     ):
         rows = _concern_rows(verification, view)

@@ -3,7 +3,7 @@
 from pathlib import Path
 import re
 
-from driving_sources import FRAMING as MODEL, ORIGINAL, SNAPSHOT, closed_loop_sources, original_framing
+from driving_sources import FRAMING as MODEL, ORIGINAL, SNAPSHOT, VERIFICATION, closed_loop_sources, original_framing
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +23,7 @@ def test_shared_driving_boundary_does_not_repeat_the_work_package():
     assert not (ROOT / ORIGINAL).exists()
     raw = MODEL.read_text(encoding="utf-8")
     code = strip_comments(raw)
-    assert f"package {PACKAGE} {{" in code
+    assert "package DE4SDV_ClosedLoopDrivingSystem {" in code
     assert "baseline/pre-mbple-consolidation-2026-12" in raw
     assert "configuration-management/baselines/bl-driving-001-p11.md" in raw
     assert not re.search(
@@ -34,7 +34,10 @@ def test_shared_driving_boundary_does_not_repeat_the_work_package():
     assert re.findall(r"\bpart def (\w+)", code) == ["ClosedLoopDrivingSystem"]
     assert re.findall(r"\bpart (\w+) : ClosedLoopDrivingSystem;", code) == ["candidateDrivingSystem"]
     declaration = "part def ClosedLoopDrivingSystem"
-    assert braced_body(raw, declaration) == braced_body(original_framing(), declaration)
+    boundary = braced_body(raw, declaration)
+    original = braced_body(original_framing(), declaration)
+    assert "Detailed" in original
+    assert boundary.strip() == original.split(" Detailed", 1)[0].strip() + "\n     */"
     assert not re.search(r"\b(?:IncrementBoundaryConcern|IncrementFramingViewpoint|view|viewpoint)\b", code)
 
 
@@ -72,13 +75,13 @@ def test_original_work_package_still_resolves_at_the_pre_consolidation_snapshot(
     assert "expose closedLoopDrivingCharter;" in code
 
 
-def test_phase_zero_keeps_risks_and_nonclaims_visible():
+def test_system_and_bench_keep_risks_and_nonclaims_visible():
     raw = MODEL.read_text(encoding="utf-8")
     code = strip_comments(raw)
     expected = {
         "asmEngineeringUse": ("IncrementAssumption", ("System 1", "System 2", "not production-ready")),
         "asmSourceAuthenticity": ("IncrementAssumption", ("pinned checkpoint", "synthetic-input", "not substitutes",
-                                                          "one bounded deviation (owner decision of 2026-11-09)",
+                                                          "one bounded deviation",
                                                           "GAP-DRIVING-010 records the deviation")),
         "asmCandidateReuse": ("IncrementAssumption", ("reuse candidate", "not trajectory", "not safety")),
         "gapClosedLoopPerformance": ("IncrementGap", ("20 fresh", "24 fps", "inference cadence", "real-time factor", "input-to-actuation age", "unmeasured")),
@@ -93,8 +96,11 @@ def test_phase_zero_keeps_risks_and_nonclaims_visible():
     }
     for name, (kind, phrases) in expected.items():
         declaration = f"item {name} : {kind}"
-        assert declaration in code, f"missing framing record: {name}"
-        documentation = braced_body(raw, declaration)
+        owner = raw
+        if name == "gapBoundedCloudCampaign":
+            owner = (VERIFICATION / "closed_loop_driving_verification_evidence.sysml").read_text(encoding="utf-8")
+        assert declaration in strip_comments(owner), name
+        documentation = braced_body(owner, declaration)
         normalized = " ".join(re.sub(r"(?m)^\s*\*\s?", "", documentation).split())
         for phrase in phrases:
             assert phrase in normalized, (name, phrase)
@@ -158,7 +164,8 @@ def test_phase_one_frames_a_concern_for_every_in_scope_question():
         assert parameters[0] == "subject;", f"{name}: the subject is the first parameter"
         assert dict(re.findall(r"\bstakeholder\s+(\w+)\s*:\s*(\w+)\s*;", body)) == stakeholders, name
         documentation = " ".join(re.sub(r"(?m)^\s*\*\s?", "", braced_body(raw, f"concern {name} : {kind}")).split())
-        assert scope_item in documentation, f"{name} does not name the in-scope item it answers"
+        assert scope_item in braced_body(original_framing(), f"concern {name} : {kind}")
+        assert scope_item not in documentation and "need" in documentation, name
         answered.add(scope_item)
     in_scope = set(re.findall(r"\bitem\s+(\w+)\s*:\s*InScopeItem\b", strip_comments(original_framing())))
     assert answered == in_scope, f"in-scope items without a concern: {sorted(in_scope - answered)}"
@@ -182,8 +189,8 @@ def test_the_occupant_holds_the_operational_concern_and_the_two_reuse_concerns()
         ["stakeholder occupant : VehicleOccupant;"], "the occupant alone holds the operational concern"
     occupant_doc = " ".join(re.sub(r"(?m)^\s*\*\s?", "", braced_body(
         raw, "concern drivenAlongTheRouteConcern : OperationalCapabilityConcern")).split())
-    for phrase in ("learnedDrivingInScope", "operational part", "along the route",
-                   "chose on navigation", "not how well", "phase 2"):
+    for phrase in ("along the route",
+                   "chose on navigation", "not how well", "no driving-quality, safety or on-road claim"):
         assert phrase in occupant_doc, phrase
 
     holders = {
@@ -195,11 +202,10 @@ def test_the_occupant_holds_the_operational_concern_and_the_two_reuse_concerns()
                                         "stakeholder safetyExpert : SafetyExpert;",
                                         "stakeholder systemArchitect : SystemArchitect;"],
     }
-    #: Each doc opens with its in-scope item, so the first sentence after it must be the holders' own need:
-    #: a check for a leading "Reviewers need" would never fire here.
+    # Lead with the stakeholder, not a work-package label.
     holder_need = {
-        "aaosObservationFidelityConcern": "AAOS part. The driver, a vehicle occupant, needs",
-        "degradedInputBehaviorConcern": "behavior part. Vehicle occupants and road users need",
+        "aaosObservationFidelityConcern": "The driver, a vehicle occupant, needs",
+        "degradedInputBehaviorConcern": "Vehicle occupants and road users need",
     }
     for name, expected in holders.items():
         body = braced_body(code, f"concern {name}")
@@ -374,12 +380,12 @@ def _in_order(statements, text: str, what: str) -> None:
 def test_current_driving_checks_cover_both_systems_and_the_configured_subject():
     assert sorted(path.name for path in DRIVING_FILES) == [
         "closed_loop_driving_capability_classification.sysml",
-        "closed_loop_driving_framing.sysml",
         "closed_loop_driving_functional_architecture.sysml",
         "closed_loop_driving_logical_architecture.sysml",
         "closed_loop_driving_needs_requirements.sysml",
         "closed_loop_driving_operational_context.sysml",
         "closed_loop_driving_physical_software_realization.sysml",
+        "closed_loop_driving_system.sysml",
         "closed_loop_driving_variability_configuration.sysml",
         "closed_loop_driving_verification_evidence.sysml",
     ]
@@ -453,8 +459,8 @@ def test_the_baseline_decision_names_every_gap_under_its_disposition():
         assert named == [disposition], (key, disposition, named)
 
 
-def test_each_framing_gap_says_what_the_increment_answered_and_what_stays_open():
-    raw = MODEL.read_text(encoding="utf-8")
+def test_original_gaps_retain_the_answers_at_baseline():
+    raw = original_framing()
     closing = {"accepted": "Accepted as a known limit; the gap stays open.", "deferred": "Deferred"}
     assert set(FRAMING_GAP_BASELINE_STATEMENTS) == {key for key in GAP_DISPOSITIONS if not key.startswith("GAP-")}
     for name, statements in FRAMING_GAP_BASELINE_STATEMENTS.items():

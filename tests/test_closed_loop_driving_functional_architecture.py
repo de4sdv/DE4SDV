@@ -481,7 +481,7 @@ def test_the_breakdown_view_shows_the_flow_with_its_seven_functions():
 
 def test_the_matrix_maps_every_requirement_to_its_functions_and_answers_the_degraded_input_concern():
     code = _code()
-    assert f"private import DE4SDV_ClosedLoopDrivingFraming::{PHASE_1_CONCERN};" in code
+    assert f"private import DE4SDV_ClosedLoopDrivingSystem::{PHASE_1_CONCERN};" in code
     view = braced_body(code, f"view {MATRIX_VIEW} : MVD::MatrixView")
     viewpoint = braced_body(view, "viewpoint")
     # SAF System Requirement Traceability asks which system function a requirement addresses; the breakdown
@@ -728,7 +728,7 @@ def test_the_system_boundary_carries_typed_functional_ports():
     for typed in ("NavigationSystem", "DrivingStateObserverApplication"):
         assert f"private import DE4SDV_ClosedLoopDrivingOperationalContext::{typed};" in code, typed
     assert "private import DE4SDV_OperationalContext::SubjectVehicle;" in code
-    assert "private import DE4SDV_ClosedLoopDrivingFraming::ClosedLoopDrivingSystem;" in code
+    assert "private import DE4SDV_ClosedLoopDrivingSystem::ClosedLoopDrivingSystem;" in code
     for name, (base, _, _) in PARTICIPANTS.items():
         assert re.search(rf"\bref\s+part\s+{name}\s*:\s*{base}\b", _process_body()), name
 

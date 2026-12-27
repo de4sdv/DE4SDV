@@ -518,6 +518,20 @@ Under [ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-asse
 | Active work-package framing (`INC-*`) | GitHub Issues and Milestones ([engineering-increment.yml](../../.github/ISSUE_TEMPLATE/engineering-increment.yml)) | increment ID, engineering question, scope, out-of-scope, variability impact, target `shared-assets/` paths, exit criteria |
 | Baseline closure (`BL-*`) | Configuration Management ([configuration-management/README.md](../../configuration-management/README.md)) | `configuration-management/baselines/bl-*.md`, immutable Git tag `baseline/BL-*`, external evidence manifest pointers |
 
+Review each statement before moving it to `shared-assets/`. **Would it
+still describe the system or limit the evidence if the work package
+disappeared?** Keep the system boundary, stakeholder
+concerns, technical assumptions and open gaps. Put assumptions that apply
+only to the test environment in `shared-assets/verification/` with their
+probe results. Preserve the links from requirements, views and evidence.
+Keep a pointer to the original baseline. Leave the sequence of approvals,
+contact history and instructions for later phases in the work records.
+
+The [naming check](../../docs/naming/naming-conventions.md#living-shared-assets-architecture-naming)
+rejects `*_framing.sysml`, package names ending in `Framing` and reserved
+charter terms in shared code. Reviewers check the prose and the owner of
+each assumption. A reference to a baseline is not a new baseline decision.
+
 Living shared assets and product models follow the phases of
 `DE4SDV_IncrementWorkflow::LivingModelWorkflow`. The third column names the
 relevant SAF domains or a DE4SDV activity outside the SAF grid. A phase is

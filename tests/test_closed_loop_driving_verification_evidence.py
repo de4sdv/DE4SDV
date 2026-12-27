@@ -352,7 +352,7 @@ def test_the_bench_refers_to_the_driving_software_of_driving_config_001() -> Non
     code = " ".join(_code(SLICE).split())
     bench = _body(code, rf"\bpart def {BENCH_DEF} \{{")
     assert "ref part system1ConfiguredProduct :> DE4SDV_ClosedLoopDrivingVariabilityConfiguration::configuredProduct;" in bench
-    assert ("ref part drivingSoftware :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem = "
+    assert ("ref part drivingSoftware :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem = "
             "system1ConfiguredProduct.drivingSoftware;") in bench
     assert "ref part" in bench and not re.search(r"(?<!ref )\bpart \w+ :", bench[1:]), "the bench owns no System 1 part"
     assert f"part closedLoopDrivingVerificationBench : {BENCH_DEF};" in code
@@ -480,7 +480,7 @@ def test_no_safety_claim_is_bound_to_the_engineering_use_assumption() -> None:
     code = " ".join(_code(SLICE).split())
     assert "from counterClaimNoSafetyOrCertification to asmEngineeringUse;" in code
     assert "roadDeploymentOutOfScope" not in code
-    assert "private import DE4SDV_ClosedLoopDrivingFraming::asmEngineeringUse;" in code
+    assert "private import DE4SDV_ClosedLoopDrivingSystem::asmEngineeringUse;" in code
     assert "expose asmEngineeringUse;" in code
     raw = SLICE.read_text(encoding="utf-8")
     claim = _body(raw, r"\bitem counterClaimNoSafetyOrCertification : ClosedLoopDrivingCounterClaim \{")

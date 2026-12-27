@@ -469,7 +469,7 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
     assert "dependency oddMonitoringQuestionToProblem" in code
     assert "from oddMonitoringQuestion to oddMonitoringProblem;" in code
     assert "dependency oddMonitoringUsesAssistanceCandidate" in code
-    assert "private import DE4SDV_DriverAssistanceFraming::candidateDriverAssistanceSystem;" in code
+    assert "private import DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem;" in code
     assert "driverAssistanceBaselineDecision" not in code
     assert "from asmODDBuildsOnDrivingBaseline to candidateDriverAssistanceSystem;" in code
     assert "dependency oddMonitoringAddressesDeclaredConditionsGap" in code

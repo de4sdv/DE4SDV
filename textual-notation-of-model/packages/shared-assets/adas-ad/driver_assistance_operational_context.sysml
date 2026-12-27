@@ -16,8 +16,8 @@ package DE4SDV_DriverAssistanceOperationalContext {
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
-  private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;
-  private import DE4SDV_DriverAssistanceFraming::vehicleTargetResponseConcern;
+  private import DE4SDV_DriverAssistanceSystem::DriverAssistanceSystem;
+  private import DE4SDV_DriverAssistanceSystem::vehicleTargetResponseConcern;
   private import DE4SDV_PlatformSoftwareOperationalContext::AAOSSDVGuestExecutionDomain;
   private import SAF_Viewpoints::*;
   private import Views::*;
@@ -333,31 +333,31 @@ package DE4SDV_DriverAssistanceOperationalContext {
   /* Trace the story to the concern of the occupants and road users. */
   dependency driverAssistanceStoryAnswersVehicleTargetResponse
     from driverAssistanceStory
-    to DE4SDV_DriverAssistanceFraming::vehicleTargetResponseConcern;
+    to DE4SDV_DriverAssistanceSystem::vehicleTargetResponseConcern;
   dependency scorePathOnBenchReuse
     from driverAssistanceOperationalContext::scorePath
-    to DE4SDV_DriverAssistanceFraming::asmBenchReuse;
+    to DE4SDV_DriverAssistanceSystem::asmBenchReuse;
   dependency aaosSDVGuestOnBenchReuse
     from driverAssistanceOperationalContext::aaosSDVGuest
-    to DE4SDV_DriverAssistanceFraming::asmBenchReuse;
+    to DE4SDV_DriverAssistanceSystem::asmBenchReuse;
   dependency scorePathOnScoreIntegrationGap
     from SCORECommandAndWarningPath
-    to DE4SDV_DriverAssistanceFraming::gapScoreIntegration;
+    to DE4SDV_DriverAssistanceSystem::gapScoreIntegration;
   dependency warningPresentationOnDriverHmiGap
     from DriverWarningPresentation
-    to DE4SDV_DriverAssistanceFraming::gapDriverHmiInProductLine;
+    to DE4SDV_DriverAssistanceSystem::gapDriverHmiInProductLine;
   dependency warningRequestOnWarningOutputGap
     from WarningRequest
-    to DE4SDV_DriverAssistanceFraming::gapWarningOutput;
+    to DE4SDV_DriverAssistanceSystem::gapWarningOutput;
   dependency noReactionScenariosOnCriteriaGap
     from driverAssistanceStory
-    to DE4SDV_DriverAssistanceFraming::gapVehicleTargetCriteria;
+    to DE4SDV_DriverAssistanceSystem::gapVehicleTargetCriteria;
   dependency curveScenarioOutsideDeclaredConditions
     from noReactionToStationaryVehicleBeyondTheCurve
-    to DE4SDV_DriverAssistanceFraming::gapDeclaredOperatingConditions;
+    to DE4SDV_DriverAssistanceSystem::gapDeclaredOperatingConditions;
   dependency turnScenarioOutsideDeclaredConditions
     from noReactionToVehicleAheadTurningOff
-    to DE4SDV_DriverAssistanceFraming::gapDeclaredOperatingConditions;
+    to DE4SDV_DriverAssistanceSystem::gapDeclaredOperatingConditions;
 
   concern driverAssistanceContextConcern : OperationalContextConcern {
     doc /*

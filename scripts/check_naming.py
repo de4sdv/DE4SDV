@@ -919,6 +919,63 @@ def _extract_part_def_bodies(code: str) -> list[tuple[set[str], str, set[str], s
     return found
 
 
+# ADR 0029 retires the work package, not the concerns its views frame.
+# Verification can still reference an EngineeringIncrement as a subject.
+_SHARED_NAME = r"(?:'(?:\\.|[^'\\])*'|[A-Za-z_]\w*)"
+_SHARED_PACKAGE = re.compile(
+    rf"\bpackage\s+(?:<[^>]+>\s*)?(?P<name>{_SHARED_NAME})"
+)
+_WORK_PACKAGE = re.compile(
+    r"\b(?:IncrementCharter|IncrementTraceObligations|IncrementBaselineDecision|"
+    r"IncrementScope|IncrementEngineeringQuestion|IncrementBoundaryConcern|"
+    r"IncrementFramingViewpoint|ProblemStatement|InScopeItem|OutOfScopeItem|"
+    r"IncrementLifecycleDecision|expectedArtifacts)\b"
+    # Short and long names are independently optional on a usage.
+    rf"|\boccurrence\s+(?:def\s+)?(?:<[^>]+>\s*)?(?:{_SHARED_NAME}\s*)?"
+    rf"(?::>?\s*|specializes\s+|defined\s+by\s+)(?:{_SHARED_NAME}\s*::\s*)*EngineeringIncrement\b"
+)
+
+# These existing verification usages describe scenarios, a stop condition and
+# a referenced predecessor decision. Do not exempt the verification directory.
+_VERIFICATION_RECORDS = {
+    ("aebs_visualization_operational_context.sysml", "InScopeItem"): {
+        "scenarioHealthyMonitoring", "scenarioWarningInterventionRelease", "scenarioStaleSource",
+        "scenarioUnavailableSource", "scenarioInvalidEnvelope", "scenarioRestoration",
+    },
+    ("aebs_visualization_physical_software_realization.sysml", "IncrementLifecycleDecision"): {
+        "realizationKillGate",
+    },
+    ("platform_software_verification.sysml", "IncrementLifecycleDecision"): {"successorIncrementDecision010"},
+}
+
+
+def _work_package_errors(code: str, display_path: str) -> list[str]:
+    """Check shared package declarations and reserved charter tokens in code."""
+    errors = []
+    if Path(display_path).name.lower().endswith("_framing.sysml"):
+        errors.append(f"{display_path}: name the shared file for its system, not the work package (ADR 0029)")
+    for match in _SHARED_PACKAGE.finditer(code):
+        name = match["name"]
+        if name.strip("'").endswith("Framing"):
+            errors.append(f"{display_path}: rename package {name} for the shared system (ADR 0029)")
+    path = Path(display_path)
+    verification = path.parent.parts[-2:] == ("shared-assets", "verification")
+    for match in _WORK_PACKAGE.finditer(code):
+        before = code[:match.start()]
+        if match.group().startswith("occurrence") and re.search(r"\bref\s+$", before):
+            continue
+        if verification and (names := _VERIFICATION_RECORDS.get((path.name, match.group()))):
+            declaration = re.search(r"\bitem\s+(\w+)\s*:\s*$", before)
+            if declaration and declaration[1] in names:
+                continue
+        line = code.count("\n", 0, match.start()) + 1
+        errors.append(
+            f"{display_path}:{line}: keep {match.group()} out of shared assets; "
+            "record work in GitHub and closure in the baseline (ADR 0029)"
+        )
+    return errors
+
+
 def check_shared_assets_architecture_names_in_text(
     text: str, display_path: str
 ) -> list[str]:
@@ -939,9 +996,11 @@ def check_shared_assets_architecture_names_in_text(
        '*PhysicalSystem' part def or unanchored part def composing
        '*EERealization'/'*SoftwareRealization' parts) must not use bare
        '*Physical' or '*PhysicalSystem' part names or declared types.
+    6. Shared systems do not carry the names and records of work packages.
     """
-    code = _NAMING_PROSE.sub(lambda m: "\n" * m.group().count("\n"), text)
-    errors: list[str] = []
+    # A block comment can be the only separator between two SysML tokens.
+    code = _NAMING_PROSE.sub(lambda m: " " + "\n" * m.group().count("\n"), text)
+    errors = _work_package_errors(code, display_path)
 
     for match in _ANCHORED_PART_DEF.finditer(code):
         anchors = set(_ANCHOR_TAG.findall(match.group("prefix")))

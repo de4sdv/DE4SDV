@@ -22,13 +22,13 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
   private import DE4SDV_AssuranceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_ClosedLoopDrivingNeedsRequirements::*;
-  private import DE4SDV_ClosedLoopDrivingFraming::timeDomainHonestyConcern;
-  private import DE4SDV_ClosedLoopDrivingFraming::reproducibleClosedLoopEvidenceConcern;
-  private import DE4SDV_ClosedLoopDrivingFraming::gapClosedLoopPerformance;
-  private import DE4SDV_ClosedLoopDrivingFraming::asmEngineeringUse;
-  private import DE4SDV_ClosedLoopDrivingFraming::gapProductLineAdmission;
-  private import DE4SDV_ClosedLoopDrivingFraming::gapAdoptionAndRights;
-  private import DE4SDV_ClosedLoopDrivingFraming::gapModelInputAndFeedback;
+  private import DE4SDV_ClosedLoopDrivingSystem::timeDomainHonestyConcern;
+  private import DE4SDV_ClosedLoopDrivingSystem::reproducibleClosedLoopEvidenceConcern;
+  private import DE4SDV_ClosedLoopDrivingSystem::gapClosedLoopPerformance;
+  private import DE4SDV_ClosedLoopDrivingSystem::asmEngineeringUse;
+  private import DE4SDV_ClosedLoopDrivingSystem::gapProductLineAdmission;
+  private import DE4SDV_ClosedLoopDrivingSystem::gapAdoptionAndRights;
+  private import DE4SDV_ClosedLoopDrivingSystem::gapModelInputAndFeedback;
   private import DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization::asmSimulatedSensorsStandForTheVehicles;
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
@@ -158,7 +158,7 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * selection.
      */
     ref part system1ConfiguredProduct :> DE4SDV_ClosedLoopDrivingVariabilityConfiguration::configuredProduct;
-    ref part drivingSoftware :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem = system1ConfiguredProduct.drivingSoftware;
+    ref part drivingSoftware :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem = system1ConfiguredProduct.drivingSoftware;
   }
 
   part closedLoopDrivingVerificationBench : ClosedLoopDrivingVerificationBench;
@@ -1674,6 +1674,17 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
     subject verifiedBench :> closedLoopDrivingVerificationBench;
   }
 
+  item gapBoundedCloudCampaign : IncrementGap {
+    doc /*
+     * A GPU and KVM host layout describes the bench, not a vehicle
+     * deployment. Another run needs a capacity check, a storage and cost
+     * bound, sufficient credit and authorization. The shutdown limit must
+     * allow time to export the evidence. Quota and budget alerts do not
+     * enforce that limit.
+     */
+    attribute :>> disposition = LifecycleDisposition::deferred;
+  }
+
   part closedLoopVerificationEnvironment : System2EngineeringAndAssuranceSystem {
     doc /*
      * CARLA sensor rendering and vehicle dynamics, candidate cloud GPU and
@@ -2214,10 +2225,10 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
     expose gapProductLineAdmission;
     expose gapAdoptionAndRights;
     expose gapModelInputAndFeedback;
-    expose DE4SDV_ClosedLoopDrivingFraming::asmSourceAuthenticity;
-    expose DE4SDV_ClosedLoopDrivingFraming::asmCandidateReuse;
-    expose DE4SDV_ClosedLoopDrivingFraming::gapTransportAndControl;
-    expose DE4SDV_ClosedLoopDrivingFraming::gapBoundedCloudCampaign;
+    expose DE4SDV_ClosedLoopDrivingSystem::asmSourceAuthenticity;
+    expose DE4SDV_ClosedLoopDrivingSystem::asmCandidateReuse;
+    expose DE4SDV_ClosedLoopDrivingSystem::gapTransportAndControl;
+    expose gapBoundedCloudCampaign;
     expose claimSupportedByDrivenAlongTheRouteArgument;
     expose claimSupportedByCheckpointCommandAuthorityArgument;
     expose claimSupportedByScoreCommandPathArgument;

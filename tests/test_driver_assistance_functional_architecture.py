@@ -33,7 +33,7 @@ import re
 
 import pytest
 
-from driving_sources import ASSISTANCE_FRAMING as FRAMING, original_assistance_framing
+from driving_sources import original_assistance_framing
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -631,9 +631,10 @@ def test_the_process_states_the_sequence_and_the_times_of_the_warning():
     assert "on the display" in _doc(f"action def ShowCollisionWarning :> {CONTEXT_FUNCTION_ROOT}")
     assert "as a sound" in _doc(f"action def SoundCollisionWarning :> {CONTEXT_FUNCTION_ROOT}")
     code = _code()
-    assert f"private import DE4SDV_DriverAssistanceFraming::{PHASE_1_CONCERN};" in code
-    concern = _flat(FRAMING.read_text(encoding="utf-8"))
-    assert "Answered by the system process of phase 6." in concern
+    assert f"private import DE4SDV_DriverAssistanceSystem::{PHASE_1_CONCERN};" in code
+    process_view = braced_body(code, "view driverAssistanceSystemProcessView : ActionFlowView")
+    viewpoint = braced_body(process_view, "viewpoint selectedSystemProcessViewpoint : SystemProcessViewpoint")
+    assert f"frame {PHASE_1_CONCERN};" in viewpoint
 
 
 def test_the_modes_name_the_functions_that_depend_on_them():
@@ -678,7 +679,7 @@ def test_the_system_boundary_carries_typed_functional_ports():
         assert f"private import DE4SDV_DriverAssistanceOperationalContext::{typed};" in code, typed
     for typed in ("SubjectVehicle", "Driver"):
         assert f"private import DE4SDV_OperationalContext::{typed};" in code, typed
-    assert "private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;" in code
+    assert "private import DE4SDV_DriverAssistanceSystem::DriverAssistanceSystem;" in code
 
 
 def test_the_package_publishes_exactly_one_view_per_question():
@@ -760,7 +761,7 @@ def test_the_new_elements_name_no_technology_platform_candidate_or_claim():
 def test_the_guide_has_a_phase_6_section_and_names_phase_7_next():
     guide = GUIDE.read_text(encoding="utf-8")
     assert guide.index("## Requirements (Phase 5)") < guide.index("## Functional architecture (Phase 6)") \
-        < guide.index("## What the framing already records as open")
+        < guide.index("## Current gaps and evidence limits")
     raw_section = guide.split("## Functional architecture (Phase 6)", 1)[1].split("\n## ", 1)[0]
     section = " ".join(raw_section.split())
     assert "](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_functional_architecture.sysml)" \

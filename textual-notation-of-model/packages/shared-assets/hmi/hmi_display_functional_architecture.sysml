@@ -51,7 +51,7 @@ package DE4SDV_HmiDisplayFunctionalArchitecture {
   private import DE4SDV_HmiDisplayOperationalContext::PerceivedScene;
   private import DE4SDV_HmiDisplayOperationalContext::HmiDisplayContent;
   private import DE4SDV_HmiDisplayOperationalContext::hmiDisplayOperationalContext;
-  private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;
+  private import DE4SDV_DriverAssistanceSystem::DriverAssistanceSystem;
   private import DE4SDV_OperationalContext::SubjectVehicle;
   private import DE4SDV_OperationalContext::Driver;
   private import DE4SDV_DriverAssistanceOperationalContext::VehicleSpeed;

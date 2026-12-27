@@ -457,7 +457,7 @@ def test_the_guide_describes_phase_7_and_hands_its_exchanges_to_phase_8():
     # the section sits after phase 6 and before the open points
     order = [guide.index(heading) for heading in ("## Functional architecture (Phase 6)",
                                                   "## Logical architecture (Phase 7)",
-                                                  "## What the framing already records as open")]
+                                                  "## Current gaps and evidence limits")]
     assert order == sorted(order)
     section = " ".join(guide.split("## Logical architecture (Phase 7)", 1)[1].split("\n## ", 1)[0].split())
     for phrase in ("(../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_logical_architecture"

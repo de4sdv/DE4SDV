@@ -967,7 +967,7 @@ def test_relationship_and_trace_redesign_elements_stay_in_place():
                          code_of(FEATURES / framing))
     for stem, subject in (("closed_loop_driving", "candidateDrivingSystem"),
                           ("driver_assistance", "candidateDriverAssistanceSystem")):
-        boundary = code_of(SHARED_ASSETS / f"adas-ad/{stem}_framing.sysml")
+        boundary = code_of(SHARED_ASSETS / f"adas-ad/{stem}_system.sysml")
         assert f"part {subject} :" in boundary
         assert "IncrementCharter" not in boundary and "IncrementTraceObligations" not in boundary
     assurance = code_of(SHARED_ASSETS / "verification/aebs_visualization_assurance.sysml")

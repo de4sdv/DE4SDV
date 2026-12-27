@@ -11,7 +11,7 @@ GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 MODEL = ADAS / "driver_assistance_operational_context.sysml"
 PACKAGE = "DE4SDV_DriverAssistanceOperationalContext"
-FRAMING_PACKAGE = "DE4SDV_DriverAssistanceFraming"
+FRAMING_PACKAGE = "DE4SDV_DriverAssistanceSystem"
 CONTEXT = "driverAssistanceOperationalContext"
 SOI = "candidateSystem"
 

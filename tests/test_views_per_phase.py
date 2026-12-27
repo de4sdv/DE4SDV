@@ -562,7 +562,7 @@ def test_each_live_increment_is_in_scope(increment, live_views):
 def test_driving_views_keep_the_boundary_and_the_configured_subject_separate(live_views, prefix):
     stem = "DE4SDV_" + prefix[0].upper() + prefix[1:]
     actual = [(scope, package, phases, name) for scope, package, phases, name, _ in live_views
-              if package in {stem + "Framing", stem + "VariabilityConfiguration"}]
+              if package in {stem + "System", stem + "VariabilityConfiguration"}]
     assert sorted(actual) == sorted([
         ("features/driving", stem + "VariabilityConfiguration", (9,), prefix + "ProductLineConfigurationView"),
         ("features/driving", stem + "VariabilityConfiguration", (9,), prefix + "ProductModelAssemblyView"),
@@ -595,15 +595,20 @@ DRIVING_QUESTIONS = {
 def test_driving_questions_are_framed_by_the_views_that_address_them(stem):
     prefix, expected = DRIVING_QUESTIONS[stem]
     adas = PACKAGES / "shared-assets/adas-ad"
-    boundary = adas / f"{stem}_framing.sysml"
+    boundary = adas / f"{stem}_system.sysml"
     assert boundary.is_file(), f"{stem}: missing shared boundary"
     source = _code(boundary)
     package, = PACKAGE.findall(source)
     questions = set(re.findall(r"\bconcern\s+(\w+)\s*:", source))
     assert questions == set().union(*expected.values())
     limits = set(re.findall(r"\bitem\s+(\w+)\s*:\s*Increment(?:Gap|Assumption)\b", source))
-    assert len(limits) == (9 if stem == "closed_loop_driving" else 14)
     verification = PACKAGES / "shared-assets/verification"
+    bench = _code(verification / f"{stem}_verification_evidence.sysml")
+    bench_limits = ({"gapBoundedCloudCampaign"} if stem == "closed_loop_driving" else {
+        "asmSimulatorPathUsable", "asmProcessorInferenceSufficient", "asmSimulatedConfigurationStandsIn"})
+    assert limits.isdisjoint(bench_limits)
+    assert bench_limits <= set(re.findall(r"\bitem\s+(\w+)\s*:\s*Increment(?:Gap|Assumption)\b", bench))
+    assert len(limits | bench_limits) == (9 if stem == "closed_loop_driving" else 14)
     views = {}
     for folder in (adas, verification):
         for path in folder.glob(f"{stem}_*.sysml"):
@@ -622,12 +627,14 @@ def test_driving_questions_are_framed_by_the_views_that_address_them(stem):
         vp, = VIEWPOINT.finditer(_top_level_mask(body))
         frames = _direct(_body(body, body.index("{", vp.end())))
         framed = re.findall(r"\bframe\s+([\w:]+)\s*;", frames)
-        assert not {f.split("::")[-1] for f in framed} & limits, name
+        assert not {f.split("::")[-1] for f in framed} & (limits | bench_limits), name
         for concern in wanted:
             assert framed.count(concern) == 1, (name, concern)
             assert f"private import {package}::{concern};" in imports, (name, concern)
         if suffix == "AssuranceView":
             exposed = re.findall(r"\bexpose\s+([\w:]+)\s*;", _direct(body))
+            for item in bench_limits:
+                assert exposed.count(item) == 1, item
             for item in limits:
                 qualified = f"{package}::{item}"
                 assert exposed.count(item) + exposed.count(qualified) == 1, item

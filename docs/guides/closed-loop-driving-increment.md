@@ -13,12 +13,12 @@ performance, safety or product-line admission claim follows; see
 
 ## Authoritative frame
 
-- [Shared driving boundary](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_framing.sysml):
+- [Shared driving boundary](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml):
   the candidate function, assumptions, gaps and concerns. Its story traces
   to the occupant's expectation of driving along the chosen route.
 - [Original INC-DRIVING-001 scope and decisions](https://github.com/de4sdv/DE4SDV/blob/1ff71fdc0f48bb41aa18f00f38f8d5caf53c6735/textual-notation-of-model/packages/features/driving/closed_loop_driving_framing.sysml):
-  the charter, scope labels and historical decision. Scope names in the shared
-  concerns and counter-claims refer to this record.
+  the charter, scope labels and historical decision. Verification owns the
+  cloud campaign gap. ADAS/AD owns the candidate and its integration limits.
 - [SysML operational context](../../textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_operational_context.sysml):
   the system boundary, operational behavior and story. The
   [context and story views](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#closedloopdrivingoperationalcontextview)
@@ -824,7 +824,7 @@ the driving stack is a feature and requires the camera:
   selected variants. The identity binds the SHA-256 of the receipt, and Phase
   10 evidence binds the identity. The definition specializes no member-product
   type: the member decision that amends ADR 0014 follows the runnable proof, as
-  the framing's admission gap asks.
+  the system's admission gap asks.
 
 Two tree views answer the phase's questions, listed in `VIEWS.md`. One shows
 the projection's selections (Product Line Configuration viewpoint). The other

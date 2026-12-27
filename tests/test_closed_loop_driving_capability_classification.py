@@ -12,7 +12,7 @@ MODEL = ADAS / "closed_loop_driving_capability_classification.sysml"
 SCOPE = ROOT / "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml"
 PACKAGE = "DE4SDV_ClosedLoopDrivingCapabilityClassification"
 CANDIDATE = "autoE2EDrivingStack"
-GAP = "DE4SDV_ClosedLoopDrivingFraming::gapProductLineAdmission"
+GAP = "DE4SDV_ClosedLoopDrivingSystem::gapProductLineAdmission"
 DEFERRED_DRIVING_STACK = "DE4SDV_AEBSProductLineScope::deferredVariabilitySet::drivingStackVariability"
 
 #: The product-line characteristic kinds of the method kernel. Phase 3 records the feature-model delta

@@ -27,7 +27,7 @@ from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
-SYSTEM_OF_INTEREST = "DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem"
+SYSTEM_OF_INTEREST = "DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem"
 DRIVING_FILES = closed_loop_sources()
 CHECKPOINT_PIN = "cb50764b"
 
@@ -77,7 +77,8 @@ REQUIREMENTS = {
     "reqCommandsFromNewestValidPlan": (N1, F, ("only from its newest valid plan",), ("gapModelInputAndFeedback", "SC-DRIVING-005")),
     "reqCommandsWithinActuationLimits": (N1, F, ("limits of the vehicle that its configuration names",), (CHECKPOINT_PIN, "gru_planner.py")),
     "reqPlanWithinPlanningPeriod": (
-        N1, R, ("within 100 ms of wall-clock time",), ("BENCHMARKS.md", "gapClosedLoopPerformance", "owner decision of 2026-11-03")),
+        N1, R, ("within 100 ms of wall-clock time",),
+        ("BENCHMARKS.md", "gapClosedLoopPerformance at baseline/pre-mbple-consolidation-2026-12", "NEED-DRIVING-001")),
     "reqPlansAndCommandsOverSCORE": (N2, R, ("only over Eclipse S-CORE communication",), ("design constraint", "REQ-DRIVING-028")),
     "reqPublishPlans": (N3, F, ("each plan", "producer", "production time", "within 100 ms of wall-clock time"), ()),
     "reqPublishVehicleState": (N3, F, ("motion sample of each step", "sample time", "within 100 ms of wall-clock time"), ()),
@@ -351,7 +352,7 @@ def test_no_requirement_links_a_feature_before_phase_9_adds_it():
 
 
 def test_the_performance_gap_records_what_phase_5_fixed_and_what_stays_with_the_bench():
-    match = re.search(r"comment\s+(\w+)\s+about\s+DE4SDV_ClosedLoopDrivingFraming::gapClosedLoopPerformance\s*"
+    match = re.search(r"comment\s+(\w+)\s+about\s+DE4SDV_ClosedLoopDrivingSystem::gapClosedLoopPerformance\s*"
                       r"/\*(.*?)\*/", _raw(), re.S)
     assert match, "a comment on gapClosedLoopPerformance records what phase 5 fixed"
     text = _flat(match.group(2))

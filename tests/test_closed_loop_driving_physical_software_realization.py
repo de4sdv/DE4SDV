@@ -386,8 +386,9 @@ DEADLINE_GAP_STATEMENTS = (
     "A delay of a few milliseconds anywhere in the step therefore causes a miss.",
     "In another run, the agent only planned alongside and wrote checkpoint inputs to disk every 50th frame.",
     "That run was in time on 585 of its 600 plans.",
-    "The limit stays at 100 ms, the planning period, and a miss is accepted instead of the hold or redirect that "
-    "gapClosedLoopPerformance names.",
+    "The limit stays at 100 ms, the planning period.",
+    "The accepted miss does not change that limit.",
+    "The original hold or redirect condition is in gapClosedLoopPerformance at baseline/pre-mbple-consolidation-2026-12.",
     "Revisit with a faster host, or with a faster engine for the checkpoint, which changes its numbers and needs its "
     "own parity evidence.",
 )
@@ -670,7 +671,7 @@ def test_the_six_definitions_and_the_two_gateway_processes_are_the_physical_elem
 def test_the_software_realization_is_the_system_of_interest_and_owns_the_three_programs():
     code = _code()
     assert re.search(rf"#PhysicalSoftwareRealization\s+part\s+def\s+{REALIZATION}\s*:>\s*{IDENTITY}\s*\{{", code)
-    assert f"private import DE4SDV_ClosedLoopDrivingFraming::{IDENTITY};" in code
+    assert f"private import DE4SDV_ClosedLoopDrivingSystem::{IDENTITY};" in code
     body = braced_body(code, f"part def {REALIZATION} :> {IDENTITY}")
     owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*;", body, re.M)
     assert owned == [("drivingAgent", AGENT), ("actuationAdapter", "ActuationAdapterApplication"),
@@ -1192,7 +1193,7 @@ def test_the_package_records_the_pins_the_alternatives_and_what_phase_8_settled(
                                        ("phase8ConversionPlacement", "gapModelInputAndFeedback"),
                                        ("reqPlansAndCommandsOverSCOREReading", "reqPlansAndCommandsOverSCORE")])
     for gap in ("gapTransportAndControl", "gapModelInputAndFeedback"):
-        assert f"private import DE4SDV_ClosedLoopDrivingFraming::{gap};" in _code(), gap
+        assert f"private import DE4SDV_ClosedLoopDrivingSystem::{gap};" in _code(), gap
     # the owner's reading of REQ-DRIVING-014 (2026-11-06) closed the in-process-hops question: no gap carries it
     assert "private import DE4SDV_ClosedLoopDrivingNeedsRequirements::reqPlansAndCommandsOverSCORE;" in _code()
     assert re.search(r"\bcomment\s+reqPlansAndCommandsOverSCOREReading\s+about\s+reqPlansAndCommandsOverSCORE,\s*"
@@ -1203,7 +1204,7 @@ def test_the_package_records_the_pins_the_alternatives_and_what_phase_8_settled(
         assert phrase in reading, phrase
     assert "GAP-DRIVING-008" not in _raw() and "gapInProcessHopsUnderREQ014" not in _raw()
     for concern in FRAMING_CONCERNS:
-        assert f"private import DE4SDV_ClosedLoopDrivingFraming::{concern};" in _code(), concern
+        assert f"private import DE4SDV_ClosedLoopDrivingSystem::{concern};" in _code(), concern
 
 
 def test_the_amendment_records_the_owner_decisions_of_the_readiness_probes():
@@ -1700,8 +1701,8 @@ AFTER_PHASE_10 = {
 #: The conversion comment points to its gap, so the gap must say it: the first sentences of the gap's paragraph at
 #: the baseline decision, which name the comment.
 CONVERSION_POINTER = (
-    "At the baseline decision: the conversions between the simulator and the checkpoint are realized where "
-    "phase 8 placed them (phase8ConversionPlacement). Those conversions ran in the closed loop."
+    "The simulator and checkpoint conversions ran in the closed loop (phase8ConversionPlacement). "
+    "Correcting the control and actuation conversion errors does not establish stability."
 )
 #: The guide's bullet on the planner repeats the last sentence of ASM-DRIVING-002.
 GUIDE_PARITY = (

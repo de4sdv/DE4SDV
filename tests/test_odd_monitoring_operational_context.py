@@ -32,7 +32,7 @@ MODEL = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/odd_mon
 
 PACKAGE = "DE4SDV_ODDMonitoringOperationalContext"
 FRAMING_PACKAGE = "DE4SDV_ODDMonitoringFraming"
-DA_FRAMING_PACKAGE = "DE4SDV_DriverAssistanceFraming"
+DA_FRAMING_PACKAGE = "DE4SDV_DriverAssistanceSystem"
 DA_OC_PACKAGE = "DE4SDV_DriverAssistanceOperationalContext"
 MW_OC_PACKAGE = "DE4SDV_PlatformSoftwareOperationalContext"
 CONTEXT = "oddMonitoringOperationalContext"

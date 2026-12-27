@@ -9,13 +9,13 @@ PACKAGES = ROOT / "textual-notation-of-model/packages"
 ADAS = PACKAGES / "shared-assets/adas-ad"
 VERIFICATION = PACKAGES / "shared-assets/verification"
 CONFIGURED = PACKAGES / "features/driving"
-FRAMING = ADAS / "closed_loop_driving_framing.sysml"
-ASSISTANCE_FRAMING = ADAS / "driver_assistance_framing.sysml"
+FRAMING = ADAS / "closed_loop_driving_system.sysml"
+ASSISTANCE_FRAMING = ADAS / "driver_assistance_system.sysml"
 
 # baseline/pre-mbple-consolidation-2026-12, not the revision of either bench run.
 SNAPSHOT = "1ff71fdc0f48bb41aa18f00f38f8d5caf53c6735"
-ORIGINAL = (CONFIGURED / FRAMING.name).relative_to(ROOT).as_posix()
-ORIGINAL_ASSISTANCE = (CONFIGURED / ASSISTANCE_FRAMING.name).relative_to(ROOT).as_posix()
+ORIGINAL = (CONFIGURED / "closed_loop_driving_framing.sysml").relative_to(ROOT).as_posix()
+ORIGINAL_ASSISTANCE = (CONFIGURED / "driver_assistance_framing.sysml").relative_to(ROOT).as_posix()
 
 
 @cache

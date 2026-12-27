@@ -35,6 +35,34 @@ def test_each_short_name_of_the_driving_series_is_declared_once_in_the_model():
     assert not more_than_once, f"a short name of the series is never used a second time: {more_than_once}"
 
 
+def test_driving_systems_do_not_repeat_work_history():
+    for stem in ("closed_loop_driving", "driver_assistance"):
+        candidate = re.compile(r"\bpart candidate(?:Driving|DriverAssistance)System\s*:")
+        systems = [p for p in ADAS.glob(f"{stem}_*.sysml")
+                   if candidate.search(strip_comments(p.read_text(encoding="utf-8")))]
+        assert len(systems) == 1, systems
+        text = " ".join(systems[0].read_text(encoding="utf-8").replace("*", "").split())
+        assert not re.search(r"At the baseline decision:|\w+(?:In|OutOf)Scope\b|\bphase \d+\b|"
+                             r"\bthis increment\b|the owner approved|upstream comment decision", text, re.I)
+        assert systems[0].name == f"{stem}_system.sysml"
+
+
+def test_driving_bench_premises_have_one_owner_and_are_visible_in_assurance():
+    for stem, records in (
+        ("driver_assistance", ("asmSimulatorPathUsable", "asmProcessorInferenceSufficient",
+                               "asmSimulatedConfigurationStandsIn")),
+        ("closed_loop_driving", ("gapBoundedCloudCampaign",)),
+    ):
+        owner = VERIFICATION / f"{stem}_verification_evidence.sysml"
+        sources = {p: strip_comments(p.read_text(encoding="utf-8"))
+                   for folder in (ADAS, VERIFICATION, CONFIGURED) for p in folder.glob(f"{stem}_*.sysml")}
+        for name in records:
+            kind = "IncrementAssumption" if name.startswith("asm") else "IncrementGap"
+            declaration = rf"\bitem\s+{name}\s*:\s*{kind}\b"
+            assert [p for p, code in sources.items() for _ in re.finditer(declaration, code)] == [owner], name
+            assert f"expose {name};" in sources[owner], name
+
+
 def test_driving_shared_and_configured_packages_have_a_unique_archive_source():
     metadata = json.loads((ROOT / ".meta.json").read_text(encoding="utf-8"))
     expected = {}

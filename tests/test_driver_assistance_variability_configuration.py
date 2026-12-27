@@ -296,7 +296,7 @@ def test_no_feature_model_configuration_or_product_model_document_names_an_incre
     assert len(documents) >= 30, "the population of the check must not be vacuous"
     for path in documents:
         text = path.read_text(encoding="utf-8")
-        for name in ("DE4SDV_DriverAssistanceNeedsRequirements", "DE4SDV_DriverAssistanceFraming",
+        for name in ("DE4SDV_DriverAssistanceNeedsRequirements", "DE4SDV_DriverAssistanceSystem",
                      "candidateDriverAssistanceSystem", "DE4SDV_DriverAssistanceVariabilityConfiguration"):
             assert name not in text, (path.name, name)
         assert not re.search(r"\bREQ-DRIVING-0(?:3[6-9]|4[0-4])\b", text), path.name
@@ -436,7 +436,7 @@ def test_the_configured_product_traces_the_realization_the_adapter_the_applicati
             f"dependency candidateProcessRunsTheSelectedApplication from {application}::perceptionAndFusion, "
             f"{application}::safetyGuardianPlanner to configuredProduct::platformStack::vehicleApplication;",
             "dependency configuredProductAdmissionGap from configuredProduct to "
-            "DE4SDV_DriverAssistanceFraming::gapCandidateAdmission;"):
+            "DE4SDV_DriverAssistanceSystem::gapCandidateAdmission;"):
         assert statement in code, statement
     assert len(re.findall(r"\bdependency\b", code)) == 4, "the slice declares no rule-5 link: they live with their clients"
     modules = _own(_body(_code(PHYSICAL), r"\bpart\s+def\s+VisionPilotSCOREApplication\s*\{"))
@@ -653,7 +653,7 @@ def test_the_guide_describes_phase_9_and_its_decisions() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     order = [guide.index(heading) for heading in ("## Physical and software realization (Phase 8)",
                                                   "## Variability and configuration (Phase 9)",
-                                                  "## What the framing already records as open")]
+                                                  "## Current gaps and evidence limits")]
     assert order == sorted(order)
     section = " ".join(guide.split("## Variability and configuration (Phase 9)", 1)[1].split("\n## ", 1)[0].split())
     for text in (IDENTITY, "`visionPilot`", "C014", "C015", "`androidSDV`", "`autosarAdaptive`", "`noMiddleware`",

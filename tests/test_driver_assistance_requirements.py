@@ -43,7 +43,7 @@ GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 UPSTREAM_RECORD = ROOT / "textual-notation-of-model/packages/features/driving/upstream.md"
 PIN = "014e0e7a56ee8e597c2cab8175233f74edd9b856"
 MODEL = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
-SUBJECT_LINE = "subject driverAssistanceSystem :> DE4SDV_DriverAssistanceFraming::candidateDriverAssistanceSystem;"
+SUBJECT_LINE = "subject driverAssistanceSystem :> DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem;"
 
 NEED_SHORT = {
     "needWarnAndBrakeForVehicleAhead": "NEED-DRIVING-008",
@@ -248,7 +248,7 @@ GAP_FRAGMENTS = ("REQ-DRIVING-036", "REQ-DRIVING-037", "REQ-DRIVING-040", "REQ-D
                   "System 2 records in each of their runs the speeds and the times to collision",
                   "Open, each with its owner:", "(the owner of the project)", "(the evaluators of phase 10)",
                   "(System 2)")
-GAP_COMMENT = "comment vehicleTargetCriteriaFixedInPhase5 about DE4SDV_DriverAssistanceFraming::gapVehicleTargetCriteria"
+GAP_COMMENT = "comment vehicleTargetCriteriaFixedInPhase5 about DE4SDV_DriverAssistanceSystem::gapVehicleTargetCriteria"
 #: What the package header must say of phase 5.
 HEADER_FRAGMENTS = ("Phase 5: the requirements derived from these needs", "SRC-UNECE-R152", "REQ-AEBS-012",
                      "The requirements are not core", "visionPilotDrivingStack",
@@ -665,7 +665,7 @@ def test_one_table_defines_each_requirement_with_its_verification_and_frames_the
             framing.append(view)
     assert framing == [VIEW], "one table for phase 5, not two forms of the same requirements"
     body = braced_body(code, f"view {VIEW} : TVD::TableView")
-    assert "private import DE4SDV_DriverAssistanceFraming::vehicleTargetCriteriaConcern;" in code
+    assert "private import DE4SDV_DriverAssistanceSystem::vehicleTargetCriteriaConcern;" in code
     vp = re.search(r"\bviewpoint\s+\w+\s*:\s*SystemRequirementDefinitionViewpoint\s*\{([^{}]*)\}", body)
     assert vp and re.findall(r"\bframe\s+(\w+)\s*;", vp[1]) == [CONCERN, "vehicleTargetCriteriaConcern"]
     assert re.findall(r"\bexpose\s+([^;]+);", body) == list(REQUIREMENTS)

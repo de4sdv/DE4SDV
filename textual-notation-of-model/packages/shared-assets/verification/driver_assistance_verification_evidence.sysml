@@ -55,11 +55,12 @@
  * have lowered its speed before the contact by at most 2.4 km/h: the
  * deceleration calibration decision of 2026-11-21. On 2026-11-21 the
  * verification status of each requirement was set from S1, as the requirements
- * package records (the status decision of 2026-11-21). On 2026-11-22 the owner
- * approved the exact text of a comment on pull request 427 of VisionPilot, and
- * DE4SDV posted it; counterClaimNoUpstreamEndorsementOrRights points to the
- * driving folder's upstream record (upstream.md, Upstream contact) for what
- * DE4SDV sent: the upstream comment decision of 2026-11-22.
+ * package records (the status decision of 2026-11-21).
+ *
+ * The upstream contact record is in features/driving/upstream.md.
+ * It does not establish approval or rights to the network weights.
+ * The counter-claim counterClaimNoUpstreamEndorsementOrRights states
+ * this limit independently of the verdict on each verification case.
  *
  * The outcome vocabulary and the verdict map are this increment's own, with the
  * six literals of INC-DRIVING-001's. The evidence record is one record per run,
@@ -87,17 +88,16 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
   // S1 remains bound to its campaign. For the original decision see
   // baseline/pre-mbple-consolidation-2026-12 and
   // configuration-management/baselines/bl-driving-002-p11.md.
-  private import DE4SDV_DriverAssistanceFraming::candidateVerdictConcern;
-  private import DE4SDV_DriverAssistanceFraming::driverWarningSequenceConcern;
-  private import DE4SDV_DriverAssistanceFraming::asmBenchReuse;
-  private import DE4SDV_DriverAssistanceFraming::asmSimulatedConfigurationStandsIn;
-  private import DE4SDV_DriverAssistanceFraming::gapCameraImageAndGeometry;
-  private import DE4SDV_DriverAssistanceFraming::gapDeclaredOperatingConditions;
-  private import DE4SDV_DriverAssistanceFraming::gapNoSeparateEmergencyFunction;
-  private import DE4SDV_DriverAssistanceFraming::gapCandidateBehaviorUnverified;
-  private import DE4SDV_DriverAssistanceFraming::gapCandidateAdmission;
-  private import DE4SDV_DriverAssistanceFraming::gapUpstreamContactAndRights;
-  private import DE4SDV_DriverAssistanceFraming::gapVehicleTargetCriteria;
+  private import DE4SDV_DriverAssistanceSystem::candidateVerdictConcern;
+  private import DE4SDV_DriverAssistanceSystem::driverWarningSequenceConcern;
+  private import DE4SDV_DriverAssistanceSystem::asmBenchReuse;
+  private import DE4SDV_DriverAssistanceSystem::gapCameraImageAndGeometry;
+  private import DE4SDV_DriverAssistanceSystem::gapDeclaredOperatingConditions;
+  private import DE4SDV_DriverAssistanceSystem::gapNoSeparateEmergencyFunction;
+  private import DE4SDV_DriverAssistanceSystem::gapCandidateBehaviorUnverified;
+  private import DE4SDV_DriverAssistanceSystem::gapCandidateAdmission;
+  private import DE4SDV_DriverAssistanceSystem::gapUpstreamContactAndRights;
+  private import DE4SDV_DriverAssistanceSystem::gapVehicleTargetCriteria;
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
   private import SAF_Viewpoints::*;
@@ -888,7 +888,7 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * and what stays open. The bench is not a product selection.
      */
     ref part system1ConfiguredProduct :> DE4SDV_DriverAssistanceVariabilityConfiguration::configuredProduct;
-    ref part assistanceSoftware :> DE4SDV_DriverAssistanceFraming::candidateDriverAssistanceSystem = system1ConfiguredProduct.assistanceSoftware;
+    ref part assistanceSoftware :> DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem = system1ConfiguredProduct.assistanceSoftware;
   }
 
   part driverAssistanceVerificationBench : DriverAssistanceVerificationBench;
@@ -2263,6 +2263,65 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
     subject verifiedBench :> driverAssistanceVerificationBench;
   }
 
+  // These probe results apply to the stated builds and hosts, not to S1.
+  item asmSimulatorPathUsable : IncrementAssumption {
+    doc /*
+     * The pinned ROS 2 build with CARLA 0.9.16 can use the application's
+     * documented closed-loop path. The bench can read its commands
+     * without changing its decision logic.
+     */
+  }
+  item asmProcessorInferenceSufficient : IncrementAssumption {
+    doc /*
+     * The application's networks run on a processor alone, without a
+     * graphics card, fast enough for its control cycle in closed loop. The
+     * readiness probe below rejects this assumption for the measured host.
+     */
+  }
+
+  item asmSimulatedConfigurationStandsIn : IncrementAssumption {
+    doc /*
+     * The simulated vehicle, its brakes, the road surface, and the simulated
+     * target serve as substitutes. They stand in for the vehicle, the surface,
+     * and the test target that the source regulation prescribes. A verdict
+     * holds for that simulated configuration only.
+     */
+  }
+
+  comment phase8ProcessorInferenceNotHeld about asmProcessorInferenceSufficient
+    /*
+     * Does not hold for the measured host. On 2026-11-15 a host with eight
+     * vCPUs used the CPU provider. The candidate exceeded the 0.1 s cycle
+     * on every measured image. Its three networks in fp32 consumed most of
+     * that time. The loop left most images unprocessed.
+     *
+     * With the CUDA provider on an NVIDIA L4 shared with the simulator,
+     * the ROS 2 build gave one command per step for one minute. The S-CORE
+     * bench uses its own GPU. This probe cannot establish its cadence. A
+     * dropped image in a judged window prevents a verdict
+     * (MAP-DRIVING-DA-CAMERA-IMAGE).
+     */
+
+  comment phase8SimulatorPathHeld about asmSimulatorPathUsable
+    /*
+     * Holds only for the pinned ROS 2 build with CARLA 0.9.16. On
+     * 2026-11-15 CARLA 0.9.16 ran synchronously at a fixed step of 0.1 s
+     * with the two upstream ROS 2 bridge nodes. With CUDA, the unmodified
+     * candidate gave a command for every step in the minute measured. The
+     * S-CORE build uses the DE4SDV interface module instead of ROS 2
+     * (phase8ScoreIntegrationPlaced).
+     *
+     * The CARLA 1.0 probe exercised the server, not the candidate. A
+     * client in an S-CORE process drove the ego vehicle. With a front
+     * camera and a recording camera, the server kept wall-clock pace at
+     * 0.1 s on one NVIDIA L4. At 0.05 s with the front camera and a 1920
+     * by 1080 recording camera, it missed that pace on the L4 on
+     * 2026-11-16. It kept pace on one NVIDIA RTX PRO 6000 on 2026-11-17.
+     *
+     * S1 ran the modified S-CORE build on CARLA 1.0 (GAP-DRIVING-014),
+     * not the ROS 2 build.
+     */
+
   part driverAssistanceVerificationEnvironment : System2EngineeringAndAssuranceSystem {
     doc /*
      * CARLA renders the camera image and moves the vehicle and the targets.
@@ -2571,10 +2630,8 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * No upstream endorsement or rights clearance is asserted: the repository
      * holds no reading of the terms of the network weights and of the data they
      * were trained on, and a result about the project is shown to its
-     * maintainers before it is published (gapUpstreamContactAndRights). Since
-     * the upstream comment decision of 2026-11-22, the driving folder's
-     * upstream record (upstream.md, Upstream contact) states what DE4SDV sent
-     * to the VisionPilot maintainers.
+     * maintainers before it is published (gapUpstreamContactAndRights). See
+     * features/driving/upstream.md for the contact record.
      */
     ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
@@ -2765,11 +2822,11 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
     expose gapUpstreamContactAndRights;
     expose candidateVerdictConcern;
     expose asmBenchReuse;
-    expose DE4SDV_DriverAssistanceFraming::asmSimulatorPathUsable;
-    expose DE4SDV_DriverAssistanceFraming::asmProcessorInferenceSufficient;
-    expose DE4SDV_DriverAssistanceFraming::gapWarningOutput;
-    expose DE4SDV_DriverAssistanceFraming::gapScoreIntegration;
-    expose DE4SDV_DriverAssistanceFraming::gapDriverHmiInProductLine;
+    expose asmSimulatorPathUsable;
+    expose asmProcessorInferenceSufficient;
+    expose DE4SDV_DriverAssistanceSystem::gapWarningOutput;
+    expose DE4SDV_DriverAssistanceSystem::gapScoreIntegration;
+    expose DE4SDV_DriverAssistanceSystem::gapDriverHmiInProductLine;
     expose claimSupportedByVehicleTargetResponseArgument;
     expose claimSupportedByEmergencyBrakingIndependenceArgument;
     expose claimSupportedByDriverWarningSequenceArgument;

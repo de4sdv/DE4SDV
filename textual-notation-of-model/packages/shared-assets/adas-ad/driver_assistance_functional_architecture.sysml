@@ -45,8 +45,8 @@
 
 package DE4SDV_DriverAssistanceFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_DriverAssistanceFraming::driverWarningSequenceConcern;
-  private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;
+  private import DE4SDV_DriverAssistanceSystem::driverWarningSequenceConcern;
+  private import DE4SDV_DriverAssistanceSystem::DriverAssistanceSystem;
   private import DE4SDV_OperationalContext::SubjectVehicle;
   private import DE4SDV_OperationalContext::Driver;
   private import DE4SDV_DriverAssistanceOperationalContext::FrontCameraImage;

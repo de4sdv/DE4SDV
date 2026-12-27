@@ -639,7 +639,7 @@ Systems engineers and software developers need the exchanges between the logical
 - **Viewpoint:** `selectedNeedsViewpoint` (`StakeholderRequirementDefinitionViewpoint`)
 - **View type:** `TVD::TableView`
 - **Concern:** `driverAssistanceNeedsConcern` — Systems engineers and product-line engineers need the stakeholder needs of the candidate driver-assistance system, with their statements, sources, and planned stakeholder reviews.
-- **Concern:** `candidateVerdictConcern` — Product-line engineers and verification engineers need the lifecycle decision to rest on a pass or fail for each requirement and scenario.
+- **Concern:** `candidateVerdictConcern` — Product-line engineers and verification engineers need a verdict for each requirement and scenario, including an explicit inconclusive result when evidence is insufficient.
 - **Exposes:** `needWarnAndBrakeForVehicleAhead`, `needNoReactionWithoutImminentCollision`, `needWarningRequestForTheDriver`, `needRunsIdentifyTheCandidate`
 
 - **Diagram status:** Published from the committed SysIDE SVG.

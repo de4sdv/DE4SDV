@@ -20,7 +20,7 @@ MODEL = ADAS / "driver_assistance_needs_requirements.sysml"
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 PACKAGE = "DE4SDV_DriverAssistanceNeedsRequirements"
 CONTEXT_PACKAGE = "DE4SDV_DriverAssistanceOperationalContext"
-SYSTEM_OF_INTEREST = "DE4SDV_DriverAssistanceFraming::candidateDriverAssistanceSystem"
+SYSTEM_OF_INTEREST = "DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem"
 INCREMENT = "INC-DRIVING-002"
 VISIONPILOT_PIN = "014e0e7a56ee8e597c2cab8175233f74edd9b856"
 
@@ -488,7 +488,7 @@ def test_the_original_charter_lists_the_needs_package():
 def test_the_guide_has_a_phase_4_section_and_names_phase_5_next():
     guide = GUIDE.read_text(encoding="utf-8")
     assert guide.index("## Capability classification (Phase 3)") < guide.index("## Stakeholder needs (Phase 4)") \
-        < guide.index("## What the framing already records as open")
+        < guide.index("## Current gaps and evidence limits")
     section = " ".join(guide.split("## Stakeholder needs (Phase 4)", 1)[1].split("\n## ", 1)[0].split())
     for short, _roles, _concern in NEEDS.values():
         assert short in section, short
