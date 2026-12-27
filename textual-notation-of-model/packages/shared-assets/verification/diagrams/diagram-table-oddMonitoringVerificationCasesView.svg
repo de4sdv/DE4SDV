@@ -52,9 +52,9 @@
   </text>
   <rect x="734" y="94" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="746" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="746" dy="0">Phase 8 realization, full monitor</tspan>
-    <tspan x="746" dy="20">software, and judged runs (SC-ODD-001 to</tspan>
-    <tspan x="746" dy="20">SC-ODD-006)</tspan>
+    <tspan x="746" dy="0">Physical and software realization, full</tspan>
+    <tspan x="746" dy="20">monitor software, and judged runs (SC-</tspan>
+    <tspan x="746" dy="20">ODD-001 to SC-ODD-006)</tspan>
   </text>
   <rect x="1094" y="94" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1106" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -328,8 +328,8 @@
   </text>
   <rect x="734" y="1214" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="746" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="746" dy="0">Phase 8 realization and SC-ODD-001 to SC-</tspan>
-    <tspan x="746" dy="20">ODD-006</tspan>
+    <tspan x="746" dy="0">Physical and software realization and SC-</tspan>
+    <tspan x="746" dy="20">ODD-001 to SC-ODD-006</tspan>
   </text>
   <rect x="1094" y="1214" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1106" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -433,8 +433,8 @@
   </text>
   <rect x="734" y="1674" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="746" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="746" dy="0">Phase 8 realization, monitor code and SC-</tspan>
-    <tspan x="746" dy="20">ODD-001 to SC-ODD-006</tspan>
+    <tspan x="746" dy="0">Physical and software realization, monitor</tspan>
+    <tspan x="746" dy="20">code and SC-ODD-001 to SC-ODD-006</tspan>
   </text>
   <rect x="1094" y="1674" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1106" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">

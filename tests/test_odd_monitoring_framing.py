@@ -845,10 +845,10 @@ def test_original_concerns_keep_their_holders_and_answering_viewpoints() -> None
     for name, (kind, _items, _part, holders, _sentences, answers) in PHASE1_CONCERNS.items():
         body = braced_body(code, f"concern {name} : {kind}")
         assert re.findall(r"\bstakeholder\s+(\w+)\s*:\s*(\w+)\s*;", body) == holders, name
+        target = rf"\bframe\s+(?:DE4SDV_ODDMonitoringSystem\s*::\s*)?{name}\s*;"
         actual = []
         for path, source in consumers.items():
             for decl, viewpoint in re.findall(r"\b(viewpoint\s+\w+\s*:\s*(\w+))\s*\{", source):
-                target = rf"\bframe\s+(?:DE4SDV_ODDMonitoringSystem\s*::\s*)?{name}\s*;"
                 for _ in re.finditer(target, braced_body(source, decl)):
                     assert f"private import DE4SDV_ODDMonitoringSystem::{name};" in source, path
                     actual.append(viewpoint)
@@ -866,6 +866,8 @@ def test_original_concerns_keep_their_holders_and_answering_viewpoints() -> None
                 rf"\s*frame\s+oddMonitoringRequirementTraceConcern\s*;\s*frame\s+{name}\s*;\s*",
                 braced_body(table, declaration),
             )
+        # A qualified viewpoint type can escape the header scan, but not the frame count.
+        assert sum(len(re.findall(target, source)) for source in consumers.values()) == len(expected), name
         assert sorted(actual) == sorted(expected), name
 
 
