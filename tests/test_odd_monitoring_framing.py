@@ -848,10 +848,25 @@ def test_original_concerns_keep_their_holders_and_answering_viewpoints() -> None
         actual = []
         for path, source in consumers.items():
             for decl, viewpoint in re.findall(r"\b(viewpoint\s+\w+\s*:\s*(\w+))\s*\{", source):
-                if re.search(rf"\bframe\s+{name}\s*;", braced_body(source, decl)):
+                target = rf"\bframe\s+(?:DE4SDV_ODDMonitoringSystem\s*::\s*)?{name}\s*;"
+                for _ in re.finditer(target, braced_body(source, decl)):
                     assert f"private import DE4SDV_ODDMonitoringSystem::{name};" in source, path
                     actual.append(viewpoint)
-        assert sorted(actual) == sorted(viewpoint for _, viewpoint in answers), name
+        expected = [viewpoint for _, viewpoint in answers]
+        if name == "oddVerdictAndProjectionAssuranceConcern":
+            # The monitor specifies the criteria. Verification still owns the answer.
+            expected.append("SystemRequirementDefinitionViewpoint")
+            source = consumers[ADAS / "odd_monitoring_needs_requirements.sysml"]
+            table = braced_body(source, "view oddMonitoringRequirementsView : TVD::TableView")
+            declaration = "viewpoint selectedODDRequirementDefinitionViewpoint : SystemRequirementDefinitionViewpoint"
+            assert table.count(declaration) == 1
+            before = table.partition(declaration)[0]
+            assert before.count("{") == before.count("}"), "The table must own the viewpoint, not a column"
+            assert re.fullmatch(
+                rf"\s*frame\s+oddMonitoringRequirementTraceConcern\s*;\s*frame\s+{name}\s*;\s*",
+                braced_body(table, declaration),
+            )
+        assert sorted(actual) == sorted(expected), name
 
 
 def _retired_references(folder: Path) -> dict[Path, set[str]]:

@@ -39,6 +39,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
   private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
+  private import DE4SDV_ODDMonitoringSystem::oddVerdictAndProjectionAssuranceConcern;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
@@ -774,6 +775,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
   view oddMonitoringRequirementsView : TVD::TableView {
     viewpoint selectedODDRequirementDefinitionViewpoint : SystemRequirementDefinitionViewpoint {
       frame oddMonitoringRequirementTraceConcern;
+      frame oddVerdictAndProjectionAssuranceConcern;
     }
 
     expose reqLoadDeterministicProjectedODDRuleset;

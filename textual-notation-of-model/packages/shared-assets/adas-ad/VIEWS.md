@@ -900,12 +900,11 @@ Systems engineers and product-line engineers need the stakeholder needs of the r
 
 ### `oddMonitoringRequirementsView`
 
-Verification engineers and open-source reviewers need each requirement of the runtime ODD monitor traced to the need it derives from.
-
 - **Source:** `odd_monitoring_needs_requirements.sysml`
 - **Viewpoint:** `selectedODDRequirementDefinitionViewpoint` (`SystemRequirementDefinitionViewpoint`)
 - **View type:** `TVD::TableView`
-- **Concern:** `oddMonitoringRequirementTraceConcern`
+- **Concern:** `oddMonitoringRequirementTraceConcern` — Verification engineers and open-source reviewers need each requirement of the runtime ODD monitor traced to the need it derives from.
+- **Concern:** `oddVerdictAndProjectionAssuranceConcern` — Product-line engineers and verification engineers need a measured verdict per requirement for in-ODD operation, inhibition, exit, sensor loss and recovery.
 - **Exposes:** `reqLoadDeterministicProjectedODDRuleset`, `reqEvaluateCODSampleIntoMonitorStateWithin100Ms`, `reqPermitEngagementInsideDeclaredHighwayODD`, `reqWithholdEngagementOutsideDeclaredHighwayODD`, `reqTriggerControlledDisengagementOnODDDeparture`, `reqWithholdEngagementWhenMonitorStateIsUnknownFailClosed`, `reqTriggerFailClosedDisengagementOnObservationLoss`, `reqPublishMonitorStateAndCauseSeparatelyWithin200Ms`, `reqExchangeODDMonitorOutputsOverEclipseSCORE`, `reqRestoreEligibilityAfter3SecondsContinuousRecovery`, `reqRequireNewDriverRequestAfterControlledDisengagement`, `reqIssueZeroCommandsToIndependentEmergencyBrakingPath`, `reqRecordMonitorRunIdentityBeforeFirstSample`
 
 - **Diagram status:** Published from the committed SysIDE SVG.

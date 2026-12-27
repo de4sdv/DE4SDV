@@ -445,9 +445,14 @@ at the `100 ms` bench tick cadence:
   identity (artifact SHA-256 digests, commit, diff and verbatim settings)
   before the first COD sample.
 
-One Phase 5 table view publishes this set: `oddMonitoringRequirementsView`
-(`SystemRequirementDefinitionViewpoint` framing
-`oddMonitoringRequirementTraceConcern`). Phase 5 left empirical feasibility of
+The `oddMonitoringRequirementsView` table shows the verification method and
+success criteria for each requirement. Its `SystemRequirementDefinitionViewpoint`
+frames `oddMonitoringRequirementTraceConcern` and
+`oddVerdictAndProjectionAssuranceConcern`. Use the table to check what a
+verdict requires. Use `oddMonitoringAssuranceView` in Verification to check
+the evidence and its limits.
+
+Phase 5 left empirical feasibility of
 every candidate threshold to the `Town06_Opt` readiness probe, later confirmed
 in probe P1 and Phase 10b. No hardware sensor, on-road, safety, SOTIF,
 compliance or product-line admission claim is made.
