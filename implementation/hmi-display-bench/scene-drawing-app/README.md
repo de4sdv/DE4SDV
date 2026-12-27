@@ -218,7 +218,7 @@ its own that are never values. Its rules, each pinned by
    high) seen from behind. Perspective sets its size, and its rear centre
    sits at its position. The scene gives no object type or size. A car
    stands in because candidate targets are vehicles (pedestrian/bicycle
-   out of scope, see [`pedestrianAndBicycleTargetsOutOfScope`](../../../textual-notation-of-model/packages/features/driving/driver_assistance_framing.sysml)). Body colour
+   out of scope, see [`pedestrianAndBicycleTargetsOutOfScope`](https://github.com/de4sdv/DE4SDV/blob/1ff71fdc0f48bb41aa18f00f38f8d5caf53c6735/textual-notation-of-model/packages/features/driving/driver_assistance_framing.sysml)). Body colour
    matches level (1, 2, or other), shaded into distance fog:
    `fog = clamp((ahead - 20 m)/140 m, 0, 0.8)`. Each car has a soft
    shadow, glass, roof, and light bar, drawn far to near.

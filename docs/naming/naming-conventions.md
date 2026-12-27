@@ -429,7 +429,7 @@ new work must never follow it.
 
 - **Filenames:** Use `lower_snake_case.sysml`, named for the enduring
   engineering concern (or, for immutable increment records, explicitly by that
-  record). Enduring concerns are framing, operational context, stakeholder
+  record). Enduring concerns include system boundaries, operational context, stakeholder
   needs, requirements, functional architecture, logical architecture,
   physical/software realization, variability/configuration, and
   verification/evidence.
@@ -473,10 +473,21 @@ new work must never follow it.
 
 ### Living shared-assets architecture naming
 
-Living System 1 shared-asset packages under
-`textual-notation-of-model/packages/shared-assets/` enforce explicit
-architecture-layer naming rules (legacy slices under `packages/features/` stay
-exempt until consolidated):
+Name each file and package under `textual-notation-of-model/packages/shared-assets/`
+for the system or engineering concern it owns. Do not use `*_framing.sysml`
+or a package name ending in `Framing`. Use `*_system.sysml` for a separate
+system boundary. Do not create a file just to fit the pattern.
+
+Keep the work charter, scope lists and baseline decision outside shared
+assets. A viewpoint can still frame a stakeholder concern. Keep technical
+assumptions, gaps and evidence limits where they apply. See the
+[workflow](../../methodologies/sysmod-sysmlv2/increment-workflow.md#workflow-phases).
+The check permits only the existing verification scenarios, stop condition
+and predecessor decision that use `InScopeItem` or `IncrementLifecycleDecision`.
+They do not authorize new scope lists. Legacy slices under `packages/features/`
+keep their names until migration.
+
+Architecture layers follow these rules:
 
 - **E/E realization roots (`#PhysicalEERealization`):** Every anchored
   `part def` name must end with `EERealization`. Bare `*Physical` or
@@ -503,12 +514,11 @@ exempt until consolidated):
 
 ## 9. Canonical engineering-concern vocabulary
 
-Enduring concern partitions per subject (AEBS shown; middleware uses the
-middleware spelling):
+Examples of enduring engineering concerns and their owners:
 
 | Concern | File | Global package |
 |---|---|---|
-| Framing | `aebs_framing.sysml` | `DE4SDV_AEBSFraming` |
+| System boundary | `driver_assistance_system.sysml` | `DE4SDV_DriverAssistanceSystem` |
 | Operational context | `aebs_operational_context.sysml` | `DE4SDV_AEBSOperationalContext` |
 | Stakeholder needs / requirements | `aebs_needs_requirements.sysml` | `DE4SDV_AEBSNeedsRequirements` |
 | Functional architecture | `aebs_functional_architecture.sysml` | `DE4SDV_AEBSFunctionalArchitecture` |
@@ -540,9 +550,10 @@ Notes:
 
 - **SysML** owns engineering semantics: definitions, usages, requirements,
   needs, concerns, views, allocations, gaps, evidence contracts.
-- **YAML** owns increment identity/status, framing indexes, source-alignment
-  references, and additive planning/evidence metadata. It must not duplicate
-  SysML semantics and is never the sole semantic source.
+- **GitHub Issues and Milestones** track active work. Configuration management
+  records closed baselines. Keep historical references at their original revision.
+- **YAML** can carry source references and planning or evidence metadata.
+  It must not duplicate SysML semantics.
 - **Generated artifacts** (`VIEWS.md`, `diagrams/*.svg`, scenario manifests,
   product-model projections, `.meta.json`) follow their generator and their
   canonical source identities. Never hand-rename generated output while the
@@ -564,7 +575,8 @@ objective rules:
 - unexplained increment-number patterns in canonical concern filenames;
 - adjacent redundant `SDV` + `Vehicle` tokens in project-owned SysML
   filenames and declarations;
-- living shared-assets architecture-layer suffixes and logical/physical root
+- shared file and package names, reserved charter terms in code,
+  architecture-layer suffixes and logical/physical root
   composition names (§8);
 - the abbreviation policy for new names;
 - registered identifier prefixes and subject namespaces;

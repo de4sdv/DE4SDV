@@ -17,9 +17,12 @@ compliance or type-approval claim follows; see
 
 ## Authoritative frame
 
-- [SysML framing model](../../textual-notation-of-model/packages/features/driving/driver_assistance_framing.sysml):
-  `INC-DRIVING-002`, its engineering question, charter, scope, assumptions,
-  open gaps, Phase 1 concerns and the baseline decision of Phase 11.
+- [Shared driver-assistance boundary](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml):
+  the candidate, its VisionPilot feature link, integration assumption, gaps and concerns.
+  The simulation assumptions and probe results belong to the verification bench.
+- [Original framing](https://github.com/de4sdv/DE4SDV/blob/1ff71fdc0f48bb41aa18f00f38f8d5caf53c6735/textual-notation-of-model/packages/features/driving/driver_assistance_framing.sysml):
+  `INC-DRIVING-002`, its engineering question, charter, scope and baseline
+  decision. Use this record for the original scope labels.
 - [SysML variability and configuration](../../textual-notation-of-model/packages/features/driving/driver_assistance_variability_configuration.sysml):
   the Phase 9 configured product DRIVING-CONFIG-002, bound to the receipt of
   its feature configuration.
@@ -31,12 +34,15 @@ compliance or type-approval claim follows; see
   The tag `baseline/pre-mbple-consolidation-2026-12` preserves the original verification file.
   The shared model references three fields in each [S1 record](../../implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/records.json)
   instead of copying machine-specific values.
+  Verification owns the System 2 environment. The limits on approval, warning
+  modes and tuning now trace to the simulation assumption and the warning
+  and verdict concerns.
   [BL-DRIVING-002-P11](../../configuration-management/baselines/bl-driving-002-p11.md)
   records the limits of S1. The session reader uses the model at the requested
   commit. It reports missing or ambiguous sources instead of guessing. The move
   does not transfer a verdict to a new build.
-- [Syside framing review view](../../textual-notation-of-model/packages/features/driving/VIEWS.md):
-  the generated model review artifact, not a runtime architecture claim.
+- [Requirements table](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md#driverassistancerequirementsview):
+  the criteria for a vehicle target and the limits of a simulation result.
 - [Upstream provenance](../../textual-notation-of-model/packages/features/driving/upstream.md#visionpilot)
   and the
   [questions for the maintainers](../../textual-notation-of-model/packages/features/driving/upstream.md#questions-requiring-upstream-engagement).
@@ -90,9 +96,11 @@ A verdict is only useful if it answers the questions of the people who rely
 on it. Phase 1 names those questions: one concern per question of the
 in-scope items, held by the parties whose interest it states. The occupants
 and the road users hold their own concern beside the engineering roles. Each
-concern is typed by the SAF or DE4SDV concern that asks its question. Its text
-names the view of a later phase that answers it. The framing viewpoint frames
-all six until those views exist.
+concern uses the SAF or DE4SDV type that matches the question. The
+viewpoint of each view frames the concerns it addresses. The requirements
+table frames the vehicle-target criteria concern. The needs table identifies
+what a verdict must cover. The assurance view shows the records, assumptions
+and gaps that limit each claim. No verdict transfers to another build.
 
 - **Vehicle target and no reaction:** `vehicleTargetResponseConcern`. The
   vehicle warns its driver and brakes when a collision with a vehicle ahead is
@@ -138,7 +146,7 @@ The [context and story views](../../textual-notation-of-model/packages/shared-as
 show the same candidate that performs the functions in ADAS/AD.
 
 - **System of interest:** `candidateSystem`, typed by
-  `DriverAssistanceSystem`, the charter's system of interest. No nested parts
+  `DriverAssistanceSystem`, the shared system of interest. No nested parts
   until the architecture phases.
 - **Context:** the vehicle, the road environment, a stationary vehicle target,
   a moving vehicle target, and the driver. It also includes the Eclipse S-CORE
@@ -172,10 +180,13 @@ show the same candidate that performs the functions in ADAS/AD.
   `vehicleTargetResponseConcern`, which Phase 1 says the story answers.
 - **System 2 stays out:** CARLA, the cloud hosts, the scenario runner, the
   evaluators, the capture and the recordings stay in
-  `driverAssistanceVerificationEnvironment`.
+  `driverAssistanceVerificationEnvironment` in shared verification. The
+  `driverAssistanceVerificationSystem` performer keeps all nine cases and
+  the link to `GAP-DRIVING-014`.
 
 `tests/test_driver_assistance_operational_context.py` pins the boundary, the
-bindings, the scenarios, the flows, the views and the traces to Phase 0.
+bindings, the scenarios, the flows, the views and the traces to the concerns,
+assumptions and gaps.
 
 ## Capability classification (Phase 3)
 
@@ -207,7 +218,7 @@ The proposed scope change keeps Vehicle-Target AEBS and the independence of
 the protected emergency command path common. VisionPilot sends braking in
 its one driving command. The candidate has no independent protected emergency
 command path. How a member would meet both obligations remains open.
-See `gapNoSeparateEmergencyFunction` in the framing.
+See `gapNoSeparateEmergencyFunction` in the shared driver-assistance system.
 
 Three items are open.
 
@@ -310,7 +321,7 @@ functional; Phase 6 allocates each of those to a function.
   difference, the SHA-256 of each network and configuration file, and the
   launch settings, verbatim.
 
-One table, the requirement definition table that the framing names, shows each
+The requirement definition table for the criteria concern shows each
 requirement with its statement, source, rationale, verification method and
 success criteria. It answers the criteria concern of Phase 1,
 `vehicleTargetCriteriaConcern`. Each vehicle-target criterion's source and
@@ -703,10 +714,10 @@ when it is measured.
 
 On 2026-11-15, the owner chose a dedicated NVIDIA L4 GPU on the S-CORE host for
 the candidate's networks. The Phase 8 readiness probe found the processor alone
-too slow for the 0.1 s cycle. Therefore, the framing's assumption that the
+too slow for the 0.1 s cycle. Therefore, the bench assumption that the
 networks run on a processor alone does not hold. The candidate runs with the
 CUDA provider that its own configuration sets. The probe also ran upstream's
-simulator path with CARLA 0.9.16 as the framing assumed. Two items remain to be
+simulator path with CARLA 0.9.16 as the bench assumed. Two items remain to be
 shown before Phase 10. The first is linking the one S-CORE process with the
 ONNX Runtime build for CUDA. The second is the candidate record reaching a
 vehicle interface that subscribes after publication.
@@ -864,12 +875,12 @@ product line.
   selected variants. The identity binds the SHA-256 of the receipt, and Phase
   10 evidence binds the identity. The definition specializes no member-product
   type: the member decision that amends ADR 0014 follows the runnable proof, as
-  the framing's admission gap asks.
+  the system's admission gap asks.
 - **The links of rule 5.** Until the configuration evaluator reads links of
   increment elements and the existing links have moved, rule 5 takes its
   dependency form (ADR 0027 decision 8). The links are declared with their
   clients: `assistanceSystemOnVisionPilotFeature` links the system of interest
-  to `visionPilot` in the framing. In the requirements package, one dependency
+  to `visionPilot` in the shared system. In the requirements package, one dependency
   each links REQ-DRIVING-038, REQ-DRIVING-039, REQ-DRIVING-042, and
   REQ-DRIVING-043 to `eclipseSCORE`. REQ-DRIVING-040, REQ-DRIVING-042, and
   REQ-DRIVING-043 also depend on `guestAndroidSDV`. Their term *warning
@@ -955,8 +966,8 @@ shape.
 - **Claims before evidence.** Five claims, one for each Phase 1 concern whose
   question the cases answer, each with an argument that cites its cases.
   `vehicleTargetCriteriaConcern` has no claim: the requirement table of Phase 5
-  answers it, and no run does. Twelve counter-claims restate the framing's
-  non-claims, each tied to its record. They cover the simulated configuration,
+  answers it, and no run does. Twelve counter-claims link the limits of the
+  results to the assumptions, concerns and gaps. They cover the simulated configuration,
   rendered camera images, and runs outside declared conditions. They also cover
   no compliance or approval and nothing about UNECE R152 (tied also to
   `gapVehicleTargetCriteria`). Further counter-claims cover no independent
@@ -1028,7 +1039,9 @@ simulation, and no statement about compliance or on-road behavior.
   `rawObservationArtifact` and `benchRecordingArtifact`, follow the pointer after
   `records.json#` in the session's `records.json`. For each decoded field value,
   check the SHA-256 of `value.encode("utf-8")`, not the file it names. Substituting those values restores
-  the tagged verification file byte for byte. When the evaluators or
+  the original S1 records byte for byte, not the surrounding model.
+  The environment and the links to the counter-claims have changed.
+  When the evaluators or
   desk records change, `tools/refresh_driver_assistance_s1_evidence.py`
   refreshes the directory and model in one command. The baseline verdict table
   and the `verificationStatus` of the nine requirements are written by hand.
@@ -1069,10 +1082,9 @@ simulation, and no statement about compliance or on-road behavior.
 
 ## Baseline (Phase 11)
 
-`driver_assistance_framing.sysml` holds the baseline decision of the
-increment, `driverAssistanceBaselineDecision` (BL-DRIVING-002-P11), and each
-of the 11 gap records states the disposition the baseline gives it. The
-framing view shows the decision beside the framing decision it answers.
+The original framing records `driverAssistanceBaselineDecision` (BL-DRIVING-002-P11),
+and each of the 11 gap records states the disposition the baseline gives it.
+The original view shows the decision beside the framing decision it answers.
 
 - **Accepted: the integration as built.** The model of phases 0 to 10 and the
   bench under `implementation/driver-assistance-bench/`. VisionPilot at
@@ -1165,69 +1177,67 @@ No safety, on-road, compliance, type-approval, certification or membership
 claim follows from the baseline. A criterion met in simulation holds for the
 simulated configuration only.
 
-## What the framing already records as open
+## Current gaps and evidence limits
 
-Each point is a gap of the model, in the model's own words.
+Each point quotes the current system model. See the original framing for
+questions before S1 and the [upstream record](../../textual-notation-of-model/packages/features/driving/upstream.md)
+for the contact history.
 
-- **No criteria for a vehicle target** (`gapVehicleTargetCriteria`). The
-  regulation-derived criteria of record cover the pedestrian and the bicycle
-  target. None exists for a vehicle target.
-- **No emergency function apart from the speed planner**
-  (`gapNoSeparateEmergencyFunction`). At the inspected revision the
-  application marks its forward-collision warning and its emergency braking
-  from the acceleration that its speed planner computes. It has no emergency
-  function apart from that planner. Whether the candidate's braking can stand
-  for the common capability, or the platform has to add an independent
-  function, is open. The lifecycle decision turns on it.
-- **No warning output** (`gapWarningOutput`). At the inspected revision the
-  application writes its steering and its acceleration to its vehicle
-  interface. That interface carries no warning. The warnings go to the
-  application's own visualization and to its own data log, each only when it
-  is switched on. A warning request at the system boundary, which the AAOS SDV
-  needs, is an output that the application does not have.
-- **No result on the DE4SDV bench** (`gapCandidateBehaviorUnverified`). No
-  closed-loop result of the application exists on the DE4SDV bench, and DE4SDV
-  has run neither the inspected revision nor a change to it.
-- **No Eclipse S-CORE binding** (`gapScoreIntegration`). The application is
-  one process with its own loop. At the inspected revision it has no binding
-  to Eclipse S-CORE communication and no S-CORE supervision. How its driving
-  command, its warning request and its state enter the S-CORE path without a
-  bypass is open.
-- **Simulated images** (`gapCameraImageAndGeometry`). Whether the application
-  detects the simulated target at the distances that the criteria need is not
-  known. Its distance estimate depends on a camera calibration that has to
-  match the simulated camera.
+- **Vehicle-target criteria for the common AEBS**
+  (`gapVehicleTargetCriteria`). The common AEBS still lacks quantified
+  obligations for detection, warning timing and modality, braking demand and
+  non-activation for a vehicle target. Simulation cannot establish
+  observability or compliance on a real vehicle.
+- **Independence of emergency braking**
+  (`gapNoSeparateEmergencyFunction`). The candidate derives its warning and
+  emergency braking from the speed planner's acceleration. It sends one
+  driving command. It has no independent protected emergency command path
+  (counterClaimNoIndependentEmergencyPath). Whether this braking can serve
+  the common capability remains open.
+- **Warning delivery**
+  (`gapWarningOutput`). At the inspected revision the vehicle interface
+  carries steering and acceleration but no warning. The application's own
+  visualization and log cannot warn the driver through AAOS SDV. The
+  modified build adds a hand-off (phase8WarningOutputPlaced). The upstream
+  revision lacks this output.
+- **No result for the unmodified application**
+  (`gapCandidateBehaviorUnverified`). S1 covers the modified build only. Its
+  verdicts apply to VisionPilot 014e0e7a with the DE4SDV S-CORE interface
+  and visualization recorder (counterClaimBuildWithUnmergedChanges).
+- **Eclipse S-CORE binding**
+  (`gapScoreIntegration`). The modified application runs under the Eclipse
+  S-CORE Launch Manager. The DE4SDV interface carries its driving command
+  and warning request at the process boundary
+  (phase8ScoreIntegrationPlaced). The inspected upstream revision lacks this
+  binding.
+- **Simulated images**
+  (`gapCameraImageAndGeometry`). The network's training images differ from
+  the rendered images. Distance estimation depends on calibration. S1 does
+  not identify whether detection range or calibration explains the failures
+  of VC-DRIVING-036, VC-DRIVING-037 and VC-DRIVING-042.
 - **Two scenarios outside the declared conditions**
-  (`gapDeclaredOperatingConditions`). The candidate's documentation declares
-  its hands-free mode only for highways and motorways with clearly marked lane
-  lines, in fair weather and visibility. It also requires speeds up to 70 mph
-  (about 113 km/h), no construction zones or roadwork, and continuous human
-  driver supervision. Supervision by a driver falls under driver monitoring,
-  which is out of scope (driverInteractionOutOfScope); the road, the weather
-  and the speed place each scenario. The scenarios with a stationary or slower
-  moving vehicle target ahead in the lane run on a highway-type road in fair
-  weather. Both stay inside these conditions. The two scenarios in which no
-  reaction is due lie outside the declared conditions. A tight curve with guard
-  pipes and a turn at a corner are no highway situations. Both come from the
-  regulation's false-reaction scenarios and stay in the scope. Phase 10 reports
-  the runs outside the declared conditions apart from the runs inside them.
-- **No admission** (`gapCandidateAdmission`). This increment admits no member
-  and changes no scope decision. Phase 3 classifies the candidate and names
-  the scope decisions that the owner would have to take.
+  (`gapDeclaredOperatingConditions`). Classify the scenarios by road,
+  weather and speed only. SC-DRIVING-012 and SC-DRIVING-013 use
+  highway-type roads in fair weather within those limits. The tight curve
+  with guard pipes and the turn at a corner in SC-DRIVING-014 and
+  SC-DRIVING-015 lie outside them. Report the two groups separately. The
+  tests do not establish human supervision or assess driver monitoring.
+- **No admission**
+  (`gapCandidateAdmission`). The VisionPilot reference is valid but outside
+  the planned portfolio. It selects no Autoware and no LiDAR. Selecting
+  S-CORE Integrated and the display does not make the reference a planned
+  member.
 - **Upstream contact and rights clearance**
-  (`gapUpstreamContactAndRights`). After the baseline, on 2026-11-22: DE4SDV
-  posted a comment on pull request 427 of VisionPilot, by the upstream comment
-  decision of 2026-11-22. The driving folder's upstream record (upstream.md,
-  Upstream contact) states what it reports, what it asks and what it leaves out.
-  It does not show the maintainers the draft of the warning output or the
-  interface seam. No endorsement and no rights clearance exists.
+  (`gapUpstreamContactAndRights`). No upstream endorsement or rights
+  clearance exists. The code licence does not clear the network weights or
+  their training data. The repository holds no review of those terms.
 - **The HMI display's place in the product line**
-  (`gapDriverHmiInProductLine`). The feature model holds the HMI display as an
-  optional feature requiring the AAOS SDV guest, and neither governed member
-  selects it. Meanwhile, the product line requires every member product to warn
-  the driver. On 2026-11-13, the owner decided that every member product has an
-  HMI display, realized according to the member's integration mode. That
-  revision of the governed scope is made outside this increment.
+  (`gapDriverHmiInProductLine`). ADR 0026 makes the HMI display common to
+  every planned member. Its realization depends on the member's integration
+  mode. The standalone member selects the display without an AAOS SDV guest.
+  The two integrated members select the display in the AAOS SDV guest. The
+  feature hmiDisplay remains optional outside the planned portfolio. Whether
+  the acoustic warning is common remains open.
 
 The gaps refer to the
 [AEBS requirements](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml)
@@ -1291,5 +1301,5 @@ tests/test_trace_allocation_completeness.py -q`. These are
 repository and lexical checks, not SysML semantic validation and not runtime
 verification. Use `python scripts/validate_sysml.py` where a licensed
 validator is available, or request the maintainer-run **Privileged Syside
-Validation** on the reviewed head. The framing view and its published diagram
-come from that Syside run.
+Validation** on the reviewed head. Generate the drawings with Syside on the
+same revision before using them for review.

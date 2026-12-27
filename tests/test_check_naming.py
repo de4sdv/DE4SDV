@@ -208,17 +208,16 @@ def test_sysml_short_name_shapes_in_prose_or_strings_are_not_scanned():
 
 
 def test_real_model_short_names_are_on_the_scanned_surface():
-    """The reference increment's short name reaches the scan; the same file with
-    an unregistered subject in that short name fails (planted on a copy)."""
-    framing = ROOT / "textual-notation-of-model/packages/features/driving/closed_loop_driving_framing.sysml"
-    text = framing.read_text(encoding="utf-8")
+    """Use a real short name from the shared driving requirements, then plant a bad subject."""
+    requirements = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+    text = requirements.read_text(encoding="utf-8")
     prepared = check_naming._prepare_text_for_suffix(text, suffix=".sysml")
-    assert "INC-DRIVING-001" in [m.group(0) for m in check_naming._ID_TOKEN.finditer(prepared)]
-    assert _sysml_errors(text, name="framing.sysml") == []
-    planted = text.replace("<'INC-DRIVING-001'>", "<'INC-TEST-001'>", 1)
+    assert "REQ-DRIVING-001" in [m.group(0) for m in check_naming._ID_TOKEN.finditer(prepared)]
+    assert _sysml_errors(text, name="requirements.sysml") == []
+    planted = text.replace("<'REQ-DRIVING-001'>", "<'REQ-TEST-001'>", 1)
     assert planted != text
-    errors = _sysml_errors(planted, name="framing.sysml")
-    assert errors == ["unregistered identifier subject 'TEST' in framing.sysml"], errors
+    errors = _sysml_errors(planted, name="requirements.sysml")
+    assert errors == ["unregistered identifier subject 'TEST' in requirements.sysml"], errors
 
 
 def test_markdown_fenced_example_is_exempt():
@@ -565,6 +564,77 @@ def test_aggregate_scanner_governs_tracked_file_under_ignored_dir(
 
 def _arch_errors(text: str, name: str = "shared-assets/vehicle/fixture.sysml") -> list[str]:
     return check_naming.check_shared_assets_architecture_names_in_text(text, display_path=name)
+
+
+def test_shared_assets_reject_work_package_names_even_without_a_charter():
+    path = "shared-assets/brakes/brake_framing.sysml"
+    errors = _arch_errors("package DE4SDV_BrakeSystem {}", path)
+    assert len(errors) == 1 and path in errors[0] and "ADR 0029" in errors[0]
+    for name in ("DE4SDV_BrakeFraming", "'Brake Framing'"):
+        errors = _arch_errors(f"package <B> /* old name */ {name} {{}}")
+        assert len(errors) == 1 and name in errors[0], errors
+    assert _arch_errors("package/* boundary */BrakeFraming {}")
+
+
+def test_renaming_a_charter_does_not_make_it_a_shared_system():
+    for declaration, marker in (
+        ("item plan : Governance::IncrementCharter;", "IncrementCharter"),
+        ("item boundary : IncrementScope;", "IncrementScope"),
+        ("attribute :>> expectedArtifacts = ();", "expectedArtifacts"),
+        ("item decision : IncrementBaselineDecision;", "IncrementBaselineDecision"),
+        ("occurrence def BrakeWork :> EngineeringIncrement;", "EngineeringIncrement"),
+        ("occurrence <'INC-TEST-001'> work : Governance::EngineeringIncrement;", "EngineeringIncrement"),
+    ):
+        errors = _arch_errors(f"package BrakeSystem {{ {declaration} }}")
+        assert len(errors) == 1 and marker in errors[0], errors
+
+
+def test_shared_assets_reject_an_increment_even_without_a_long_name():
+    for declaration in (
+        "occurrence <'INC-TEST-001'> : Governance::EngineeringIncrement;",
+        "occurrence : EngineeringIncrement;",
+        "occurrence def <W> :> EngineeringIncrement;",
+        "occurrence defined by Governance::EngineeringIncrement;",
+        "occurrence 'brake work' : 'Work Items'::EngineeringIncrement;",
+    ):
+        errors = _arch_errors(f"package BrakeSystem {{ {declaration} }}")
+        assert len(errors) == 1 and "EngineeringIncrement" in errors[0], declaration
+    assert not _arch_errors("ref occurrence <W> : Governance::EngineeringIncrement;")
+
+
+def test_shared_systems_reject_scope_items_and_decisions_without_a_charter():
+    for kind in ("InScopeItem", "IncrementLifecycleDecision", "ProblemStatement"):
+        errors = _arch_errors(f"package BrakeSystem {{ item record : {kind}; }}")
+        assert len(errors) == 1 and kind in errors[0], errors
+    errors = _arch_errors("package BrakeSystem { occurrence def <W> Work :> Governance::EngineeringIncrement; }")
+    assert len(errors) == 1 and "EngineeringIncrement" in errors[0], errors
+
+
+def test_verification_can_describe_test_scope_but_not_own_the_charter():
+    root = "shared-assets/verification/"
+    path = root + "brake_checks.sysml"
+    scenarios = root + "aebs_visualization_operational_context.sysml"
+    assert not _arch_errors("item scenarioRestoration : InScopeItem;", scenarios)
+    assert _arch_errors("item scenarioRestoration : InScopeItem;", path)
+    assert _arch_errors("item plannedWork : InScopeItem;", scenarios)
+    assert _arch_errors("item approval : IncrementLifecycleDecision;", path)
+    assert _arch_errors("item plan : IncrementCharter;", path)
+    assert _arch_errors("package BrakeFraming {}", path)
+
+
+def test_shared_assets_keep_concern_framing_and_baseline_provenance():
+    assert not _arch_errors('''
+        // package OriginalFraming { item c : IncrementCharter; }
+        package BrakeSystem {
+            doc /* IncrementBaselineDecision at baseline/BL-EXAMPLE. */
+            attribute source = "expectedArtifacts in brake_framing.sysml";
+            item premise : IncrementAssumption;
+            item limit : IncrementGap;
+            concern delay : TimingConcern;
+            view timing { viewpoint timingViewpoint { frame delay; } }
+            ref occurrence workUnderReview : EngineeringIncrement;
+        }
+    ''')
 
 
 def test_living_shared_assets_architecture_naming_accepts_canonical_forms_and_english_words():

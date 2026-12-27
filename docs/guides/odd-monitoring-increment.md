@@ -85,6 +85,9 @@ Moving the model did not run the bench or change the decision.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
+  The ODD assumption refers to the shared VisionPilot candidate. The
+  [historical decision](../../configuration-management/baselines/bl-driving-002-p11.md)
+  records S1. Its verdicts do not verify any ODD requirement.
 - [Reusable Operational Domain types](../../textual-notation-of-model/packages/architecture/operational_domain.sysml):
   `DE4SDV_OperationalDomain`, providing technology-independent ISO 34503 OD
   attribute types, COD observability metadata and fail-closed compliance

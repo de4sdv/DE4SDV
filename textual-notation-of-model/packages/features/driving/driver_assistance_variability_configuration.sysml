@@ -20,7 +20,7 @@
  * noMiddleware excluded, and one derivation rule that derives the adapter
  * visionPilotToSCORE for the pair with Eclipse S-CORE, in the form that
  * INC-DRIVING-001 took for AutoE2E on 2026-11-06. The links of rule 5 are
- * declared with their clients, in the rule's dependency form: the framing
+ * declared with their clients, in the rule's dependency form: the shared system
  * links the system of interest to the feature visionPilot, and the
  * requirements package links each requirement that names the Eclipse
  * S-CORE path to the feature eclipseSCORE and each requirement that names
@@ -37,7 +37,7 @@
  * scope. Second, the configuration does not represent the common content:
  * no Autoware, no LiDAR. So the configured product specializes no
  * member-product type. ADR 0014 bounds the existing product line; the
- * member decision follows the runnable proof of phase 10 (framing gap
+ * member decision follows the runnable proof of phase 10 (system gap
  * gapCandidateAdmission). This slice is configuration evidence only: it
  * proves no runtime behavior and satisfies no requirement.
  */
@@ -144,7 +144,7 @@ package DE4SDV_DriverAssistanceVariabilityConfiguration {
      * Configuration evidence only. This usage proves no candidate, adapter,
      * gateway or presentation behavior and no requirement satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "133c7928d37c716142796f9dad8466cc1cc8e5813eb9ba9ba8d9442de74411fe";
+    attribute receiptSha256 : ScalarValues::String = "1f2f80caa8df00bc1ed0d090b67fa333d18926ee1d62dca300c4b9fb5f576938";
   }
 
   dependency configuredAssistanceSoftwareTrace
@@ -161,7 +161,7 @@ package DE4SDV_DriverAssistanceVariabilityConfiguration {
     to configuredProduct::platformStack::vehicleApplication;
   dependency configuredProductAdmissionGap
     from configuredProduct
-    to DE4SDV_DriverAssistanceFraming::gapCandidateAdmission;
+    to DE4SDV_DriverAssistanceSystem::gapCandidateAdmission;
 
   comment visionPilotCandidateExpressed
     about configuredProduct,

@@ -35,14 +35,13 @@ import re
 
 import pytest
 
+from driving_sources import FRAMING
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
-DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 MODEL = ADAS / "closed_loop_driving_functional_architecture.sysml"
 NEEDS_REQUIREMENTS = ADAS / "closed_loop_driving_needs_requirements.sysml"
-FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 GUIDE = ROOT / "docs/guides/closed-loop-driving-increment.md"
 PACKAGE = "DE4SDV_ClosedLoopDrivingFunctionalArchitecture"
 FLOW = "ClosedLoopDrivingFunctionalFlow"
@@ -359,13 +358,9 @@ def _requirements() -> list[tuple[str, str]]:
     return re.findall(r"\brequirement\s+<'REQ-DRIVING-\d{3}'>\s+(\w+)\s*:\s*(\w+)\s*\{", code)
 
 
-def test_the_charter_names_the_package_after_the_needs_and_requirements():
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "item closedLoopDrivingCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
-    assert artifacts
-    names = re.findall(r'"([^"]+)"', artifacts.group(1))
-    assert names.index(PACKAGE) == names.index("DE4SDV_ClosedLoopDrivingNeedsRequirements") + 1
+def test_the_shared_domain_owns_the_driving_functions():
+    assert MODEL.parent == FRAMING.parent
+    assert "IncrementCharter" not in _code()
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
 
 
@@ -486,7 +481,7 @@ def test_the_breakdown_view_shows_the_flow_with_its_seven_functions():
 
 def test_the_matrix_maps_every_requirement_to_its_functions_and_answers_the_degraded_input_concern():
     code = _code()
-    assert f"private import DE4SDV_ClosedLoopDrivingFraming::{PHASE_1_CONCERN};" in code
+    assert f"private import DE4SDV_ClosedLoopDrivingSystem::{PHASE_1_CONCERN};" in code
     view = braced_body(code, f"view {MATRIX_VIEW} : MVD::MatrixView")
     viewpoint = braced_body(view, "viewpoint")
     # SAF System Requirement Traceability asks which system function a requirement addresses; the breakdown
@@ -733,7 +728,7 @@ def test_the_system_boundary_carries_typed_functional_ports():
     for typed in ("NavigationSystem", "DrivingStateObserverApplication"):
         assert f"private import DE4SDV_ClosedLoopDrivingOperationalContext::{typed};" in code, typed
     assert "private import DE4SDV_OperationalContext::SubjectVehicle;" in code
-    assert "private import DE4SDV_ClosedLoopDrivingFraming::ClosedLoopDrivingSystem;" in code
+    assert "private import DE4SDV_ClosedLoopDrivingSystem::ClosedLoopDrivingSystem;" in code
     for name, (base, _, _) in PARTICIPANTS.items():
         assert re.search(rf"\bref\s+part\s+{name}\s*:\s*{base}\b", _process_body()), name
 

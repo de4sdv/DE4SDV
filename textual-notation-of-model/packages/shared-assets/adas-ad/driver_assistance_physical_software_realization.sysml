@@ -194,15 +194,13 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
   private import DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization::SimulationClockOut;
   private import DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization::SimulationClockIn;
   private import DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization::AAOSGuestHost;
-  private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;
-  private import DE4SDV_DriverAssistanceFraming::gapNoSeparateEmergencyFunction;
-  private import DE4SDV_DriverAssistanceFraming::gapWarningOutput;
-  private import DE4SDV_DriverAssistanceFraming::gapCandidateBehaviorUnverified;
-  private import DE4SDV_DriverAssistanceFraming::gapScoreIntegration;
-  private import DE4SDV_DriverAssistanceFraming::asmProcessorInferenceSufficient;
-  private import DE4SDV_DriverAssistanceFraming::asmSimulatorPathUsable;
-  private import DE4SDV_DriverAssistanceFraming::emergencyBrakingIndependenceConcern;
-  private import DE4SDV_DriverAssistanceFraming::scoreCommandAndWarningPathConcern;
+  private import DE4SDV_DriverAssistanceSystem::DriverAssistanceSystem;
+  private import DE4SDV_DriverAssistanceSystem::gapNoSeparateEmergencyFunction;
+  private import DE4SDV_DriverAssistanceSystem::gapWarningOutput;
+  private import DE4SDV_DriverAssistanceSystem::gapCandidateBehaviorUnverified;
+  private import DE4SDV_DriverAssistanceSystem::gapScoreIntegration;
+  private import DE4SDV_DriverAssistanceSystem::emergencyBrakingIndependenceConcern;
+  private import DE4SDV_DriverAssistanceSystem::scoreCommandAndWarningPathConcern;
   private import DE4SDV_DriverAssistanceOperationalContext::FrontCameraImage;
   private import DE4SDV_DriverAssistanceOperationalContext::VehicleSpeed;
   private import DE4SDV_DriverAssistanceOperationalContext::DrivingCommand;
@@ -1003,8 +1001,8 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
       attribute :>> transformationRule = "BGRA to BGR, no resampling; the camera calibration is no part of the item: the candidate reads the homography from H.yaml in its working directory (vision_pilot.cpp:114), which has to match the simulated camera";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "check that H.yaml matches the simulated camera, then bring the verification cases of REQ-DRIVING-036, -040 and -041 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapCameraImageAndGeometry";
+      attribute :>> nextAction = "check that H.yaml matches the simulated camera, then check this mapping against REQ-DRIVING-036, -040 and -041";
+      attribute :>> evidenceOrGap = "S1 covers the modified build only and does not qualify this mapping; system gap gapCameraImageAndGeometry";
     }
   }
 
@@ -1027,8 +1025,8 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
       attribute :>> transformationRule = "speed = |velocity| * 3.6 as the VSS km/h value, and the planner takes speed / 3.6 in m/s; the speed reaches the planner only, not the perception: phase 7 delegates the speed to the vehicle-ahead assessor too, but the candidate's perception reads none (vision_pilot.cpp:138, 142)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bring the verification cases of REQ-DRIVING-036 and -037 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing assumption asmSimulatedConfigurationStandsIn (the speed is the simulator's ground truth)";
+      attribute :>> nextAction = "check this mapping against REQ-DRIVING-036 and -037";
+      attribute :>> evidenceOrGap = "S1 covers the modified build only and does not qualify this mapping; VC-DRIVING-036 and VC-DRIVING-037 failed; bench assumption asmSimulatedConfigurationStandsIn (the speed is the simulator's ground truth)";
     }
   }
 
@@ -1050,8 +1048,8 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
       attribute :>> transformationRule = "none in the process; the candidate computes no time to collision, no needed deceleration and no imminence, so the assessment of phase 6 is realized in part, and phase 10 judges the imminence from the simulator's ground truth";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bring the verification cases of REQ-DRIVING-040 and -041 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapCameraImageAndGeometry (the distance estimate)";
+      attribute :>> nextAction = "check this mapping against REQ-DRIVING-040 and -041";
+      attribute :>> evidenceOrGap = "S1 covers the modified build only and does not qualify this mapping; system gap gapCameraImageAndGeometry (the distance estimate)";
     }
   }
 
@@ -1074,8 +1072,8 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
       attribute :>> transformationRule = "FCW for a planned acceleration from -5.0 to -3.0 m/s², AEB below -5.0 m/s² (planning.cpp:113-121); the planner is not changed";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bring the verification cases of REQ-DRIVING-040 and -042 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gaps gapNoSeparateEmergencyFunction and gapWarningOutput";
+      attribute :>> nextAction = "check this mapping against REQ-DRIVING-040 and -042";
+      attribute :>> evidenceOrGap = "S1 covers the modified build only and does not qualify this mapping; system gaps gapNoSeparateEmergencyFunction and gapWarningOutput";
     }
   }
 
@@ -1097,8 +1095,8 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
       attribute :>> transformationRule = "identity; the steering written is the second sample of the lateral plan, steering[1]";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bring the verification cases of REQ-DRIVING-036, -037 and -041 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapNoSeparateEmergencyFunction";
+      attribute :>> nextAction = "check this mapping against REQ-DRIVING-036, -037 and -041";
+      attribute :>> evidenceOrGap = "S1 covers the modified build only and does not qualify this mapping; system gap gapNoSeparateEmergencyFunction";
     }
   }
 
@@ -1122,8 +1120,8 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
       attribute :>> transformationRule = "acceleration unchanged; steeringAngle = -steering[1] * 180 / pi: the integration takes the candidate's steering in the sign of CARLA's steer, positive to the right, as upstream's own simulator path does, which gives the steering to CARLA's steer without a change (vehicle_ros2_interface.cpp:67, carla_control_publisher_node.py:49), and the VSS steering angle is positive to the left (ASM-DRIVING-006). At the actuation adapter, for CARLA's Ackermann control, whose steer is positive to the right (the Python API references of CARLA 1.0 and of CARLA 0.9.16, which upstream's path runs): steer = -steeringAngle * pi / 180 in rad, so the simulator receives the candidate's steering unchanged, as on upstream's path; speed = max(0, v + 2 * acceleration) with v the speed of the ego vehicle in the newest world snapshot, acceleration unchanged and jerk = 10.0, as upstream's own simulator path sets them (carla_control_publisher_node.py:44-53); steerSpeed stays at its default of 0.0. The adapter checks the check value, then the sequence count, then the issue time, against the reference count, the highest sequence count among the commands received earlier in the run whose check value holds, 0 at the start of the run: it rejects a command whose check value fails, whose sequence count is not one more than the reference count, or whose issue time is older than the newest world time by more than 0.1 s of simulation time, and applies nothing in its place; the count of a command whose check value holds and whose count is greater than the reference count becomes the reference count, whether the command is accepted or not (REQ-DRIVING-039, REQ-MW-006, the adapter counting decision of 2026-11-18)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "run the calibrations of ASM-DRIVING-005 and ASM-DRIVING-006, then bring the verification cases of REQ-DRIVING-036, -038, -039 and -044 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; ASM-DRIVING-005 (the simulated vehicle follows the commanded deceleration) and ASM-DRIVING-006 (the candidate's steering turns the vehicle toward its lane centre)";
+      attribute :>> nextAction = "review the S1 calibrations of ASM-DRIVING-005 and ASM-DRIVING-006, then check this mapping against REQ-DRIVING-036, -038, -039 and -044";
+      attribute :>> evidenceOrGap = "S1 covers the modified build only and does not qualify this mapping; ASM-DRIVING-005 (the simulated vehicle follows the commanded deceleration) and ASM-DRIVING-006 (the candidate's steering turns the vehicle toward its lane centre)";
     }
   }
 
@@ -1153,8 +1151,8 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
       attribute :>> transformationRule = "requested = the plan's warnings hold FCW or AEB; issueTime = the capture simulation time of the frame the plan was computed from; serialization to the new message at the SOME/IP interop of SDV Core; no value changes on the path";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "type the message on the guest, then bring the verification cases of REQ-DRIVING-040, -042 and -043 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing assumption asmBenchReuse (whether the reused path carries the warning in time)";
+      attribute :>> nextAction = "measure warning delivery time, then check this mapping against REQ-DRIVING-040, -042 and -043";
+      attribute :>> evidenceOrGap = "S1 covers the modified build only and does not qualify this mapping; integration assumption asmBenchReuse (whether the reused path carries the warning in time)";
     }
   }
 
@@ -1177,12 +1175,12 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
       attribute :>> transformationRule = "the difference is that of the built source against 014e0e7a56ee8e597c2cab8175233f74edd9b856: every build on the S-CORE path carries the DE4SDV S-CORE interface, so the difference is never empty (gapCandidateBehaviorUnverified)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bring the verification cases of REQ-DRIVING-044 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapCandidateBehaviorUnverified";
+      attribute :>> nextAction = "check this mapping against REQ-DRIVING-044";
+      attribute :>> evidenceOrGap = "S1 covers the modified build only and does not qualify this mapping; system gap gapCandidateBehaviorUnverified";
     }
   }
 
-  /* ───────────── What phase 8 settled on the framing's records ───────────── */
+  /* ───────────── Realization of the system interfaces ───────────── */
 
   comment phase8WarningOutputPlaced about gapWarningOutput
     /*
@@ -1223,45 +1221,6 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
      * toolchain; and that the candidate record reaches the vehicle interface,
      * which subscribes after the record was published: the probe did not test
      * it.
-     */
-
-  comment phase8ProcessorInferenceNotHeld about asmProcessorInferenceSufficient
-    /*
-     * Does not hold, by the readiness probe of this phase on 2026-11-15: on a
-     * host with eight vCPUs and the CPU provider, the candidate took longer
-     * than the 0.1 s cycle for every image measured, most of it in its three
-     * networks in fp32, so its loop left most images unprocessed. With the
-     * CUDA provider on an NVIDIA L4 that it shared with the simulator, the
-     * candidate's ROS 2 build gave a command for every step of the simulator
-     * in the minute measured. The owner then chose a GPU of the S-CORE host
-     * for the networks (the GPU decision of 2026-11-15), so the bench
-     * topology rests on that GPU, not on the processor. Whether the S-CORE
-     * host's own GPU keeps the cycle with the S-CORE build is not shown yet:
-     * every run reports the images dropped, and phase 10 judges no run whose
-     * judged window holds one (MAP-DRIVING-DA-CAMERA-IMAGE).
-     */
-
-  comment phase8SimulatorPathHeld about asmSimulatorPathUsable
-    /*
-     * Holds, by the readiness probe of this phase on 2026-11-15: upstream's
-     * simulator path at the pin, CARLA 0.9.16 with its ROS 2 interface and
-     * upstream's two bridge nodes, ran in synchronous mode with a fixed step of
-     * 0.1 s, and with the CUDA provider the candidate's ROS 2 build gave a
-     * command for every step in the minute measured, with no change to its
-     * source. The S-CORE path of this realization takes the commands from the
-     * same loop through the DE4SDV S-CORE interface module instead of ROS 2.
-     * The simulator of this realization is CARLA 1.0 (the simulator decision of
-     * 2026-11-15): the probe ran its server in synchronous mode with the fixed
-     * step of 0.1 s at wall-clock pace, with the bench's front camera and a
-     * recording camera, on one NVIDIA L4, and drove its ego vehicle from a
-     * client inside an S-CORE process (phase8ScoreIntegrationPlaced). At the
-     * step of 0.05 s of the step decision of 2026-11-17, with the front camera
-     * and a recording camera of 1920 by 1080 pixels, the same server did not
-     * keep wall-clock pace on one NVIDIA L4 in the readiness probe of
-     * 2026-11-16 and kept it on one NVIDIA RTX PRO 6000 in the readiness probe
-     * of 2026-11-17 (the simulator host decision of 2026-11-17). The candidate
-     * itself has not yet driven on CARLA 1.0: its passes in the probe ran on
-     * CARLA 0.9.16.
      */
 
   comment phase8EmergencyFunctionAnswered about gapNoSeparateEmergencyFunction

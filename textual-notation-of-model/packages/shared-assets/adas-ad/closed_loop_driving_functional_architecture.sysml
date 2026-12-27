@@ -47,8 +47,8 @@
 
 package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_ClosedLoopDrivingFraming::degradedInputBehaviorConcern;
-  private import DE4SDV_ClosedLoopDrivingFraming::ClosedLoopDrivingSystem;
+  private import DE4SDV_ClosedLoopDrivingSystem::degradedInputBehaviorConcern;
+  private import DE4SDV_ClosedLoopDrivingSystem::ClosedLoopDrivingSystem;
   private import DE4SDV_OperationalContext::SubjectVehicle;
   private import DE4SDV_ClosedLoopDrivingOperationalContext::CameraImages;
   private import DE4SDV_ClosedLoopDrivingOperationalContext::EgoMotionState;

@@ -3,18 +3,18 @@
 from pathlib import Path
 import re
 
+from driving_sources import ASSISTANCE_FRAMING as FRAMING, original_assistance_framing
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
-FRAMING = DRIVING / "driver_assistance_framing.sysml"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 MODEL = ADAS / "driver_assistance_capability_classification.sysml"
 SCOPE = ROOT / "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml"
 PACKAGE = "DE4SDV_DriverAssistanceCapabilityClassification"
 CANDIDATE = "visionPilotDrivingStack"
-ADMISSION_GAP = "DE4SDV_DriverAssistanceFraming::gapCandidateAdmission"
-HMI_GAP = "DE4SDV_DriverAssistanceFraming::gapDriverHmiInProductLine"
+ADMISSION_GAP = "DE4SDV_DriverAssistanceSystem::gapCandidateAdmission"
+HMI_GAP = "DE4SDV_DriverAssistanceSystem::gapDriverHmiInProductLine"
 DEFERRED_DRIVING_STACK = "DE4SDV_AEBSProductLineScope::deferredVariabilitySet::drivingStackVariability"
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 
@@ -119,7 +119,7 @@ def test_the_candidate_traces_to_the_deferred_driving_stack_variability_and_the_
     deferred = braced_body(scope, "part def DeferredVariabilitySet")
     assert re.search(r"\bpart\s+drivingStackVariability\s*:\s*DeferredCurrentScopeVariability\s*;", deferred)
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    assert re.search(r"\bpackage\s+DE4SDV_DriverAssistanceFraming\s*\{", framing)
+    assert re.search(r"\bpackage\s+DE4SDV_DriverAssistanceSystem\s*\{", framing)
     for gap in ("gapCandidateAdmission", "gapDriverHmiInProductLine", "gapNoSeparateEmergencyFunction"):
         assert re.search(rf"\bitem\s+{gap}\s*:\s*IncrementGap\b", framing), gap
 
@@ -217,8 +217,8 @@ def test_a_view_frames_the_classification_concern_and_exposes_only_the_candidate
     assert re.findall(r"\bview\s+(\w+)\s*:>\s*columnViews\b", view) == ["ID", "Classification", "Rationale"]
 
 
-def test_the_charter_names_the_classification_package():
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
+def test_the_original_charter_names_the_classification_package():
+    charter = braced_body(strip_comments(original_assistance_framing()),
                           "item driverAssistanceCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts and PACKAGE in re.findall(r'"([^"]+)"', artifacts.group(1)), \

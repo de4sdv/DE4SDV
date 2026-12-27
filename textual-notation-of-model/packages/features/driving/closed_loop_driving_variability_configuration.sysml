@@ -29,7 +29,7 @@
  * configuration does not represent the common content: no Autoware, no
  * LiDAR. So the configured product specializes no member-product type. ADR
  * 0014 bounds the existing product line; the member decision follows the
- * runnable proof of phase 10 (framing gap gapProductLineAdmission). This
+ * runnable proof of phase 10 (system gap gapProductLineAdmission). This
  * slice is configuration evidence only: it proves no runtime behavior,
  * satisfies no requirement and makes no safety, cybersecurity or
  * compliance claim.
@@ -135,7 +135,7 @@ package DE4SDV_ClosedLoopDrivingVariabilityConfiguration {
      * publisher, gateway or observer behavior and no requirement
      * satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "133c7928d37c716142796f9dad8466cc1cc8e5813eb9ba9ba8d9442de74411fe";
+    attribute receiptSha256 : ScalarValues::String = "1f2f80caa8df00bc1ed0d090b67fa333d18926ee1d62dca300c4b9fb5f576938";
   }
 
   dependency configuredDrivingSoftwareTrace
@@ -151,7 +151,7 @@ package DE4SDV_ClosedLoopDrivingVariabilityConfiguration {
     to configuredProduct::platformStack::vehicleApplication;
   dependency configuredProductAdmissionGap
     from configuredProduct
-    to DE4SDV_ClosedLoopDrivingFraming::gapProductLineAdmission;
+    to DE4SDV_ClosedLoopDrivingSystem::gapProductLineAdmission;
 
   dependency drivingSystemOnAutoE2EFeature
     from ClosedLoopDrivingSoftwareRealization

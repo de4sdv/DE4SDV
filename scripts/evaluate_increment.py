@@ -8,7 +8,7 @@ requested projections of that one canonical evaluation:
     python scripts/evaluate_increment.py \\
         --export de4sdv-full-model-export.json \\
         [--binding de4sdv-full-model-binding.json] \\
-        --increment INC-DRIVING-001 [--phase phase4_needs] \\
+        --increment INC-ODD-001 [--phase phase4_needs] \\
         [--query status|gaps|next|contract|all] [--output result.json]
 
 Without ``--binding`` the export is evaluated as an export snapshot: kernel

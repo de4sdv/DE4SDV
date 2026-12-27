@@ -78,7 +78,7 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
   private import DE4SDV_ODDMonitoringOperationalContext::ODDStatusPresentation;
   private import DE4SDV_ODDMonitoringOperationalContext::OnboardOperatingObservation;
   private import DE4SDV_ODDMonitoringOperationalContext::oddMonitoringOperationalContext;
-  private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;
+  private import DE4SDV_DriverAssistanceSystem::DriverAssistanceSystem;
   private import DE4SDV_DriverAssistanceOperationalContext::SCORECommandAndWarningPath;
   private import DE4SDV_OperationalContext::Driver;
   private import DE4SDV_OperationalContext::SubjectVehicle;

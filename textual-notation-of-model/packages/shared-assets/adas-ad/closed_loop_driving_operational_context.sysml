@@ -22,8 +22,8 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
-  private import DE4SDV_ClosedLoopDrivingFraming::ClosedLoopDrivingSystem;
-  private import DE4SDV_ClosedLoopDrivingFraming::drivenAlongTheRouteConcern;
+  private import DE4SDV_ClosedLoopDrivingSystem::ClosedLoopDrivingSystem;
+  private import DE4SDV_ClosedLoopDrivingSystem::drivenAlongTheRouteConcern;
   private import DE4SDV_PlatformSoftwareOperationalContext::AAOSSDVGuestExecutionDomain;
   private import SAF_Viewpoints::*;
   private import Views::*;
@@ -288,21 +288,21 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
     then done;
   }
 
-  /* Traces to the problem and the boundary decisions. */
-  dependency drivingStoryAnswersProblem
+  /* Traces to the occupant concern, assumptions and gaps. */
+  dependency drivingStoryAnswersRouteConcern
     from driveBoundedScenarioClosedLoop
-    to DE4SDV_ClosedLoopDrivingFraming::closedLoopDrivingProblem;
+    to DE4SDV_ClosedLoopDrivingSystem::drivenAlongTheRouteConcern;
   dependency aaosSDVGuestOnReuseAssumption
     from closedLoopDrivingOperationalContext::aaosSDVGuest
-    to DE4SDV_ClosedLoopDrivingFraming::asmCandidateReuse;
+    to DE4SDV_ClosedLoopDrivingSystem::asmCandidateReuse;
   dependency stateObserverOnTransportGap
     from DrivingStateObserverApplication
-    to DE4SDV_ClosedLoopDrivingFraming::gapTransportAndControl;
+    to DE4SDV_ClosedLoopDrivingSystem::gapTransportAndControl;
   dependency navigationOnInputGap
     from NavigationSystem
-    to DE4SDV_ClosedLoopDrivingFraming::gapModelInputAndFeedback;
+    to DE4SDV_ClosedLoopDrivingSystem::gapModelInputAndFeedback;
 
-  comment navigationInputOfTheCheckpoint about DE4SDV_ClosedLoopDrivingFraming::gapModelInputAndFeedback
+  comment navigationInputOfTheCheckpoint about DE4SDV_ClosedLoopDrivingSystem::gapModelInputAndFeedback
     /*
      * Besides camera images and the ego-motion history, the pinned checkpoint
      * takes a map of the roads around the vehicle with the route corridor and

@@ -1,8 +1,6 @@
-/*
- * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
- * packages/features/driving/. Baseline record:
- * configuration-management/baselines/bl-driving-001-p11.md.
- * The package body is unchanged. No new run or verdict.
+/* Source: baseline/pre-mbple-consolidation-2026-12, packages/features/driving/.
+ * Baseline: configuration-management/baselines/bl-driving-001-p11.md.
+ * The needs view frames additional concerns. No new run or verdict.
  *
  * Each need names its source concern and the stakeholders it serves.
  * The review plans use scenarios from the operational context. Each
@@ -20,6 +18,8 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
+  private import DE4SDV_ClosedLoopDrivingSystem::timeDomainHonestyConcern;
+  private import DE4SDV_ClosedLoopDrivingSystem::reproducibleClosedLoopEvidenceConcern;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
@@ -27,7 +27,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   /* ───────────────────── Phase 4: stakeholder needs ───────────────────── */
 
   requirement <'NEED-DRIVING-001'> needDrivenAlongTheRoute : StakeholderNeedCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     stakeholder occupant : VehicleOccupant;
     require constraint statement { language "English" /* Vehicle occupants need the vehicle to take them along the route to the destination the driver chose, steered and accelerated by the driving system's own plans, made from the vehicle's live camera images, its motion and the route. */ }
     attribute :>> source = "INC-DRIVING-001 drivenAlongTheRouteConcern, scope item learnedDrivingInScope, scenario SC-DRIVING-001 (the route from the navigation context role); the review answers checkpointCommandAuthorityConcern";
@@ -35,7 +35,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'NEED-DRIVING-002'> needPlansAndCommandsThroughSCORE : StakeholderNeedCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     stakeholder systemArchitect : SystemArchitect;
     stakeholder softwareDeveloper : SoftwareDeveloper;
     stakeholder maintainer : Maintainer;
@@ -45,7 +45,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'NEED-DRIVING-003'> needLiveStateForAAOS : StakeholderNeedCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     stakeholder occupant : VehicleOccupant;
     stakeholder verificationEngineer : VerificationEngineer;
     require constraint statement { language "English" /* Vehicle occupants and verification engineers need the driving system to publish its plan, the vehicle state and its health as it produces them in the running loop, each with its producer and its time, so that what AAOS SDV presents is what the vehicle is doing now. */ }
@@ -54,7 +54,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'NEED-DRIVING-004'> needLoopIndependentOfAAOS : StakeholderNeedCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     stakeholder occupant : VehicleOccupant;
     require constraint statement { language "English" /* Vehicle occupants need the vehicle to keep driving when AAOS SDV, its application or the path to it is down or late: a failed or slow display neither stops the driving system nor changes how it plans and commands. */ }
     attribute :>> source = "INC-DRIVING-001 aaosObservationFidelityConcern (AAOS SDV typed as a context role), gap gapTransportAndControl (the display is not in the fast control loop), scenario SC-DRIVING-004; owner decision 2026-11-02 (removing AAOS SDV leaves the plan-to-command chain unchanged)";
@@ -62,7 +62,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'NEED-DRIVING-005'> needDefinedResponseToDegradedInputOrPlan : StakeholderNeedCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     stakeholder occupant : VehicleOccupant;
     stakeholder roadUser : RoadUser;
     require constraint statement { language "English" /* Vehicle occupants and road users need the driving system, when the camera images, the motion of the vehicle or the route become invalid, lost or stale, or a plan becomes invalid, late, lost or stale, to give the vehicle a defined stop or disable response instead of acting on the last plan, and to publish that it is degraded. */ }
@@ -71,7 +71,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'NEED-DRIVING-006'> needTimesMeasurableInTheirOwnDomain : StakeholderNeedCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     stakeholder verificationEngineer : VerificationEngineer;
     stakeholder systemsEngineer : SystemsEngineer;
     require constraint statement { language "English" /* Verification engineers and systems engineers need the driving system to carry the time of each camera image, motion sample, plan and command with it, so that the age of an input at actuation, the planning cadence and the transport delay can each be measured in its own time domain. */ }
@@ -80,7 +80,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'NEED-DRIVING-007'> needRunsIdentifyCheckpointAndConfiguration : StakeholderNeedCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     stakeholder verificationEngineer : VerificationEngineer;
     stakeholder maintainer : Maintainer;
     stakeholder reviewer : OpenSourceReviewer;
@@ -231,7 +231,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
      */
 
   requirement <'REQ-DRIVING-001'> reqPlanEachStep : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall produce one plan for each 100 ms step of simulation time, leaving a step without a plan of its own only when the step before it has one. */ }
     attribute :>> source = "NEED-DRIVING-001; scenario SC-DRIVING-001";
     attribute :>> rationale = "The source at the checkpoint pin cb50764b invokes the model at 10 Hz (MODEL_HZ in Model/navigation/geometry.py, OUTPUT_FREQUENCY_HZ in the AlpaSim driver plugin). The step is counted in simulation time, the time of the vehicle's world, so a slower simulation does not thin out the plans; how fast the plans come in wall-clock time is REQ-DRIVING-013. A step is left without a plan of its own when the plan of the step before it runs long, or when a camera image of the step arrives too late to plan on (REQ-DRIVING-023 tolerates one late image); the vehicle meanwhile stays on the newest valid plan, which reaches 6.4 s ahead. One such step is tolerated, as one late plan is in REQ-DRIVING-013; two in a row are not, and a plan that stays away ends in the stop response of REQ-DRIVING-026 (owner decision of 2026-11-09).";
@@ -241,7 +241,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-002'> reqPlansByCheckpointInference : RequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall make each plan by inference of the pinned AutoE2E checkpoint on the camera images, the ego-motion history and the route of its step. */ }
     attribute :>> source = "NEED-DRIVING-001; scope item learnedDrivingInScope; assumption asmSourceAuthenticity";
     attribute :>> rationale = "Checkpoint authority starts with plans the checkpoint itself makes from the inputs of the run. This is a design constraint: the increment evaluates this checkpoint, so the plans come from it and from nothing else. In the source at cb50764b a plan holds 64 pairs of acceleration and curvature 0.1 s apart, a 6.4 s horizon in the vehicle frame, x forward and y left (the control contract in Tools/trajectory_visualization/kinematics.py).";
@@ -251,7 +251,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-003'> reqCameraImagesInCheckpointForm : RequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall give the checkpoint, for each step, the images of six cameras in the order front, front left, front right, rear left, rear and rear right, each resized to 512 by 512 pixels, with the front image also at 1024 by 1024 pixels. */ }
     attribute :>> source = "NEED-DRIVING-001; gap gapModelInputAndFeedback (camera images); assumption asmSourceAuthenticity";
     attribute :>> rationale = "These are the camera inputs of the source at cb50764b: the six view slots of Model/data_parsing/camera_slots.py, and tiles of 512 with a front tile of 1024 (Model/reactive_training_contracts.py). Frames are resized to the square tile without cropping. The configuration the checkpoint records (camera_slots, view_fusion_kwargs) is compared with these values when the checkpoint is pinned; a difference revises this requirement.";
@@ -261,7 +261,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-004'> reqCameraHistory : RequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall give the checkpoint, for each step and each camera, the seven earlier images captured 0.5 s to 3.5 s before the step at 0.5 s intervals. */ }
     attribute :>> source = "NEED-DRIVING-001; gap gapModelInputAndFeedback (image history); assumption asmSourceAuthenticity";
     attribute :>> rationale = "The source at cb50764b fuses eight frames per view 500 ms apart (Model/reactive_training_contracts.py), and its BEVFormer V2 T8 fusion refuses any other count. The earlier images are counted by their capture times, not by their arrival.";
@@ -271,7 +271,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-005'> reqProjectionOperators : RequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall give the checkpoint, for each image, a projection operator built from the calibration of its camera, scaled to the size of the image and expressed in the vehicle frame of the step. */ }
     attribute :>> source = "NEED-DRIVING-001; gap gapModelInputAndFeedback (calibration, coordinate frames)";
     attribute :>> rationale = "In the source at cb50764b the geometry enters as a projection operator object, and matrix arguments are refused (Model/model_components/auto_e2e.py). The projections of the earlier images are re-expressed in the vehicle frame of the current step. A projection that does not match its camera would leave the checkpoint planning from a scene placed wrongly around the vehicle.";
@@ -281,7 +281,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-006'> reqMapContextRaster : RequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall give the checkpoint, for each step, the map of the roads around the vehicle as the map_context raster of 14 channels in the geometry autoe2e-bev-450x300-0p4m-v1, 450 by 300 pixels at 0.4 m per pixel, brought to the time of the step. */ }
     attribute :>> source = "NEED-DRIVING-001; scenario SC-DRIVING-001 (the map from the navigation context role); gap gapModelInputAndFeedback";
     attribute :>> rationale = "The geometry is the one the training and packing manifests of the source at cb50764b record (AUTOE2E_NAVIGATION_GEOMETRY in Model/navigation/geometry.py: 60 m behind to 120 m ahead and 60 m to each side); the module default is another geometry of 256 by 256 pixels at 1.0 m per pixel, so the geometry is named. The source sets the rasters at 2 Hz (RASTER_HZ), warped to each 10 Hz step with the localization of the vehicle.";
@@ -291,7 +291,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-007'> reqRouteMaskRaster : RequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall give the checkpoint, for each step, the route from navigation as the route_mask raster of two channels, route corridor and destination, in the geometry autoe2e-bev-450x300-0p4m-v1, brought to the time of the step. */ }
     attribute :>> source = "NEED-DRIVING-001; scenario SC-DRIVING-001 (the route from the navigation context role); gap gapModelInputAndFeedback";
     attribute :>> rationale = "AutoE2E is conditioned on a route raster, not on discrete commands. The source at cb50764b has two route channels, the selected corridor and the destination (RouteChannel in Model/navigation/geometry.py), in the same geometry as the map_context of REQ-DRIVING-006.";
@@ -301,7 +301,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-008'> reqEgoMotionHistory : RequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall give the checkpoint, for each step, the 64 motion samples of the vehicle it commands before the step, 100 ms apart, each with its speed in m/s and longitudinal acceleration in m/s² worked out from the vehicle's positions, and with yaw rate and curvature given as 0 rad/s and 0 1/m. */ }
     attribute :>> source = "NEED-DRIVING-001; gap gapModelInputAndFeedback (ego-motion history, time alignment); assumption asmSourceAuthenticity; gap GAP-DRIVING-010 (its bounded deviation)";
     attribute :>> rationale = "The motion the commands produce is what the next plan is made from, through the next camera images and the speed and acceleration history. The source at cb50764b takes 64 history steps (Model/data_parsing/kit_scenes/temporal_contract.py) of speed, acceleration, yaw rate and curvature at 10 Hz in SI units, curvature being yaw rate over speed with speed floored at 0.1 m/s (egomotion.py in Model/data_parsing/kit_scenes). Its closed-loop driver works speed and acceleration out from the vehicle's positions (parser.py in Model/plugins/alpasim_driver/alpasim_autoe2e): over the 66 positions 100 ms apart that end at the step, numpy's gradient, central inside the window and one-sided at its two ends, gives the speed as the norm of the velocity and the acceleration as the gradient of the speed; the first row and the step's own row are dropped, so the newest sample is 100 ms before the step, as in training. These values are not the simulator's own speed and acceleration: at a start from standstill, around a contact and in the acceleration of the first and last rows they differ by more than the tolerances, so the criterion compares like with like (owner decision of 2026-11-10). The model scales speed and acceleration itself and takes yaw rate and curvature as given. Yaw rate and curvature are given as zero, the bounded deviation of asmSourceAuthenticity (owner decision of 2026-11-09) that GAP-DRIVING-010 records: fed back in the closed loop, the checkpoint's own yaw history turns its plans off the lane within seconds, as upstream's closed-loop results at that commit show (experiment/closed-loop/RESULTS.md); with the two columns zero, the plans in the readiness probe no longer turned off the lane within seconds, though the vehicle still drifted to one side without steering back.";
@@ -311,7 +311,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-009'> reqHoldUntilHistoriesComplete : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall hold the vehicle at standstill until its camera history and its ego-motion history are complete. */ }
     attribute :>> source = "NEED-DRIVING-001; gap gapModelInputAndFeedback (history priming)";
     attribute :>> rationale = "The checkpoint plans only from complete histories (REQ-DRIVING-004, REQ-DRIVING-008). The ego-motion history spans 6.3 s, so priming lasts at least that long from the start of a run; a vehicle that moved before would act on a plan the checkpoint could not make.";
@@ -321,7 +321,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-010'> reqHistoriesFromCapturedInputs : RequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall build its camera history and its ego-motion history only from images and samples captured in the run, with no capture record twice in one history. */ }
     attribute :>> source = "NEED-DRIVING-001; assumption asmSourceAuthenticity (no repeated camera histories)";
     attribute :>> rationale = "In the source at cb50764b the camera cache of BEVFormer V2 T8 requires source timestamps exactly 500 ms apart and forbids synthesizing continuity across dropped frames (Model/model_components/reactive_e2e.py), and repeated camera histories are no substitute for the source (asmSourceAuthenticity). A missing input is a degraded input (REQ-DRIVING-023, REQ-DRIVING-024), not a gap to fill with a copy or an estimate.";
@@ -331,7 +331,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-011'> reqCommandsFromNewestValidPlan : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall compute each steering and acceleration command only from its newest valid plan and the current motion of the vehicle. */ }
     attribute :>> source = "NEED-DRIVING-001; checkpointCommandAuthorityConcern, checked by SC-DRIVING-005; scope item learnedDrivingInScope";
     attribute :>> rationale = "A plan is acceleration and curvature, not steering and pedal input, and the source at the checkpoint pin has no conversion to vehicle commands and no vehicle model (gapModelInputAndFeedback), so the driving system computes the commands. Computing them only from the plan and the motion of the vehicle keeps the checkpoint the one source of what the vehicle does. The no-autopilot, replay or overlay condition of SC-DRIVING-005 is a criterion of this requirement.";
@@ -341,7 +341,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-012'> reqCommandsWithinActuationLimits : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall keep each steering and acceleration command within the steering and acceleration limits of the vehicle that its configuration names. */ }
     attribute :>> source = "NEED-DRIVING-001; gap gapModelInputAndFeedback (control conversion)";
     attribute :>> rationale = "The control head of the checkpoint at cb50764b is a plain linear layer with no bound on its output (gru_planner.py in Model/model_components/trajectory_planning), so a plan can ask for more than the vehicle can do. A simulator clamps such a command without saying so, and the vehicle then does something other than what was commanded. Limiting the command in the driving system, to limits its configuration names, keeps what is commanded and what the vehicle does the same.";
@@ -351,17 +351,17 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-013'> reqPlanWithinPlanningPeriod : RequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall produce each plan within 100 ms of wall-clock time after the newest camera image of its step is available to it. */ }
     attribute :>> source = "NEED-DRIVING-001; gap gapClosedLoopPerformance (measurement window, drop tolerance)";
-    attribute :>> rationale = "The limit comes from the performance objective of the charter (gapClosedLoopPerformance). It derives from NEED-DRIVING-001 by owner decision of 2026-11-03, because the method traces requirements to needs and the need it serves is that the vehicle moves on the current plans of the driving system: with the scene at wall-clock pace, one plan is due every 100 ms of wall-clock time, and a plan that takes longer leaves the vehicle on an older plan. The source at the checkpoint pin states no latency budget, and the rows of Model/speed_benchmark/BENCHMARKS.md measure a legacy configuration of 256 by 256 pixels, not the input form of REQ-DRIVING-003, so this limit is set by the planning period and checked early by the readiness probe. A checkpoint that cannot meet it is the hold or redirect condition of gapClosedLoopPerformance.";
+    attribute :>> rationale = "The limit derives from NEED-DRIVING-001. At wall-clock pace the vehicle needs a new plan every 100 ms. A late plan leaves the vehicle acting on older information. The checkpoint source states no latency budget. The measurements in Model/speed_benchmark/BENCHMARKS.md use a legacy configuration of 256 by 256 pixels, not the input form of REQ-DRIVING-003. The planning period therefore sets the limit. The readiness probe checks it early. The original hold or redirect condition is in gapClosedLoopPerformance at baseline/pre-mbple-consolidation-2026-12.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when, over a 60 s wall-clock window that starts at the end of priming, in a run of SC-DRIVING-001 with the simulation at a real-time factor of at least 0.95, at least 99 % of the plans are produced within 100 ms of wall-clock time after their newest camera image is available, and no two consecutive plans miss it.";
     attribute :>> verificationStatus = VVStatus::NotStarted;
   }
 
   requirement <'REQ-DRIVING-014'> reqPlansAndCommandsOverSCORE : RequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall carry its plans and the commands computed from them from planning to the actuation of the vehicle only over Eclipse S-CORE communication. */ }
     attribute :>> source = "NEED-DRIVING-002; scenario SC-DRIVING-001; gap gapTransportAndControl; assumption asmCandidateReuse";
     attribute :>> rationale = "This is a design constraint: the increment evaluates S-CORE on a functional path. A path around it, such as a direct connection from the planner to the simulator, would let the loop drive while S-CORE carries nothing. Stopping the S-CORE communication of the driving system in a run shows that no such path exists: no plan-derived command reaches the actuation after it, and the stop response of REQ-DRIVING-028 takes over.";
@@ -371,7 +371,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-015'> reqPublishPlans : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall publish each plan for observation, with its producer and its production time, within 100 ms of wall-clock time after producing it. */ }
     attribute :>> source = "NEED-DRIVING-003; scenario SC-DRIVING-002; gap gapTransportAndControl (genuine plan, state and health)";
     attribute :>> rationale = "What reaches AAOS SDV is the live output of this run only if each plan is published as it is produced and says who produced it and when; with the time, a receiver can tell how old what it shows is. 100 ms is one planning period, so a published plan is at most one plan behind.";
@@ -381,7 +381,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-016'> reqPublishVehicleState : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall publish for observation the motion sample of each step, with its producer and its sample time, within 100 ms of wall-clock time after receiving it. */ }
     attribute :>> source = "NEED-DRIVING-003; scenario SC-DRIVING-002; gap gapTransportAndControl (genuine plan, state and health)";
     attribute :>> rationale = "The vehicle state AAOS SDV shows is the motion the plan of the same step was made from. With its producer and its sample time, a receiver can tell which step it belongs to and how old it is; 100 ms is one planning period, as for the plans of REQ-DRIVING-015.";
@@ -391,7 +391,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-017'> reqPublishHealthPeriodically : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall publish its health at least every 200 ms of wall-clock time, also while it produces no plan. */ }
     attribute :>> source = "NEED-DRIVING-003; scenario SC-DRIVING-004 (no stale state shown as live)";
     attribute :>> rationale = "A receiver can tell a state that stopped arriving from a current one only if something arrives while nothing changes. With health at least every 200 ms, a receiver that has no health newer than 500 ms marks what it shows as stale. That marking is done by the observer application, a context role, so this requirement states what the driving system gives it, and the planned review SC-DRIVING-007 checks the marking.";
@@ -401,7 +401,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-018'> reqPlansIndependentOfObservation : RequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* Whether AAOS SDV receives the publications of the driving system on time, late or not at all, the driving system shall produce plans and commands that differ by no more than the plans and commands of two runs on the same inputs with AAOS SDV receiving on time differ from each other. */ }
     attribute :>> source = "NEED-DRIVING-004; scenario SC-DRIVING-004; gap gapTransportAndControl (the display is not in the fast control loop)";
     attribute :>> rationale = "Publication must not wait for a receiver or depend on what it does. The comparison runs on the same recorded inputs, because two closed-loop runs drive differently anyway, and sameness is measured by how far two reference runs differ, because inference on a GPU is not bit-exact.";
@@ -411,7 +411,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-019'> reqPlanningTimeIndependentOfObservation : RequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* Whether AAOS SDV receives the publications of the driving system on time, late or not at all, the driving system shall keep the 99th percentile of its planning time within 10 ms of wall-clock time of its value with AAOS SDV receiving on time. */ }
     attribute :>> source = "NEED-DRIVING-004; scenario SC-DRIVING-004";
     attribute :>> rationale = "A receiver that slows the planner changes when the commands come, even when it does not change what they are. 10 ms is a tenth of the planning period of REQ-DRIVING-013; a publisher that waited for a receiver 1 s late would show far beyond it.";
@@ -421,7 +421,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-020'> reqStopResponseDeceleration : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* While in the stop response, the driving system shall command a deceleration of 4 m/s² until the vehicle is at standstill. */ }
     attribute :>> source = "NEED-DRIVING-005; scenario SC-DRIVING-003; gap gapTransportAndControl (defined stop or disable response)";
     attribute :>> rationale = "One defined response serves every degraded condition, so the review checks a single behavior. 4 m/s² stays inside the longitudinal comfort bound of -4.05 m/s² that the evaluation of the checkpoint uses (the paper in Academic_Paper of the source at cb50764b), so the stop is firm without counting as a comfort violation. The response is shown in simulation and carries no safety claim.";
@@ -431,7 +431,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-021'> reqStopResponseSteeringHeld : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* While in the stop response, the driving system shall hold the steering command at the last value computed from a valid plan. */ }
     attribute :>> source = "NEED-DRIVING-005; scenario SC-DRIVING-003; gap gapTransportAndControl (defined stop or disable response)";
     attribute :>> rationale = "A steering command computed from no plan would be a decision the checkpoint did not make; holding the last one keeps the vehicle on the path it was on while it stops.";
@@ -441,7 +441,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-022'> reqStandstillAfterStop : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* After the stop response has brought the vehicle to standstill, the driving system shall hold the vehicle at standstill until the run ends. */ }
     attribute :>> source = "NEED-DRIVING-005; scenario SC-DRIVING-003; gap gapTransportAndControl (defined stop or disable response)";
     attribute :>> rationale = "The vehicle stays stopped for the rest of the run, because resuming would need a validity rule of its own that this increment does not need. No plan made after the stop response began is acted on.";
@@ -451,7 +451,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-023'> reqStopOnDegradedCameraImages : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* When the images of any camera for a step are missing, invalid or captured more than 200 ms of simulation time before the step, the driving system shall begin the stop response within 100 ms of simulation time. */ }
     attribute :>> source = "NEED-DRIVING-005; scenario SC-DRIVING-003; gap gapClosedLoopPerformance (freshness limits)";
     attribute :>> rationale = "The freshness limit is two periods of the 100 ms step: one late image is tolerated, a second means the camera has stopped. An image is invalid when its size is wrong or it cannot be decoded. The limit is counted in simulation time, the time in which the vehicle moves on an old input.";
@@ -461,7 +461,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-024'> reqStopOnDegradedMotion : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* When the newest motion sample is invalid or more than 200 ms of simulation time old, the driving system shall begin the stop response within 100 ms of simulation time. */ }
     attribute :>> source = "NEED-DRIVING-005; scenario SC-DRIVING-003; gap gapClosedLoopPerformance (freshness limits)";
     attribute :>> rationale = "Motion samples come every 100 ms, the 10 Hz history of REQ-DRIVING-008, so the limit is two periods. A motion sample is invalid when one of its values is not finite.";
@@ -471,7 +471,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-025'> reqStopOnDegradedRoute : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* When the route is more than 1 s of simulation time old or holds no route corridor, the driving system shall begin the stop response within 100 ms of simulation time. */ }
     attribute :>> source = "NEED-DRIVING-005; scenario SC-DRIVING-003; gap gapClosedLoopPerformance (freshness limits)";
     attribute :>> rationale = "The route raster comes every 500 ms (RASTER_HZ of 2 in Model/navigation/geometry.py at cb50764b), so the limit is two periods. A route with an empty corridor channel gives the checkpoint nothing to follow.";
@@ -481,7 +481,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-026'> reqStopOnStalePlan : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* When the newest valid plan is more than 300 ms of simulation time old at a command, counted from the capture time of its newest camera image, the driving system shall begin the stop response within 100 ms of simulation time. */ }
     attribute :>> source = "NEED-DRIVING-005; scenario SC-DRIVING-003; gap gapClosedLoopPerformance (control deadlines)";
     attribute :>> rationale = "300 ms is three planning periods: one late plan within the drop tolerance of REQ-DRIVING-013 passes, a plan that stays away does not. A late plan and a lost plan both show as a plan that has grown too old.";
@@ -491,7 +491,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-027'> reqStopOnInvalidPlan : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* When a plan arrives that does not hold 64 finite pairs of acceleration and curvature, the driving system shall begin the stop response within 100 ms of simulation time. */ }
     attribute :>> source = "NEED-DRIVING-005; scenario SC-DRIVING-003; gap gapClosedLoopPerformance (control deadlines)";
     attribute :>> rationale = "The control head of the checkpoint is a plain linear layer with no bound on its output (gru_planner.py in Model/model_components/trajectory_planning at cb50764b), so without a vehicle model only a plan of the wrong size or with a value that is not finite can be rejected; values beyond what the vehicle can do are limited by REQ-DRIVING-012.";
@@ -501,7 +501,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-028'> reqStopOnLostCommands : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* When no valid command has reached the actuation of the vehicle for 200 ms of simulation time, the driving system shall apply the stop response at the actuation. */ }
     attribute :>> source = "NEED-DRIVING-005; scenario SC-DRIVING-003; gap gapTransportAndControl (lost plans)";
     attribute :>> rationale = "A simulator keeps applying the last control it was given, so a command path that stops would leave the vehicle acting on the last plan. With a command every 100 ms, two missed commands mean the path has stopped, and the actuation end applies the response itself because it can no longer be told to.";
@@ -511,7 +511,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-029'> reqPublishStop : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* When the stop response begins, the driving system shall publish within 100 ms of wall-clock time that it is stopped and the cause. */ }
     attribute :>> source = "NEED-DRIVING-005; scenario SC-DRIVING-003";
     attribute :>> rationale = "The need asks that the degradation be published, so that what the occupants see on AAOS SDV says that the vehicle is stopping and why instead of showing a vehicle that drives. Its health, published by REQ-DRIVING-017, keeps saying so until the run ends.";
@@ -521,7 +521,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-030'> reqStampInputs : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall mark each camera image and each motion sample with its capture time in simulation time. */ }
     attribute :>> source = "NEED-DRIVING-006; scenario SC-DRIVING-001; gap gapClosedLoopPerformance (separate time domains)";
     attribute :>> rationale = "The input age at actuation and the freshness limits belong to the world of the vehicle and are measured in simulation time, from the time each input was captured.";
@@ -531,7 +531,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-031'> reqStampPlans : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall mark each plan with the capture time of its newest camera image in simulation time and with its production time on the monotonic clock of the host. */ }
     attribute :>> source = "NEED-DRIVING-006; scenario SC-DRIVING-001; gap gapClosedLoopPerformance (separate time domains)";
     attribute :>> rationale = "The age of a plan at a command is measured in simulation time from its newest image; its planning time belongs to the host and is measured on its monotonic clock. The 0.1 s spacing of the samples in a plan is a property of the plan, not of how often plans are made.";
@@ -541,7 +541,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-032'> reqStampCommands : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall mark each command with the plan it was computed from, with its issue time on the monotonic clock of the host and with its actuation time in simulation time. */ }
     attribute :>> source = "NEED-DRIVING-006; scenario SC-DRIVING-001; gap gapClosedLoopPerformance (separate time domains)";
     attribute :>> rationale = "With each time marked by its domain, the input age at actuation and the planning interval are computed in simulation time, the planning time and the Eclipse S-CORE transport delay on the monotonic clock of the host, and no rate or age is read in a domain it was not measured in.";
@@ -551,7 +551,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-033'> reqRecordRunIdentity : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall record, before the first plan of each run, the SHA-256 of the checkpoint file it loaded, the AutoE2E source revision it runs and the SHA-256 of its complete configuration. */ }
     attribute :>> source = "NEED-DRIVING-007; scenario SC-DRIVING-001; out-of-scope item modelTrainingOutOfScope; gap gapAdoptionAndRights";
     attribute :>> rationale = "Another engineer can rerun a run only from what it names. The source at cb50764b already identifies a checkpoint by the SHA-256 of its file (Platform/pipelines/inference.py). Source, checkpoint and configuration are pinned separately because a checkpoint does not fix the code that feeds it. The scenario and the bench belong to System 2 and are pinned there.";
@@ -561,7 +561,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-034'> reqPlansNameRunRecord : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall name in each plan the run record that identifies its checkpoint, source revision and configuration. */ }
     attribute :>> source = "NEED-DRIVING-007; scenario SC-DRIVING-001";
     attribute :>> rationale = "A plan that names its run record can be traced to what made it without the run around it, for example when a single plan is examined in a review.";
@@ -571,7 +571,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   }
 
   requirement <'REQ-DRIVING-035'> reqRefuseUnpinnedCheckpoint : FunctionalRequirementCandidate {
-    subject drivingSystem :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem;
+    subject drivingSystem :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem;
     require constraint statement { language "English" /* The driving system shall refuse to plan from a checkpoint whose SHA-256 differs from the one its configuration names, or when its configuration names none. */ }
     attribute :>> source = "NEED-DRIVING-007; out-of-scope item modelTrainingOutOfScope (no undisclosed checkpoint swap); assumption asmSourceAuthenticity";
     attribute :>> rationale = "A swapped or untrained checkpoint would still drive, and the run would still name its configuration; refusing to plan makes a swap visible instead of undisclosed. Random weights are no substitute for the source (asmSourceAuthenticity); the AlpaSim driver plugin of the source at cb50764b has an untrained and a mock mode (UNTRAINED_CHECKPOINT, MOCK_CHECKPOINT), which load no checkpoint file and so have no SHA-256 to match; they are refused as well.";
@@ -651,7 +651,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   connection refuseUnpinnedCheckpointDerivation : DerivesFromNeed
     connect needRunsIdentifyCheckpointAndConfiguration to reqRefuseUnpinnedCheckpoint;
 
-  comment performanceLimitsFixedInPhase5 about DE4SDV_ClosedLoopDrivingFraming::gapClosedLoopPerformance
+  comment performanceLimitsFixedInPhase5 about DE4SDV_ClosedLoopDrivingSystem::gapClosedLoopPerformance
     /*
      * What phase 5 fixes of this gap for the driving system: the scenario of
      * the measurements, SC-DRIVING-001; the input resolution, REQ-DRIVING-003;
@@ -680,6 +680,8 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   view closedLoopDrivingNeedsView : TVD::TableView {
     viewpoint selectedNeedsViewpoint : StakeholderRequirementDefinitionViewpoint {
       frame closedLoopDrivingNeedsConcern;
+      frame timeDomainHonestyConcern;
+      frame reproducibleClosedLoopEvidenceConcern;
     }
 
     expose needDrivenAlongTheRoute;

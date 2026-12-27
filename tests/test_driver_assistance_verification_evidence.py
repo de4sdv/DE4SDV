@@ -20,17 +20,19 @@ import re
 import sys
 from pathlib import Path
 
-from sysml_shapes import charter_package_files, strip_comments
+from driving_sources import (
+    ASSISTANCE_FRAMING as FRAMING, assistance_sources, closed_loop_sources,
+    original_assistance_evidence, original_assistance_framing,
+)
+from sysml_shapes import strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
 SLICE = ROOT / "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 REQUIREMENTS = ADAS / "driver_assistance_needs_requirements.sysml"
-FRAMING = DRIVING / "driver_assistance_framing.sysml"
 PHYSICAL = ADAS / "driver_assistance_physical_software_realization.sysml"
 VARIABILITY = DRIVING / "driver_assistance_variability_configuration.sysml"
-DRIVING_001_FRAMING = DRIVING / "closed_loop_driving_framing.sysml"
 GUIDE = ROOT / "docs" / "guides" / "driver-assistance-increment.md"
 WORKFLOW = ROOT / "methodologies" / "sysmod-sysmlv2" / "increment-workflow.md"
 MODEL_ROOTS = [ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering"]
@@ -143,21 +145,21 @@ CLAIMS = {
 }
 #: the phase 1 concern whose question no run answers, and so no claim
 UNCLAIMED_CONCERN = "vehicleTargetCriteriaConcern"
-#: counter-claim -> (the records that keep it open, in the order of its ties, and their file); the first tie of each
+#: counter-claim -> the records that keep it open, in the order of its ties; the first tie of each
 #: is named <counter-claim>BoundTo, a further one <counter-claim>BoundTo<suffix>
 COUNTER_CLAIMS = {
-    "SimulatedConfigurationOnly": (["asmSimulatedConfigurationStandsIn"], FRAMING),
-    "RenderedCameraImages": (["gapCameraImageAndGeometry"], FRAMING),
-    "NoComplianceOrApproval": (["onRoadOperationOutOfScope", "gapVehicleTargetCriteria"], FRAMING),
-    "OutsideDeclaredConditions": (["gapDeclaredOperatingConditions"], FRAMING),
-    "NoIndependentEmergencyPath": (["gapNoSeparateEmergencyFunction"], FRAMING),
-    "BuildWithUnmergedChanges": (["gapCandidateBehaviorUnverified"], FRAMING),
-    "WarningModesNotJudgedHere": (["furtherWarningProvisionsOutOfScope"], FRAMING),
-    "NoMemberProduct": (["gapCandidateAdmission"], FRAMING),
-    "NoUpstreamEndorsementOrRights": (["gapUpstreamContactAndRights"], FRAMING),
-    "NoTuningToPass": (["candidateTuningOutOfScope"], FRAMING),
-    "ReusedBenchNotEvidence": (["asmBenchReuse"], FRAMING),
-    "BenchOpenNoVerdict": ([GAP_NAME], SLICE),
+    "SimulatedConfigurationOnly": ["asmSimulatedConfigurationStandsIn"],
+    "RenderedCameraImages": ["gapCameraImageAndGeometry"],
+    "NoComplianceOrApproval": ["asmSimulatedConfigurationStandsIn", "gapVehicleTargetCriteria"],
+    "OutsideDeclaredConditions": ["gapDeclaredOperatingConditions"],
+    "NoIndependentEmergencyPath": ["gapNoSeparateEmergencyFunction"],
+    "BuildWithUnmergedChanges": ["gapCandidateBehaviorUnverified"],
+    "WarningModesNotJudgedHere": ["driverWarningSequenceConcern"],
+    "NoMemberProduct": ["gapCandidateAdmission"],
+    "NoUpstreamEndorsementOrRights": ["gapUpstreamContactAndRights"],
+    "NoTuningToPass": ["candidateVerdictConcern"],
+    "ReusedBenchNotEvidence": ["asmBenchReuse"],
+    "BenchOpenNoVerdict": [GAP_NAME],
 }
 #: the tie names of each counter-claim, in the order of its records
 TIE_SUFFIXES = {"NoComplianceOrApproval": ["", "Criteria"]}
@@ -506,7 +508,7 @@ def _definition_docs() -> dict[str, str]:
 # -- the cases ------------------------------------------------------------------------------------
 
 
-def test_s1_references_reconstruct_the_tagged_source_byte_for_byte() -> None:
+def test_s1_references_reconstruct_the_tagged_records_and_cases_byte_for_byte() -> None:
     # Pin the frozen input, not a feature branch revision or a second model copy.
     source = (EVIDENCE / "records.json").read_bytes()
     assert hashlib.sha256(source).hexdigest() == \
@@ -522,8 +524,60 @@ def test_s1_references_reconstruct_the_tagged_source_byte_for_byte() -> None:
             count = restored.count(reference)
             assert count == 1, (label, field)
             restored = restored.replace(reference, json.dumps(value, ensure_ascii=False).encode())
-    assert hashlib.sha256(restored).hexdigest() == \
+    original = original_assistance_evidence()
+    assert hashlib.sha256(original).hexdigest() == \
         "2b8ba055c6d0bc2c8044999c33ec61296c08e1d0b28ceb402df14cff0a135771"
+    # Keep the record lines the bench cites. Only the bench description between
+    # the record and case blocks and the surrounding assurance structure change.
+    start = b"  enum def AssistanceScenarioIdentity"
+    bench = b"  part def DriverAssistanceVerificationBench"
+    configured = b"    ref part system1ConfiguredProduct"
+    environment = b"  part driverAssistanceVerificationEnvironment"
+    premises = b"  // These probe results apply to the stated builds and hosts, not to S1."
+    performer = b"  part driverAssistanceVerificationSystem"
+    for marker in (start, bench, configured, performer):
+        assert original.count(marker) == restored.count(marker) == 1, marker
+    assert restored.count(environment) == 1 and environment not in original
+    assert restored[:restored.index(start)].count(b"\n") == original[:original.index(start)].count(b"\n")
+    assert restored[restored.index(start):restored.index(bench)] == original[original.index(start):original.index(bench)]
+    bench_doc = original[original.index(bench):original.index(configured)]
+    assert bench_doc.count(b"test environment is the framing's") == 1
+    assert restored[restored.index(bench):restored.index(configured)] == \
+        bench_doc.replace(b"test environment is the framing's", b"test environment is the shared")
+    assert restored.count(premises) == 1 and restored.index(premises) < restored.index(environment)
+    cases = original[original.index(configured):original.index(performer)]
+    old_subject = b"DE4SDV_DriverAssistanceFraming::candidateDriverAssistanceSystem"
+    assert cases.count(old_subject) == 1
+    assert restored[restored.index(configured):restored.index(premises)] == cases.replace(
+        old_subject, b"DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem")
+    # Compare the performer, claims, arguments and counter-claims as well.
+    # Preserve the assurance statements except for the contact pointer and retired charter links.
+    framing = b"  concern driverAssistanceArgumentationAssuranceConcern"
+    assert original.count(framing) == restored.count(framing) == 1
+    expected = original[original.index(performer):original.index(framing)]
+    old_doc = b"""     * The verification system performs the cases: the System 2 performer, the
+     * framing's driverAssistanceVerificationEnvironment, whose readiness
+     * GAP-DRIVING-014 records as the judged session S1 leaves it."""
+    new_doc = b"""     * The System 2 performer executes the verification cases in
+     * driverAssistanceVerificationEnvironment. GAP-DRIVING-014 records the
+     * readiness that S1 shows and what remains open."""
+    assert expected.count(old_doc) == 1
+    expected = expected.replace(old_doc, new_doc)
+    contact = b"""Since
+     * the upstream comment decision of 2026-11-22, the driving folder's
+     * upstream record (upstream.md, Upstream contact) states what DE4SDV sent
+     * to the VisionPilot maintainers."""
+    assert expected.count(contact) == 1
+    expected = expected.replace(contact, b"""See
+     * features/driving/upstream.md for the contact record.""")
+    for retired, live in (
+        (b"onRoadOperationOutOfScope", b"asmSimulatedConfigurationStandsIn"),
+        (b"furtherWarningProvisionsOutOfScope", b"driverWarningSequenceConcern"),
+        (b"candidateTuningOutOfScope", b"candidateVerdictConcern"),
+    ):
+        assert expected.count(retired) == 2  # counter-claim text and dependency
+        expected = expected.replace(retired, live)
+    assert restored[restored.index(performer):restored.index(framing)] == expected
 
 
 def test_shared_assurance_keeps_the_s1_provenance() -> None:
@@ -533,7 +587,7 @@ def test_shared_assurance_keeps_the_s1_provenance() -> None:
     owner = packages / "shared-assets/verification/driver_assistance_verification_evidence.sysml"
     assert list(packages.rglob(owner.name)) == [owner]
     assert SLICE == owner
-    paths = charter_package_files(FRAMING, "driverAssistanceCharter")
+    paths = assistance_sources()
     assert [path for path in paths if path.parent == owner.parent] == [owner]
     for path in (packages / "shared-assets/adas-ad").glob("*.sysml"):
         assert PACKAGE not in _code(path), path
@@ -571,7 +625,7 @@ def test_the_case_ids_continue_the_series_and_are_unique_in_the_model() -> None:
     assert len(set(ids)) == len(ids), "a verification-case id is declared once in the model"
     own = re.findall(r"<'(VC-DRIVING-\d{3})'>", SLICE.read_text(encoding="utf-8"))
     assert own == [f"VC-DRIVING-0{n}" for n in NUMBERS]
-    increment_files = charter_package_files(FRAMING, "driverAssistanceCharter")
+    increment_files = assistance_sources()
     assert SLICE in increment_files
     elsewhere = [i for path in increment_files if path != SLICE
                  for i in re.findall(r"<'(VC-DRIVING-\d{3})'>", path.read_text(encoding="utf-8"))]
@@ -691,8 +745,10 @@ def test_the_records_are_one_per_run_of_s1_and_one_of_the_analysis_with_consecut
     assert re.search(r"attribute :>> setting;", stop), "the further run is no run of a setting"
 
 
-def test_the_slice_header_records_the_upstream_comment_decision_after_the_decisions_of_2026_11_21() -> None:
-    header = _flat(SLICE.read_text(encoding="utf-8").split("*/", 1)[0])
+def test_only_the_original_header_records_the_upstream_comment_decision() -> None:
+    live = _flat(SLICE.read_text(encoding="utf-8").split("*/", 1)[0])
+    assert "features/driving/upstream.md" in live and "owner approved" not in live
+    header = _flat(original_assistance_evidence().decode("utf-8").split("*/", 1)[0])
     assert header.count(DECISION_1122) == 1
     assert header.index(DECISIONS_1121[-1]) < header.index(DECISION_1122), "in day order, after those of 2026-11-21"
     assert header.count("the upstream comment decision of 2026-11-22") == 1, "one name, once in the header"
@@ -719,7 +775,7 @@ def test_the_cases_of_036_037_and_039_state_what_their_outcomes_rest_on() -> Non
         assert expected in _flat(usages[number][2]), number
     # the precise fact replaces every "no braking" (the correction of 2026-11-21)
     texts = {path.name: _flat(re.sub(r"(?m)^\s*\*\s?", "", path.read_text(encoding="utf-8")))
-             for path in charter_package_files(FRAMING, "driverAssistanceCharter")}
+             for path in assistance_sources()}
     texts["guide"] = _flat(GUIDE.read_text(encoding="utf-8"))
     texts["README"] = _flat((ROOT / "implementation" / "driver-assistance-bench" / "evidence" / "s1-20261121T014447Z"
                              / "README.md").read_text(encoding="utf-8"))
@@ -819,7 +875,7 @@ def test_every_case_is_performed_by_the_verification_system_once() -> None:
     assert (f"dependency assistanceEnvironmentGapOnVerificationSystem from {GAP_NAME} "
             "to driverAssistanceVerificationSystem;") in code
     assert re.search(r"\bpart driverAssistanceVerificationEnvironment : System2EngineeringAndAssuranceSystem \{",
-                     _code(FRAMING))
+                     _code(SLICE))
 
 
 def test_no_validation_case_is_added_and_the_phase_4_reviews_stay_planned() -> None:
@@ -949,7 +1005,7 @@ def test_the_bench_refers_to_the_realization_in_driving_config_002() -> None:
     bench = _body(code, rf"\bpart def {BENCH_DEF} \{{")
     assert ("ref part system1ConfiguredProduct :> DE4SDV_DriverAssistanceVariabilityConfiguration::configuredProduct;"
             in bench)
-    assert ("ref part assistanceSoftware :> DE4SDV_DriverAssistanceFraming::candidateDriverAssistanceSystem = "
+    assert ("ref part assistanceSoftware :> DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem = "
             "system1ConfiguredProduct.assistanceSoftware;") in bench
     assert len(re.findall(r"\bpart \w+ :", bench)) == 2 and not re.search(r"(?<!ref )\bpart \w+ :", bench), \
         "the bench owns no System 1 part"
@@ -1018,17 +1074,16 @@ def test_the_environment_gap_records_what_s1_shows_of_the_readiness_items_and_st
                     "nothing of phase 10 is built before the probes are read", "which is unmeasured"):
         assert retired not in doc, retired
     physical = _docs(PHYSICAL)
+    assert "The CARLA 1.0 probe exercised the server, not the candidate." in _flat(raw)
+    assert "The S-CORE bench uses its own GPU. This probe cannot establish its cadence." in _flat(raw)
     for source in ("Open before phase 10: the link with the build of ONNX Runtime for CUDA",
-                   "The candidate itself has not yet driven on CARLA 1.0",
-                   "Whether the S-CORE host's own GPU keeps the cycle with the S-CORE build is not shown yet",
                    "the start of the sound on the guest is unmeasured",
                    "with a new message type for the warning request, open until phase 10",
                    "On 2026-11-18 the owner chose that nothing goes upstream before the scenarios of phase 10 have "
                    "run in CARLA: then the VisionPilot maintainers are shown a draft of the warning output and the "
                    "interface seam"):
         assert source in physical, source
-    driving_files = [*DRIVING.glob("*.sysml"), *SLICE.parent.glob("driver_assistance_*.sysml"),
-                     *SLICE.parent.glob("closed_loop_driving_*.sysml")]
+    driving_files = closed_loop_sources() + assistance_sources()
     ids = sorted(set(re.findall(r"GAP-DRIVING-\d{3}", "".join(
         p.read_text(encoding="utf-8") for p in driving_files))))
     assert max(ids) == GAP and raw.count(f"<'{GAP}'>") == 1, "the next free gap number of the driving series"
@@ -1049,7 +1104,7 @@ def test_each_claim_answers_one_phase_1_concern_and_its_argument_cites_the_right
     criteria = _criteria()
     framing = _code(FRAMING)
     phase1 = re.findall(r"\bconcern (\w+) : (\w+Concern) \{", framing)
-    assert sorted(c for c, _ in phase1 if c != "driverAssistanceBoundary") == sorted(
+    assert sorted(c for c, _ in phase1) == sorted(
         [concern for concern, _ in CLAIMS.values()] + [UNCLAIMED_CONCERN])
     for stem, (concern, numbers) in CLAIMS.items():
         claim = _flat(_body(raw, rf"\bitem {stem}Claim : DriverAssistanceClaim \{{"))
@@ -1102,28 +1157,30 @@ def test_each_claim_answers_one_phase_1_concern_and_its_argument_cites_the_right
     assert not re.search(r"\bsatisfy\b", code)
 
 
-def test_each_counter_claim_restates_a_non_claim_of_the_framing_and_is_tied_to_its_record() -> None:
+def test_each_counter_claim_is_tied_to_its_live_limit_or_concern() -> None:
     code = _code(SLICE)
     raw = SLICE.read_text(encoding="utf-8")
-    for stem, (targets, home) in COUNTER_CLAIMS.items():
+    for stem, targets in COUNTER_CLAIMS.items():
         doc = _flat(_body(raw, rf"\bitem counterClaim{stem} : DriverAssistanceCounterClaim \{{"))
         ties = re.findall(rf"dependency (counterClaim{stem}BoundTo\w*)\s+from counterClaim{stem} to (\w+);", code)
         assert ties == [(f"counterClaim{stem}BoundTo{suffix}", target)
                         for suffix, target in zip(TIE_SUFFIXES.get(stem, [""]), targets)], stem
         for target in targets:
-            assert re.search(rf"\b(?:part|item) (<'[A-Z0-9-]+'> )?{target} : \w+ \{{", _code(home)), (stem, target)
-            named = target if home is not SLICE else GAP
+            kind = "concern" if target.endswith("Concern") else "item"
+            owner = SLICE if target in {"asmSimulatedConfigurationStandsIn", GAP_NAME} else FRAMING
+            assert re.search(rf"\b{kind} (<'[A-Z0-9-]+'> )?{target} : \w+ \{{", _code(owner)), (stem, target)
+            named = GAP if target == GAP_NAME else target
             assert f"{named})." in doc or f"{named}, " in doc or f", {named})" in doc or f"names {named}" in doc, \
                 (stem, named)
-            if home is not SLICE:
-                assert f"private import DE4SDV_DriverAssistanceFraming::{target};" in code, target
+            if owner is not SLICE:
+                assert f"private import DE4SDV_DriverAssistanceSystem::{target};" in code, target
     assert re.findall(r"\bitem counterClaim(\w+) : DriverAssistanceCounterClaim \{", code) == list(COUNTER_CLAIMS)
     docs = _docs(SLICE)
     assert ("No on-road, production-readiness, safety-approval, compliance, type-approval or certification claim, and "
             "none about UNECE R152") in docs
     assert "whether and when the display and the sound give the warning is the planned review SC-DRIVING-018" in docs
     assert ("No verdict comes from training the candidate's networks, or from tuning the candidate or a scenario "
-            "until a case passes: a fail stays a recorded result (candidateTuningOutOfScope).") in docs
+            "until a case passes: a fail stays a recorded result (candidateVerdictConcern).") in docs
     assert ("their results for that increment's application are no evidence for this candidate, and each case reads "
             "only the records of its own runs (asmBenchReuse).") in docs
     assert BENCH_COUNTER_CLAIM in docs
@@ -1137,13 +1194,14 @@ def test_each_counter_claim_restates_a_non_claim_of_the_framing_and_is_tied_to_i
                    "the repository holds no reading of the terms of the network weights and of the data they were "
                    "trained on, and a result about the project is shown to its maintainers before it is published "
                    "(gapUpstreamContactAndRights).",
-                   "Since the upstream comment decision of 2026-11-22, the driving folder's upstream record "
-                   "(upstream.md, Upstream contact) states what DE4SDV sent to the VisionPilot maintainers."):
+                   "See features/driving/upstream.md for the contact record."):
         assert upstream.count(phrase) == 1, phrase
     assert "No upstream contact" not in upstream
     assert "not read" not in upstream, "the counter-claim states what the repository holds"
     framing = _docs(FRAMING)
-    assert "tuning the candidate or a scenario until a case passes" in framing
+    assert "tuning the candidate or a scenario until a case passes" in _flat(
+        re.sub(r"(?m)^\s*\*\s?", "", original_assistance_framing()))
+    assert "A fail stays a recorded result." in framing
     assert "Their results for the first application are not evidence for this one." in framing
 
 
@@ -1182,12 +1240,17 @@ def test_the_assurance_view_frames_the_phase_1_assurance_concern_and_links_every
     expected = ([f"{s}Claim" for s in CLAIMS] + [f"{s}Argument" for s in CLAIMS]
                 + [f"counterClaim{s}" for s in COUNTER_CLAIMS] + usages
                 + [RUN_RECORD, ANALYSIS_RECORD] + RECORD_USAGES + [BENCH_DEF, GAP_NAME]
-                + [target for targets, home in COUNTER_CLAIMS.values() if home is not SLICE for target in targets]
+                + ["driverAssistanceVerificationEnvironment"]
+                + list(dict.fromkeys(target for targets in COUNTER_CLAIMS.values()
+                                     for target in targets if target != GAP_NAME))
+                + ["asmSimulatorPathUsable", "asmProcessorInferenceSufficient"]
+                + [f"DE4SDV_DriverAssistanceSystem::{item}" for item in (
+                    "gapWarningOutput", "gapScoreIntegration", "gapDriverHmiInProductLine")]
                 + [f"claimSupportedBy{s[0].upper() + s[1:]}Argument" for s in CLAIMS]
                 + [f"{s}ArgumentCitesCases" for s in CLAIMS]
                 + [f"counterClaim{s}BoundTo{suffix}" for s in COUNTER_CLAIMS for suffix in TIE_SUFFIXES.get(s, [""])])
     assert exposed == expected
-    assert len(exposed) == 86, "the count of exposed elements"
+    assert len(exposed) == 91, "the count of exposed elements"
     view_doc = _flat(_body(SLICE.read_text(encoding="utf-8"), r"\bview driverAssistanceAssuranceView \{"))
     assert (f"the {NUMBER_WORDS[len(CLAIMS)].lower()} claims" in view_doc
             and f"the {NUMBER_WORDS[len(COUNTER_CLAIMS)].lower()} counter-claims" in view_doc)
@@ -1198,8 +1261,12 @@ def test_the_assurance_view_frames_the_phase_1_assurance_concern_and_links_every
     assert len(re.findall(r"\bview \w+", code)) == 1, "one view in the phase"
     concern = _body(code, r"\bconcern driverAssistanceArgumentationAssuranceConcern : ArgumentationAssuranceConcern \{")
     assert re.findall(r"\bstakeholder \w+ : (\w+);", concern) == [
-        "ProductLineEngineer", "VerificationEngineer", "OpenSourceReviewer"]
-    assert "Product-line engineers, verification engineers and open-source reviewers need" in _docs(SLICE)
+        "ProductLineEngineer", "SystemsEngineer", "VerificationEngineer", "OpenSourceReviewer"]
+    question = _flat(_body(SLICE.read_text(encoding="utf-8"),
+                           r"\bconcern driverAssistanceArgumentationAssuranceConcern : ArgumentationAssuranceConcern \{"))
+    assert ("Product-line engineers, systems engineers, verification engineers and open-source reviewers need "
+            "to distinguish judged behavior from a demonstration recording.") in question
+    assert "They must distinguish the proposal from what was realized, tested or accepted." in question
 
 
 def test_the_views_per_phase_list_names_the_assurance_viewpoint_for_phase_10() -> None:
@@ -1230,8 +1297,8 @@ def test_the_package_declares_no_name_that_another_model_package_declares() -> N
 # -- the charter and the guide --------------------------------------------------------------------
 
 
-def test_the_charter_names_the_phase_10_package_last() -> None:
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", FRAMING.read_text(encoding="utf-8"), re.S)
+def test_the_original_charter_names_the_phase_10_package_last() -> None:
+    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", original_assistance_framing(), re.S)
     assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[-2:] == [
         "DE4SDV_DriverAssistanceVariabilityConfiguration", PACKAGE]
     assert re.findall(r"(?m)^package\s+(\w+)\s*\{", _code(SLICE)) == [PACKAGE], "one global package per file"
@@ -1241,7 +1308,7 @@ def test_the_guide_describes_the_first_phase_10_slice() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     order = [guide.index(heading) for heading in ("## Variability and configuration (Phase 9)",
                                                   "## Verification and evidence (Phase 10)",
-                                                  "## What the framing already records as open")]
+                                                  "## Current gaps and evidence limits")]
     assert order == sorted(order)
     raw_section = guide.split("## Verification and evidence (Phase 10)", 1)[1].split("\n## ", 1)[0]
     section = " ".join(raw_section.split())

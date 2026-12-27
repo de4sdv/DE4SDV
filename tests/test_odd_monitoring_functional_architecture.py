@@ -1116,7 +1116,7 @@ def test_imports_lexical_hygiene_and_cross_model_name_uniqueness() -> None:
         "DE4SDV_ODDMonitoringOperationalContext::ODDStatusPresentation",
         "DE4SDV_ODDMonitoringOperationalContext::OnboardOperatingObservation",
         f"DE4SDV_ODDMonitoringOperationalContext::{CONTEXT_USAGE}",
-        "DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem",
+        "DE4SDV_DriverAssistanceSystem::DriverAssistanceSystem",
         "DE4SDV_DriverAssistanceOperationalContext::SCORECommandAndWarningPath",
         "DE4SDV_OperationalContext::Driver",
         "DE4SDV_OperationalContext::SubjectVehicle",

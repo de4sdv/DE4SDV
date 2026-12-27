@@ -1229,7 +1229,7 @@ def test_the_display_boundary_carries_typed_functional_ports():
     for typed in ("SubjectVehicle", "Driver"):
         assert f"private import DE4SDV_OperationalContext::{typed};" in code, typed
     assert "private import DE4SDV_DriverAssistanceOperationalContext::SCORECommandAndWarningPath;" in code
-    assert "private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;" in code
+    assert "private import DE4SDV_DriverAssistanceSystem::DriverAssistanceSystem;" in code
     assert "private import DE4SDV_HmiDisplayFraming::HmiDisplaySystem;" in code
 
 

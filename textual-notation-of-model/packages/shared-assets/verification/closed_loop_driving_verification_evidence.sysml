@@ -22,14 +22,13 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
   private import DE4SDV_AssuranceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_ClosedLoopDrivingNeedsRequirements::*;
-  private import DE4SDV_ClosedLoopDrivingFraming::closedLoopVerificationEnvironment;
-  private import DE4SDV_ClosedLoopDrivingFraming::timeDomainHonestyConcern;
-  private import DE4SDV_ClosedLoopDrivingFraming::reproducibleClosedLoopEvidenceConcern;
-  private import DE4SDV_ClosedLoopDrivingFraming::gapClosedLoopPerformance;
-  private import DE4SDV_ClosedLoopDrivingFraming::roadDeploymentOutOfScope;
-  private import DE4SDV_ClosedLoopDrivingFraming::gapProductLineAdmission;
-  private import DE4SDV_ClosedLoopDrivingFraming::gapAdoptionAndRights;
-  private import DE4SDV_ClosedLoopDrivingFraming::gapModelInputAndFeedback;
+  private import DE4SDV_ClosedLoopDrivingSystem::timeDomainHonestyConcern;
+  private import DE4SDV_ClosedLoopDrivingSystem::reproducibleClosedLoopEvidenceConcern;
+  private import DE4SDV_ClosedLoopDrivingSystem::gapClosedLoopPerformance;
+  private import DE4SDV_ClosedLoopDrivingSystem::asmEngineeringUse;
+  private import DE4SDV_ClosedLoopDrivingSystem::gapProductLineAdmission;
+  private import DE4SDV_ClosedLoopDrivingSystem::gapAdoptionAndRights;
+  private import DE4SDV_ClosedLoopDrivingSystem::gapModelInputAndFeedback;
   private import DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization::asmSimulatedSensorsStandForTheVehicles;
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
@@ -151,7 +150,7 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * the configured product DRIVING-CONFIG-001, which the bench refers to
      * and does not own. drivingSoftware is its driving software, the
      * realization of the system of interest: the subject that each verified
-     * requirement binds. The System 2 test environment is the framing's
+     * requirement binds. The System 2 test environment is
      * closedLoopVerificationEnvironment. Three hosts carry the simulator
      * server, the three programs, and the guests (phase 8's amendment of
      * 2026-11-09). Each host records its own part of a run. The environment's
@@ -159,7 +158,7 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * selection.
      */
     ref part system1ConfiguredProduct :> DE4SDV_ClosedLoopDrivingVariabilityConfiguration::configuredProduct;
-    ref part drivingSoftware :> DE4SDV_ClosedLoopDrivingFraming::candidateDrivingSystem = system1ConfiguredProduct.drivingSoftware;
+    ref part drivingSoftware :> DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem = system1ConfiguredProduct.drivingSoftware;
   }
 
   part closedLoopDrivingVerificationBench : ClosedLoopDrivingVerificationBench;
@@ -1675,6 +1674,27 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
     subject verifiedBench :> closedLoopDrivingVerificationBench;
   }
 
+  item gapBoundedCloudCampaign : IncrementGap {
+    doc /*
+     * A GPU and KVM host layout describes the bench, not a vehicle
+     * deployment. Another run needs a capacity check, a storage and cost
+     * bound, sufficient credit and authorization. The shutdown limit must
+     * allow time to export the evidence. Quota and budget alerts do not
+     * enforce that limit.
+     */
+    attribute :>> disposition = LifecycleDisposition::deferred;
+  }
+
+  part closedLoopVerificationEnvironment : System2EngineeringAndAssuranceSystem {
+    doc /*
+     * CARLA sensor rendering and vehicle dynamics, candidate cloud GPU and
+     * KVM hosts, integration instrumentation and capture enable engineering
+     * and verification. They are not vehicle features or contents of the
+     * candidate System 1 driving-function boundary. AAOS observation uses
+     * real software, without declaring a production driver-HMI capability.
+     */
+  }
+
   part closedLoopDrivingVerificationSystem {
     doc /*
      * The verification system performs the cases on the three-host bench.
@@ -2093,7 +2113,7 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
   dependency counterClaimNoRealTimeOnTargetBoundTo
     from counterClaimNoRealTimeOnTarget to gapClosedLoopPerformance;
   dependency counterClaimNoSafetyOrCertificationBoundTo
-    from counterClaimNoSafetyOrCertification to roadDeploymentOutOfScope;
+    from counterClaimNoSafetyOrCertification to asmEngineeringUse;
   dependency counterClaimNoMembershipBoundTo
     from counterClaimNoMembership to gapProductLineAdmission;
   dependency counterClaimCheckpointRightsAndTransferBoundTo
@@ -2106,7 +2126,9 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
   concern drivingArgumentationAssuranceConcern : ArgumentationAssuranceConcern {
     doc /*
      * Systems engineers, verification engineers and open-source reviewers need
-     * the claims stated before any run. Each claim needs its
+     * to distinguish closed-loop driving from a trajectory preview.
+     * They must distinguish the proposal from what was realized, tested or accepted.
+     * They need the claims stated before any run. Each claim needs its
      * supporting argument, the cases that argument cites, the record each run
      * retains, and the limits disclosed by counter-claims. They judge the
      * evidence against those claims, not claims fitted to results.
@@ -2127,10 +2149,12 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
     doc /*
      * Shows the assurance argument for DRIVING-CONFIG-001. It exposes the
      * seven claims, their supporting arguments, the thirty-five cited cases,
-     * the run evidence record, the bench, and the environment gap. It also
-     * exposes the seven counter-claims beside the records that keep them open.
+     * the run evidence record and the bench. It shows the performer, its
+     * environment and the gap in the record. It also exposes the seven
+     * counter-claims beside the records that keep them open.
      * It frames time-domain honesty and reproducible evidence alongside
-     * the argumentation concern.
+     * the argumentation concern. The assumptions and open gaps limit the claims.
+     * A trajectory preview does not demonstrate closed-loop driving.
      */
     expose drivenAlongTheRouteClaim;
     expose checkpointCommandAuthorityClaim;
@@ -2190,13 +2214,21 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
     expose refuseUnpinnedCheckpointVerification;
     expose RetainedDrivingRunEvidence;
     expose ClosedLoopDrivingVerificationBench;
+    expose closedLoopVerificationEnvironment;
+    expose closedLoopDrivingVerificationSystem;
+    expose verificationSystemIsTheClosedLoopVerificationEnvironment;
+    expose environmentGapOnVerificationSystem;
     expose gapDrivingVerificationEnvironmentOpen;
     expose asmSimulatedSensorsStandForTheVehicles;
     expose gapClosedLoopPerformance;
-    expose roadDeploymentOutOfScope;
+    expose asmEngineeringUse;
     expose gapProductLineAdmission;
     expose gapAdoptionAndRights;
     expose gapModelInputAndFeedback;
+    expose DE4SDV_ClosedLoopDrivingSystem::asmSourceAuthenticity;
+    expose DE4SDV_ClosedLoopDrivingSystem::asmCandidateReuse;
+    expose DE4SDV_ClosedLoopDrivingSystem::gapTransportAndControl;
+    expose gapBoundedCloudCampaign;
     expose claimSupportedByDrivenAlongTheRouteArgument;
     expose claimSupportedByCheckpointCommandAuthorityArgument;
     expose claimSupportedByScoreCommandPathArgument;

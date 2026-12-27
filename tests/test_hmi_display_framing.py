@@ -16,6 +16,7 @@ import re
 import sys
 from pathlib import Path
 
+from driving_sources import ASSISTANCE_FRAMING as DRIVING_FRAMING, original_assistance_framing
 from sysml_shapes import braced_body, strip_comments
 from test_saf_domains import SAF_FILE, _domains
 from test_views_per_phase import _canonical_list
@@ -30,7 +31,6 @@ FEATURES = ROOT / "textual-notation-of-model/packages/features"
 HMI = FEATURES / "hmi"
 MODEL = HMI / "hmi_display_framing.sysml"
 UPSTREAM_RECORD = HMI / "upstream.md"
-DRIVING_FRAMING = FEATURES / "driving/driver_assistance_framing.sysml"
 DRIVING_RECORD = FEATURES / "driving/upstream.md"
 DRIVING_REALIZATION = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml"
 MIDDLEWARE_FRAMING = ROOT / "textual-notation-of-model/packages/shared-assets/platform-software/platform_software_system.sysml"
@@ -614,7 +614,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
             "scope.") in availability
     # the driver-assistance increment's own out-of-scope item says so
     assert "the failure and unavailability signals" in _doc(
-        "item furtherWarningProvisionsOutOfScope : OutOfScopeItem", DRIVING_FRAMING.read_text(encoding="utf-8"))
+        "item furtherWarningProvisionsOutOfScope : OutOfScopeItem", original_assistance_framing())
     presentation = _doc("item gapHmiWarningPresentation : IncrementGap")
     for phrase in ("The driver-assistance increment realizes the collision warning with an app in the IVI VM, a build "
                    "item of its bench. It allots 0.2 s from the warning request to each mode. Of that 0.2 s, 0.1 s "

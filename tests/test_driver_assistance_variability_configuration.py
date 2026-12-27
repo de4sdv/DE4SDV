@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from sysml_shapes import charter_package_files
+from driving_sources import ASSISTANCE_FRAMING as FRAMING, assistance_sources, original_assistance_framing
 
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORM_STACK = ROOT / "textual-notation-of-model" / "packages" / "architecture" / "sdv_platform_stack.sysml"
@@ -296,7 +296,7 @@ def test_no_feature_model_configuration_or_product_model_document_names_an_incre
     assert len(documents) >= 30, "the population of the check must not be vacuous"
     for path in documents:
         text = path.read_text(encoding="utf-8")
-        for name in ("DE4SDV_DriverAssistanceNeedsRequirements", "DE4SDV_DriverAssistanceFraming",
+        for name in ("DE4SDV_DriverAssistanceNeedsRequirements", "DE4SDV_DriverAssistanceSystem",
                      "candidateDriverAssistanceSystem", "DE4SDV_DriverAssistanceVariabilityConfiguration"):
             assert name not in text, (path.name, name)
         assert not re.search(r"\bREQ-DRIVING-0(?:3[6-9]|4[0-4])\b", text), path.name
@@ -312,7 +312,6 @@ SLICE = DRIVING / "driver_assistance_variability_configuration.sysml"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 PHYSICAL = ADAS / "driver_assistance_physical_software_realization.sysml"
 DRIVING_001_PHYSICAL = ADAS / "closed_loop_driving_physical_software_realization.sysml"
-FRAMING = DRIVING / "driver_assistance_framing.sysml"
 NEEDS = ADAS / "driver_assistance_needs_requirements.sysml"
 VIEWS_INDEX = DRIVING / "VIEWS.md"
 DRIVING_001_SLICE = DRIVING / "closed_loop_driving_variability_configuration.sysml"
@@ -437,7 +436,7 @@ def test_the_configured_product_traces_the_realization_the_adapter_the_applicati
             f"dependency candidateProcessRunsTheSelectedApplication from {application}::perceptionAndFusion, "
             f"{application}::safetyGuardianPlanner to configuredProduct::platformStack::vehicleApplication;",
             "dependency configuredProductAdmissionGap from configuredProduct to "
-            "DE4SDV_DriverAssistanceFraming::gapCandidateAdmission;"):
+            "DE4SDV_DriverAssistanceSystem::gapCandidateAdmission;"):
         assert statement in code, statement
     assert len(re.findall(r"\bdependency\b", code)) == 4, "the slice declares no rule-5 link: they live with their clients"
     modules = _own(_body(_code(PHYSICAL), r"\bpart\s+def\s+VisionPilotSCOREApplication\s*\{"))
@@ -537,7 +536,8 @@ def test_the_system_of_interest_links_to_the_feature_visionpilot_in_the_framing(
     """What phase 5 promised: phase 9 links the system of interest to the feature it enters a member product with,
     in rule 5's dependency form, next to the system of interest."""
     assert _feature_links(FRAMING) == SUBJECT_LINKS
-    assert "systemOfInterest = candidateDriverAssistanceSystem;" in " ".join(_code(FRAMING).split())
+    assert "part candidateDriverAssistanceSystem : DriverAssistanceSystem;" in " ".join(_code(FRAMING).split())
+    assert "systemOfInterest = candidateDriverAssistanceSystem;" in " ".join(original_assistance_framing().split())
 
 
 def test_each_requirement_that_names_the_score_path_links_to_eclipse_score() -> None:
@@ -564,7 +564,7 @@ def test_each_requirement_that_names_the_score_path_links_to_eclipse_score() -> 
 def test_no_link_starts_from_the_realization_or_sits_in_a_feature_model_document() -> None:
     """A link from the phase-8 realization is no counted kind (it left INC-DRIVING-001's requirements reading as core);
     the links live with the requirements and the system of interest, never in the phase 9 package."""
-    for path in charter_package_files(FRAMING, "driverAssistanceCharter"):
+    for path in assistance_sources():
         if path in (FRAMING, NEEDS):
             continue
         assert "DE4SDV_SDVProductLineFeatureModel" not in _code(path), path.name
@@ -640,10 +640,11 @@ def test_the_views_index_lists_the_two_phase_9_views() -> None:
                                                          "driverAssistanceProductModelAssemblyView"]
 
 
-def test_the_charter_names_the_phase_9_package_after_phase_8() -> None:
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", FRAMING.read_text(encoding="utf-8"), re.S)
+def test_the_original_charter_names_the_phase_9_package_after_phase_8() -> None:
+    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", original_assistance_framing(), re.S)
     assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[-3:] == [
-        "DE4SDV_DriverAssistancePhysicalSoftwareRealization", PACKAGE,
+        "DE4SDV_DriverAssistancePhysicalSoftwareRealization",
+        PACKAGE,
         "DE4SDV_DriverAssistanceVerificationEvidence"], "phase 10 follows phase 9 in the charter"
     assert re.findall(r"(?m)^package\s+(\w+)\s*\{", _code(SLICE)) == [PACKAGE], "one global package per file"
 
@@ -652,7 +653,7 @@ def test_the_guide_describes_phase_9_and_its_decisions() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     order = [guide.index(heading) for heading in ("## Physical and software realization (Phase 8)",
                                                   "## Variability and configuration (Phase 9)",
-                                                  "## What the framing already records as open")]
+                                                  "## Current gaps and evidence limits")]
     assert order == sorted(order)
     section = " ".join(guide.split("## Variability and configuration (Phase 9)", 1)[1].split("\n## ", 1)[0].split())
     for text in (IDENTITY, "`visionPilot`", "C014", "C015", "`androidSDV`", "`autosarAdaptive`", "`noMiddleware`",

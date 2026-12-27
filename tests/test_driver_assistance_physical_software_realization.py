@@ -40,13 +40,13 @@ from pathlib import Path
 
 import pytest
 
+from driving_sources import ASSISTANCE_FRAMING as FRAMING, VERIFICATION, original_assistance_framing
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model/packages/features/driving"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 MODEL = ADAS / "driver_assistance_physical_software_realization.sysml"
-FRAMING = DRIVING / "driver_assistance_framing.sysml"
 EXTENSIONS = ROOT / "textual-notation-of-model/libraries/covesa-vss-sysmlv2/DE4SDV_VSS_Extensions.sysml"
 GUIDE = ROOT / "docs/guides/driver-assistance-increment.md"
 UPSTREAM = DRIVING / "upstream.md"
@@ -539,32 +539,25 @@ COMMENT_STATEMENTS = {
         "Every verdict names the build, 014e0e7a with the DE4SDV S-CORE interface",
         "the record of REQ-DRIVING-044 carries the difference"),
     "phase8ProcessorInferenceNotHeld": (
-        "Does not hold, by the readiness probe of this phase on 2026-11-15:",
-        "on a host with eight vCPUs and the CPU provider, the candidate took longer than the 0.1 s cycle for every "
-        "image measured, most of it in its three networks in fp32, so its loop left most images unprocessed.",
-        "With the CUDA provider on an NVIDIA L4 that it shared with the simulator, the candidate's ROS 2 build gave a "
-        "command for every step of the simulator in the minute measured.",
-        "The owner then chose a GPU of the S-CORE host for the networks (the GPU decision of 2026-11-15), so the bench "
-        "topology rests on that GPU, not on the processor.",
-        "Whether the S-CORE host's own GPU keeps the cycle with the S-CORE build is not shown yet: every run reports "
-        "the images dropped, and phase 10 judges no run whose judged window holds one (MAP-DRIVING-DA-CAMERA-IMAGE)."),
+        "On 2026-11-15 a host with eight vCPUs used the CPU provider.",
+        "The candidate exceeded the 0.1 s cycle on every measured image.",
+        "Its three networks in fp32 consumed most of that time.",
+        "The loop left most images unprocessed.",
+        "With the CUDA provider on an NVIDIA L4 shared with the simulator, the ROS 2 build gave one command per step "
+        "for one minute.",
+        "The S-CORE bench uses its own GPU. This probe cannot establish its cadence.",
+        "A dropped image in a judged window prevents a verdict (MAP-DRIVING-DA-CAMERA-IMAGE)."),
     "phase8SimulatorPathHeld": (
-        "Holds, by the readiness probe of this phase on 2026-11-15:",
-        "upstream's simulator path at the pin, CARLA 0.9.16 with its ROS 2 interface and upstream's two bridge nodes, "
-        "ran in synchronous mode with a fixed step of 0.1 s",
-        "with the CUDA provider the candidate's ROS 2 build gave a command for every step in the minute measured, with "
-        "no change to its source.",
-        "The S-CORE path of this realization takes the commands from the same loop through the DE4SDV S-CORE "
-        "interface module instead of ROS 2.",
-        "The simulator of this realization is CARLA 1.0 (the simulator decision of 2026-11-15): the probe ran its "
-        "server in synchronous mode with the fixed step of 0.1 s at wall-clock pace, with the bench's front camera and "
-        "a recording camera, on one NVIDIA L4, and drove its ego vehicle from a client inside an S-CORE process "
-        "(phase8ScoreIntegrationPlaced).",
-        "At the step of 0.05 s of the step decision of 2026-11-17, with the front camera and a recording camera of 1920 "
-        "by 1080 pixels, the same server did not keep wall-clock pace on one NVIDIA L4 in the readiness probe of "
-        "2026-11-16 and kept it on one NVIDIA RTX PRO 6000 in the readiness probe of 2026-11-17 (the simulator host "
-        "decision of 2026-11-17).",
-        "The candidate itself has not yet driven on CARLA 1.0: its passes in the probe ran on CARLA 0.9.16."),
+        "Holds only for the pinned ROS 2 build with CARLA 0.9.16.",
+        "On 2026-11-15 CARLA 0.9.16 ran synchronously at a fixed step of 0.1 s with the two upstream ROS 2 bridge nodes.",
+        "With CUDA, the unmodified candidate gave a command for every step in the minute measured.",
+        "The S-CORE build uses the DE4SDV interface module instead of ROS 2 (phase8ScoreIntegrationPlaced).",
+        "The CARLA 1.0 probe exercised the server, not the candidate.",
+        "S1 ran the modified S-CORE build on CARLA 1.0 (GAP-DRIVING-014), not the ROS 2 build.",
+        "A client in an S-CORE process drove the ego vehicle.",
+        "With a front camera and a recording camera, the server kept wall-clock pace at 0.1 s on one NVIDIA L4.",
+        "At 0.05 s with the front camera and a 1920 by 1080 recording camera, it missed that pace on the L4 on 2026-11-16.",
+        "It kept pace on one NVIDIA RTX PRO 6000 on 2026-11-17."),
     "phase8VisualizationRecorderPlaced": (
         "What the visualization decision of 2026-11-17 means for this gap: every build on the S-CORE path also carries "
         "the DE4SDV visualization recorder and its hand-off after vision_pilot.cpp:174, a change that upstream has not "
@@ -785,8 +778,9 @@ def _record_value(short: str, attribute: str) -> str:
     return match.group(1)
 
 
-def _comment(name: str) -> str:
-    found = re.findall(rf"\bcomment\s+{name}\s+about\s+[\w,\s]+?/\*(.*?)\*/", _raw(), re.S)
+def _comment(name: str, source: str | None = None) -> str:
+    found = re.findall(rf"\bcomment\s+{name}\s+about\s+[\w,\s]+?/\*(.*?)\*/",
+                       _raw() if source is None else source, re.S)
     assert len(found) == 1, name
     return _flat(found[0])
 
@@ -802,8 +796,8 @@ def _expand(numbers: str) -> set[int]:
 # -- the charter and the elements ---------------------------------------------------------------------------------
 
 
-def test_the_charter_names_the_package_after_the_logical_architecture():
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
+def test_the_original_charter_names_the_package_after_the_logical_architecture():
+    charter = braced_body(strip_comments(original_assistance_framing()),
                           "item driverAssistanceCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
@@ -829,7 +823,7 @@ def test_the_six_definitions_are_the_physical_elements_and_nothing_else_is():
 def test_the_software_realization_is_the_system_of_interest_and_owns_the_two_programs():
     code = _code()
     assert re.search(rf"#PhysicalSoftwareRealization\s+part\s+def\s+{REALIZATION}\s*:>\s*{IDENTITY}\s*\{{", code)
-    assert f"private import DE4SDV_DriverAssistanceFraming::{IDENTITY};" in code
+    assert f"private import DE4SDV_DriverAssistanceSystem::{IDENTITY};" in code
     body = _body_of_definition(REALIZATION)
     assert _owned(body) == [("identityRecording", "CandidateIdentityRecordingApplication"),
                             ("visionPilotApplication", APPLICATION)]
@@ -1162,7 +1156,8 @@ def test_each_crossing_has_one_signal_mapping_with_a_complete_record():
             assert len(value) > 12 and not re.search(r"\b(TBD|TBC|TODO)\b|<[^']", value), (short, attribute)
         assert stated["disposition"] == "SignalMappingDisposition::candidate", short
         assert stated["owner"] == '"DE4SDV maintainers"', short
-        assert stated["nextAction"].count("to evidence of record; none is started") == 1, short
+        assert "none is started" not in stated["nextAction"], short
+        assert "no runtime evidence of record" not in stated["evidenceOrGap"], short
     for name in ("SystemToSoftwareSignalMappingCandidate", "LogicalToSoftwareSignalMappingRecord",
                  "SignalMappingDisposition"):
         assert f"private import DE4SDV_MethodProcess::{name};" in _code(), name
@@ -1171,14 +1166,19 @@ def test_each_crossing_has_one_signal_mapping_with_a_complete_record():
     assert mapped == set(ALLOCATIONS.values())
 
 
-def test_what_is_left_in_each_record_is_the_evidence_of_cases_that_are_not_started():
+def test_mapping_qualification_stays_open_after_the_modified_build_ran():
     assert list(RECORD_REQUIREMENTS) == [short for _, _, short in SIGNAL_MAPPINGS.values()]
     for short, requirements in RECORD_REQUIREMENTS.items():
         action = _record_value(short, "nextAction")
-        left = re.search(r"bring the verification cases of REQ-DRIVING-(.+?) to evidence of record; none is started",
-                         action)
+        left = re.search(r"check this mapping against REQ-DRIVING-(.+)$", action)
         assert left, (short, action)
         assert _expand(left.group(1)) == requirements, (short, left.group(1))
+        evidence = _record_value(short, "evidenceOrGap")
+        assert "S1 covers the modified build only and does not qualify this mapping" in evidence, short
+    speed = _record_value("MAP-DRIVING-DA-VEHICLE-SPEED", "evidenceOrGap")
+    assert "VC-DRIVING-036 and VC-DRIVING-037 failed" in speed
+    warning = _record_value("MAP-DRIVING-DA-WARNING-REQUEST", "nextAction")
+    assert warning.startswith("measure warning delivery time")
 
 
 def test_the_records_say_what_each_item_is_and_where_the_vss_typing_is():
@@ -1264,7 +1264,7 @@ def test_the_command_record_places_the_detectable_form_the_rejection_and_the_ste
         "acceleration float m/s², negative decelerates; steering a tyre angle in rad, taken in the sign of CARLA's "
         "steer, positive to the right, as upstream's own simulator path takes it (ASM-DRIVING-006)")
     assert _record_value("MAP-DRIVING-DA-COMMAND", "nextAction").startswith(
-        "run the calibrations of ASM-DRIVING-005 and ASM-DRIVING-006")
+        "review the S1 calibrations of ASM-DRIVING-005 and ASM-DRIVING-006")
 
 
 def test_the_capture_time_travels_inside_the_interface_module_and_dropped_images_are_counted():
@@ -1494,16 +1494,22 @@ def test_the_comments_record_what_phase_8_settled_on_the_framing_records():
     code = _code()
     declared = {name: tuple(part.strip() for part in about.split(",")) for name, about in re.findall(
         r"\bcomment\s+(\w+)\s+about\s+([\w,\s]+?)\s*(?=$|\n)", code, re.M)}
-    assert declared == COMMENTS
+    probes = {"phase8ProcessorInferenceNotHeld", "phase8SimulatorPathHeld"}
+    evidence = (VERIFICATION / "driver_assistance_verification_evidence.sysml").read_text(encoding="utf-8")
+    assert declared == {k: v for k, v in COMMENTS.items() if k not in probes}
+    for name in probes:
+        target, = COMMENTS[name]
+        assert f"comment {name} about {target}" in strip_comments(evidence)
     for name, statements in COMMENT_STATEMENTS.items():
-        text = _comment(name)
+        text = _comment(name, evidence if name in probes else None)
         for statement in statements:
             assert statement in text, (name, statement)
     for gap in ("gapNoSeparateEmergencyFunction", "gapWarningOutput", "gapCandidateBehaviorUnverified",
                 "gapScoreIntegration"):
-        assert f"private import DE4SDV_DriverAssistanceFraming::{gap};" in code, gap
+        assert f"private import DE4SDV_DriverAssistanceSystem::{gap};" in code, gap
     for assumption in ("asmProcessorInferenceSufficient", "asmSimulatorPathUsable"):
-        assert f"private import DE4SDV_DriverAssistanceFraming::{assumption};" in code, assumption
+        assert assumption not in code
+        assert f"item {assumption} : IncrementAssumption" in strip_comments(evidence)
     assert "private import DE4SDV_DriverAssistanceNeedsRequirements::reqDetectableDrivingCommand;" in code
 
 
@@ -1620,7 +1626,7 @@ def test_the_phase_1_physical_concerns_are_framed_here_in_their_domain_and_need_
     code = _code()
     for concern, catalogue in FRAMING_CONCERNS.items():
         assert re.search(rf"\bconcern\s+{concern}\s*:\s*{catalogue}\b", framing), concern
-        assert f"private import DE4SDV_DriverAssistanceFraming::{concern};" in code, concern
+        assert f"private import DE4SDV_DriverAssistanceSystem::{concern};" in code, concern
         assert not re.search(rf"\bconcern\s+{concern}\b", code), "framed, never redeclared"
     import test_views_per_phase as views
 
@@ -1647,7 +1653,7 @@ def test_the_guide_describes_phase_8_and_names_the_next_work():
     flat = " ".join(guide.split())
     order = [guide.index(heading) for heading in ("## Logical architecture (Phase 7)",
                                                   "## Physical and software realization (Phase 8)",
-                                                  "## What the framing already records as open")]
+                                                  "## Current gaps and evidence limits")]
     assert order == sorted(order)
     section = " ".join(guide.split("## Physical and software realization (Phase 8)", 1)[1].split("\n## ", 1)[0].split())
     for phrase in ("(../../textual-notation-of-model/packages/shared-assets/adas-ad/"

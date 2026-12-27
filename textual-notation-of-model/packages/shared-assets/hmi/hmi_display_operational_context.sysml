@@ -33,7 +33,7 @@ package DE4SDV_HmiDisplayOperationalContext {
   private import DE4SDV_SYSMODAdapter::*;
   private import DE4SDV_HmiDisplayFraming::HmiDisplaySystem;
   private import DE4SDV_HmiDisplayFraming::hmiDriverSupervisionConcern;
-  private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;
+  private import DE4SDV_DriverAssistanceSystem::DriverAssistanceSystem;
   private import DE4SDV_DriverAssistanceOperationalContext::VehicleSpeed;
   private import DE4SDV_DriverAssistanceOperationalContext::WarningRequest;
   private import DE4SDV_DriverAssistanceOperationalContext::CollisionWarning;

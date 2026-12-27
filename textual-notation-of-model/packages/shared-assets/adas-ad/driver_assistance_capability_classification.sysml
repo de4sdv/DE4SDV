@@ -56,9 +56,9 @@ package DE4SDV_DriverAssistanceCapabilityClassification {
     to DE4SDV_AEBSProductLineScope::deferredVariabilitySet::drivingStackVariability;
   dependency visionPilotCandidateAnswersCandidateAdmissionGap
     from visionPilotDrivingStack
-    to DE4SDV_DriverAssistanceFraming::gapCandidateAdmission;
+    to DE4SDV_DriverAssistanceSystem::gapCandidateAdmission;
 
-  comment memberDecisionScopeInputs about DE4SDV_DriverAssistanceFraming::gapCandidateAdmission
+  comment memberDecisionScopeInputs about DE4SDV_DriverAssistanceSystem::gapCandidateAdmission
     /*
      * This classification admits nothing. The proposed amendment to ADR 0014
      * would make the candidate a new planned member.
@@ -92,7 +92,7 @@ package DE4SDV_DriverAssistanceCapabilityClassification {
      *   under an amended decision or needs an alternative of its own is open.
      */
 
-  comment driverHmiClassification about DE4SDV_DriverAssistanceFraming::gapDriverHmiInProductLine
+  comment driverHmiClassification about DE4SDV_DriverAssistanceSystem::gapDriverHmiInProductLine
     /*
      * The display and sound have different scope decisions.
      * - The display: no feature candidate. ADR 0026, accepted, gives every
