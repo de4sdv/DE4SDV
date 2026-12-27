@@ -38,7 +38,7 @@ that builds on another increment's configuration and bench, see
 
 For a framing that carries a driving command across the vehicle network to an
 actuation ECU, see [E/E architecture increment](ee-architecture-increment.md).
-For a framing that bounds operating conditions and runtime compliance
+For the closed increment that bounded operating conditions and runtime
 monitoring over a highway corridor, see
 [Operational Design Domain monitoring increment](odd-monitoring-increment.md).
 
@@ -120,7 +120,7 @@ exactly one target: `domain`, `product`, or a legacy transition `increment`.
 `phase_contract` takes an optional `increment`.
 
 A legacy transition identifier is the registered `INC-<SUBJECT>-<SEQ>` short
-name on the increment usage, for example
+name on the increment usage. An example in the pre-consolidation snapshot is
 `occurrence <'INC-ODD-001'> oddMonitoringIncrement : ODDMonitoringIncrement`
 (see [naming conventions](../naming/naming-conventions.md)). `phase` is an
 optional `MethodPhase` literal, such as `phase4_needs`, that filters the answer.
@@ -625,10 +625,10 @@ acceptance, compliance, certification, or evidence-adequacy claim.
 ## Offline, over a model export
 
 The offline increment evaluator needs a charter in the exported revision.
-For example, the ODD monitor still has one. For the two driving candidates,
-use the `adas-ad` and `verification` domain queries on the current model.
-Use an export from before charter retirement to check either historical
-increment, with a binding from that same revision.
+For the ODD monitor and both driving candidates, use the `adas-ad` and
+`verification` domain queries on the current model. To reproduce the
+historical ODD query below, use an export from before charter retirement
+and a binding from that same revision.
 
 ```bash
 python scripts/evaluate_increment.py \

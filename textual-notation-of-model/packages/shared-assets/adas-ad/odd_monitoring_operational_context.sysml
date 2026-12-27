@@ -2,34 +2,32 @@
  * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
  * packages/features/odd/. Baseline record:
  * configuration-management/baselines/bl-odd-001-p11.md.
- * Named imports keep the framing questions in the shared view index.
+ * Named imports keep system concerns visible in the shared view index.
  * No new run or verdict.
  *
- * DE4SDV Operational Design Domain (ODD) monitoring: Phase 2 operational
- * context, operational story and operational states.
- *
- * INC-ODD-001, phase 2: what happens in the world of the runtime ODD monitor
- * on a European divided multi-lane highway corridor. Vehicle sensing supplies
- * onboard operating observations and perception health. An external
- * environmental condition source supplies roadway, zone, weather, visibility
- * and illumination observations. The driver requests highway assistance. The
- * runtime ODD monitor evaluates those observations against the declared
- * highway corridor ODD, gates the INC-DRIVING-002 candidate over Eclipse
- * S-CORE, triggers bounded exit on envelope departure or missing observations,
- * and sends ODD status and exit cause to AAOS SDV for the driver. The
- * protected AEBS path stays outside and unaltered. CARLA, Town06_Opt, cloud
- * hosts, weather injectors, projection scripts, capture tools, recordings and
- * evaluators are System 2 and stay outside this context. No hardware sensor,
- * on-road, safety, SOTIF, compliance or product-line admission claim is made.
+ * Operational context, story and states of the runtime Operational Design
+ * Domain (ODD) monitor on a European divided multi-lane highway corridor.
+ * Vehicle sensing supplies onboard operating observations and perception
+ * health. An external source supplies roadway, zone, weather, visibility
+ * and illumination observations. The driver requests highway assistance.
+ * The runtime ODD monitor evaluates the observations against the declared
+ * highway corridor ODD. It gates the INC-DRIVING-002 candidate over Eclipse
+ * S-CORE and triggers bounded exit on envelope departure or missing
+ * observations. It sends ODD status and exit cause to AAOS SDV for the
+ * driver. The protected AEBS path stays outside and unaltered. CARLA,
+ * Town06_Opt, cloud hosts, weather injectors, projection scripts, capture
+ * tools, recordings and evaluators are System 2 and stay outside this
+ * context. No hardware sensor, on-road, safety, SOTIF, compliance or
+ * product-line admission claim is made.
  */
 
 package DE4SDV_ODDMonitoringOperationalContext {
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
-  private import DE4SDV_ODDMonitoringFraming::ODDComplianceMonitorSystem;
-  private import DE4SDV_ODDMonitoringFraming::oddHighwayAvailabilityConcern;
-  private import DE4SDV_ODDMonitoringFraming::oddOperationalStateConcern;
+  private import DE4SDV_ODDMonitoringSystem::ODDComplianceMonitorSystem;
+  private import DE4SDV_ODDMonitoringSystem::oddHighwayAvailabilityConcern;
+  private import DE4SDV_ODDMonitoringSystem::oddOperationalStateConcern;
   private import DE4SDV_DriverAssistanceSystem::DriverAssistanceSystem;
   private import DE4SDV_DriverAssistanceOperationalContext::SCORECommandAndWarningPath;
   private import DE4SDV_PlatformSoftwareOperationalContext::AAOSSDVGuestExecutionDomain;
@@ -38,7 +36,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
   private import SysideViews::**;
   private import Views::*;
 
-  /* ───────────────────── Phase 2: what happens in the world ───────────────────── */
+  /* Operational roles around the monitor. */
 
   part def HighwayCorridorEnvironment :> RoadEnvironment {
     doc /*
@@ -53,10 +51,9 @@ package DE4SDV_ODDMonitoringOperationalContext {
     doc /*
      * External System 1 operational role supplying roadway class, authorized
      * zone status, precipitation, visibility range and ambient illumination
-     * observations beyond onboard vehicle sensing. How onboard sensing stays
-     * separate from external world feeds stays open for phases 6 to 8
-     * (gapODDObservabilityOracleVsOnboard). In verification a System 2 enabler
-     * stands in for it (oddMonitoringVerificationEnvironment).
+     * observations beyond onboard vehicle sensing. These external observations
+     * do not establish onboard weather perception
+     * (gapODDObservabilityOracleVsOnboard).
      */
   }
 
@@ -64,9 +61,8 @@ package DE4SDV_ODDMonitoringOperationalContext {
     doc /*
      * Presentation role inside the AAOS SDV guest that informs the driver of
      * ODD availability, inhibition reason and exit cause. It stays distinct
-     * from the independent AEBS collision warning
-     * (gapODDHmiPresentationBoundaryOpen) and sends nothing back to the
-     * monitor.
+     * from the independent AEBS collision warning and sends nothing back to
+     * the monitor.
      */
   }
 
@@ -74,8 +70,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
     doc /*
      * Independent protected emergency braking application and emergency
      * command path sitting outside the ODD monitor boundary. The ODD monitor
-     * neither alters nor intercepts this path
-     * (oddAEBSModificationOutOfScope).
+     * neither alters nor intercepts this path.
      */
   }
 
@@ -84,11 +79,10 @@ package DE4SDV_ODDMonitoringOperationalContext {
   item def HighwayCorridorODD :> OperationalDesignDomain {
     doc /*
      * Restrictive highway Operational Design Domain (ODD) specification for
-     * the INC-DRIVING-002 candidate in INC-ODD-001. Each bound covers one
-     * measurable operating condition or perception-health precondition with
-     * its observability source and exit strategy. Concrete numeric thresholds,
-     * deadlines and recovery hysteresis rules wait for phase 5
-     * (gapODDNumericBoundsAndDeadlinesOpen).
+     * the INC-DRIVING-002 candidate. Each bound covers one measurable
+     * operating condition or perception-health precondition with its
+     * observability source and exit strategy. The requirements define numeric
+     * thresholds, deadlines and recovery hysteresis.
      */
     item roadwayClassBound : ODDAttributeConstraint {
       doc /*
@@ -128,8 +122,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
     item visibilityBound : ODDAttributeConstraint {
       doc /*
        * Environmental visibility bound: clear forward visibility range along
-       * the highway corridor. Concrete range threshold waits for phase 5
-       * (gapODDNumericBoundsAndDeadlinesOpen). Observability: external
+       * the highway corridor. Observability: external
        * environmental feed (gapODDObservabilityOracleVsOnboard). Exit
        * strategy: inhibit engagement or trigger bounded exit on low
        * visibility.
@@ -147,17 +140,16 @@ package DE4SDV_ODDMonitoringOperationalContext {
     item egoSpeedBound : ODDAttributeConstraint {
       doc /*
        * Dynamic subject-vehicle speed bound: ego speed stays within the
-       * declared highway speed ceiling. Concrete speed threshold waits for
-       * phase 5 (gapODDNumericBoundsAndDeadlinesOpen). Observability: onboard
-       * vehicle speed measurement. Exit strategy: inhibit engagement or
-       * trigger bounded exit above the speed ceiling.
+       * declared highway speed ceiling. Observability: onboard vehicle speed
+       * measurement. Exit strategy: inhibit engagement or trigger bounded exit
+       * above the speed ceiling.
        */
     }
     item perceptionHealthPrecondition : ODDAttributeConstraint {
       doc /*
        * Internal observability precondition (not an external OD attribute):
        * perception input stream must remain valid and fresh. Startup warm-up
-       * separation waits for phase 5 (gapODDCameraPathLossCarryover).
+       * is distinct from observation loss during active assistance.
        * Observability: onboard perception health and freshness metadata. Exit
        * strategy: fail-closed inhibition or bounded exit when stale or
        * unavailable.
@@ -171,18 +163,18 @@ package DE4SDV_ODDMonitoringOperationalContext {
     doc /*
      * Runtime Current Operational Domain (COD) observed along the European
      * divided highway corridor for evaluation against highwayCorridorODD.
-     * Concrete ISQ-typed attributes enter in phase 6 and signal typing starts
-     * in phase 8.
+     * The functional architecture defines the ISQ attributes. The physical and
+     * software realization defines the signal types.
      */
   }
 
-  /* Phase 2 operational boundary items (untyped; ISQ starts in phase 6, VSS in phase 8). */
+  /* Operational boundary items without signal types. */
 
   item def OnboardOperatingObservation {
     doc /*
      * Onboard operating observation from the subject vehicle covering ego
      * speed, lane-marking perception state and perception input health with
-     * freshness metadata. Kept untyped in phase 2.
+     * freshness metadata.
      */
   }
 
@@ -190,15 +182,14 @@ package DE4SDV_ODDMonitoringOperationalContext {
     doc /*
      * External operating-condition observation covering roadway class,
      * authorized zone status, precipitation, visibility range and ambient
-     * illumination (gapODDObservabilityOracleVsOnboard). Kept untyped in
-     * phase 2.
+     * illumination (gapODDObservabilityOracleVsOnboard).
      */
   }
 
   item def AssistanceActivationRequest {
     doc /*
      * Driver request to engage highway driving assistance on the candidate
-     * application. Kept untyped in phase 2.
+     * application.
      */
   }
 
@@ -206,15 +197,14 @@ package DE4SDV_ODDMonitoringOperationalContext {
     doc /*
      * Engagement enable or inhibition gate and bounded runtime exit or
      * disengagement trigger from the ODD monitor to the driver-assistance
-     * candidate (gapODDFallbackMechanismOpen). Kept untyped in phase 2.
+     * candidate.
      */
   }
 
   item def ODDStatusNotificationRequest {
     doc /*
      * ODD availability state, activation inhibition reason and runtime exit
-     * cause sent toward the AAOS SDV guest
-     * (gapODDHmiPresentationBoundaryOpen). Kept untyped in phase 2.
+     * cause sent toward the AAOS SDV guest.
      */
   }
 
@@ -222,7 +212,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
     doc /*
      * Driver-facing ODD availability, inhibition reason and exit cause
      * presented by the AAOS SDV guest, distinct from the independent AEBS
-     * collision warning. Kept untyped in phase 2.
+     * collision warning.
      */
   }
 
@@ -231,13 +221,12 @@ package DE4SDV_ODDMonitoringOperationalContext {
      * Operational context of the candidate runtime ODD compliance monitor.
      * Inside the system of interest sit COD evaluation, freshness supervision
      * and fail-closed state tracking. Engagement gating, fallback triggering
-     * and exit-cause reporting also sit inside. The monitor stays a black box
-     * until the architecture phases. Outside sit System 1 roles only: the
+     * and exit-cause reporting also sit inside. This context treats the
+     * monitor as a black box. Outside sit System 1 roles only: the
      * highway corridor, external environmental source, subject vehicle and
      * INC-DRIVING-002 driver-assistance application. The Eclipse S-CORE path,
      * AAOS SDV guest with ODD status presentation, independent protected AEBS
-     * path and driver also sit outside. System 2 enablers stay in
-     * oddMonitoringVerificationEnvironment. This is the operational
+     * path and driver also sit outside. This context shows the operational
      * environment, not a deployment decomposition.
      */
     part oddComplianceMonitor : ODDComplianceMonitorSystem :>> systemOfInterest;
@@ -409,7 +398,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
      * relative to the declared highway corridor envelope. Each state defines
      * which operational processes highway operation permits and which
      * operational states can follow an operating-condition change. Internal
-     * system modes and fail-closed monitor state machines belong to phase 6.
+     * modes and fail-closed monitor states belong to the functional architecture.
      */
     state insideDeclaredEnvelope {
       doc /*
@@ -478,11 +467,10 @@ package DE4SDV_ODDMonitoringOperationalContext {
       doc /*
        * Frame nominal in-envelope driving, pre-activation inhibition, runtime
        * weather or illumination exit, speed or zone exit, fail-closed
-       * observation loss and recovery. Concrete thresholds and realization
-       * architecture stay unselected. Numeric bounds and deadlines belong to
-       * phase 5 and architecture to phases 6 to 8. No hardware sensor,
-       * on-road, safety, SOTIF, compliance or product-line admission claim is
-       * made.
+       * observation loss and recovery. The requirements define numeric bounds
+       * and deadlines. The operational story does not specify the realization.
+       * No hardware sensor, on-road, safety, SOTIF, compliance or product-line
+       * admission claim is made.
        */
     }
   }
@@ -537,9 +525,8 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * perception inputs stay valid and ego speed stays inside bounds. The
        * driver requests assistance. The ODD monitor enables engagement over
        * Eclipse S-CORE, reports in-envelope availability to AAOS SDV and
-       * leaves the protected AEBS path unaltered. Concrete thresholds wait for
-       * phase 5. No hardware sensor, on-road, safety, SOTIF, compliance or
-       * product-line admission claim is made.
+       * leaves the protected AEBS path unaltered. No hardware sensor, on-road,
+       * safety, SOTIF, compliance or product-line admission claim is made.
        */
     }
 
@@ -566,9 +553,8 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * illumination, heavy precipitation, degraded lane markings or driving
        * outside the authorized zone. The ODD monitor inhibits engagement over
        * Eclipse S-CORE and reports the inhibition reason to AAOS SDV without
-       * altering the protected AEBS path. Concrete thresholds wait for phase
-       * 5. No hardware sensor, on-road, safety, SOTIF, compliance or
-       * product-line admission claim is made.
+       * altering the protected AEBS path. No hardware sensor, on-road, safety,
+       * SOTIF, compliance or product-line admission claim is made.
        */
     }
 
@@ -594,8 +580,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * intensifies, visibility degrades or illumination leaves daylight
        * bounds. The ODD monitor identifies envelope exit, triggers bounded
        * fallback over Eclipse S-CORE and reports the environmental exit cause
-       * to AAOS SDV. The protected AEBS path stays unaltered. Concrete exit
-       * bounds and fallback mechanism wait for phases 5 to 8. No hardware
+       * to AAOS SDV. The protected AEBS path stays unaltered. No hardware
        * sensor, on-road, safety, SOTIF, compliance or product-line admission
        * claim is made.
        */
@@ -624,9 +609,8 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * the authorized highway corridor onto an off-ramp or junction. The ODD
        * monitor signals boundary approach, triggers bounded exit on departure
        * over Eclipse S-CORE and reports the exit cause to AAOS SDV. The
-       * protected AEBS path stays unaltered. Concrete thresholds wait for
-       * phase 5. No hardware sensor, on-road, safety, SOTIF, compliance or
-       * product-line admission claim is made.
+       * protected AEBS path stays unaltered. No hardware sensor, on-road,
+       * safety, SOTIF, compliance or product-line admission claim is made.
        */
     }
 
@@ -653,9 +637,9 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * highway assistance. The ODD monitor refuses to assume envelope
        * satisfaction, inhibits engagement or triggers bounded fail-closed exit
        * over Eclipse S-CORE, and reports observation loss to AAOS SDV. Startup
-       * warm-up separation and freshness limits wait for phase 5
-       * (gapODDCameraPathLossCarryover). No hardware sensor, on-road, safety,
-       * SOTIF, compliance or product-line admission claim is made.
+       * warm-up inhibits engagement. Loss of fresh observations during active
+       * assistance triggers exit. No hardware sensor, on-road, safety, SOTIF,
+       * compliance or product-line admission claim is made.
        */
     }
 
@@ -681,10 +665,8 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * conditions return inside all bounds and valid observations resume
        * stably. The ODD monitor restores assistance eligibility without rapid
        * oscillation, updates AAOS SDV availability and enables highway
-       * assistance only upon driver request. Recovery hysteresis rules wait
-       * for phase 5 (gapODDNumericBoundsAndDeadlinesOpen). No hardware sensor,
-       * on-road, safety, SOTIF, compliance or product-line admission claim is
-       * made.
+       * assistance only upon driver request. No hardware sensor, on-road,
+       * safety, SOTIF, compliance or product-line admission claim is made.
        */
     }
 
@@ -692,51 +674,33 @@ package DE4SDV_ODDMonitoringOperationalContext {
     then done;
   }
 
-  /* Traces to the Phase 0 records this context implements. */
-  dependency oddStoryAnswersProblem
-    from oddMonitoringStory
-    to DE4SDV_ODDMonitoringFraming::oddMonitoringProblem;
-  dependency oddCorridorSpecificationFromScope
-    from highwayCorridorODD
-    to DE4SDV_ODDMonitoringFraming::oddSpecificationInScope;
+  /* The application and transport share an integration assumption. */
   dependency oddCandidateApplicationOnDrivingBaseline
     from oddMonitoringOperationalContext::driverAssistanceApplication
-    to DE4SDV_ODDMonitoringFraming::asmODDBuildsOnDrivingBaseline;
+    to DE4SDV_ODDMonitoringSystem::asmODDBuildsOnDrivingBaseline;
   dependency oddScorePathOnDrivingBaseline
     from oddMonitoringOperationalContext::scorePath
-    to DE4SDV_ODDMonitoringFraming::asmODDBuildsOnDrivingBaseline;
+    to DE4SDV_ODDMonitoringSystem::asmODDBuildsOnDrivingBaseline;
   dependency environmentalSourceOnObservabilityGap
     from EnvironmentalConditionSource
-    to DE4SDV_ODDMonitoringFraming::gapODDObservabilityOracleVsOnboard;
+    to DE4SDV_ODDMonitoringSystem::gapODDObservabilityOracleVsOnboard;
   dependency externalWorldItemOnObservabilityGap
     from ExternalWorldObservation
-    to DE4SDV_ODDMonitoringFraming::gapODDObservabilityOracleVsOnboard;
-  dependency engagementGateOnFallbackGap
-    from EngagementGateCommand
-    to DE4SDV_ODDMonitoringFraming::gapODDFallbackMechanismOpen;
-  dependency statusPresentationOnHmiGap
-    from ODDStatusPresentation
-    to DE4SDV_ODDMonitoringFraming::gapODDHmiPresentationBoundaryOpen;
-  dependency oddStoryOnNumericBoundsGap
-    from oddMonitoringStory
-    to DE4SDV_ODDMonitoringFraming::gapODDNumericBoundsAndDeadlinesOpen;
-  dependency observationLossOnCameraCarryoverGap
-    from failClosedOnUnavailableOrStaleObservations
-    to DE4SDV_ODDMonitoringFraming::gapODDCameraPathLossCarryover;
+    to DE4SDV_ODDMonitoringSystem::gapODDObservabilityOracleVsOnboard;
 
-  comment oddProtectedAEBSIndependenceComment about DE4SDV_ODDMonitoringFraming::oddAEBSModificationOutOfScope
+  comment oddProtectedAEBSIndependenceComment about oddMonitoringOperationalContext::protectedAEBSPath
   /*
-   * Phase 2 draws no operational flow from the runtime ODD monitor into or out
-   * of protectedAEBSPath. Altering or gating the protected AEBS emergency
-   * command path stays outside INC-ODD-001.
+   * No operational flow connects the runtime ODD monitor to protectedAEBSPath
+   * in either direction. The monitor neither alters nor gates the protected
+   * AEBS emergency command path.
    */
 
-  comment oddObservabilitySourceBoundaryComment about DE4SDV_ODDMonitoringFraming::gapODDObservabilityOracleVsOnboard
+  comment oddObservabilitySourceBoundaryComment about DE4SDV_ODDMonitoringSystem::gapODDObservabilityOracleVsOnboard
   /*
    * EnvironmentalConditionSource separates external roadway, zone, weather,
    * visibility and illumination feeds from onboard subject-vehicle sensing.
-   * Phases 6 to 8 and the readiness probe bound how simulated world feeds
-   * stand in without claiming onboard meteorological perception.
+   * External weather observations do not establish onboard meteorological
+   * perception.
    */
 
   concern oddMonitoringContextConcern : OperationalContextConcern {
@@ -804,7 +768,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
      * the solution-independent operational states of highway operation beside
      * the context and story. The table shows which operational processes each
      * state permits and which operational states follow an operating-condition
-     * change, before phase 6 defines internal monitor modes.
+     * change. It excludes internal monitor modes.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

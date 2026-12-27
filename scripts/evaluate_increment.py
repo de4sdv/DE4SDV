@@ -3,7 +3,8 @@
 
 Reads a full-model JSON export (and, optionally, the validated revision
 binding of the same commit), evaluates the increment once, and prints the
-requested projections of that one canonical evaluation:
+requested projections of that one canonical evaluation. The example uses
+a historical export that contains the ODD charter:
 
     python scripts/evaluate_increment.py \\
         --export de4sdv-full-model-export.json \\

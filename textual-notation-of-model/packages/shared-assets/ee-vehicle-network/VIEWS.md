@@ -207,7 +207,7 @@ System architects, systems engineers and open-source reviewers need to identify 
 
 ### `eeVehicleNetworkPhysicalStructureView`
 
-Shows the model elements selected to address the ee topology structure concern.
+System architects and product-line engineers need the four-node zonal vehicle-network topology, its links, and each node's shaping and clock-synchronization role.
 
 - **Source:** `ee_vehicle_network_physical_ee_realization.sysml`
 - **Viewpoint:** `eePhysicalStructureViewpoint` (`PhysicalStructureDefinitionViewpoint`)
@@ -221,7 +221,7 @@ Shows the model elements selected to address the ee topology structure concern.
 
 ### `eeVehicleNetworkPhysicalLogicalMappingView`
 
-Shows the model elements selected to address the ee clock sync allocation concern.
+System architects and systems engineers need to inspect how logical clock-synchronization and transport roles allocate across the four physical compute nodes.
 
 - **Source:** `ee_vehicle_network_physical_ee_realization.sysml`
 - **Viewpoint:** `eePhysicalLogicalMappingViewpoint` (`PhysicalLogicalMappingViewpoint`)
@@ -235,7 +235,7 @@ Shows the model elements selected to address the ee clock sync allocation concer
 
 ### `eeVehicleNetworkTrafficShapingExchangeView`
 
-Shows the model elements selected to address the ee traffic shaping path concern.
+System architects and systems engineers need to inspect internal physical exchanges for commands, competing background flows, clock sync, and startup identity.
 
 - **Source:** `ee_vehicle_network_physical_ee_realization.sysml`
 - **Viewpoint:** `eeTrafficShapingExchangeViewpoint` (`PhysicalInternalExchangeViewpoint`)

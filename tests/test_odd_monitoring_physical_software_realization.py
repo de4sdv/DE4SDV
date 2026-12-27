@@ -28,7 +28,7 @@ hold what the design fixes on top of it:
   TCP 30511 and HMI services 0x4df2/0x4df3);
 - seven complete SystemToSoftwareSignalMappingCandidate records covering every
   crossing logical element, explicit comments recording Town06_Opt probe P1
-  outcomes on the framing gaps and assumptions, two concrete realization gaps
+  outcomes on the design elements and assumptions, two concrete realization gaps
   (GAP-ODD-001, GAP-ODD-002), and three canonical phase 8 SAF views answering
   both phase 1 physical concerns;
 - lexical hygiene, prose clarity, cross-model declaration uniqueness, and guide
@@ -51,15 +51,19 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import check_naming, check_prose_clarity  # noqa: E402
-from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: E402
 
-ODD = ROOT / "textual-notation-of-model/packages/features/odd"
+PAST_BEHAVIOR = re.compile(
+    r"(?i)\b(?:braked|stopped|rejected|detected|routed|forwarded|passed|failed|"
+    r"dropped|recovered|crashed|hung|delivered)\b"
+)
+APPROVAL = re.compile(r"(?i)\b(?:compliant|complies|certified|homologated|type-approved|admitted)\b")
+DATED = re.compile(r"(?i)\b(?:already|still|yet|today|currently|settled?)\b")
+
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 MODEL = ADAS / "odd_monitoring_physical_software_realization.sysml"
 LOGICAL = ADAS / "odd_monitoring_logical_architecture.sysml"
 FUNCTIONAL = ADAS / "odd_monitoring_functional_architecture.sysml"
 NEEDS = ADAS / "odd_monitoring_needs_requirements.sysml"
-FRAMING = ODD / "odd_monitoring_framing.sysml"
 GUIDE = ROOT / "docs/guides/odd-monitoring-increment.md"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 
@@ -288,13 +292,24 @@ RECORD_ATTRIBUTES = (
 )
 
 COMMENTS = {
-    "phase8ObservabilityBoundaryPlaced": "gapODDObservabilityOracleVsOnboard",
-    "phase8FallbackMechanismPlaced": "gapODDFallbackMechanismOpen",
-    "phase8OpenODDProjectionContractPlaced": "gapODDOpenODDProjectionContractOpen",
-    "phase8CameraPathLossCarryoverNoted": "gapODDCameraPathLossCarryover",
-    "phase8HmiPresentationBoundaryPlaced": "gapODDHmiPresentationBoundaryOpen",
-    "phase8DeclaredBoundsProbed": "asmODDDeclaredBoundsSufficientForIncrement",
-    "phase8ProductLineAdmissionUntouched": "gapODDProductLineAdmissionOpen",
+    "oddObservationSourceSeparation": "gapODDObservabilityOracleVsOnboard",
+    "oddControlledDisengagementPolicy": "ODDEngagementGateModule",
+    "oddProjectionContract": "ODDRulesetAndIdentityService",
+    "oddCameraStartupAndSilence": "ODDObservationIngressModule",
+    "oddStatusPathIsolation": "ODDStatusPublisherModule",
+    "oddBoundsFeasibility": "asmODDDeclaredBoundsSufficient",
+    "oddRealizationAdmissionLimit": "gapODDProductLineAdmissionOpen",
+}
+
+# Match each observation to the candidate contract, not just the campaign.
+MAPPING_LIMITS = {
+    "MAP-ODD-RULESET-BOUNDS": ("7420", "odd_run_identity.json"),
+    "MAP-ODD-ONBOARD-OBSERVATION": ("7421", "odd-p1-20261205T224415Z", "10 Hz"),
+    "MAP-ODD-EXTERNAL-WORLD-OBSERVATION": ("7422", "odd-p1-20261205T224415Z", "not onboard"),
+    "MAP-ODD-COMPLIANCE-ASSESSMENT": ("assessments", "recovery"),
+    "MAP-ODD-ACTIVATION-REQUEST": ("7425", "request"),
+    "MAP-ODD-ENGAGEMENT-GATE": ("7423", "standalone", "GAP-ODD-001"),
+    "MAP-ODD-STATUS-NOTIFICATION": ("7424", "0x4df4", "GAP-ODD-002"),
 }
 
 GAPS = {
@@ -355,9 +370,11 @@ def _flat(text: str) -> str:
     return " ".join(text.split())
 
 
-def test_the_charter_names_the_package_after_the_logical_architecture() -> None:
+def test_the_original_charter_names_the_package_after_the_logical_architecture() -> None:
+    from odd_sources import original_framing
+
     charter = braced_body(
-        strip_comments(FRAMING.read_text(encoding="utf-8")),
+        strip_comments(original_framing()),
         "item oddMonitoringCharter : IncrementCharter",
     )
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
@@ -366,6 +383,23 @@ def test_the_charter_names_the_package_after_the_logical_architecture() -> None:
     assert names.index(PACKAGE) == names.index(LOGICAL_PACKAGE) + 1
     assert names.count(PACKAGE) == 1
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
+
+
+def test_realization_imports_the_system_concerns_and_live_boundaries() -> None:
+    code = _code()
+    assert re.findall(r"\bprivate\s+import\s+DE4SDV_ODDMonitoringSystem::([\w*]+)\s*;", code) == [
+        SOI,
+        "oddMonitorRealizationStructureConcern",
+        "oddScoreMonitorAndNotificationPathConcern",
+        "asmODDDeclaredBoundsSufficient",
+        "gapODDObservabilityOracleVsOnboard",
+        "gapODDProductLineAdmissionOpen",
+    ]
+    assert re.search(rf"\bprivate\s+import\s+{LOGICAL_PACKAGE}::{LOGICAL_SYSTEM}\s*;", code)
+    assert not re.search(r"(?i)\bphase\s*\d|DE4SDV_ODDMonitoringFraming|ForIncrement\b", _raw())
+    assert set(re.findall(r"\bgapODD\w+", _raw())) == {
+        "gapODDObservabilityOracleVsOnboard", "gapODDProductLineAdmissionOpen", *GAPS.values(),
+    }
 
 
 def test_system1_boundary_anchor_plain_software_elements_and_no_bench_parts() -> None:
@@ -398,7 +432,13 @@ def test_system1_boundary_anchor_plain_software_elements_and_no_bench_parts() ->
     declared_parts = re.findall(r"\bpart\s+def\s+(\w+)", code)
     assert declared_parts == SOFTWARE_ELEMENTS + OTHER_PART_DEFS
 
-    # Central computer references generic OS and hypervisor layers for Phase 9 binding.
+    placement = braced_body(_raw(), f"part def {CENTRAL}")
+    doc = _flat(re.sub(r"(?m)^\s*\*\s?", " ", placement.split("*/", 1)[0]))
+    assert "places the monitor on the main side of the vehicle central computer under its hypervisor" in doc
+    assert "beside the reused VisionPilot Eclipse S-CORE services" in doc
+    assert "No bench host belongs to this design." in doc
+
+    # The configured product binds the generic operating system and hypervisor.
     central_body = braced_body(code, f"part def {CENTRAL}")
     assert "ref part os : OSPlatformLayer;" in central_body
     assert "ref part hypervisor : HypervisorLayer;" in central_body
@@ -471,6 +511,7 @@ def test_allocations_dependencies_and_signal_mappings_are_complete() -> None:
         for name, _, _, logical, port_chain in MAPPINGS
     ]
     assert found_mappings == expected_mappings
+    assert {short for _, short, *_ in MAPPINGS} == set(MAPPING_LIMITS)
 
     for name, short_name, record_name, _, _ in MAPPINGS:
         alloc_body = braced_body(code, f"allocation {name} : SystemToSoftwareSignalMappingCandidate")
@@ -481,6 +522,18 @@ def test_allocations_dependencies_and_signal_mappings_are_complete() -> None:
         assert "attribute :>> disposition = SignalMappingDisposition::candidate;" in record_body
         assert 'attribute :>> owner = "DE4SDV maintainers";' in record_body
         assert not FORBIDDEN_PLACEHOLDERS.search(record_body), name
+
+
+@pytest.mark.parametrize("mapping, limits", MAPPING_LIMITS.items(), ids=MAPPING_LIMITS)
+def test_bench_observations_do_not_qualify_candidate_mappings(mapping, limits) -> None:
+    record = braced_body(_code(), f"item <'{mapping}'>")
+    evidence = re.findall(r'attribute\s*:>>\s*evidenceOrGap\s*=\s*"([^"]+)";', record)
+    assert len(evidence) == 1
+    for phrase in ("odd-live-20261206", "bench", "no deployment or mapping qualification", *limits):
+        assert phrase in evidence[0], mapping
+    assert "no runtime evidence of record" not in evidence[0]
+    action = re.findall(r'attribute\s*:>>\s*nextAction\s*=\s*"([^"]+)";', record)
+    assert len(action) == 1 and "REQ-ODD-" in action[0] and "phase" not in action[0].lower()
 
 
 def test_projected_artifacts_channel_separation_comments_and_gaps() -> None:
@@ -570,15 +623,28 @@ def test_projected_artifacts_channel_separation_comments_and_gaps() -> None:
     assert odd_service_unit not in used_units, used_units
     assert odd_message not in used_messages, used_messages
 
-    # Comments on Phase 0 gaps and assumptions, including Town06_Opt probe P1 grounding.
-    comments = dict(re.findall(r"\bcomment\s+(\w+)\s+about\s+(\w+)\b", raw))
-    assert comments == COMMENTS
+    # Probe P1 informs the design; it does not verify the requirements.
+    comments = re.findall(r"\bcomment\s+(\w+)\s+about\s+(\w+)\b", code)
+    assert sorted(comments) == sorted(COMMENTS.items())
     assert "odd-p1-20261205T224415Z" in raw
     assert "14ac3b1a50" in raw
 
-    # Realization gaps declared cleanly.
-    gaps = dict(re.findall(r"\bitem\s+<'([^']+)'>\s+(\w+)\s*:\s*IncrementGap\b", code))
-    assert gaps == GAPS
+
+def test_realization_gaps_preserve_the_two_deferred_integrations() -> None:
+    code = _code()
+    gaps = re.findall(r"\bitem\s+<'([^']+)'>\s+(\w+)\s*:\s*IncrementGap\b", code)
+    assert sorted(gaps) == sorted(GAPS.items())
+    for short, name in gaps:
+        decl = f"item <'{short}'> {name} : IncrementGap"
+        assert re.findall(r"\bdisposition\s*=\s*LifecycleDisposition::(\w+)\s*;", braced_body(code, decl)) == ["deferred"]
+        text = _flat(re.sub(r"(?m)^\s*\*\s?", "", braced_body(_raw(), decl)))
+        assert "At the baseline decision:" not in text
+        if short == "GAP-ODD-001":
+            for phrase in ("014e0e7a", "odd_candidate_gate_consumer", "0/21", "score_interface", "independent emergency braking"):
+                assert phrase in text
+        else:
+            for phrase in ("0x4df4", "Enforcing sdv_core_cf", "21/21", "e6dbfa53", "sdv_ivi_cf"):
+                assert phrase in text
 
 
 def test_views_concerns_and_grid_metadata() -> None:

@@ -113,7 +113,7 @@ def test_policy_exclusions_match_agents_md() -> None:
         "docs/architecture-decisions/0021-make-model-elements-earn-their-place.md",
         "docs/method-evaluation/conformance-baseline.md",
         "textual-notation-of-model/packages/features/odd/VIEWS.md",
-        "textual-notation-of-model/packages/features/odd/diagrams/diagram-oddMonitoringFramingView.svg",
+        "textual-notation-of-model/packages/features/odd/diagrams/diagram-oddProductModelAssemblyView.svg",
         "textual-notation-of-model/libraries/covesa-vss-sysmlv2/README.md",
         "textual-notation-of-model/snapshots/de4sdv-context-spike.sysml",
         "implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/README.md",
@@ -128,7 +128,7 @@ def test_policy_exclusions_match_agents_md() -> None:
         "AGENTS.md",
         "CONTRIBUTING.md",
         "docs/guides/odd-monitoring-increment.md",
-        "textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml",
+        "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml",
         "textual-notation-of-model/packages/features/odd/upstream.md",
     ):
         assert not cpc.is_excluded_path(included), included
@@ -185,10 +185,10 @@ def test_parse_changed_lines_tracks_only_added_hunks() -> None:
     assert cpc.parse_changed_lines(diff) == {"docs/a.md": {10, 11, 12, 23}}
 
 
-def test_inc_odd_001_phase0_files_pass_prose_clarity_cleanly() -> None:
-    """PR #619 (INC-ODD-001 Phase 0) was written under the clarity rule and must stay clean."""
+def test_odd_monitor_boundary_and_guides_pass_prose_clarity_cleanly() -> None:
+    """The monitor and its sources retain the clarity rule after charter retirement."""
     targets = {
-        "textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml": None,
+        "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml": None,
         "docs/guides/odd-monitoring-increment.md": None,
         "textual-notation-of-model/packages/features/odd/upstream.md": None,
     }

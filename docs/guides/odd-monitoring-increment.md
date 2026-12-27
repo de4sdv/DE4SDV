@@ -26,8 +26,15 @@ follows.
 
 The [ADAS/AD views](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md)
 cover the System 1 design. The [verification views](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md)
-cover the cases and assurance argument. The charter and `ODD-CONFIG-001`
-stay in `features/odd` during consolidation.
+cover the cases and assurance argument. Only the `ODD-CONFIG-001` wrapper
+remains in `features/odd`. Inspect `adas-ad` and `verification` for the
+living model, not the closed increment.
+
+Read the question, decision and scope below as history. The tag
+`baseline/pre-mbple-consolidation-2026-12` preserves the charter and its
+view. The [baseline record](../../configuration-management/baselines/bl-odd-001-p11.md)
+identifies the executed inputs. The live bench keeps the role key
+`sysml_framing` for compatibility. It points to `odd_monitoring_system.sysml`.
 
 The current bench topology points to the shared files. For the
 [baseline](../../configuration-management/baselines/bl-odd-001-p11.md),
@@ -40,10 +47,10 @@ clone lacks the pre-squash commit.
 The thirteen `Pass (bounded)` results apply only to that campaign.
 Moving the model did not run the bench or change the decision.
 
-- [SysML framing model](../../textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml):
-  `INC-ODD-001`, its engineering question, charter, scope, assumptions, open
-  gaps, boundary concern, Phase 1 concerns and the baseline decision of Phase
-  11.
+- [Highway monitor](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml):
+  `DE4SDV_ODDMonitoringSystem` owns the boundary, integration assumptions,
+  input limits, admission gap and stakeholder concerns. The needs and
+  requirements refer to `oddComplianceMonitorSystem` in this package.
 - [SysML operational context model](../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_operational_context.sysml):
   `DE4SDV_ODDMonitoringOperationalContext`, holding the operational context,
   `HighwayCorridorODD`, boundary flows, six scenarios (`SC-ODD-001` to
@@ -92,8 +99,8 @@ Moving the model did not run the bench or change the decision.
   `DE4SDV_OperationalDomain`, providing technology-independent ISO 34503 OD
   attribute types, COD observability metadata and fail-closed compliance
   states.
-- [Syside framing review view](../../textual-notation-of-model/packages/features/odd/VIEWS.md):
-  the generated model review artifact, not a runtime architecture claim.
+- [Configuration views](../../textual-notation-of-model/packages/features/odd/VIEWS.md):
+  the selected platform layers and their assembly with the monitor.
 - [Upstream provenance](../../textual-notation-of-model/packages/features/odd/upstream.md):
   the standards and research provenance record for the ODD folder.
 
@@ -152,9 +159,8 @@ A verdict is only useful if it answers the questions of the people who rely on
 it. Phase 1 names one concern per question of the in-scope items, held by the
 parties whose interest it states. The vehicle occupants and the road users hold
 their own concern beside the engineering roles. Each concern uses the SAF
-concern type that asks its question and names the later view that answers it.
-The framing viewpoint frames all seven, and a view of a later phase that
-answers a concern frames it as well.
+concern type that asks its question. The seven concerns belong to the monitor.
+Each answering viewpoint frames its concern directly.
 
 - **Highway driving envelope, operational part:**
   `oddHighwayAvailabilityConcern`. Automated highway driving assistance engages
@@ -284,11 +290,8 @@ records no feature candidate and no deferred scope. Core elements are common
 by default and get no record.
 
 - **Highway ODD specification and runtime monitor:** `HighwayCorridorODD` and
-  `ODDComplianceMonitorSystem` serve one configuration. Multi-member ODD
-  variability and scope admission are out of scope
-  (`oddProductLineVariabilityOutOfScope`). No member differs by ODD bounds or
-  monitor behavior (`gapODDNumericBoundsAndDeadlinesOpen`,
-  `gapODDFallbackMechanismOpen`).
+  `ODDComplianceMonitorSystem` serve one configuration. Neither the bounds
+  nor the fallback behavior distinguish planned members.
 - **Operational context roles and flows:** `HighwayCorridorEnvironment`,
   `EnvironmentalConditionSource`, `SubjectVehicle`, `Driver` and the untyped
   Phase 2 boundary items frame one monitor (`gapODDObservabilityOracleVsOnboard`).
@@ -300,22 +303,20 @@ by default and get no record.
   `driverHMIDisplay` under ADR 0026). This increment changes no feature.
 - **Protected AEBS path:** Vehicle-Target AEBS, protected emergency command
   path independence and the HMI display stay common (ADR 0014, ADR 0023,
-  ADR 0026). This increment leaves `ProtectedAEBSPath` unaltered
-  (`oddAEBSModificationOutOfScope`).
+  ADR 0026). ODD notification does not change `ProtectedAEBSPath`.
 - **States, scenarios, projection and verification environment:**
   `HighwayOperationalStates` and `SC-ODD-001` to `SC-ODD-006` frame behavior
-  that Phase 5 specifies and Phase 10 judges. Projection scripts
-  (`oddProjectionInScope`), verdicts (`oddVerdictEvidenceInScope`) and the
-  simulation bench (`oddMonitoringVerificationEnvironment`) stay System 2
-  enablers outside product variability.
+  that Phase 5 specifies and Phase 10 judges. Projection scripts, verdicts
+  and the simulation bench (`oddMonitoringVerificationEnvironment`) stay
+  System 2 enablers outside product variability.
 - **Scope decisions** (`gapODDProductLineAdmissionOpen`): a future ADR 0014
   scope decision may treat runtime ODD monitoring as common content or as an
-  optional feature. Multi-member ODD envelope variability and HMI or fallback
-  interactions stay open beyond this increment. This increment admits nothing.
+  optional feature. A decision on multi-member ODD envelopes remains open.
+  This increment admits nothing.
 
 The one blocking check of Phase 3 evaluates the characteristics recorded. This
-phase records none, so the Method Check reports Phase 3 as vacuous. Review
-judges the classification.
+phase records none, so the historical Method Check reports Phase 3 as
+vacuous. Review judges the classification.
 
 ## Stakeholder needs (Phase 4)
 
@@ -650,8 +651,8 @@ constraint, shared asset, configuration, receipt or projection.
   lane-keep assist. This increment claims nothing of adaptive cruise control or
   lane-keep assist. The committed receipt (`sdv_product_line.receipt.json`)
   records the configuration as **valid, and the governed scope does not admit
-  it**. Because no PLEML model or configuration changes, the privileged PLE
-  authority workflow does not run.
+  it**. Changes to shared inputs can require fresh receipts without a change
+  to any selection. Retained verdicts keep their original receipt digest.
 - **Configured product assembly.**
   `ODDMonitoringVisionPilotSCOREConfiguredProduct` specializes
   `ProductLineConfiguredProduct` and no member-product type. It composes
@@ -664,11 +665,10 @@ constraint, shared asset, configuration, receipt or projection.
   `AndroidSDVMiddleware`) remain owned beside `oddPlatformStack` and stay
   type-guarded. `ODD-CONFIG-001` binds the exact receipt SHA-256 and traces
   `GAP-ODD-001`, `GAP-ODD-002` and `gapODDProductLineAdmissionOpen`.
-- **Rule 5 links (owner decision of 2026-12-06).** In the framing package,
+- **Feature dependencies.** In the monitor package,
   `oddComplianceMonitorSystemOnVisionPilotFeature` links
-  `oddComplianceMonitorSystem` to `visionPilot`. That keeps the twelve
-  platform-neutral highway ODD requirements off Autoware AEBS members while
-  future scope admission stays open. In the needs and requirements package,
+  `oddComplianceMonitorSystem` to `visionPilot`. This trace does not select
+  a monitor in a derived product. In the needs and requirements package,
   `reqExchangeODDMonitorOutputsOverEclipseSCOREOnEclipseSCORE` and
   `reqExchangeODDMonitorOutputsOverEclipseSCOREOnGuestAndroidSDV` link only
   `REQ-ODD-009` to `eclipseSCORE` and `guestAndroidSDV`. The remaining twelve
@@ -739,9 +739,9 @@ validation stays planned in Phase 4 (`SC-ODD-007` to `SC-ODD-016`), and Phase
   (`<= 100 ms`), `0` collisions, and `0.0` weather error. `60/60` status frames
   traversed `mw::com 7424` and `0x4df4` (`21/21` accepted `sdv_core_cf` TCP
   subscriptions, `0` rejections), with `0` static or runtime AEBS writes.
-  `GAP-ODD-003` (`gapODDVerificationEnvironmentOpen`) kept four explicit
-  bounds open for Phase 11 disposition. External CARLA telemetry drives
-  `mw::com 7422` (`gapODDObservabilityOracleVsOnboard`), and standalone
+  `GAP-ODD-003` (`gapODDVerificationEnvironmentOpen`) records the residual
+  bench limits. The baseline accepts external CARLA telemetry on
+  `mw::com 7422` (`gapODDObservabilityOracleVsOnboard`). The standalone
   `odd_candidate_gate_consumer` leaves VisionPilot internal wiring deferred
   (`GAP-ODD-001`). The compiled IVI APK (`e6dbfa53...`) stayed uninstalled on
   `sdv_ivi_cf` (`GAP-ODD-002`), and `sdv_someip_broker_agent` logs no
@@ -753,24 +753,24 @@ validation stays planned in Phase 4 (`SC-ODD-007` to `SC-ODD-016`), and Phase
 - **Assurance structure and review views.** Seven claims and seven supporting
   arguments cover all seven non-boundary Phase 1 concerns and all thirteen
   cases, bounded to `ODD-CONFIG-001` on simulated `Town06_Opt`. Fourteen
-  counter-claims bind to all eight framing out-of-scope items, assumptions, the
-  engineering question and open gaps. `oddMonitoringAssuranceView` frames
+  counter-claims trace to technical limits, assumptions, concerns and gaps.
+  `oddMonitoringAssuranceView` frames
   `oddVerdictAndProjectionAssuranceConcern` with all twenty-two retained
   evidence records, and `oddMonitoringVerificationCasesView` frames
   `oddMonitoringVerificationCasesConcern` with all seven canonical columns.
   `tests/test_odd_monitoring_verification_evidence.py` and
-  `tests/test_odd_monitoring_live_evidence.py` pin the charter, enums, schemas,
+  `tests/test_odd_monitoring_live_evidence.py` pin the enums, schemas,
   bench binding, all thirteen cases and twenty-two retained records. They also
   pin the System 2 topology, assurance links, both views, evidence bundle,
   lexical hygiene, prose clarity and guide parity.
 
 ## Baseline (Phase 11)
 
-`odd_monitoring_framing.sysml` holds the baseline decision of the increment,
-`oddMonitoringBaselineDecision` (`BL-ODD-001-P11`). Each of the 10 gap records
-across the increment packages states the disposition the baseline gives it.
-The framing view shows the baseline decision beside the framing decision it
-answers.
+The pre-consolidation `odd_monitoring_framing.sysml` records
+`oddMonitoringBaselineDecision` (`BL-ODD-001-P11`). The original 10 gap records
+carry the dispositions below. The monitor keeps the input limitation and
+admission gap. The realization and bench keep their three deferred gaps.
+The five withdrawn gaps belong only to the historical record.
 
 - **Accepted: the increment model, bench and bounded ODD evidence.** The
   baseline accepts the SysML model of phases 0 to 10 (`ODD-CONFIG-001`), the
@@ -804,8 +804,8 @@ answers.
   bench limits, `sdv_someip_broker_agent` reflection-log visibility, and
   planned Phase 4 stakeholder validation (`SC-ODD-007` to `SC-ODD-016`).
 - **Withdrawn at the baseline decision.** Five framing gaps no longer hold
-  after Phases 5 to 10. Their records stay so earlier references keep their
-  subject: `gapODDNumericBoundsAndDeadlinesOpen`,
+  after Phases 5 to 10. The snapshot preserves their original identities:
+  `gapODDNumericBoundsAndDeadlinesOpen`,
   `gapODDFallbackMechanismOpen`, `gapODDOpenODDProjectionContractOpen`,
   `gapODDCameraPathLossCarryover`, and `gapODDHmiPresentationBoundaryOpen`.
 
@@ -832,12 +832,13 @@ follows from this baseline. Every verdict holds for the executed `Town06_Opt`
 configuration only (`asmODDSimulatedWorldStandsIn`).
 
 `tests/test_odd_monitoring_baseline.py` pins `oddMonitoringBaselineDecision`,
-all 10 gap dispositions, the framing-view exposure, non-admission wording,
+all 10 original dispositions, the archived view, the five live limits,
 prose clarity, and this section.
 
 ## What the framing already records as open
 
-Each point is a gap of the model, in the model's own words.
+These were the initial questions, in the words of the original model.
+Use the baseline above for their dispositions, not this historical list.
 
 - **Formal numeric ODD bounds and timing deadlines**
   (`gapODDNumericBoundsAndDeadlinesOpen`). gapDeclaredOperatingConditions of
@@ -946,5 +947,5 @@ Starting this increment launches no compute and authorizes no spend.
 These are repository and lexical checks, not SysML semantic validation and not
 runtime verification. If a licensed validator is available, run `python
 scripts/validate_sysml.py`. Otherwise, request **Privileged Syside Validation**
-on the reviewed head. The framing view and its published diagram come from that
-Syside run.
+on the reviewed head. Compare the published views with the diagrams from
+that run. The original framing diagram stays in the tagged snapshot.

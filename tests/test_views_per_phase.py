@@ -14,7 +14,7 @@ suffix fails here so the mapping is extended deliberately. A package that
 holds needs and requirements belongs to phases 4 and 5 and may use the
 viewpoints of both.
 
-The scope includes shared assets, configured driving subjects and the packages
+The scope includes shared assets, configured driving and ODD subjects and the packages
 that live charters list in ``expectedArtifacts``. The views the merged increments published before the
 decision are pinned as the known deviations and left alone: retyping them would
 reopen accepted phases for a method tidy-up. A new deviation fails; a pinned
@@ -31,7 +31,8 @@ from pathlib import Path
 
 import pytest
 
-from sysml_shapes import PACKAGE_RE as PACKAGE
+from odd_sources import original_source
+from sysml_shapes import PACKAGE_RE as PACKAGE, verification_code
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ROOT / "textual-notation-of-model" / "packages"
@@ -43,7 +44,6 @@ DE4SDV_CATALOGUE = PACKAGES / "methods" / "de4sdv" / "de4sdv_method_concerns_and
 #: increment -> (file declaring the charter, charter name)
 CHARTERS = {
     "INC-HMI-001": ("features/hmi/hmi_display_framing.sysml", "hmiDisplayCharter"),
-    "INC-ODD-001": ("features/odd/odd_monitoring_framing.sysml", "oddMonitoringCharter"),
 }
 
 #: package-name suffix -> the phases whose content the package holds
@@ -228,7 +228,10 @@ def _check_question(package: str, members: str, view: str, body: str, qualified:
 
 def _file_views(path: Path):
     """Use the enclosing package, not the last package header before a view."""
-    text = _code(path)
+    yield from _views_in_code(_code(path), path)
+
+
+def _views_in_code(text: str, path: Path):
     for owner in PACKAGE.finditer(text):
         content = _body(text, owner.end() - 1)
         masked = _top_level_mask(content)
@@ -253,10 +256,11 @@ def _views() -> list[tuple[str, str, tuple[int, ...], str, str]]:
                 assert owner == package, (paths[0], view, owner, package)
                 found.append((increment, package, phases, view, viewpoint))
     # These configured subjects are not yet replaced by unified product models.
-    for path in sorted((PACKAGES / "features/driving").glob("*.sysml")):
-        for package, view, viewpoint in _file_views(path):
-            assert package_files[package] == [path]
-            found.append(("features/driving", package, _phases_of(package), view, viewpoint))
+    for folder in ("features/driving", "features/odd"):
+        for path in sorted((PACKAGES / folder).glob("*.sysml")):
+            for package, view, viewpoint in _file_views(path):
+                assert package_files[package] == [path]
+                found.append((folder, package, _phases_of(package), view, viewpoint))
     # Living domains have no charter. Enumerate source files independently of
     # the package suffix map so that a new, unclassified view cannot vanish.
     root = PACKAGES / "shared-assets"
@@ -501,18 +505,20 @@ def test_living_views_are_covered_without_a_charter(live_views):
     assert len(live) >= 24
 
 
-def test_shared_odd_views_keep_their_chartered_packages_and_phases(live_views):
-    chartered = [(package, phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
-                 if scope == "INC-ODD-001" and phases not in {(0, 1), (9,)}]
-    names = {row[2] for row in chartered}
-    owners = {row[0] for row in chartered}
-    assert len(chartered) == len(names) == 19
-    shared = [(scope, package, phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
-              if scope.startswith("shared-assets/") and package in owners]
-    assert sorted(shared) == sorted(
-        ("shared-assets/verification" if phases == (10,) else "shared-assets/adas-ad", package, phases, name, viewpoint)
-        for package, phases, name, viewpoint in chartered
-    )
+def test_odd_views_keep_their_owners_phases_and_viewpoints(live_views):
+    # Compare against the pre-consolidation packages, not two queries of the same living files.
+    expected = []
+    for suffix in ("operational_context", "needs_requirements", "functional_architecture", "logical_architecture",
+                   "physical_software_realization", "variability_configuration", "verification_evidence"):
+        stem = f"odd_monitoring_{suffix}"
+        text = verification_code(original_source(stem))
+        for package, name, viewpoint in _views_in_code(text, Path(f"{stem}.sysml")):
+            phases = _phases_of(package)
+            owner = {(9,): "features/odd", (10,): "shared-assets/verification"}.get(phases, "shared-assets/adas-ad")
+            expected.append((owner, package, phases, name, viewpoint))
+    assert len(expected) == len({row[3] for row in expected}) == 21
+    actual = [row for row in live_views if row[1].startswith("DE4SDV_ODDMonitoring") or row[0] == "features/odd"]
+    assert sorted(actual) == sorted(expected)
 
 
 def test_every_live_view_has_a_viewpoint(live_views):

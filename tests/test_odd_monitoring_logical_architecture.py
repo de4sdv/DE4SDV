@@ -54,16 +54,17 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import check_naming, check_prose_clarity  # noqa: E402
-from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: E402
-from test_odd_monitoring_functional_architecture import (  # noqa: E402
-    FUNCTIONS as PHASE_6_FUNCTIONS,
-)
 
-ODD = ROOT / "textual-notation-of-model/packages/features/odd"
+PAST_BEHAVIOR = re.compile(
+    r"(?i)\b(?:braked|stopped|rejected|detected|routed|forwarded|passed|failed|"
+    r"dropped|recovered|crashed|hung|delivered)\b"
+)
+APPROVAL = re.compile(r"(?i)\b(?:compliant|complies|certified|homologated|type-approved|admitted)\b")
+DATED = re.compile(r"(?i)\b(?:already|still|yet|today|currently|settled?)\b")
+
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 MODEL = ADAS / "odd_monitoring_logical_architecture.sysml"
 FUNCTIONAL = ADAS / "odd_monitoring_functional_architecture.sysml"
-FRAMING = ODD / "odd_monitoring_framing.sysml"
 GUIDE = ROOT / "docs/guides/odd-monitoring-increment.md"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 
@@ -102,7 +103,7 @@ ELEMENTS = {
 }
 
 #: The seven functions of phase 6, in flow order.
-FUNCTIONS = tuple(PHASE_6_FUNCTIONS)
+FUNCTIONS = tuple(function for _, functions in ELEMENTS.values() for function in functions)
 
 #: Each logical element definition -> its ports, in order; boundary port defs come from phase 6.
 PORTS = {
@@ -331,7 +332,7 @@ USAGE_KINDS = (
 )
 
 NOTES = [
-    "The boundary items, delegated from the inherited ports of phase 6.",
+    "The boundary items, delegated from the inherited functional ports.",
     "The exchanges between the logical elements.",
 ]
 
@@ -374,21 +375,18 @@ HEADER_PARAGRAPHS = [
         "The function owners and exchanges are unchanged. No new run or verdict."
     ),
     "DE4SDV Operational Design Domain (ODD) monitoring logical architecture.",
+    "Which technology-independent logical elements realize the seven functions of the runtime ODD monitor?",
     (
-        "INC-ODD-001, phase 7: the logical architecture of the runtime ODD monitor. "
-        "Which technology-independent logical elements realize the seven functions of phase 6?"
-    ),
-    (
-        "The decomposition subject is the system of interest one level inside its phase 6 functional boundary. "
+        "The decomposition subject is the system of interest one level inside its functional boundary. "
         "ODDComplianceMonitorLogicalSystem specializes ODDComplianceMonitorFunctionalBoundary under the "
         "LogicalArchitecture anchor, keeps its five boundary ports, and owns five logical elements. "
-        "All phase 2 context elements stay outside and undivided. "
-        "Functions stay in phase 6. ODDMonitoringResponsibility assigns each function to its logical element. "
+        "All operational context elements stay outside and undivided. "
+        "Functions stay in the functional architecture. ODDMonitoringResponsibility assigns each function to its logical element. "
         "The standalone monitor and the vehicle use these assignments. "
         "An allocation assigns responsibility only; it makes no realization, deployment, safety, or runtime claim."
     ),
     (
-        "Five logical elements carry seven functions (owner decision of 2026-12-05). "
+        "Five logical elements carry seven functions. "
         "Functions share a logical element when nothing asks for separate placement. "
         "They split where a requirement constrains an exchange, an observability boundary isolates observation "
         "sources, or publication stays one-way. "
@@ -408,7 +406,7 @@ HEADER_PARAGRAPHS = [
         "share one logical element. "
         "The status publisher emits monitor state and active cause within 200 ms on a separate channel and feeds "
         "zero upstream element. "
-        "It stands alone to keep status publication strictly one-way (gapODDHmiPresentationBoundaryOpen)."
+        "It stands alone to keep status publication strictly one-way (REQ-ODD-008)."
     ),
     (
         "Five boundary delegations link the inherited ports to the elements that take or provide their items. "
@@ -425,7 +423,7 @@ HEADER_PARAGRAPHS = [
         "ports touch the independent emergency braking path. "
         "REQ-ODD-009 constrains the platform path carrying monitor outputs, and REQ-ODD-012 forbids commands, "
         "gates, or overrides to the independent emergency braking path. "
-        "Phase 8 carries both design constraints by the elements that it places on those paths. "
+        "The realizing elements carry both design constraints. "
         "Nothing here names a platform, process, transport, serialization format, or signal catalogue."
     ),
 ]
@@ -485,7 +483,7 @@ ELEMENT_DOCS = {
         "element. "
         "It gives active ruleset bounds to the observation supervisor and compliance evaluator and takes nothing "
         "from another logical element. "
-        "Phase 8 selects the concrete ruleset loader, file layout, and startup identity recorder."
+        "The software design specifies the concrete ruleset loader, file layout, and startup identity recorder."
     ),
     "ODDObservationSupervisor": (
         "Carries COD sample assembly and freshness supervision across separate observation inputs (REQ-ODD-002, "
@@ -498,7 +496,7 @@ ELEMENT_DOCS = {
         "passes supervised samples only to the compliance evaluator. "
         "It stands alone to isolate observation-source separation and freshness supervision from compliance "
         "state logic. "
-        "Phase 8 maps its onboard and external inputs to concrete software interfaces and signal types."
+        "The software design maps its onboard and external inputs to concrete software interfaces and signal types."
     ),
     "ODDComplianceEvaluator": (
         "Carries fail-closed COD compliance evaluation and continuous recovery hysteresis (REQ-ODD-002, "
@@ -513,7 +511,7 @@ ELEMENT_DOCS = {
         "Any interruption resets that recovery timer. "
         "It stands alone as the single authority for monitor compliance state transitions and supplies "
         "assessments to the engagement gate and status publisher. "
-        "Phase 8 realizes this element in monitor software."
+        "The monitor software realizes this element."
     ),
     "ODDEngagementGate": (
         "Carries exit-condition trigger computation and highway engagement gating (REQ-ODD-003, REQ-ODD-004, "
@@ -536,7 +534,7 @@ ELEMENT_DOCS = {
         "share one logical element. "
         "It sends gate decision events only to the status publisher and touches no independent emergency braking "
         "path. "
-        "Phase 8 realizes its output over the platform path constrained by REQ-ODD-009 and REQ-ODD-012."
+        "The software design routes its output over the platform path constrained by REQ-ODD-009 and REQ-ODD-012."
     ),
     "ODDStatusPublisher": (
         "Carries separate publication of monitor compliance state and active cause (REQ-ODD-008). "
@@ -546,13 +544,13 @@ ELEMENT_DOCS = {
         "exit cause on a channel distinct from collision warnings. "
         "It takes compliance assessments from the compliance evaluator and gate decision events from the "
         "engagement gate, and feeds zero upstream element. "
-        "It stands alone so status publication stays strictly one-way (gapODDHmiPresentationBoundaryOpen). "
-        "Phase 8 realizes its output over the platform path constrained by REQ-ODD-009."
+        "It stands alone so status publication stays strictly one-way (REQ-ODD-008). "
+        "The software design routes its output over the platform path constrained by REQ-ODD-009."
     ),
 }
 
 SYSTEM_DOC = (
-    "The runtime ODD monitor of phase 2, one level inside the phase 6 functional boundary, with five logical "
+    "The runtime ODD monitor, one level inside the functional boundary, with five logical "
     "elements and eleven connections. "
     "The five inherited boundary ports delegate to the elements that take or provide their items. "
     "Onboard vehicle observations and external world observations delegate separately to the observation "
@@ -582,15 +580,14 @@ CONCERN_DOCS = {
     "oddMonitoringLogicalStructureConcern": (
         "System architects and software developers need the logical elements of the runtime ODD monitor one "
         "level inside its functional boundary. "
-        "Before phase 8 allocates each logical element to physical and software elements, they need to see which "
+        "To allocate responsibilities to physical and software elements, they need to see which "
         "logical elements exist. "
         "They also need each element's responsibility, its ports, and why each stands alone."
     ),
     "oddMonitoringFunctionMappingConcern": (
-        "System architects and verification engineers need each function of phase 6 allocated to the logical "
+        "System architects and verification engineers need each monitor function allocated to the logical "
         "element that carries it. "
-        "They also need each logical element to carry a function before phase 8 allocates logical elements and "
-        "phase 10 verifies their requirements."
+        "Each logical element must carry a function so they can trace its requirements to software and verification."
     ),
     "oddMonitoringInternalExchangeConcern": (
         "Systems engineers and software developers need the exchanges of the runtime ODD monitor between its "
@@ -603,7 +600,7 @@ CONCERN_DOCS = {
         "gate and status publisher. "
         "Gate decision events run to the status publisher. "
         "Zero feedback runs from the engagement gate or status publisher into upstream elements. "
-        "Phase 8 maps these exchanges onto concrete software interfaces and platform paths."
+        "The software design maps these exchanges onto concrete software interfaces and platform paths."
     ),
 }
 
@@ -1007,9 +1004,11 @@ def _guide_section(guide: str, heading: str = GUIDE_HEADING) -> str:
     return guide.split(heading + "\n", 1)[1].split("\n## ", 1)[0]
 
 
-def test_the_charter_names_the_package_after_the_functional_architecture():
+def test_the_original_charter_names_the_package_after_the_functional_architecture():
+    from odd_sources import original_framing
+
     charter = braced_body(
-        strip_comments(FRAMING.read_text(encoding="utf-8")),
+        strip_comments(original_framing()),
         "item oddMonitoringCharter : IncrementCharter",
     )
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
@@ -1018,6 +1017,12 @@ def test_the_charter_names_the_package_after_the_functional_architecture():
     assert names.index(PACKAGE) == names.index(FUNCTIONAL_PACKAGE) + 1
     assert names.count(PACKAGE) == 1
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
+
+
+def test_logical_boundary_inherits_the_monitor_from_the_system_package():
+    functional = strip_comments(FUNCTIONAL.read_text(encoding="utf-8"))
+    assert re.findall(rf"\bprivate\s+import\s+(\w+)::{SOI}\s*;", functional) == ["DE4SDV_ODDMonitoringSystem"]
+    assert not re.search(r"(?i)\bphase\s*\d|DE4SDV_ODDMonitoringFraming|gapODDHmiPresentationBoundaryOpen", _raw())
 
 
 def test_the_header_states_its_text_of_record():
@@ -1220,7 +1225,7 @@ def test_the_internal_exchanges_match_the_phase_6_cross_element_flows():
     assert actual_triples == expected_triples
 
 
-def test_each_function_is_allocated_to_the_element_the_owner_decided():
+def test_each_function_is_allocated_to_its_logical_element():
     rows = _allocations()
     assert rows == ALLOCATIONS
     carried: dict[str, list[str]] = {}
@@ -1233,7 +1238,7 @@ def test_each_function_is_allocated_to_the_element_the_owner_decided():
     assert carried["oddEngagementGate"] == ["oddTriggerControlledDisengagement", "oddGateHighwayEngagement"]
     assert carried["oddStatusPublisher"] == ["oddPublishMonitorStatus"]
     assert sorted(function for _, function, _ in ALLOCATIONS) == sorted(FUNCTIONS)
-    assert "Five logical elements carry seven functions (owner decision of 2026-12-05)." in _header_paragraphs()[4]
+    assert "Five logical elements carry seven functions." in _header_paragraphs()[4]
 
 
 def test_the_functions_allocated_are_the_seven_of_phase_6():

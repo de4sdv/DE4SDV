@@ -961,12 +961,12 @@ def test_relationship_and_trace_redesign_elements_stay_in_place():
     # instrument traces directly to the decision without a parallel charter.
     for usage, framing in (
         ("hmiDisplayCharter", "hmi/hmi_display_framing.sysml"),
-        ("oddMonitoringCharter", "odd/odd_monitoring_framing.sysml"),
     ):
         assert re.search(rf"\bitem\s+{usage}\s*:\s*(?:IncrementTraceObligations|IncrementCharter)\b",
                          code_of(FEATURES / framing))
     for stem, subject in (("closed_loop_driving", "candidateDrivingSystem"),
-                          ("driver_assistance", "candidateDriverAssistanceSystem")):
+                          ("driver_assistance", "candidateDriverAssistanceSystem"),
+                          ("odd_monitoring", "oddComplianceMonitorSystem")):
         boundary = code_of(SHARED_ASSETS / f"adas-ad/{stem}_system.sysml")
         assert f"part {subject} :" in boundary
         assert "IncrementCharter" not in boundary and "IncrementTraceObligations" not in boundary

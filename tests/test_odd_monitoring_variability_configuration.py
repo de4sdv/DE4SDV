@@ -15,7 +15,7 @@ Lexical and structural pins on the phase 9 package and on what it reuses, not se
   oddMonitoringPhysicalSystem, and inherits the two phase 8 realization gaps (GAP-ODD-001, GAP-ODD-002)
   plus gapODDProductLineAdmissionOpen;
 - rule 5 links (dependency form, owner decision of 2026-12-06): oddComplianceMonitorSystem depends on
-  visionPilot in odd_monitoring_framing.sysml, and only REQ-ODD-009 depends on eclipseSCORE and
+  visionPilot in odd_monitoring_system.sysml, and only REQ-ODD-009 depends on eclipseSCORE and
   guestAndroidSDV in odd_monitoring_needs_requirements.sysml; the remaining twelve requirements carry zero
   feature links, and no PLEML document names INC-ODD-001;
 - two tree views framing ProductLineConfigurationConcern and ProductModelAssemblyConcern (including exposing
@@ -36,7 +36,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import check_naming, check_prose_clarity  # noqa: E402
-from sysml_shapes import braced_body, charter_package_files, strip_comments  # noqa: E402
+from odd_sources import SYSTEM, odd_sources, original_framing  # noqa: E402
+from sysml_shapes import braced_body, strip_comments  # noqa: E402
 from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: E402
 from test_odd_monitoring_physical_software_realization import (  # noqa: E402
     CLAUSE_NUMBER,
@@ -45,7 +46,6 @@ from test_odd_monitoring_physical_software_realization import (  # noqa: E402
 
 ODD = ROOT / "textual-notation-of-model" / "packages" / "features" / "odd"
 SLICE = ODD / "odd_monitoring_variability_configuration.sysml"
-FRAMING = ODD / "odd_monitoring_framing.sysml"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 NEEDS = ADAS / "odd_monitoring_needs_requirements.sysml"
 PHYSICAL = ADAS / "odd_monitoring_physical_software_realization.sysml"
@@ -66,7 +66,7 @@ RECEIPT = PLE / "feature-models" / "receipts" / "sdv_product_line.receipt.json"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", PLE)
 
 PACKAGE = "DE4SDV_ODDMonitoringVariabilityConfiguration"
-FRAMING_PACKAGE = "DE4SDV_ODDMonitoringFraming"
+SYSTEM_PACKAGE = "DE4SDV_ODDMonitoringSystem"
 PHYSICAL_PACKAGE = "DE4SDV_ODDMonitoringPhysicalSoftwareRealization"
 PRODUCT_DEF = "ODDMonitoringVisionPilotSCOREConfiguredProduct"
 IDENTITY = "ODD-CONFIG-001"
@@ -126,7 +126,7 @@ DEPENDENCIES = {
     ),
     "oddConfiguredProductAdmissionGap": (
         "configuredProduct",
-        f"{FRAMING_PACKAGE}::gapODDProductLineAdmissionOpen",
+        f"{SYSTEM_PACKAGE}::gapODDProductLineAdmissionOpen",
     ),
 }
 
@@ -216,7 +216,7 @@ def _receipt_record() -> dict:
 
 
 def test_the_charter_names_phase_9_after_phase_8() -> None:
-    charter = braced_body(_code(FRAMING), "item oddMonitoringCharter : IncrementCharter")
+    charter = braced_body(strip_comments(original_framing()), "item oddMonitoringCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -297,7 +297,10 @@ def test_configured_product_traces_realization_and_inherits_product_gaps_only() 
         "GAP-ODD-001": "gapODDCandidateGateConsumerUnbuilt",
         "GAP-ODD-002": "gapODDStatusGuestBrokerAndAppUnbuilt",
     }
-    assert re.search(r"\bitem gapODDProductLineAdmissionOpen : IncrementGap\s*\{", _raw(FRAMING))
+    assert re.search(r"\bitem gapODDProductLineAdmissionOpen : IncrementGap\s*\{", _raw(SYSTEM))
+    product_doc = _flat(_raw().replace("*", ""))
+    assert "wiring inside VisionPilot" in product_doc and "IVI installation" in product_doc
+    assert "unbuilt AAOS SDV Core" not in product_doc
 
 
 def test_odd_config_001_binds_exact_committed_receipt_and_reuses_without_ple_changes() -> None:
@@ -345,7 +348,7 @@ def test_odd_config_001_binds_exact_committed_receipt_and_reuses_without_ple_cha
         "Main-side middleware services and guest VM layers depart from one instance and one owner per layer.",
         "Therefore, the platform stack is not their sole owner.",
         "The reused configuration also selects camera sensing, the HMI display, adaptive cruise control, and lane-keep assist.",
-        "This increment claims nothing of adaptive cruise control or lane-keep assist.",
+        "This product makes no claim about adaptive cruise control or lane-keep assist.",
         "The main side selects VisionPilot, Eclipse S-CORE, Linux, and KVM.",
         "The guest side selects Android with the AAOS SDV middleware.",
         "The derived adapter is the VisionPilot-to-S-CORE adapter.",
@@ -355,7 +358,7 @@ def test_odd_config_001_binds_exact_committed_receipt_and_reuses_without_ple_cha
 
 
 def test_rule_5_links_bind_subject_to_visionpilot_and_only_req_odd_009_to_score_and_aaos() -> None:
-    assert _feature_links(FRAMING) == SUBJECT_LINKS
+    assert _feature_links(SYSTEM) == SUBJECT_LINKS
     assert _feature_links(NEEDS) == REQUIREMENT_LINKS
     assert not {f for _c, f in REQUIREMENT_LINKS.values()} & {f for _c, f in SUBJECT_LINKS.values()}
 
@@ -372,7 +375,7 @@ def test_rule_5_links_bind_subject_to_visionpilot_and_only_req_odd_009_to_score_
                 f"unexpected dependency on platform-neutral requirement {client}"
             )
     assert "DE4SDV_SDVPlatformStack" not in needs_code
-    assert "DE4SDV_SDVPlatformStack" not in _code(FRAMING)
+    assert "DE4SDV_SDVPlatformStack" not in _code(SYSTEM)
 
     # No PLEML feature-model, configuration, projection, or shared-asset file names INC-ODD-001.
     documents = [
@@ -393,8 +396,8 @@ def test_rule_5_links_bind_subject_to_visionpilot_and_only_req_odd_009_to_score_
         ):
             assert token not in text, (path.name, token)
 
-    for path in charter_package_files(FRAMING, "oddMonitoringCharter"):
-        if path not in (FRAMING, NEEDS):
+    for path in odd_sources():
+        if path not in (SYSTEM, NEEDS):
             assert "DE4SDV_SDVProductLineFeatureModel" not in _code(path), path.name
 
 
@@ -456,7 +459,7 @@ def test_two_tree_views_frame_configuration_and_assembly_concerns_and_expose_usa
     section = index.split("## `odd_monitoring_variability_configuration.sysml`", 1)[1].split("\n## ", 1)[0]
     assert re.findall(r"^### `(\w+)`", section, re.M) == [v[0] for v in VIEWS]
     import test_views_per_phase as vpp
-    assert not any(inc == "INC-ODD-001" for inc, _view in vpp.KNOWN_DEVIATIONS)
+    assert not any(scope == "features/odd" for scope, _view in vpp.KNOWN_DEVIATIONS)
 
 
 def test_naming_conventions_lexical_hygiene_prose_clarity_and_unique_declarations() -> None:
@@ -510,7 +513,13 @@ def test_naming_conventions_lexical_hygiene_prose_clarity_and_unique_declaration
     assert not taken, f"declared in another package too: {taken}"
 
 
-def test_guide_documents_phase_9_and_advances_next_obligation_to_phase_10() -> None:
+def test_configuration_distinguishes_the_current_receipt_from_the_run_of_record() -> None:
+    assert not re.search(r"(?i)\b(?:INC-ODD-001|INC-DRIVING-002|phase \d+|this increment)\b", _raw(SLICE))
+    assert "The retained evidence keeps the receipt digest from its run." in _docs()
+    assert "This product makes no claim about adaptive cruise control or lane-keep assist." in _docs()
+
+
+def test_guide_documents_the_historical_configuration_and_the_live_receipt() -> None:
     guide = _raw(GUIDE)
     flat = _flat(guide)
     assert guide.count(GUIDE_HEADING + "\n") == 1
@@ -534,6 +543,7 @@ def test_guide_documents_phase_9_and_advances_next_obligation_to_phase_10() -> N
         PROJECTION,
         CONFIGURATION_NAME,
         "valid, and the governed scope does not admit it",
+        "Changes to shared inputs can require fresh receipts without a change to any selection.",
         "oddCentralComputerOSBoundToSelectedOperatingSystem",
         "oddCentralComputerHypervisorBoundToSelectedHypervisor",
         "scoreServices",

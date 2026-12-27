@@ -1,28 +1,19 @@
 /*
- * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
- * packages/features/odd/. Baseline record:
- * configuration-management/baselines/bl-odd-001-p11.md.
- * Only the six moved configuration inputs change paths. The retained
- * verdicts apply only to the campaign at 7ecb7ac8. No new run or verdict.
+ * Highway ODD monitoring verification and evidence for ODD-CONFIG-001.
+ * The retained verdicts apply only to campaign odd-live-20261206 at 7ecb7ac8.
+ * The live configuration paths identify projection inputs, not a new run.
  *
- * DE4SDV Operational Design Domain (ODD) monitoring verification and evidence
- * model slice.
+ * Each case checks one requirement of DE4SDV_ODDMonitoringNeedsRequirements
+ * against its success criteria and adds no criterion of its own. Each case
+ * binds the requirement subject to oddMonitorSoftware inside ODD-CONFIG-001.
+ * Thirteen cases cover all thirteen requirements one-to-one:
  *
- * INC-ODD-001, phase 10 (slices 10a and 10b): thirteen verification cases, the
- * verification-case table, the System 2 bench topology model, twenty-two
- * retained evidence records, and the assurance structure. Each case verifies
- * one requirement of DE4SDV_ODDMonitoringNeedsRequirements. Each case checks
- * the phase 5 success criteria and adds no criterion of its own. Each case
- * binds its requirement subject to oddMonitorSoftware inside configured product
- * ODD-CONFIG-001 (phase 9). Thirteen cases cover all thirteen requirements
- * one-to-one, VC-ODD-001 to VC-ODD-013:
- *
- * - VC-ODD-001 (inspect): inspects the phase 8 realization, full monitor
+ * - VC-ODD-001 (inspect): inspects the realization, full monitor
  *   software, and each judged run's monitor run identity for REQ-ODD-001.
  * - VC-ODD-002 to VC-ODD-011 and VC-ODD-013 (test): eleven test cases reading
  *   retained run records across SC-ODD-001 to SC-ODD-006. VC-ODD-009 also reads
- *   the phase 8 realization inspection alongside runtime bus traces.
- * - VC-ODD-012 (analyze): analyzes both the phase 8 realization inspection and
+ *   the realization inspection alongside runtime bus traces.
+ * - VC-ODD-012 (analyze): analyzes both the realization inspection and
  *   runtime bus traces across SC-ODD-001 to SC-ODD-006 for REQ-ODD-012.
  *
  * Judged closed-loop campaign odd-live-20261206 ran on Town06_Opt at commit
@@ -32,9 +23,8 @@
  * across twenty-one judged runs (EVID-ODD-001 to EVID-ODD-021) and one static
  * inspection (EVID-ODD-022). All thirteen requirements (REQ-ODD-001 to
  * REQ-ODD-013) record VVStatus::Completed. Stakeholder validation of
- * NEED-ODD-001 to NEED-ODD-010 stays planned in phase 4 (SC-ODD-007 to
- * SC-ODD-016). Explicit residual bounds remain documented in GAP-ODD-003 for
- * phase 11 disposition.
+ * NEED-ODD-001 to NEED-ODD-010 stays planned (SC-ODD-007 to SC-ODD-016).
+ * GAP-ODD-003 records the deferred System 2 limits.
  *
  * A run is unjudged if COD samples depart from the 100 ms simulation-time
  * cadence outside injected observation-loss faults. A run is also unjudged if
@@ -45,17 +35,19 @@
  * records give inconclusiveMissingEvidence, never pass. A fail stays a recorded
  * result and never loosens a bound, deadline, or scenario.
  *
- * The outcome vocabulary and total verdict map belong to this increment. Six
- * outcome literals map onto native VerdictKind (pass, fail, inconclusive,
- * error). Two retained evidence schemas define run records and realization
- * inspection records, both binding ODD-CONFIG-001 and its receipt SHA-256.
- * Seven claims and seven arguments cover all seven non-boundary phase 1
- * concerns, paired with fourteen counter-claims bound to framing non-claims,
- * assumptions, and open gaps. This slice makes no hardware sensor, on-road,
+ * Six outcomes map onto native VerdictKind (pass, fail, inconclusive, error).
+ * Two schemas define run records and realization inspection records. Both
+ * bind ODD-CONFIG-001 and its receipt SHA-256. Seven claims and their
+ * arguments address the seven stakeholder concerns. Fourteen counter-claims
+ * identify the limits of these claims, the assumptions and the gaps.
+ * This verification makes no hardware sensor, on-road,
  * safety, SOTIF, compliance, certification, or member-product admission claim.
  */
 package DE4SDV_ODDMonitoringVerificationEvidence {
-  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_IncrementGovernance::IncrementAssumption;
+  private import DE4SDV_IncrementGovernance::IncrementGap;
+  private import DE4SDV_IncrementGovernance::LifecycleDisposition;
+  private import DE4SDV_IncrementGovernance::System2EngineeringAndAssuranceSystem;
   private import DE4SDV_AssuranceVocabulary::*;
   private import DE4SDV_MethodViewpoints::VerificationCaseDefinitionConcern;
   private import DE4SDV_MethodViewpoints::VerificationCaseDefinitionViewpoint;
@@ -72,24 +64,17 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   private import DE4SDV_ODDMonitoringOperationalContext::highwayCorridorODD;
   private import DE4SDV_ODDMonitoringFunctionalArchitecture::ODDProjectedRulesetBounds;
   private import DE4SDV_ODDMonitoringNeedsRequirements::*;
-  private import DE4SDV_ODDMonitoringFraming::asmODDBuildsOnDrivingBaseline;
-  private import DE4SDV_ODDMonitoringFraming::asmODDDeclaredBoundsSufficientForIncrement;
-  private import DE4SDV_ODDMonitoringFraming::asmODDSimulatedWorldStandsIn;
-  private import DE4SDV_ODDMonitoringFraming::gapODDCameraPathLossCarryover;
-  private import DE4SDV_ODDMonitoringFraming::gapODDObservabilityOracleVsOnboard;
-  private import DE4SDV_ODDMonitoringFraming::gapODDOpenODDProjectionContractOpen;
-  private import DE4SDV_ODDMonitoringFraming::gapODDProductLineAdmissionOpen;
-  private import DE4SDV_ODDMonitoringFraming::oddAEBSModificationOutOfScope;
-  private import DE4SDV_ODDMonitoringFraming::oddDriverMonitoringOutOfScope;
-  private import DE4SDV_ODDMonitoringFraming::oddFullTaxonomyOutOfScope;
-  private import DE4SDV_ODDMonitoringFraming::oddMonitoringQuestion;
-  private import DE4SDV_ODDMonitoringFraming::oddMonitoringVerificationEnvironment;
-  private import DE4SDV_ODDMonitoringFraming::oddMrmVehicleControlOutOfScope;
-  private import DE4SDV_ODDMonitoringFraming::oddOnRoadAndSensorsOutOfScope;
-  private import DE4SDV_ODDMonitoringFraming::oddOodOmsMonitoringOutOfScope;
-  private import DE4SDV_ODDMonitoringFraming::oddProductLineVariabilityOutOfScope;
-  private import DE4SDV_ODDMonitoringFraming::oddSafetyComplianceOutOfScope;
-  private import DE4SDV_ODDMonitoringFraming::oddVerdictAndProjectionAssuranceConcern;
+  private import DE4SDV_ODDMonitoringSystem::asmODDBuildsOnDrivingBaseline;
+  private import DE4SDV_ODDMonitoringSystem::asmODDDeclaredBoundsSufficient;
+  private import DE4SDV_ODDMonitoringSystem::gapODDObservabilityOracleVsOnboard;
+  private import DE4SDV_ODDMonitoringSystem::gapODDProductLineAdmissionOpen;
+  private import DE4SDV_ODDMonitoringSystem::oddHighwayAvailabilityConcern;
+  private import DE4SDV_ODDMonitoringSystem::oddOperationalStateConcern;
+  private import DE4SDV_ODDMonitoringSystem::oddFailClosedMonitorStateConcern;
+  private import DE4SDV_ODDMonitoringSystem::oddBoundaryObservationExchangeConcern;
+  private import DE4SDV_ODDMonitoringSystem::oddMonitorRealizationStructureConcern;
+  private import DE4SDV_ODDMonitoringSystem::oddScoreMonitorAndNotificationPathConcern;
+  private import DE4SDV_ODDMonitoringSystem::oddVerdictAndProjectionAssuranceConcern;
   private import DE4SDV_ODDMonitoringPhysicalSoftwareRealization::gapODDCandidateGateConsumerUnbuilt;
   private import DE4SDV_ODDMonitoringPhysicalSoftwareRealization::gapODDStatusGuestBrokerAndAppUnbuilt;
   private import DE4SDV_ODDMonitoringPhysicalSoftwareRealization::oddMonitoringPhysicalSystem;
@@ -102,7 +87,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   enum def ODDMonitoringScenarioIdentity {
     doc /*
-     * Operational scenario of a run by its phase 2 identity.
+     * Operational scenario of a judged run.
      * nominalHighwayDriving is SC-ODD-001: engagement and driving inside the
      * highway envelope. preActivationInhibition is SC-ODD-002: pre-activation
      * inhibition across each declared ODD attribute outside bounds.
@@ -124,7 +109,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   enum def ODDMonitoringEvidenceOutcome {
     doc /*
-     * Outcome of evaluating retained evidence against an INC-ODD-001
+     * Outcome of evaluating retained evidence against an ODD monitor
      * requirement's success criteria. Evidence meeting every clause gives
      * passBoundedVerification, and evidence violating any clause gives
      * failObservedBehavior. Missing, partial, or unjudged run evidence gives
@@ -162,7 +147,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * modelRevision is the DE4SDV Git commit evaluated.
      *
      * runIdentity names one closed-loop run on Town06_Opt from monitor startup
-     * through scenario completion, and scenario names its phase 2 identity.
+     * through scenario completion, and scenario names its identity.
      * simulatorAndMapIdentity binds the CARLA simulator build and OpenDRIVE
      * Town06_Opt map identity. scenarioTableIdentity binds the System 2
      * scenario parameter and fault-injection table. monitorRunIdentityRecord
@@ -209,7 +194,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   item def RetainedODDMonitoringRealizationInspection {
     doc /*
-     * Evidence record schema for inspecting the phase 8 realization, full
+     * Evidence record schema for inspecting the realization, full
      * runtime monitor software, and configuration contracts. VC-ODD-001 reads
      * it beside run records for REQ-ODD-001. VC-ODD-009 reads it beside bus
      * traces for REQ-ODD-009, and VC-ODD-012 analyzes it beside bus traces for
@@ -239,9 +224,39 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute claimBoundary : ScalarValues::String;
   }
 
+  part oddMonitoringVerificationEnvironment : System2EngineeringAndAssuranceSystem {
+    doc /*
+     * A closed-loop CARLA bench uses the OpenDRIVE-pinned Town06_Opt map
+     * to represent the European divided highway corridor. It reuses the
+     * driving bench map for its highway straights, gentle bends and off-ramp
+     * exits. System 2 must deterministically project the ASAM OpenODD 1.0.0
+     * JSON artifact, monitor ruleset configuration and scenario tables from
+     * SysML v2. No one maintains a second ODD specification by hand.
+     * Scenarios cover in-ODD driving,
+     * pre-activation inhibition, weather and illumination ramps, speed or zone
+     * exits and perception-loss faults.
+     *
+     * The projection scripts, scenarios, CARLA server, cloud hosts, weather
+     * and zone injectors, AAOS SDV capture, recordings and fail-closed
+     * evaluators stay outside System 1. None is a vehicle feature. Readiness
+     * probe P1 checked weather, visibility and zone observability on
+     * Town06_Opt. It provides feasibility data, not a verification verdict.
+     */
+  }
+
+  item asmODDSimulatedWorldStandsIn : IncrementAssumption {
+    doc /*
+     * Closed-loop CARLA simulation on Town06_Opt with repeatable weather,
+     * illumination, zone and sensor-fault injection stands in for the European
+     * highway corridor at the bench level. It gives no physical weather, real
+     * sensor, real GNSS map-matching or on-road evidence. Every measured
+     * verdict belongs to that simulated environment and configuration only.
+     */
+  }
+
   part def ODDMonitoringVerificationBench {
     doc /*
-     * Verification bench context for INC-ODD-001. System 1 is the configured
+     * Verification bench context. System 1 is the configured
      * product ODD-CONFIG-001, referenced rather than owned.
      * oddVerifiedMonitor binds the subject of REQ-ODD-001 to REQ-ODD-013 to
      * oddMonitorSoftware inside ODD-CONFIG-001. That realization specializes
@@ -251,7 +266,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * bounds in GAP-ODD-003. The bench makes no product-line selection.
      */
     ref part oddSystem1ConfiguredProduct :> DE4SDV_ODDMonitoringVariabilityConfiguration::configuredProduct;
-    ref part oddVerifiedMonitor :> DE4SDV_ODDMonitoringFraming::oddComplianceMonitorSystem
+    ref part oddVerifiedMonitor :> DE4SDV_ODDMonitoringSystem::oddComplianceMonitorSystem
       = oddSystem1ConfiguredProduct.oddMonitoringRealization.centralComputer.oddMonitorSoftware;
   }
 
@@ -266,29 +281,22 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * and one static inspection (EVID-ODD-022). Inspection and runtime traces
      * showed zero overrides, zero parallel copies, and zero AEBS writes.
      *
-     * Four explicit bounds stay open for phase 11 disposition. First, roadway,
-     * zone, precipitation, visibility, and illumination arrive from CARLA
-     * telemetry on mw::com 7422, not onboard cameras
-     * (gapODDObservabilityOracleVsOnboard). Second, mw::com 7423 ran live with
-     * standalone odd_candidate_gate_consumer (0/21 mismatches), while
-     * VisionPilot internal wiring stays deferred (GAP-ODD-001). Third,
-     * Enforcing sdv_core_cf accepted live 0x4df4 subscriptions across all
-     * twenty-one runs. The IVI APK compiled cleanly (e6dbfa53...), but did not
-     * install on sdv_ivi_cf (GAP-ODD-002). Fourth, sdv_someip_broker_agent
-     * emits no per-frame INFO logs on reflection forwarding.
+     * The accepted input limit is gapODDObservabilityOracleVsOnboard.
+     * Roadway, zone, precipitation, visibility and illumination arrive from
+     * CARLA telemetry on mw::com 7422, not onboard cameras. The evidence
+     * assumes asmODDSimulatedWorldStandsIn and asmODDDeclaredBoundsSufficient.
      *
-     * This gap continues framing gaps gapODDObservabilityOracleVsOnboard and
-     * gapODDCameraPathLossCarryover, assumptions asmODDSimulatedWorldStandsIn
-     * and asmODDDeclaredBoundsSufficientForIncrement, and realization gaps
-     * GAP-ODD-001 and GAP-ODD-002. Stakeholder validation of NEED-ODD-001 to
-     * NEED-ODD-010 stays separate in phase 4.
-     *
-     * At the baseline decision: deferred to a later increment. Residual
-     * System 2 bench limits cover VisionPilot internal gate wiring
-     * (GAP-ODD-001), IVI APK install on sdv_ivi_cf (GAP-ODD-002), and
-     * sdv_someip_broker_agent per-frame INFO log visibility. They also
-     * include planned phase 4 stakeholder validation (SC-ODD-007 to
-     * SC-ODD-016).
+     * The following bench limits remain deferred:
+     * - The standalone odd_candidate_gate_consumer received mw::com 7423
+     *   with 0/21 mismatches. VisionPilot internal wiring remains outside
+     *   this test (GAP-ODD-001).
+     * - Enforcing sdv_core_cf accepted live 0x4df4 subscriptions across all
+     *   twenty-one runs. The IVI APK compiled cleanly (e6dbfa53...), but did
+     *   not install on sdv_ivi_cf (GAP-ODD-002).
+     * - sdv_someip_broker_agent emits no per-frame INFO logs on reflection
+     *   forwarding.
+     * Stakeholder validation of NEED-ODD-001 to NEED-ODD-010 remains separate
+     * and planned (SC-ODD-007 to SC-ODD-016).
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
@@ -314,7 +322,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     subject verifiedBench : ODDMonitoringVerificationBench;
     attribute verifiedRequirement : ScalarValues::String = "REQ-ODD-001";
     attribute verificationMethod : ScalarValues::String = "inspect, analyze";
-    attribute verificationScenarios : ScalarValues::String = "Phase 8 realization, full monitor software, and judged runs (SC-ODD-001 to SC-ODD-006)";
+    attribute verificationScenarios : ScalarValues::String = "Physical and software realization, full monitor software, and judged runs (SC-ODD-001 to SC-ODD-006)";
     attribute verificationCriteria : ScalarValues::String = "Pass if realization inspection and judged run identity records show the full runtime ODD monitor reads every bound solely from deterministic SysML-projected highway_corridor.openodd.json with zero overrides and zero parallel copies; fail on override or drift; inconclusive if missing or unjudged.";
     attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddLoadProjectedRulesetObjective {
@@ -609,7 +617,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification def ODDExchangeMonitorOutputsOverSCOREVerification {
     doc /*
-     * Test of REQ-ODD-009. collectData retains the phase 8 realization
+     * Test of REQ-ODD-009. collectData retains the realization
      * inspection and runtime Eclipse S-CORE bus traces across the full run set
      * (SC-ODD-001 to SC-ODD-006). processData confirms a judged run set. It
      * checks that every permit gate, inhibition gate, and controlled
@@ -624,7 +632,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     subject verifiedBench : ODDMonitoringVerificationBench;
     attribute verifiedRequirement : ScalarValues::String = "REQ-ODD-009";
     attribute verificationMethod : ScalarValues::String = "test, analyze";
-    attribute verificationScenarios : ScalarValues::String = "Phase 8 realization and SC-ODD-001 to SC-ODD-006";
+    attribute verificationScenarios : ScalarValues::String = "Physical and software realization and SC-ODD-001 to SC-ODD-006";
     attribute verificationCriteria : ScalarValues::String = "Pass if realization inspection and judged run bus traces confirm all permit/inhibit gates and controlled disengagement triggers traverse Eclipse S-CORE to candidate and status publications traverse Eclipse S-CORE toward AAOS SDV; fail on bypass; inconclusive if missing or unjudged.";
     attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddExchangeMonitorOutputsOverSCOREObjective {
@@ -729,7 +737,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification def ODDIssueZeroCommandsToIndependentAEBSVerification {
     doc /*
-     * Analysis of REQ-ODD-012. collectData retains the phase 8 realization
+     * Analysis of REQ-ODD-012. collectData retains the realization
      * inspection and runtime bus traces across the full run set (SC-ODD-001 to
      * SC-ODD-006). processData confirms a judged run set. It analyzes the
      * realization structure, monitor source code, and runtime bus traces. It
@@ -742,7 +750,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     subject verifiedBench : ODDMonitoringVerificationBench;
     attribute verifiedRequirement : ScalarValues::String = "REQ-ODD-012";
     attribute verificationMethod : ScalarValues::String = "analyze";
-    attribute verificationScenarios : ScalarValues::String = "Phase 8 realization, monitor code and SC-ODD-001 to SC-ODD-006";
+    attribute verificationScenarios : ScalarValues::String = "Physical and software realization, monitor code and SC-ODD-001 to SC-ODD-006";
     attribute verificationCriteria : ScalarValues::String = "Pass if realization analysis and judged run bus traces show zero static interfaces, commands, gates, or state overrides to protected AEBS; fail on any hook or command; inconclusive if missing or unjudged.";
     attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddIssueZeroCommandsToIndependentAEBSObjective {
@@ -774,7 +782,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * checkout re-projections across the full run set (SC-ODD-001 to
      * SC-ODD-006). processData confirms a judged run set. Each run must write
      * odd_run_identity.json before evaluating its first COD sample and name
-     * highway_corridor.openodd.json from phase 8. Independent commit checkout,
+     * the projected highway_corridor.openodd.json. Independent commit checkout,
      * diff application, and ADR 0011 projection must reproduce every recorded
      * SHA-256 digest. Every non-file runtime setting must match verbatim.
      * Every clause met gives passBoundedVerification; any late record or
@@ -969,13 +977,13 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   part oddMonitoringVerificationSystem : System2EngineeringAndAssuranceSystem {
     doc /*
-     * System 2 verification system performing all thirteen cases of
-     * INC-ODD-001 against ODD-CONFIG-001. Stands in for the highway world,
-     * weather and zone injectors, scenario drivers, bus tracers, and
-     * evaluators outside System 1. oddMonitoringBenchRuntimeTopology specifies
-     * the System 2 projection bounds, runtime bindings, and 21-run schedule in
-     * SysML. Executed judged campaign odd-live-20261206 (EVID-ODD-001 to
-     * EVID-ODD-022) while keeping explicit residual bounds in GAP-ODD-003.
+     * System 2 performs all thirteen cases against ODD-CONFIG-001.
+     * It represents the highway world, weather and zone injectors, scenario
+     * drivers, bus tracers, and evaluators outside System 1. The topology
+     * oddMonitoringBenchRuntimeTopology specifies the projection bounds,
+     * runtime bindings, and 21-run schedule in SysML. System 2 ran campaign
+     * odd-live-20261206 (EVID-ODD-001 to EVID-ODD-022). GAP-ODD-003 records
+     * the residual limits.
      */
     perform oddLoadProjectedRulesetVerification;
     perform oddEvaluateCODSampleWithin100MsVerification;
@@ -996,12 +1004,8 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     from oddMonitoringVerificationSystem to oddMonitoringVerificationEnvironment;
   dependency oddEnvironmentGapOnVerificationSystem
     from gapODDVerificationEnvironmentOpen to oddMonitoringVerificationSystem;
-  dependency oddEnvironmentGapContinuesOpenODDProjection
-    from gapODDVerificationEnvironmentOpen to gapODDOpenODDProjectionContractOpen;
   dependency oddEnvironmentGapContinuesObservabilityBoundary
     from gapODDVerificationEnvironmentOpen to gapODDObservabilityOracleVsOnboard;
-  dependency oddEnvironmentGapContinuesCameraCarryover
-    from gapODDVerificationEnvironmentOpen to gapODDCameraPathLossCarryover;
   dependency oddEnvironmentGapContinuesCandidateGateConsumer
     from gapODDVerificationEnvironmentOpen to gapODDCandidateGateConsumerUnbuilt;
   dependency oddEnvironmentGapContinuesStatusGuestBrokerAndApp
@@ -1009,7 +1013,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   dependency oddEnvironmentGapContinuesSimulatedWorldAssumption
     from gapODDVerificationEnvironmentOpen to asmODDSimulatedWorldStandsIn;
   dependency oddEnvironmentGapContinuesDeclaredBoundsAssumption
-    from gapODDVerificationEnvironmentOpen to asmODDDeclaredBoundsSufficientForIncrement;
+    from gapODDVerificationEnvironmentOpen to asmODDDeclaredBoundsSufficient;
 
   /* ─── System 2 ODD projection and bench runtime topology specification ─── */
 
@@ -1055,7 +1059,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     doc /*
      * System 2 Eclipse S-CORE process deployment binding for one System 1
      * software element on the central computer. Each concrete usage references
-     * its phase 8 System 1 element via ReferenceSubsetting rather than
+     * its System 1 element via ReferenceSubsetting rather than
      * declaring a new System 1 part. Runtime configs project on demand from
      * this model with zero committed copies.
      */
@@ -1074,11 +1078,10 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   part def ODDMonitoringBenchScoreEventBinding {
     doc /*
      * System 2 Eclipse S-CORE mw::com event contract binding for one
-     * INC-ODD-001 interface (service IDs 7420 to 7425). Each usage mirrors one
-     * phase 8 signal mapping record (MAP-ODD-RULESET-BOUNDS to
+     * monitor interface (service IDs 7420 to 7425). Each usage mirrors one
+     * signal mapping record (MAP-ODD-RULESET-BOUNDS to
      * MAP-ODD-STATUS-NOTIFICATION). libraryAsilLiteral carries only the token
-     * required by the Eclipse S-CORE LoLa schema and makes no safety claim
-     * (oddSafetyComplianceOutOfScope).
+     * required by the Eclipse S-CORE LoLa schema and makes no safety claim.
      */
     attribute mappingId : ScalarValues::String;
     attribute payloadRole : ScalarValues::String;
@@ -1101,7 +1104,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   part def ODDMonitoringBenchGuestNotificationBinding {
     doc /*
      * System 2 SOME/IP 0x4df4 and AAOS SDV guest notification path binding.
-     * Concrete usages reference the phase 8 SDV Core guest and IVI
+     * Concrete usages reference the SDV Core guest and IVI
      * presentation app via ReferenceSubsetting. Every service identifier,
      * TCP port, and Data Tunnel unit stays strictly separate from collision
      * warning 0x4df1 (TCP 30511) and kept bench services.
@@ -1194,7 +1197,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   part def ODDMonitoringBenchCampaignSchedule {
     doc /*
-     * Complete Phase 10 closed-loop judged campaign schedule for INC-ODD-001
+     * Closed-loop judged campaign schedule for ODD-CONFIG-001
      * across SC-ODD-001 to SC-ODD-006. Twenty-one judged runs cover nominal
      * engagement and all seven pre-activation ODD attribute inhibitions. They
      * also cover weather, speed, and zone exits, all five observation-loss
@@ -1214,7 +1217,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   part def ODDMonitoringBenchConfigurationRoleBinding {
     doc /*
      * Concrete repository path fulfilling one REQ-ODD-013 configuration role
-     * for INC-ODD-001. Each role binds an authoritative SysML package, the
+     * for ODD-CONFIG-001. Each role binds an authoritative SysML package, the
      * ADR 0011 OpenODD exporter, or the wire contract header entering run
      * identity reproduction.
      */
@@ -1225,7 +1228,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   part def ODDMonitoringBenchRuntimeTopology {
     doc /*
      * System 2 projection and bench runtime topology specification for
-     * INC-ODD-001 on ODD-CONFIG-001. It holds the machine-readable highway ODD
+     * ODD-CONFIG-001. It holds the machine-readable highway ODD
      * bounds, Eclipse S-CORE process bindings, and mw::com 7420 to 7425
      * contracts. It also binds SOME/IP 0x4df4, AAOS SDV guest paths,
      * Town06_Opt geometry, weather presets, the 21-run schedule, and
@@ -1281,13 +1284,13 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   part oddMonitoringBenchRuntimeTopology : ODDMonitoringBenchRuntimeTopology {
     doc /*
-     * Concrete System 2 projection and bench runtime model for INC-ODD-001 on
+     * Concrete System 2 projection and bench runtime model for
      * ODD-CONFIG-001. Every System 1 software element and AAOS SDV guest part
      * references DE4SDV_ODDMonitoringPhysicalSoftwareRealization via
      * ReferenceSubsetting. On-demand ADR 0011 projection reads this model from
      * the pinned SysML v2 API or serialized export. It emits
      * highway_corridor.openodd.json and runtime S-CORE configs with zero
-     * committed YAML or JSON copies. Executed judged campaign
+     * committed YAML or JSON copies. The retained verdicts apply only to
      * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996).
      */
     attribute :>> incrementId = "INC-ODD-001";
@@ -1659,7 +1662,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
     part :>> framingModelConfigRole {
       attribute :>> roleName = "sysml_framing";
-      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml";
+      attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml";
     }
 
     part :>> operationalDomainModelConfigRole {
@@ -2405,7 +2408,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     doc /*
      * A prose operating-conditions note or an informal sunny-day run is not an
      * answer. Every requirement needs an explicit pass or fail verdict across
-     * all six highway scenarios (oddMonitoringQuestion).
+     * all six highway scenarios.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
   }
@@ -2433,9 +2436,9 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   item oddCounterClaimDrivingBaselineIsNoODDEvidence : ODDMonitoringCounterClaim {
     doc /*
-     * Baselined INC-DRIVING-002 (BL-DRIVING-002-P11) records provide no
-     * verification evidence for any REQ-ODD requirement and stay unchanged.
-     * INC-ODD-001 requires its own judged run set
+     * BL-DRIVING-002-P11 records provide no verification evidence for any
+     * REQ-ODD requirement and stay unchanged. The ODD monitor requires its
+     * own judged run set. The driving baseline supplies integration context
      * (asmODDBuildsOnDrivingBaseline).
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
@@ -2443,18 +2446,18 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   item oddCounterClaimNoFullTaxonomyCoverage : ODDMonitoringCounterClaim {
     doc /*
-     * Exhaustive ISO 34503 or ASAM OpenODD 1.0.0 attribute modeling beyond the
-     * seven declared highway OD attributes and perception health stays outside
-     * this increment (oddFullTaxonomyOutOfScope).
+     * Exhaustive ISO 34503 or ASAM OpenODD 1.0.0 attribute modeling is not
+     * verified. The cases cover only the seven declared highway OD attributes
+     * and perception health.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
   }
 
   item oddCounterClaimNoOODOMSOrVisionLanguageMonitoring : ODDMonitoringCounterClaim {
     doc /*
-     * Machine-learning out-of-distribution (OOD) monitoring,
-     * out-of-model-scope (OMS) monitoring, and onboard vision-language ODD
-     * perception stay outside this increment (oddOodOmsMonitoringOutOfScope).
+     * Classification does not cover machine-learning out-of-distribution
+     * (OOD) monitoring, out-of-model-scope (OMS) monitoring, or onboard
+     * vision-language ODD perception.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
   }
@@ -2462,8 +2465,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   item oddCounterClaimNoDriverAttentionMonitoring : ODDMonitoringCounterClaim {
     doc /*
      * Driver attention monitoring, hands-on-wheel supervision, takeover
-     * readiness scoring, and driver override ergonomics stay outside this
-     * increment (oddDriverMonitoringOutOfScope).
+     * readiness scoring, and driver override ergonomics are not verified.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
   }
@@ -2471,8 +2473,8 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   item oddCounterClaimNoLateralMRMControl : ODDMonitoringCounterClaim {
     doc /*
      * Full Minimal Risk Maneuver (MRM) lateral lane-change planning to a
-     * highway shoulder beyond controlled disengagement triggering stays
-     * outside this increment (oddMrmVehicleControlOutOfScope).
+     * highway shoulder beyond controlled disengagement triggering is not
+     * verified.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
   }
@@ -2481,16 +2483,15 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     doc /*
      * Passing ODD monitor verification cases neither alter nor re-verify the
      * protected Autoware AEBS application, its independent command path, or
-     * its verification criteria (oddAEBSModificationOutOfScope).
+     * its verification criteria.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
   }
 
   item oddCounterClaimNoMultiMemberODDVariability : ODDMonitoringCounterClaim {
     doc /*
-     * Multi-member ODD product-line comparison (such as camera-only versus
-     * LiDAR-plus-camera envelopes) stays outside this single-configuration
-     * increment (oddProductLineVariabilityOutOfScope).
+     * Multi-member ODD product-line comparison is not verified. For example,
+     * the cases do not compare camera-only versus LiDAR-plus-camera envelopes.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
   }
@@ -2499,7 +2500,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     doc /*
      * No on-road vehicle operation, physical meteorological or perception
      * sensor calibration, or hardware-in-the-loop timing claim follows from
-     * any case (oddOnRoadAndSensorsOutOfScope).
+     * any case.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
   }
@@ -2508,8 +2509,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     doc /*
      * No safety case, ASIL allocation, SOTIF release argument,
      * freedom-from-interference proof, compliance, homologation, type
-     * approval, or certification claim follows from any case
-     * (oddSafetyComplianceOutOfScope).
+     * approval, or certification claim follows from any case.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
   }
@@ -2526,9 +2526,10 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   item oddCounterClaimEnvironmentOpenNoVerdict : ODDMonitoringCounterClaim {
     doc /*
      * Bounded residual scope: campaign odd-live-20261206 yields Pass (bounded)
-     * on all thirteen cases across twenty-one judged runs (EVID-ODD-001 to
-     * EVID-ODD-022). Explicit residual bounds remain open in GAP-ODD-003 for
-     * phase 11 disposition. External CARLA telemetry drives mw::com 7422
+     * on all thirteen cases. The evidence covers twenty-one judged runs
+     * (EVID-ODD-001 to EVID-ODD-021) and one inspection (EVID-ODD-022).
+     * GAP-ODD-003 defers the residual bench limits.
+     * External CARLA telemetry drives mw::com 7422
      * (gapODDObservabilityOracleVsOnboard). Standalone
      * odd_candidate_gate_consumer leaves VisionPilot internal wiring deferred
      * (GAP-ODD-001). Compiled IVI APK stayed uninstalled on sdv_ivi_cf
@@ -2536,6 +2537,21 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
   }
+
+  dependency oddHighwayAvailabilityClaimAnswersConcern
+    from oddHighwayAvailabilityClaim to oddHighwayAvailabilityConcern;
+  dependency oddOperationalStateClassificationClaimAnswersConcern
+    from oddOperationalStateClassificationClaim to oddOperationalStateConcern;
+  dependency oddFailClosedMonitorStateClaimAnswersConcern
+    from oddFailClosedMonitorStateClaim to oddFailClosedMonitorStateConcern;
+  dependency oddBoundaryNotificationExchangeClaimAnswersConcern
+    from oddBoundaryNotificationExchangeClaim to oddBoundaryObservationExchangeConcern;
+  dependency oddMonitorRealizationStructureClaimAnswersConcern
+    from oddMonitorRealizationStructureClaim to oddMonitorRealizationStructureConcern;
+  dependency oddScoreMonitorAndAEBSIsolationClaimAnswersConcern
+    from oddScoreMonitorAndAEBSIsolationClaim to oddScoreMonitorAndNotificationPathConcern;
+  dependency oddVerdictAndProjectionAssuranceClaimAnswersConcern
+    from oddVerdictAndProjectionAssuranceClaim to oddVerdictAndProjectionAssuranceConcern;
 
   dependency oddClaimSupportedByHighwayAvailabilityArgument
     from oddHighwayAvailabilityArgument to oddHighwayAvailabilityClaim;
@@ -2593,7 +2609,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
        oddRecordMonitorRunIdentityBeforeFirstSampleVerification;
 
   dependency oddCounterClaimProseOrSunnyDayIsNoVerdictBoundTo
-    from oddCounterClaimProseOrSunnyDayIsNoVerdict to oddMonitoringQuestion;
+    from oddCounterClaimProseOrSunnyDayIsNoVerdict to oddVerdictAndProjectionAssuranceClaim;
   dependency oddCounterClaimSimulatedTown06WorldOnlyBoundTo
     from oddCounterClaimSimulatedTown06WorldOnly to asmODDSimulatedWorldStandsIn;
   dependency oddCounterClaimExternalWorldOracleNotOnboardSensingBoundTo
@@ -2601,40 +2617,38 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   dependency oddCounterClaimDrivingBaselineIsNoODDEvidenceBoundTo
     from oddCounterClaimDrivingBaselineIsNoODDEvidence to asmODDBuildsOnDrivingBaseline;
   dependency oddCounterClaimNoFullTaxonomyCoverageBoundTo
-    from oddCounterClaimNoFullTaxonomyCoverage to oddFullTaxonomyOutOfScope;
+    from oddCounterClaimNoFullTaxonomyCoverage to asmODDDeclaredBoundsSufficient;
   dependency oddCounterClaimNoOODOMSOrVisionLanguageMonitoringBoundTo
-    from oddCounterClaimNoOODOMSOrVisionLanguageMonitoring to oddOodOmsMonitoringOutOfScope;
+    from oddCounterClaimNoOODOMSOrVisionLanguageMonitoring to oddOperationalStateClassificationClaim;
   dependency oddCounterClaimNoDriverAttentionMonitoringBoundTo
-    from oddCounterClaimNoDriverAttentionMonitoring to oddDriverMonitoringOutOfScope;
+    from oddCounterClaimNoDriverAttentionMonitoring to oddHighwayAvailabilityClaim;
   dependency oddCounterClaimNoLateralMRMControlBoundTo
-    from oddCounterClaimNoLateralMRMControl to oddMrmVehicleControlOutOfScope;
+    from oddCounterClaimNoLateralMRMControl to oddHighwayAvailabilityClaim;
   dependency oddCounterClaimNoProtectedAEBSModificationBoundTo
-    from oddCounterClaimNoProtectedAEBSModification to oddAEBSModificationOutOfScope;
+    from oddCounterClaimNoProtectedAEBSModification to oddScoreMonitorAndAEBSIsolationClaim;
   dependency oddCounterClaimNoMultiMemberODDVariabilityBoundTo
-    from oddCounterClaimNoMultiMemberODDVariability to oddProductLineVariabilityOutOfScope;
+    from oddCounterClaimNoMultiMemberODDVariability to gapODDProductLineAdmissionOpen;
   dependency oddCounterClaimNoOnRoadOrSensorCalibrationBoundTo
-    from oddCounterClaimNoOnRoadOrSensorCalibration to oddOnRoadAndSensorsOutOfScope;
+    from oddCounterClaimNoOnRoadOrSensorCalibration to asmODDSimulatedWorldStandsIn;
   dependency oddCounterClaimNoSafetySOTIFOrComplianceBoundTo
-    from oddCounterClaimNoSafetySOTIFOrCompliance to oddSafetyComplianceOutOfScope;
+    from oddCounterClaimNoSafetySOTIFOrCompliance to oddVerdictAndProjectionAssuranceClaim;
   dependency oddCounterClaimNoMemberProductOrScopeAdmissionBoundTo
     from oddCounterClaimNoMemberProductOrScopeAdmission to gapODDProductLineAdmissionOpen;
   dependency oddCounterClaimEnvironmentOpenNoVerdictBoundTo
     from oddCounterClaimEnvironmentOpenNoVerdict to gapODDVerificationEnvironmentOpen;
 
-  /* ─── Phase 10 argumentation assurance view ─── */
+  /* ─── Argumentation assurance view ─── */
 
   view oddMonitoringAssuranceView {
     viewpoint oddMonitoringAssuranceViewpoint : ArgumentationAssuranceViewpoint {
       frame oddVerdictAndProjectionAssuranceConcern;
     }
     doc /*
-     * Assurance structure of INC-ODD-001 after judged phase 10b campaign
-     * odd-live-20261206. Shows seven claims, seven arguments citing VC-ODD-001
-     * to VC-ODD-013, twenty-two retained evidence records (EVID-ODD-001 to
-     * EVID-ODD-022), both evidence schemas, the bench, and residual gap
-     * GAP-ODD-003. Fourteen counter-claims bind to framing non-claims,
-     * assumptions, and open gaps. Frames
-     * oddVerdictAndProjectionAssuranceConcern in its own SAF domain.
+     * Seven claims address seven stakeholder concerns for ODD-CONFIG-001.
+     * Their arguments cite VC-ODD-001 to VC-ODD-013. Fourteen counter-claims
+     * show the limits of the claims, assumptions and gaps. The view shows
+     * both evidence schemas, the bench and GAP-ODD-003. The retained records
+     * (EVID-ODD-001 to EVID-ODD-022) apply only to campaign odd-live-20261206.
      */
     expose oddHighwayAvailabilityClaim;
     expose oddOperationalStateClassificationClaim;
@@ -2703,19 +2717,25 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     expose oddMonitorRealizationAndStaticInspectionEvidence;
     expose ODDMonitoringVerificationBench;
     expose gapODDVerificationEnvironmentOpen;
-    expose oddMonitoringQuestion;
     expose asmODDSimulatedWorldStandsIn;
     expose gapODDObservabilityOracleVsOnboard;
     expose asmODDBuildsOnDrivingBaseline;
-    expose oddFullTaxonomyOutOfScope;
-    expose oddOodOmsMonitoringOutOfScope;
-    expose oddDriverMonitoringOutOfScope;
-    expose oddMrmVehicleControlOutOfScope;
-    expose oddAEBSModificationOutOfScope;
-    expose oddProductLineVariabilityOutOfScope;
-    expose oddOnRoadAndSensorsOutOfScope;
-    expose oddSafetyComplianceOutOfScope;
+    expose asmODDDeclaredBoundsSufficient;
     expose gapODDProductLineAdmissionOpen;
+    expose oddHighwayAvailabilityConcern;
+    expose oddOperationalStateConcern;
+    expose oddFailClosedMonitorStateConcern;
+    expose oddBoundaryObservationExchangeConcern;
+    expose oddMonitorRealizationStructureConcern;
+    expose oddScoreMonitorAndNotificationPathConcern;
+    expose oddVerdictAndProjectionAssuranceConcern;
+    expose oddHighwayAvailabilityClaimAnswersConcern;
+    expose oddOperationalStateClassificationClaimAnswersConcern;
+    expose oddFailClosedMonitorStateClaimAnswersConcern;
+    expose oddBoundaryNotificationExchangeClaimAnswersConcern;
+    expose oddMonitorRealizationStructureClaimAnswersConcern;
+    expose oddScoreMonitorAndAEBSIsolationClaimAnswersConcern;
+    expose oddVerdictAndProjectionAssuranceClaimAnswersConcern;
     expose oddClaimSupportedByHighwayAvailabilityArgument;
     expose oddClaimSupportedByOperationalStateArgument;
     expose oddClaimSupportedByFailClosedStateArgument;
@@ -2749,12 +2769,12 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     render asTreeDiagram;
   }
 
-  /* ─── Phase 10 verification-case definition table view ─── */
+  /* ─── Verification-case definition table view ─── */
 
   concern oddMonitoringVerificationCasesConcern : VerificationCaseDefinitionConcern {
     doc /*
      * Verification engineers, systems engineers, and open-source reviewers
-     * need all thirteen INC-ODD-001 verification cases (VC-ODD-001 to
+     * need all thirteen ODD monitor verification cases (VC-ODD-001 to
      * VC-ODD-013) in one reviewable table. Each row binds to a SysML
      * verification case usage and shows its identifier, case name, verified
      * requirement, method, scenarios, criteria, and status.
@@ -2770,7 +2790,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
       frame oddMonitoringVerificationCasesConcern;
     }
     doc /*
-     * Review table of all thirteen INC-ODD-001 verification cases (VC-ODD-001
+     * Review table of all thirteen ODD monitor verification cases (VC-ODD-001
      * to VC-ODD-013) verifying REQ-ODD-001 to REQ-ODD-013 one-to-one. Each row
      * binds to a verification case usage and shows its identifier, case name,
      * verified requirement, method, scenarios, criteria, and status.

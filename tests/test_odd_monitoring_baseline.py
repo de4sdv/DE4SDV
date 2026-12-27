@@ -20,10 +20,13 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import check_prose_clarity  # noqa: E402
-from sysml_shapes import braced_body, charter_package_files, strip_comments  # noqa: E402
+from odd_sources import SYSTEM, odd_sources, original_file, original_framing, original_source  # noqa: E402
+from sysml_shapes import braced_body, strip_comments  # noqa: E402
 
 ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
 FRAMING = ODD_DIR / "odd_monitoring_framing.sysml"
@@ -33,7 +36,13 @@ BENCH_README = ROOT / "implementation/odd-monitoring-bench/README.md"
 IMPL_README = ROOT / "implementation/README.md"
 
 BASELINE_DECL = "item oddMonitoringBaselineDecision : IncrementBaselineDecision"
-SLICES = charter_package_files(FRAMING, "oddMonitoringCharter")
+# Compare the closed record against the original package set, not a reconstruction
+# from the names of the surviving architecture files.
+SLICES = tuple(ODD_DIR / f"odd_monitoring_{suffix}.sysml" for suffix in (
+    "framing", "operational_context", "capability_classification", "needs_requirements",
+    "functional_architecture", "logical_architecture", "physical_software_realization",
+    "variability_configuration", "verification_evidence",
+))
 
 EXPECTED_DISPOSITIONS: dict[str, str] = {
     # Framing gaps (7)
@@ -65,12 +74,12 @@ def _doc(raw: str, declaration: str) -> str:
     return " ".join(re.sub(r"(?m)^\s*\*\s?", "", match.group(1)).split())
 
 
-def _all_gap_bodies() -> dict[str, tuple[Path, str, str]]:
+def _all_gap_bodies(*, living: bool = False) -> dict[str, tuple[Path, str, str]]:
     """Map gap name -> (path, code_body, raw_body) across all 9 INC-ODD-001 slices."""
     records: dict[str, tuple[Path, str, str]] = {}
     total_gap_usages = 0
-    for path in SLICES:
-        raw = path.read_text(encoding="utf-8")
+    for path in odd_sources() if living else SLICES:
+        raw = path.read_text(encoding="utf-8") if living else original_source(path.stem)
         code = strip_comments(raw)
         total_gap_usages += len(
             re.findall(r"\b(?:item|part)\s+(?:<'[^']*'>\s*)?\w+\s*:\s*(?:\w+::)?IncrementGap\b", code)
@@ -87,10 +96,7 @@ def _all_gap_bodies() -> dict[str, tuple[Path, str, str]]:
 
 def test_increment_has_exactly_one_baseline_decision_beside_framing_decision() -> None:
     assert len(SLICES) == 9
-    for path in SLICES:
-        if path.parent != ODD_DIR:
-            assert not (ODD_DIR / path.name).exists(), path.name
-    codes = {path.name: strip_comments(path.read_text(encoding="utf-8")) for path in SLICES}
+    codes = {path.name: strip_comments(original_source(path.stem)) for path in SLICES}
     assert len(codes) == 9, f"expected 9 INC-ODD-001 SysML packages, found {len(codes)}"
     declared = [
         (name, found)
@@ -114,13 +120,65 @@ def test_increment_has_exactly_one_baseline_decision_beside_framing_decision() -
     exposed = re.findall(r"\bexpose\s+(\w+)\s*;", braced_body(framing_code, "view oddMonitoringFramingView"))
     assert exposed.index("oddMonitoringBaselineDecision") == exposed.index("oddMonitoringDecision") + 1
 
-    views_md = VIEWS_INDEX.read_text(encoding="utf-8")
+    views_md = original_file(VIEWS_INDEX.name)
     framing_view_sec = views_md.split("### `oddMonitoringFramingView`", 1)[1].split("\n### ", 1)[0]
     assert "`oddMonitoringBaselineDecision`" in framing_view_sec
 
 
+def test_package_ownership_uses_declarations_not_only_filenames(tmp_path: Path, monkeypatch) -> None:
+    import odd_sources as model
+
+    for folder in ("ADAS", "VERIFICATION", "CONFIGURED"):
+        owner = tmp_path / folder
+        owner.mkdir()
+        monkeypatch.setattr(model, folder, owner)
+    files = []
+    for historical in SLICES:
+        name = SYSTEM.name if historical == FRAMING else historical.name
+        layer = Path(name).stem.removeprefix("odd_monitoring_")
+        owner = {"verification_evidence": model.VERIFICATION, "variability_configuration": model.CONFIGURED}.get(
+            layer, model.ADAS,
+        )
+        path = owner / name
+        package = "DE4SDV_ODDMonitoring" + layer.title().replace("_", "")
+        path.write_text(f"package {package} {{}}", encoding="utf-8")
+        files.append(path)
+    name = "DE4SDV_ODDMonitoringCapabilityClassification"
+    duplicate = f"package {name} {{}}"
+    extra = model.ADAS / "extra.sysml"
+    extra.write_text(f"/* {duplicate} */ package Other {{ {duplicate} }}", encoding="utf-8")
+    assert model.odd_sources() == sorted(files)
+    extra.write_text(duplicate, encoding="utf-8")
+    with pytest.raises(AssertionError, match=name):
+        model.odd_sources()
+    extra.write_text("package Other {}", encoding="utf-8")
+    layer = model.ADAS / "odd_monitoring_capability_classification.sysml"
+    layer.rename(model.VERIFICATION / layer.name)
+    with pytest.raises(AssertionError, match=name):
+        model.odd_sources()
+
+
+def test_only_enduring_gaps_keep_their_dispositions_with_the_responsible_system() -> None:
+    records = _all_gap_bodies(living=True)
+    expected = {name: disp for name, disp in EXPECTED_DISPOSITIONS.items() if disp != "invalidated"}
+    assert set(records) == set(expected)
+    history = _all_gap_bodies()
+    for name, (path, body, _) in records.items():
+        previous = history[name][0]
+        assert path.name == (SYSTEM.name if previous == FRAMING else previous.name), name
+        assert re.findall(r"\battribute\s*:>>\s*disposition\s*=\s*LifecycleDisposition::(\w+)\s*;", body) == [expected[name]]
+    actual = odd_sources()
+    assert sorted(p.name for p in actual) == sorted(SYSTEM.name if p == FRAMING else p.name for p in SLICES)
+    for path in actual:
+        if path.parent != ODD_DIR:
+            assert not (ODD_DIR / path.name).exists(), path.name
+        code = strip_comments(path.read_text(encoding="utf-8"))
+        assert "IncrementBaselineDecision" not in code and "IncrementCharter" not in code, path
+    assert "oddMonitoringFramingView" not in VIEWS_INDEX.read_text(encoding="utf-8")
+
+
 def test_baseline_decision_records_candidate_pattern_and_non_admission() -> None:
-    raw = FRAMING.read_text(encoding="utf-8")
+    raw = original_framing()
     assert BASELINE_DECL in strip_comments(raw)
     doc = _doc(raw, BASELINE_DECL)
 
@@ -184,7 +242,7 @@ def test_all_10_increment_gaps_state_exact_dispositions_and_baseline_notes() -> 
 
 
 def test_baseline_decision_lists_every_gap_under_its_exact_disposition() -> None:
-    doc = _doc(FRAMING.read_text(encoding="utf-8"), BASELINE_DECL)
+    doc = _doc(original_framing(), BASELINE_DECL)
     sections = {
         "accepted": "Accepted as a known limit, open in this baseline:",
         "deferred": "Deferred to a later increment:",
@@ -242,7 +300,7 @@ def test_guide_and_readmes_record_phase_11_baseline_and_candidate_outcome() -> N
         assert phrase in flat_section, phrase
 
     # Prose clarity and SysML <= 80-char doc line-wrap pins.
-    framing_raw = FRAMING.read_text(encoding="utf-8")
+    framing_raw = original_framing()
     assert check_prose_clarity.check_text(
         framing_raw, path=FRAMING.relative_to(ROOT).as_posix(), suffix=".sysml"
     ) == []

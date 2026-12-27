@@ -2,26 +2,25 @@
  * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
  * packages/features/odd/. Baseline record:
  * configuration-management/baselines/bl-odd-001-p11.md.
- * The package body is unchanged. No new run or verdict.
+ * The allocation targets are unchanged. No new run or verdict.
  *
  * DE4SDV Operational Design Domain (ODD) monitoring physical and software
  * realization.
  *
- * INC-ODD-001, phase 8: the System 1 software and platform realization of the
- * runtime ODD monitor on the vehicle's central computer beside the
- * INC-DRIVING-002 driver-assistance candidate. Which software elements realize
- * the five phase 7 logical elements, and on which Eclipse S-CORE and AAOS SDV
- * paths do engagement gates and ODD notifications travel?
+ * The System 1 design places the runtime ODD monitor on the vehicle's
+ * central computer beside the VisionPilot driver-assistance candidate.
+ * Which software elements realize the five logical elements? Which Eclipse
+ * S-CORE and AAOS SDV paths carry engagement gates and ODD notifications?
  *
  * ODDComplianceMonitorSoftwareRealization specializes
  * ODDComplianceMonitorSystem under the PhysicalSoftwareRealization anchor. It
- * keeps the phase 0 System 1 boundary intact: only the runtime ODD monitor
+ * keeps the System 1 boundary intact: only the runtime ODD monitor
  * sits inside it. The Eclipse S-CORE services, the AAOS SDV guests, the
- * INC-DRIVING-002 candidate, and the independent protected emergency braking
+ * VisionPilot candidate, and the independent protected emergency braking
  * path stay outside it as System 1 context. No System 2 simulator host, cloud
  * host, weather injector, projection script, or bench guest host is modeled as
- * a System 1 part. This increment has no E/E topology inside its boundary, so
- * it declares no E/E realization package and no compute-node assignment.
+ * a System 1 part. The monitor has no internal E/E topology. This design declares
+ * no E/E realization package and no compute-node assignment.
  *
  * Placement on the vehicle's central computer:
  * - ODDRulesetAndIdentityService is a standalone Eclipse S-CORE C++ startup
@@ -36,7 +35,7 @@
  *   carries oddRulesetAuthority (REQ-ODD-001, REQ-ODD-013).
  * - ODDComplianceMonitorSCOREApplication is one deterministic Eclipse S-CORE
  *   C++ process linking mw::com with no ROS 2 dependency. It owns four modules
- *   mapping one-to-one to the four runtime logical elements of phase 7:
+ *   mapping one-to-one to the four runtime logical elements:
  *   ODDObservationIngressModule carries oddObservationSupervisor,
  *   ODDComplianceEngineModule carries oddComplianceEvaluator,
  *   ODDEngagementGateModule carries oddEngagementGate, and
@@ -47,7 +46,7 @@
  *   port by COVESA VSS Vehicle_Speed) stay separate from external world and
  *   map-zone observations (mw::com 7422, telemetry-bound, non-VSS).
  * - Engagement gates and controlled disengagement triggers leave on mw::com
- *   7423 toward the INC-DRIVING-002 candidate only (REQ-ODD-009). Zero port,
+ *   7423 toward the VisionPilot candidate only (REQ-ODD-009). Zero port,
  *   connection, or command touches the independent emergency braking path
  *   (REQ-ODD-012).
  * - ODD status notifications leave strictly one-way on mw::com 7424 through
@@ -59,9 +58,11 @@
  *   0x4df3 (TCP 30512 and 30513).
  *
  * Readiness probe P1 (2026-12-05, run odd-p1-20261205T224415Z on Town06_Opt
- * with CARLA 1.0 commit 14ac3b1a50) checked simulated observability before this
- * phase. Its empirical outcomes inform the observability comments below and
- * carry no phase 10 verification verdict.
+ * with CARLA 1.0 commit 14ac3b1a50) checked simulated observability. Its
+ * observations inform the design but give no verification verdict.
+ * Campaign odd-live-20261206 covers only ODD-CONFIG-001 on the simulated
+ * Town06_Opt bench at its recorded revisions. It does not qualify these
+ * mappings or demonstrate deployment.
  *
  * An allocation assigns responsibility only; it asserts no deployment,
  * execution, or satisfaction claim. A signal mapping is a control record, not
@@ -91,16 +92,12 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
   private import DE4SDV_OperationalDomain::IlluminationClass;
   private import DE4SDV_OperationalDomain::PerceptionInputHealth;
   private import DE4SDV_OperationalDomain::ODDComplianceState;
-  private import DE4SDV_ODDMonitoringFraming::ODDComplianceMonitorSystem;
-  private import DE4SDV_ODDMonitoringFraming::oddMonitorRealizationStructureConcern;
-  private import DE4SDV_ODDMonitoringFraming::oddScoreMonitorAndNotificationPathConcern;
-  private import DE4SDV_ODDMonitoringFraming::asmODDDeclaredBoundsSufficientForIncrement;
-  private import DE4SDV_ODDMonitoringFraming::gapODDObservabilityOracleVsOnboard;
-  private import DE4SDV_ODDMonitoringFraming::gapODDFallbackMechanismOpen;
-  private import DE4SDV_ODDMonitoringFraming::gapODDOpenODDProjectionContractOpen;
-  private import DE4SDV_ODDMonitoringFraming::gapODDCameraPathLossCarryover;
-  private import DE4SDV_ODDMonitoringFraming::gapODDHmiPresentationBoundaryOpen;
-  private import DE4SDV_ODDMonitoringFraming::gapODDProductLineAdmissionOpen;
+  private import DE4SDV_ODDMonitoringSystem::ODDComplianceMonitorSystem;
+  private import DE4SDV_ODDMonitoringSystem::oddMonitorRealizationStructureConcern;
+  private import DE4SDV_ODDMonitoringSystem::oddScoreMonitorAndNotificationPathConcern;
+  private import DE4SDV_ODDMonitoringSystem::asmODDDeclaredBoundsSufficient;
+  private import DE4SDV_ODDMonitoringSystem::gapODDObservabilityOracleVsOnboard;
+  private import DE4SDV_ODDMonitoringSystem::gapODDProductLineAdmissionOpen;
   private import DE4SDV_ODDMonitoringOperationalContext::OnboardOperatingObservation;
   private import DE4SDV_ODDMonitoringOperationalContext::ExternalWorldObservation;
   private import DE4SDV_ODDMonitoringOperationalContext::AssistanceActivationRequest;
@@ -180,7 +177,7 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
   item def ODDEngagementGateEventPayload :> EngagementGateCommand {
     doc /*
      * Concrete engagement gate and controlled disengagement payload leaving
-     * over mw::com 7423 toward the INC-DRIVING-002 candidate (REQ-ODD-009). It
+     * over mw::com 7423 toward the VisionPilot candidate (REQ-ODD-009). It
      * carries gate kind, active cause, simulation issue time, and monotonic
      * sequence count. Zero copy targets independent emergency braking
      * (REQ-ODD-012, MAP-ODD-ENGAGEMENT-GATE).
@@ -280,11 +277,11 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
     in item statusNotification : ODDStatusNotificationEventPayload;
   }
 
-  /* ───────────── Five plain SysML v2 software elements carrying phase 7 logical elements ───────────── */
+  // Software elements that carry the five logical elements
 
   part def ODDRulesetAndIdentityService {
     doc /*
-     * Carries oddRulesetAuthority of phase 7 (REQ-ODD-001, REQ-ODD-013). This
+     * Carries oddRulesetAuthority (REQ-ODD-001, REQ-ODD-013). This
      * standalone Eclipse S-CORE C++ startup service starts first under the
      * Launch Manager before the monitor process launches. It loads all highway
      * ODD bounds offline and exclusively from one generated-on-the-fly ASAM
@@ -302,7 +299,7 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
 
   part def ODDObservationIngressModule {
     doc /*
-     * Carries oddObservationSupervisor of phase 7 (REQ-ODD-002, REQ-ODD-005,
+     * Carries oddObservationSupervisor (REQ-ODD-002, REQ-ODD-005,
      * REQ-ODD-007). This C++ module inside the monitor process subscribes to
      * two distinct mw::com ingress events. Onboard vehicle observations arrive
      * on mw::com 7421 with egoSpeed typed by COVESA VSS Vehicle_Speed. External
@@ -321,7 +318,7 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
 
   part def ODDComplianceEngineModule {
     doc /*
-     * Carries oddComplianceEvaluator of phase 7 (REQ-ODD-002, REQ-ODD-005,
+     * Carries oddComplianceEvaluator (REQ-ODD-002, REQ-ODD-005,
      * REQ-ODD-007, REQ-ODD-010). This C++ module inside the monitor process
      * starts every run in unknownFailClosed through startup warm-up. It
      * evaluates each supervised sample against all loaded restrictive bounds
@@ -339,14 +336,14 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
 
   part def ODDEngagementGateModule {
     doc /*
-     * Carries oddEngagementGate of phase 7 (REQ-ODD-003 to REQ-ODD-007,
+     * Carries oddEngagementGate (REQ-ODD-003 to REQ-ODD-007,
      * REQ-ODD-011) and participates in REQ-ODD-009. This C++ module subscribes
      * to driver activation requests on mw::com 7425 and takes compliance
      * assessments in-process. It tracks active highway assistance state and
      * holds the post-disengagement latch requiring a new driver request
      * strictly after eligibility returns. It publishes permit, inhibit, and
      * controlledDisengage gates exclusively on mw::com 7423 toward the
-     * INC-DRIVING-002 candidate. It sends gate decision events in-process to
+     * VisionPilot candidate. It sends gate decision events in-process to
      * ODDStatusPublisherModule and feeds zero upstream module. Zero port or
      * command reaches independent emergency braking (REQ-ODD-012).
      */
@@ -358,14 +355,14 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
 
   part def ODDStatusPublisherModule {
     doc /*
-     * Carries oddStatusPublisher of phase 7 (REQ-ODD-008) and participates in
+     * Carries oddStatusPublisher (REQ-ODD-008) and participates in
      * REQ-ODD-009. This C++ module takes compliance assessments and gate
      * decision events in-process and feeds zero upstream module. After any
      * compliance state change or inhibition event, it publishes state, cause,
      * issue time, and sequence count on mw::com 7424 within 200 ms. That
      * dedicated channel runs through gatewayd and someipd onto SOME/IP 0x4df4
      * (TCP 30514) toward AAOS SDV, separate from collision warning 0x4df1 (TCP
-     * 30511) (gapODDHmiPresentationBoundaryOpen).
+     * 30511) (REQ-ODD-008).
      */
     port complianceAssessmentIn : ODDComplianceAssessmentEventIn;
     port gateEventIn : ODDGateEventIn;
@@ -377,7 +374,7 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
   part def ODDComplianceMonitorSCOREApplication {
     doc /*
      * Single deterministic Eclipse S-CORE C++ monitor process running on the
-     * central computer main-side OS beside the INC-DRIVING-002 candidate. It
+     * central computer main-side OS beside the VisionPilot candidate. It
      * links Eclipse S-CORE mw::com with zero ROS 2 dependency and zero edits
      * to VisionPilot internal logic. Launch Manager starts it strictly after
      * ODDRulesetAndIdentityService records odd_run_identity.json and begins
@@ -420,12 +417,12 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
   #PhysicalSoftwareRealization part def ODDComplianceMonitorSoftwareRealization :> ODDComplianceMonitorSystem {
     doc /*
      * System 1 software realization of the runtime ODD monitor, anchored under
-     * PhysicalSoftwareRealization (ADR 0028). It keeps the phase 0 system
-     * boundary unchanged: only ODDRulesetAndIdentityService and
-     * ODDComplianceMonitorSCOREApplication sit inside. Onboard observations
+     * PhysicalSoftwareRealization (ADR 0028). Only the following elements
+     * sit inside the monitor boundary: ODDRulesetAndIdentityService and
+     * ODDComplianceMonitorSCOREApplication. Onboard observations
      * (7421), external world observations (7422), and activation requests
      * (7425) enter on separate mw::com events. Engagement gates leave on
-     * mw::com 7423 toward the INC-DRIVING-002 candidate, and status
+     * mw::com 7423 toward the VisionPilot candidate, and status
      * notifications leave on mw::com 7424 toward gatewayd. Zero port or
      * connection touches the independent emergency braking path (REQ-ODD-012).
      */
@@ -452,13 +449,13 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
 
   part def ODDMonitoringCentralComputer {
     doc /*
-     * Vehicle central computer hosting the runtime ODD monitor on its main
-     * side beside the reused INC-DRIVING-002 Eclipse S-CORE services and under
-     * its hypervisor. Its operating system and hypervisor reference the
-     * generic platform-stack layers so phase 9 binds Linux and KVM cleanly. On
-     * the verification bench, System 2 simulation infrastructure stands in for
-     * the external vehicle and highway world feeds, and no bench host is
-     * modeled here.
+     * The design places the monitor on the main side of the vehicle central
+     * computer under its hypervisor. The monitor sits beside the reused
+     * VisionPilot Eclipse S-CORE services. The generic operating system and
+     * hypervisor references bind to Linux and KVM in ODD-CONFIG-001.
+     * These bindings do not prove deployment. On the verification
+     * bench, System 2 simulates external vehicle and highway world feeds.
+     * No bench host belongs to this design.
      */
     port onboardObservationIn : ODDOnboardObservationEventIn;
     port externalWorldObservationIn : ODDExternalWorldObservationEventIn;
@@ -542,12 +539,12 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
   part def ODDStatusPresentationApplication :> ODDStatusPresentation {
     doc /*
      * System 1 Android IVI presentation application outside the monitor
-     * boundary. It subscribes through SDV Gateway to
-     * de4sdv.odd.v1.MonitorStatusNotification (de4sdv-odd-monitor-status) and
-     * displays ODD availability, pre-activation inhibition reason, and runtime
-     * exit cause to the driver. It stays separate from the independent AEBS
-     * collision warning UI and sends zero feedback back to the monitor
-     * (gapODDHmiPresentationBoundaryOpen, GAP-ODD-002).
+     * boundary. The design calls for a subscription through SDV Gateway to
+     * de4sdv.odd.v1.MonitorStatusNotification (de4sdv-odd-monitor-status).
+     * The application displays ODD availability, pre-activation inhibition
+     * reason, and runtime exit cause to the driver. It stays separate from the
+     * independent AEBS collision warning UI and sends no feedback to the
+     * monitor. Guest installation and execution remain deferred (GAP-ODD-002).
      */
     port statusNotificationIn : ODDStatusNotificationEventIn;
   }
@@ -601,7 +598,7 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
 
   part oddMonitoringPhysicalSystem : ODDMonitoringPhysicalSystem {
     doc /*
-     * The physical realization context as phase 8 views draw it: one usage of
+     * The physical realization context in the views: one usage of
      * ODDMonitoringPhysicalSystem, bound to nothing.
      */
   }
@@ -624,7 +621,7 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
     allocate ODDComplianceMonitorLogicalSystem::oddStatusPublisher
     to oddMonitoringPhysicalSystem::centralComputer::oddMonitorSoftware::oddComplianceMonitorApplication::oddStatusPublisherModule;
 
-  /* ───────────── Phase 5 path and isolation requirements carried by Phase 8 ───────────── */
+  // Output path and emergency braking isolation constraints
 
   dependency engagementGateCarriesSCOREPath
     from ODDEngagementGateModule to reqExchangeODDMonitorOutputsOverEclipseSCORE;
@@ -633,7 +630,7 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
   dependency monitorRealizationCarriesAEBSIndependence
     from ODDComplianceMonitorSoftwareRealization to reqIssueZeroCommandsToIndependentEmergencyBrakingPath;
 
-  /* ───────────── System-to-software signal mappings (phase 8 exit rule) ───────────── */
+  // System-to-software signal mappings
 
   allocation oddRulesetBoundsMapping : SystemToSoftwareSignalMappingCandidate
     allocate ODDComplianceMonitorLogicalSystem::oddRulesetAuthority
@@ -653,8 +650,8 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
       attribute :>> transformationRule = "direct deterministic projection from the pinned SysML v2 API or serialized model export (ADR 0011) to one ASAM OpenODD 1.0.0 JSON file (highway_corridor.openodd.json) generated at build or run time, never committed to git, with zero redundant YAML and zero hard-coded overrides";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "build the deterministic SysML-to-OpenODD JSON exporter (reading the pinned SysML v2 API or serialized model export per ADR 0011) plus offline startup loader, then verify REQ-ODD-001 and REQ-ODD-013 in phase 10";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapODDOpenODDProjectionContractOpen";
+      attribute :>> nextAction = "Check the deterministic SysML-to-OpenODD JSON exporter and offline startup loader against REQ-ODD-001 and REQ-ODD-013 for the target build (ADR 0011).";
+      attribute :>> evidenceOrGap = "odd-live-20261206 bench only: ruleset bounds on 7420 and digest in odd_run_identity.json; no deployment or mapping qualification";
     }
   }
 
@@ -677,8 +674,8 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
       attribute :>> transformationRule = "bench simulator velocity converts m/s to km/h by multiplying by 3.6; laneMarkingState and perceptionHealth preserve source classifications unchanged; invalid or non-finite values set sampleValid false";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "implement onboard observation publisher seam and ingress subscriber, then verify REQ-ODD-002, REQ-ODD-005, and REQ-ODD-007 in phase 10";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; probe P1 (odd-p1-20261205T224415Z) confirmed 10 Hz server camera cadence and silence expiry; framing gaps gapODDObservabilityOracleVsOnboard and gapODDCameraPathLossCarryover";
+      attribute :>> nextAction = "Check the onboard publisher and ingress subscriber against REQ-ODD-002, REQ-ODD-005, and REQ-ODD-007 on the target stack.";
+      attribute :>> evidenceOrGap = "odd-live-20261206 bench only: simulated vehicle observations on 7421; P1 (odd-p1-20261205T224415Z) showed 10 Hz server camera cadence and silence expiry, not onboard sensor performance; no deployment or mapping qualification";
     }
   }
 
@@ -701,8 +698,8 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
       attribute :>> transformationRule = "maps external corridor geometry and simulator weather state into coarse DE4SDV_OperationalDomain classes without claiming onboard camera weather estimation";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "implement external world telemetry adapter for Town06_Opt scenarios and verify REQ-ODD-002 to REQ-ODD-007 in phase 10";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; probe P1 (odd-p1-20261205T224415Z) confirmed WeatherParameters readback and monotone zone transition on Town06_Opt; framing gap gapODDObservabilityOracleVsOnboard";
+      attribute :>> nextAction = "Check the external telemetry adapter against REQ-ODD-002 to REQ-ODD-007 with the target world and map-zone feeds.";
+      attribute :>> evidenceOrGap = "odd-live-20261206 bench only: external telemetry on 7422, not onboard weather sensing; P1 (odd-p1-20261205T224415Z) showed WeatherParameters readback and monotone zone transition on Town06_Opt; no deployment or mapping qualification";
     }
   }
 
@@ -724,8 +721,8 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
       attribute :>> transformationRule = "evaluates all loaded restrictive bounds conjunctively; any violation outputs outOfODD; any invalid sample, unknown value, or silence past 200 ms outputs unknownFailClosed";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "implement deterministic compliance evaluator state machine and verify REQ-ODD-002, REQ-ODD-005, REQ-ODD-007, and REQ-ODD-010 in phase 10";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gaps gapODDCameraPathLossCarryover and gapODDFallbackMechanismOpen";
+      attribute :>> nextAction = "Check the compliance evaluator on the target stack against REQ-ODD-002, REQ-ODD-005, REQ-ODD-007, and REQ-ODD-010.";
+      attribute :>> evidenceOrGap = "odd-live-20261206 bench only: in-process assessments and monitored recovery in simulation; no deployment or mapping qualification";
     }
   }
 
@@ -738,7 +735,7 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
        * ODDEngagementGateModule on mw::com 7425. Driver input event, not a
        * vehicle signal.
        */
-      attribute :>> semanticSource = "driver request to engage highway driving assistance on the INC-DRIVING-002 candidate with simulation request timestamp; driver input event, no vehicle signal";
+      attribute :>> semanticSource = "driver request to engage highway driving assistance on the VisionPilot candidate with simulation request timestamp; driver input event, no vehicle signal";
       attribute :>> softwareContractArtifact = "in: mw::com event de4sdv/odd_monitor/activation_request (service ID 7425) subscribed by ODDEngagementGateModule, candidate";
       attribute :>> softwareContractMessage = "ODDActivationRequestEventPayload, event-driven on driver engagement request, candidate";
       attribute :>> softwareContractField = "requested, requestTime";
@@ -747,8 +744,8 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
       attribute :>> transformationRule = "none on the path: request flag and simulation timestamp reach ODDEngagementGateModule unchanged";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "wire scenario activation request publisher over mw::com 7425 and verify REQ-ODD-003, REQ-ODD-004, REQ-ODD-006, and REQ-ODD-011 in phase 10";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapODDFallbackMechanismOpen";
+      attribute :>> nextAction = "Check the activation request publisher on mw::com 7425 against REQ-ODD-003, REQ-ODD-004, REQ-ODD-006, and REQ-ODD-011 on the target stack.";
+      attribute :>> evidenceOrGap = "odd-live-20261206 bench only: scenario activation requests on 7425, not a deployed driver input; no deployment or mapping qualification";
     }
   }
 
@@ -759,11 +756,11 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
       doc /*
        * Engagement permit, inhibition, and controlled disengagement command
        * leaving ODDEngagementGateModule over mw::com 7423 toward the
-       * INC-DRIVING-002 candidate (REQ-ODD-009). Monitor control output, not a
+       * VisionPilot candidate (REQ-ODD-009). Monitor control output, not a
        * vehicle signal.
        */
       attribute :>> semanticSource = "monitor engagement gate and controlled disengagement trigger (permit, inhibit, or controlledDisengage) with active cause, simulation issue time, and sequence count; monitor control command, no vehicle signal";
-      attribute :>> softwareContractArtifact = "out: mw::com event de4sdv/odd_monitor/engagement_gate (service ID 7423) published by ODDEngagementGateModule toward the INC-DRIVING-002 driver-assistance candidate, candidate";
+      attribute :>> softwareContractArtifact = "out: mw::com event de4sdv/odd_monitor/engagement_gate (service ID 7423) published by ODDEngagementGateModule toward the VisionPilot driver-assistance candidate, candidate";
       attribute :>> softwareContractMessage = "ODDEngagementGateEventPayload, emitted on every activation request response and every active-run exit or observation-loss trigger, candidate";
       attribute :>> softwareContractField = "gateKind, cause, issueTime, sequenceCount";
       attribute :>> dataTypeAndUnit = "gateKind : ODDEngagementGateKind; cause : ODDStatusCause; issueTime in simulation seconds; sequenceCount unsigned integer from 1";
@@ -771,8 +768,8 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
       attribute :>> transformationRule = "maps compliance state, active assistance history, and post-disengagement latch into a single gate output; emits zero command toward independent emergency braking";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "add bounded mw::com 7423 gate consumer seam to the INC-DRIVING-002 candidate and verify REQ-ODD-003 to REQ-ODD-007, REQ-ODD-009, REQ-ODD-011, and REQ-ODD-012 in phase 10";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapODDFallbackMechanismOpen and realization gap GAP-ODD-001";
+      attribute :>> nextAction = "Integrate the bounded mw::com 7423 consumer in the VisionPilot candidate (GAP-ODD-001). Check REQ-ODD-003 to REQ-ODD-007, REQ-ODD-009, REQ-ODD-011, and REQ-ODD-012 on that integration.";
+      attribute :>> evidenceOrGap = "odd-live-20261206 bench only: 7423 gates at the standalone consumer only; VisionPilot integration deferred (GAP-ODD-001); no deployment or mapping qualification";
     }
   }
 
@@ -797,19 +794,19 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
       attribute :>> transformationRule = "serializes compliance state, active cause, simulation timestamp, and sequence count unchanged across mw::com 7424, SOME/IP 0x4df4, and Data Tunnel without sharing collision warning channel 0x4df1";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "stage SOME/IP 0x4df4 broker catalog, Data Tunnel topic, and IVI ODDStatusPresentationApplication separately from 0x4df1, then verify REQ-ODD-008 and REQ-ODD-009 in phase 10";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapODDHmiPresentationBoundaryOpen and realization gap GAP-ODD-002";
+      attribute :>> nextAction = "Install and run ODDStatusPresentationApplication on sdv_ivi_cf (GAP-ODD-002). Check the separate 0x4df4 broker and Data Tunnel path against REQ-ODD-008 and REQ-ODD-009 without sharing 0x4df1.";
+      attribute :>> evidenceOrGap = "odd-live-20261206 bench only: 7424 publications and 0x4df4 subscriptions on sdv_core_cf, not IVI execution (GAP-ODD-002); no deployment or mapping qualification";
     }
   }
 
-  /* ───────────── What phase 8 places on the framing gaps and assumptions ───────────── */
+  // Input limits and design constraints
 
-  comment phase8ObservabilityBoundaryPlaced about gapODDObservabilityOracleVsOnboard
+  comment oddObservationSourceSeparation about gapODDObservabilityOracleVsOnboard
     /*
-     * Placed, partially probed, open for phase 10. System 1 keeps onboard
-     * vehicle observations (mw::com 7421, with egoSpeed typed by COVESA VSS
-     * Vehicle_Speed) separate from external world and map-zone telemetry
-     * (mw::com 7422, non-VSS). Readiness probe P1 (2026-12-05, run
+     * System 1 separates onboard observations (mw::com 7421) from external
+     * world and map-zone telemetry (mw::com 7422, non-VSS). COVESA VSS
+     * Vehicle_Speed types egoSpeed on the onboard port.
+     * Readiness probe P1 (2026-12-05, run
      * odd-p1-20261205T224415Z on Town06_Opt with CARLA 1.0 commit 14ac3b1a50)
      * confirmed exact 0.0 WeatherParameters readback across five presets
      * (P1.b) and clean OpenDRIVE lane-marking plus monotone zone transitions
@@ -821,23 +818,21 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
      * physical sensor or on-road claim.
      */
 
-  comment phase8FallbackMechanismPlaced about gapODDFallbackMechanismOpen
+  comment oddControlledDisengagementPolicy about ODDEngagementGateModule
     /*
-     * Placed for System 1, open for phase 10 implementation and verification.
      * Pre-activation out-of-ODD or unknownFailClosed states emit an inhibit
      * gate on mw::com 7423. Active-run ODD departure or observation loss emits
      * a controlledDisengage trigger on mw::com 7423 with a post-disengagement
      * latch requiring a new driver request after eligibility returns. The
      * protected emergency braking path stays untouched (REQ-ODD-012) and full
      * lateral Minimal Risk Maneuver control stays out of scope. Consumer
-     * wiring inside the INC-DRIVING-002 candidate remains open (GAP-ODD-001).
+     * wiring inside the VisionPilot candidate remains deferred (GAP-ODD-001).
      */
 
-  comment phase8OpenODDProjectionContractPlaced about gapODDOpenODDProjectionContractOpen
+  comment oddProjectionContract about ODDRulesetAndIdentityService
     /*
-     * Placed for phase 8 artifact contract, open for phase 10 exporter and
-     * verification. SysML v2 stays the single source of truth. At build or run
-     * time, a deterministic System 2 exporter reads the pinned SysML v2 API or
+     * SysML v2 stays the single source of truth. At build or run time,
+     * a deterministic System 2 exporter reads the pinned SysML v2 API or
      * serialized model export (ADR 0011). It generates one read-only ASAM
      * OpenODD 1.0.0 JSON file (highway_corridor.openodd.json), never committed
      * to git. That single JSON file serves as both the projected ASAM OpenODD
@@ -845,37 +840,36 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
      * Eclipse S-CORE needs no YAML parser and keeps zero redundant YAML copy.
      * ODDRulesetAndIdentityService loads highway_corridor.openodd.json offline
      * with zero hard-coded overrides and records its SHA-256 digest in
-     * odd_run_identity.json before the first COD sample. Exporter code and
-     * schema tests belong to phase 10.
+     * odd_run_identity.json before the first COD sample. The exporter and
+     * schema tests belong to System 2.
      */
 
-  comment phase8CameraPathLossCarryoverNoted about gapODDCameraPathLossCarryover
+  comment oddCameraStartupAndSilence about ODDObservationIngressModule
     /*
-     * Informed by readiness probe P1 (2026-12-05, run odd-p1-20261205T224415Z,
-     * P1.d), open for phase 10 verification. On Town06_Opt with CARLA 1.0
-     * commit 14ac3b1a50, server-side 10 Hz front-camera capture produced 60 of
-     * 60 clean frames with zero first-5 s loss, one deterministic initial
-     * 0.15 s step then 58 of 58 exact 0.10 s steps, and silence expiry at
-     * 0.250 s. That isolates GAP-DRIVING-014 startup frame loss to the S-CORE
-     * client and GPU consumer side rather than server rendering. Startup
-     * unknownFailClosed warm-up and fail-closed observation loss on the full
-     * S-CORE stack stay open for phase 10 verification.
+     * Readiness probe P1.d (2026-12-05, run odd-p1-20261205T224415Z) used
+     * Town06_Opt with CARLA 1.0 commit 14ac3b1a50. Server-side 10 Hz
+     * front-camera capture produced 60 of 60 clean frames with zero first-5 s
+     * loss. One deterministic initial 0.15 s step preceded 58 of 58 exact
+     * 0.10 s steps. Silence expiry occurred at 0.250 s. That isolates
+     * GAP-DRIVING-014 startup frame loss to the S-CORE client and GPU consumer
+     * side rather than server rendering. This probe
+     * does not verify startup unknownFailClosed warm-up or fail-closed
+     * observation loss on the full S-CORE stack.
      */
 
-  comment phase8HmiPresentationBoundaryPlaced about gapODDHmiPresentationBoundaryOpen
+  comment oddStatusPathIsolation about ODDStatusPublisherModule
     /*
-     * Placed for phase 8 path isolation, open for phase 10 guest build
-     * (GAP-ODD-002). ODD status notifications travel strictly one-way over
-     * mw::com 7424, gatewayd, someipd, SOME/IP service 0x4df4 (TCP 30514),
-     * AAOS SDV Core Data Tunnel topic de4sdv.odd.v1.MonitorStatusNotification
-     * (de4sdv-odd-monitor-status), and IVI SDV Gateway to
-     * ODDStatusPresentationApplication. Every hop keeps a distinct identifier
-     * from collision warning (0x4df1, TCP 30511,
+     * The one-way path for ODD status notifications uses mw::com 7424,
+     * gatewayd, someipd, and SOME/IP service 0x4df4 (TCP 30514). It continues
+     * through AAOS SDV Core Data Tunnel topic de4sdv.odd.v1.MonitorStatusNotification
+     * (de4sdv-odd-monitor-status) and IVI SDV Gateway to
+     * ODDStatusPresentationApplication (GAP-ODD-002). Each hop uses a
+     * different identifier from collision warning (0x4df1, TCP 30511,
      * de4sdv-driving-warning-request) and kept HMI services (0x4df2 and
      * 0x4df3, TCP 30512 and 30513).
      */
 
-  comment phase8DeclaredBoundsProbed about asmODDDeclaredBoundsSufficientForIncrement
+  comment oddBoundsFeasibility about asmODDDeclaredBoundsSufficient
     /*
      * Probed on Town06_Opt by readiness probe P1 (2026-12-05, run
      * odd-p1-20261205T224415Z, CARLA 1.0 commit 14ac3b1a50 on NVIDIA RTX PRO
@@ -886,55 +880,48 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
      * (P1.b); road 40 versus road 29 markings and monotone corridor zone
      * transitions read cleanly (P1.c); 10 Hz camera cadence and 0.250 s
      * silence expiry held cleanly (P1.d). Scope boundary: simulated Town06_Opt
-     * feasibility only, not phase 10 verification evidence for any REQ-ODD
+     * feasibility only, not verification evidence for any REQ-ODD
      * requirement.
      */
 
-  comment phase8ProductLineAdmissionUntouched about gapODDProductLineAdmissionOpen
+  comment oddRealizationAdmissionLimit about gapODDProductLineAdmissionOpen
     /*
-     * Untouched in phase 8. This realization targets one camera-only highway
-     * configuration beside the INC-DRIVING-002 candidate and admits no member
+     * This realization targets one camera-only highway
+     * configuration beside the VisionPilot candidate and admits no member
      * product to the governed product-line scope under ADR 0014.
      */
 
-  /* ───────────── Phase 8 realization gaps ───────────── */
+  // Deferred integration gaps
 
   item <'GAP-ODD-001'> gapODDCandidateGateConsumerUnbuilt : IncrementGap {
     doc /*
-     * The pinned INC-DRIVING-002 driver-assistance candidate (VisionPilot at
-     * 014e0e7a with the DE4SDV S-CORE interface) does not subscribe to
-     * de4sdv/odd_monitor/engagement_gate (mw::com 7423). Adding that consumer
-     * seam to enforce pre-activation inhibition and controlled disengagement
-     * stays open for phase 10. That seam must leave VisionPilot decision
-     * modules and independent emergency braking unaltered.
-     *
-     * At the baseline decision: deferred to a later increment. Phase 10 ran
-     * mw::com 7423 live with standalone odd_candidate_gate_consumer (0/21
-     * mismatches against monitor gates). Integrating that consumer inside the
-     * VisionPilot score_interface stays deferred.
+     * The VisionPilot candidate at 014e0e7a with the DE4SDV S-CORE interface
+     * does not subscribe to de4sdv/odd_monitor/engagement_gate (mw::com 7423).
+     * The standalone odd_candidate_gate_consumer received live gates on
+     * mw::com 7423 in odd-live-20261206 (0/21 mismatches against monitor gates).
+     * Integration in the VisionPilot score_interface remains deferred. The
+     * consumer must enforce pre-activation inhibition and controlled
+     * disengagement without changing VisionPilot decision modules or
+     * independent emergency braking.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   item <'GAP-ODD-002'> gapODDStatusGuestBrokerAndAppUnbuilt : IncrementGap {
     doc /*
-     * The AAOS SDV Core SOME/IP broker catalog entry for service 0x4df4 (TCP
-     * 30514) and Data Tunnel topic de4sdv.odd.v1.MonitorStatusNotification
-     * (de4sdv-odd-monitor-status) are unbuilt. The IVI Android application
-     * ODDStatusPresentationApplication is also unbuilt and unstaged in the
-     * guest images. Staging both separately from collision warning 0x4df1
-     * remains open for phase 10.
-     *
-     * At the baseline decision: deferred to a later increment. Phase 10
-     * staged 0x4df4 and de4sdv-odd-monitor-status on Enforcing sdv_core_cf
-     * (21/21 accepted live subscriptions, 0x4dee to 0x4df3 unchanged) and
-     * built the ODDStatusPresentationApplication APK (e6dbfa53...).
-     * Installing and running the APK on sdv_ivi_cf stays deferred.
+     * On Enforcing sdv_core_cf, odd-live-20261206 used the AAOS SDV Core
+     * SOME/IP broker entry for 0x4df4 (TCP 30514). The bench also staged
+     * Data Tunnel topic de4sdv.odd.v1.MonitorStatusNotification
+     * (de4sdv-odd-monitor-status).
+     * The broker accepted 21/21 live subscriptions. Services 0x4dee to 0x4df3
+     * stayed unchanged, including the separate collision warning 0x4df1.
+     * The bench build produced the ODDStatusPresentationApplication APK
+     * (e6dbfa53...). Installation and execution on sdv_ivi_cf remain deferred.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  /* ───────────── Concerns and views of phase 8 ───────────── */
+  // Physical and software concerns and views
 
   view oddMonitoringPhysicalStructureView {
     viewpoint oddPhysicalStructureViewpoint : PhysicalStructureDefinitionViewpoint {
@@ -970,7 +957,7 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
 
   concern oddMonitoringPhysicalLogicalMappingConcern : PhysicalLogicalMappingConcern {
     doc /*
-     * System architects and verification engineers need each phase 7 logical
+     * System architects and verification engineers need each logical
      * element allocated to the System 1 software element that carries it. They
      * need to see the startup ruleset and identity service beside the four
      * modules of the Eclipse S-CORE monitor process. An allocation assigns
@@ -1019,7 +1006,7 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
      *   mw::com 7420 before the first COD sample.
      * - ODDEngagementGateModule receives driver activation requests (mw::com
      *   7425) and emits engagement gates on mw::com 7423 toward the
-     *   INC-DRIVING-002 candidate with zero port toward independent emergency
+     *   VisionPilot candidate with zero port toward independent emergency
      *   braking.
      * - ODDStatusPublisherModule publishes ODD status one-way on mw::com 7424
      *   through gatewayd, someipd (SOME/IP 0x4df4), SDV Core VM Data Tunnel

@@ -96,7 +96,7 @@ def test_exporter_projects_deterministic_openodd_json_and_runtime_configs_from_b
     design = packages / "shared-assets/adas-ad"
     cases = packages / "shared-assets/verification"
     expected = [
-        ("framingModelConfigRole", "sysml_framing", local / "odd_monitoring_framing.sysml"),
+        ("framingModelConfigRole", "sysml_framing", design / "odd_monitoring_system.sysml"),
         ("operationalDomainModelConfigRole", "sysml_operational_domain_types", packages / "architecture/operational_domain.sysml"),
         ("operationalContextModelConfigRole", "sysml_operational_context", design / "odd_monitoring_operational_context.sysml"),
         ("needsRequirementsModelConfigRole", "sysml_needs_and_requirements", design / "odd_monitoring_needs_requirements.sysml"),
