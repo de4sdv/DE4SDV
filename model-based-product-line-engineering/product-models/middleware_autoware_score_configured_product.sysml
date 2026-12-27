@@ -60,7 +60,7 @@ package DE4SDV_MiddlewareAutowareSCOREConfiguredProduct {
       connect platformStack.osPlatform to vehiclePhysicalSystem.platformSoftware.centralOS;
     connection mapMainMiddleware : CentralMiddlewareMapping
       connect platformStack.middleware to vehiclePhysicalSystem.platformSoftware.centralMiddleware;
-    attribute receiptSha256 : ScalarValues::String = "60a0f4de4ad9555fa837aa7dda62d865b711449cdaa8ed1cf1ee669018b9016f";
+    attribute receiptSha256 : ScalarValues::String = "1f2f80caa8df00bc1ed0d090b67fa333d18926ee1d62dca300c4b9fb5f576938";
   }
 
   dependency configuredIntegrationLayerTrace
