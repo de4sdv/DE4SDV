@@ -18,6 +18,7 @@
     "DE4SDV_VehicleRequirements": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_requirements.sysml",
     "DE4SDV_VehicleSystem": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml",
     "DE4SDV_VehicleOperationalContext": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_operational_context.sysml",
+    "DE4SDV_VehicleFollowingOperationalContext": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_following_operational_context.sysml",
     "DE4SDV_VehicleLogicalArchitecture": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_logical_architecture.sysml",
     "DE4SDV_VehiclePhysicalArchitecture": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml",
     "DE4SDV_VehicleSensingBoundary": "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml",
@@ -34,6 +35,7 @@
     "DE4SDV_AEBSVisualizationLogicalArchitecture": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_logical_architecture.sysml",
     "DE4SDV_AEBSVisualizationNeedsRequirements": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_needs_requirements.sysml",
     "DE4SDV_AEBSVisualizationOperationalContext": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_operational_context.sysml",
+    "DE4SDV_AEBSInputReviewOperationalContext": "textual-notation-of-model/packages/shared-assets/verification/aebs_input_review_operational_context.sysml",
     "DE4SDV_AEBSVisualizationPhysicalSoftwareRealization": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_physical_software_realization.sysml",
     "DE4SDV_AEBSVisualizationVariabilityConfiguration": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_variability_configuration.sysml",
     "DE4SDV_AEBSVisualizationVerificationEvidence": "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_verification_evidence.sysml",
@@ -175,6 +177,10 @@
       "value": "",
       "algorithm": "NONE"
     },
+    "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_following_operational_context.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
     "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_functional_architecture.sysml": {
       "value": "",
       "algorithm": "NONE"
@@ -236,6 +242,10 @@
       "algorithm": "NONE"
     },
     "textual-notation-of-model/packages/shared-assets/verification/aebs_visualization_operational_context.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/verification/aebs_input_review_operational_context.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
