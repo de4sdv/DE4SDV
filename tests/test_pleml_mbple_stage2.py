@@ -644,6 +644,46 @@ def test_method_kernel_is_not_a_transitive_obligation_source(source):
     assert internal not in active
 
 
+@pytest.mark.parametrize("link", ["subset", "type-only"])
+def test_verified_usage_keeps_its_identity_and_asset_links(link):
+    graph = PlemlGraph()
+    model = graph.feature_model("ExampleModel")
+    tree = graph.tree(model, "tree")
+    feature = graph.feature(tree, "monitor", (0, 1))
+    for name, count in (("included", 1), ("excluded", 0)):
+        graph.setting(graph.configuration(model, name, tree), feature, (count, count))
+
+    graph.shared_assets()
+    definition = graph.own(graph.asset_package, "OwningMembership", "RequirementDefinition", declaredName="ReportDef")
+    graph.binding(definition, feature)
+    package = graph.asset_package
+    if link == "type-only":
+        package = graph.element("Package", "checks.sysml", declaredName="Checks")
+    requirement = graph.own(package, "OwningMembership", "RequirementUsage", declaredName="reportStatus")
+    graph.typed(requirement, definition)
+    if link == "subset":
+        base = graph.own(package, "OwningMembership", "RequirementUsage", declaredName="baseStatus")
+        graph.subsets(requirement, base)
+    direct = graph.own(package, "OwningMembership", "VerificationCaseDefinition", declaredName="DirectCheck")
+    objective = graph.own(direct, "ObjectiveMembership", "RequirementUsage")
+    graph.relate(objective, "RequirementVerificationMembership", verifiedRequirement=ref(requirement))
+    wrapped = graph.verification_case(package, "WrappedCheck", [requirement])
+    # A forward ownership edge also identifies the wrapper without its inverse.
+    [membership] = [element for element in graph.elements
+                    if element["@type"] == "RequirementVerificationMembership" and "memberElement" in element]
+    del graph.by_id[membership["memberElement"]["@id"]]["owningRelationship"]
+
+    [result] = graph.evaluate()["feature_models"]
+    assert not result["integrity_errors"]
+    rows = {row["configuration"]: row for row in result["configurations"]}
+    assert set(rows) == {"included", "excluded"} and all(row["valid"] for row in rows.values())
+    for name, row in rows.items():
+        selected = name == "included"
+        assert (requirement in {r["element_id"] for r in row["active_requirements"]}) == selected
+        cases = {case["element_id"]: case["verified_requirements"] for case in row["active_verification_cases"]}
+        assert cases == ({direct: ["reportStatus"], wrapped: ["reportStatus"]} if selected else {})
+
+
 def test_variability_digest_ignores_shared_asset_prose_edits_but_catches_structural_edits(tmp_path, monkeypatch):
     """Routine doc/comment edits in living shared assets stay valid with a provenance advisory;
     structural edits or non-shared-asset edits make the receipt stale."""

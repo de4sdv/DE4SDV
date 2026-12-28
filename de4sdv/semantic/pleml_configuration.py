@@ -641,8 +641,13 @@ class _Graph:
                 candidate = self.target(rel, "verifiedRequirement") or self.member_of(relationship)
                 if candidate is None or candidate not in self.by_id:
                     continue
-                # Typing classifies a requirement usage. It does not replace the verified
-                # usage with its definition. A verify reference can still wrap a feature chain.
+                # Only the reference owned by `verify` wraps a target. A directly verified
+                # usage keeps its own identity, even if it subsets another requirement.
+                wrapper = (self.owning_relationship_kind(candidate) == "RequirementVerificationMembership"
+                           or candidate in reference_ids(rel.get("ownedRelatedElement")))
+                if self.kind(candidate) == "RequirementUsage" and not wrapper:
+                    targets.append(candidate)
+                    continue
                 resolved: list[str] = []
                 for general in self.generals(candidate, "ReferenceSubsetting", "Subsetting"):
                     target = self._unwrap_feature_chain(general)
@@ -2264,7 +2269,17 @@ class _FeatureModel:
                         sources.add(src)
                         changed = True
                 elif elem_kind in _VERIFICATION_KINDS:
-                    linked = [*graph.subject_targets(eid), *graph.verified_requirements(eid)]
+                    verified = graph.verified_requirements(eid)
+                    linked = [*graph.subject_targets(eid), *verified]
+                    # A verified usage can reach a shared asset through its type or subset.
+                    # These links discover documents, not alternative verification targets.
+                    for req in verified:
+                        if graph.sources[req] in excluded:
+                            continue
+                        for general in graph.generals(req, "FeatureTyping", "Subsetting", "ReferenceSubsetting"):
+                            target = graph._unwrap_feature_chain(general)
+                            if target in graph.by_id and graph.kind(target) in _REQUIREMENT_KINDS:
+                                linked.append(target)
                     if any(graph.sources[t] in sources for t in linked):
                         sources.add(src)
                         changed = True
