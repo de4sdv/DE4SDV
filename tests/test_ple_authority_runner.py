@@ -25,7 +25,7 @@ import pytest
 from de4sdv.semantic import pleml_configuration as evaluator
 from de4sdv.sysml_api.baseline import BaselineManifest, BaselineSource
 from scripts import run_ple_authority as runner
-from tests.pleml_graph_fixtures import PlemlGraph, synthetic_contract
+from tests.pleml_graph_fixtures import PlemlGraph, ref, synthetic_contract
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "scripts/run_ple_authority.py"
@@ -222,7 +222,8 @@ def _documents() -> dict:
 def test_authority_keeps_needs_out_of_active_requirements(monkeypatch: pytest.MonkeyPatch) -> None:
     """The evaluator needs the classifier, not just its pruned identifier."""
     assets = f"{runner.SHARED_ASSETS_DIR}/example/obligations.sysml"
-    monkeypatch.setattr(runner, "shared_asset_sources", lambda: (assets,))
+    checks = f"{runner.SHARED_ASSETS_DIR}/verification/checks.sysml"
+    monkeypatch.setattr(runner, "shared_asset_sources", lambda: (assets, checks))
     graph = PlemlGraph(model=runner.FEATURE_MODELS[0], library=runner.LIBRARY["label"], assets=assets)
     model = graph.feature_model("ExampleModel")
     tree = graph.tree(model, "tree")
@@ -246,6 +247,20 @@ def test_authority_keeps_needs_out_of_active_requirements(monkeypatch: pytest.Mo
 
     need, need_type = obligation("driverNeed", "StakeholderNeedCandidate")
     requirement, requirement_type = obligation("reportStatus", "FunctionalRequirementCandidate")
+
+    # No case has its own subject. The verified usage alone controls discovery and activation.
+    def direct_case(owner: str, name: str) -> str:
+        case = graph.own(owner, "OwningMembership", "VerificationCaseDefinition", declaredName=name)
+        objective = graph.own(case, "ObjectiveMembership", "RequirementUsage")
+        graph.relate(objective, "RequirementVerificationMembership", verifiedRequirement=ref(requirement))
+        return case
+
+    local = direct_case(graph.asset_package, "LocalCheck")
+    check_package = graph.element("Package", checks, declaredName="Checks")
+    separate = direct_case(check_package, "SeparateCheck")
+    wrapped = graph.verification_case(graph.asset_package, "WrappedCheck", [requirement])
+    check = graph.own(check_package, "OwningMembership", "VerificationCaseUsage", declaredName="checkStatus")
+    graph.typed(check, separate)
     documents = _documents()
     for element in graph.elements:
         documents.setdefault(graph.sources[element["@id"]], []).append(element)
@@ -268,6 +283,12 @@ def test_authority_keeps_needs_out_of_active_requirements(monkeypatch: pytest.Mo
         assert retained.generals(usage, "FeatureTyping") == [definition]
         assert retained.kind(definition) == "RequirementDefinition"
         assert retained.sources[definition] == kernel
+    cases = {local, separate, wrapped, check}
+    assert bundle.element_sources[separate] == checks
+    assert {row["configuration"]: {case["element_id"] for case in row["active_verification_cases"]}
+            for row in rows} == {"included": cases, "excluded": set()}
+    for case in cases:
+        assert retained.verified_requirements(case) == [requirement]
 
 
 def test_the_authority_bundle_holds_exactly_the_authority_documents() -> None:

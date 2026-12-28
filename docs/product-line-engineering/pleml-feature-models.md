@@ -306,6 +306,8 @@ the job performs these steps:
    does not count as a system requirement. A short name cannot tell them apart.
    Kernel definitions classify obligations. A feature or a derived variant
    cannot select those definitions as shared assets.
+   A verification case follows the requirement usage it verifies, not the
+   definition that types the usage.
    Both kernels, the library and the scope require full file digests.
    An alternate source label does not remove this check from the pinned files.
 5. Import the bundle into an ephemeral SysML v2 API and verify the full-payload

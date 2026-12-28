@@ -641,8 +641,10 @@ class _Graph:
                 candidate = self.target(rel, "verifiedRequirement") or self.member_of(relationship)
                 if candidate is None or candidate not in self.by_id:
                     continue
+                # Typing classifies a requirement usage. It does not replace the verified
+                # usage with its definition. A verify reference can still wrap a feature chain.
                 resolved: list[str] = []
-                for general in self.generals(candidate, "ReferenceSubsetting", "Subsetting", "FeatureTyping"):
+                for general in self.generals(candidate, "ReferenceSubsetting", "Subsetting"):
                     target = self._unwrap_feature_chain(general)
                     if target in self.by_id and self.by_id[target].get("@type") in _REQUIREMENT_KINDS:
                         resolved.append(target)
