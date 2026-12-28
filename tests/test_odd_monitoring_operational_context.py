@@ -1,13 +1,8 @@
-"""Content pins for the ODD monitoring operational context (INC-ODD-001 Phase 2).
+"""Source checks for the runtime ODD monitor's operational context.
 
-These tests hold the Phase 2 operational context, boundary roles, standalone
-HighwayCorridorODD bounds and CurrentOperationalDomain anchor, directional item
-flows, control successions, solution-independent HighwayOperationalStates,
-SYSMOD operational story and six scenarios (SC-ODD-001 to SC-ODD-006), Phase 0
-traces and comments, three operational views and concerns, System 1/2
-separation, abstraction-level hygiene, prose clarity, guide parity, and global
-declaration uniqueness. They read SysML text; semantic validation belongs to
-licensed Syside.
+The context, story and state views use the living system boundary. These
+checks cover System 1 roles, scenarios, exchanges and their technical traces.
+Semantic validation belongs to licensed Syside.
 """
 
 from __future__ import annotations
@@ -26,13 +21,11 @@ from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: 
 
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 GUIDE = ROOT / "docs/guides/odd-monitoring-increment.md"
-ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
-FRAMING = ODD_DIR / "odd_monitoring_framing.sysml"
 MODEL = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_operational_context.sysml"
 
 PACKAGE = "DE4SDV_ODDMonitoringOperationalContext"
-FRAMING_PACKAGE = "DE4SDV_ODDMonitoringFraming"
-DA_FRAMING_PACKAGE = "DE4SDV_DriverAssistanceSystem"
+SYSTEM_PACKAGE = "DE4SDV_ODDMonitoringSystem"
+DA_SYSTEM_PACKAGE = "DE4SDV_DriverAssistanceSystem"
 DA_OC_PACKAGE = "DE4SDV_DriverAssistanceOperationalContext"
 MW_OC_PACKAGE = "DE4SDV_PlatformSoftwareOperationalContext"
 CONTEXT = "oddMonitoringOperationalContext"
@@ -156,7 +149,7 @@ SUCCESSIONS = [
 
 NONCLAIM = "No hardware sensor, on-road, safety, SOTIF, compliance or product-line admission claim is made."
 
-#: Concrete signal/protocol/tool tokens and numeric thresholds kept out of Phase 2.
+#: Concrete signal/protocol/tool tokens and numeric thresholds kept out of the operational context.
 FORM_OR_PROTOCOL = re.compile(
     r"(?i)\b(?:COVESA_VSS|mw::com|SOME/IP|ROS 2|DDS|YAML|JSON|OpenODD|Pkl|Python|Linux|"
     r"ISO 26262|ISO 21448|ISO/PAS 8800|UNECE|R152|VisionPilot|Autoware|hz|mph|km/h|m/s)\b|\d"
@@ -170,13 +163,10 @@ SYS2_DOC_WORDS = re.compile(
     r"(?i)\b(?:CARLA|Town06_Opt|OpenDRIVE|simulator|simulated|injectors?|injected|injection|"
     r"projection scripts?|recordings?|recorded|evaluators?|cloud hosts?|testbeds?)\b"
 )
-SYS2_EXPLICIT_BOUNDARY = (
-    "In verification a System 2 enabler stands in for it (oddMonitoringVerificationEnvironment)."
-)
 
 
 def _raw() -> str:
-    assert MODEL.is_file(), "phase 2 of INC-ODD-001 needs an operational context model"
+    assert MODEL.is_file(), "missing ODD operational context"
     return MODEL.read_text(encoding="utf-8")
 
 
@@ -213,36 +203,31 @@ def _doc(raw: str, declaration: str) -> str:
 
 def _guide_section() -> str:
     section = re.search(
-        r"(?ms)^## Operational context, story and states \(Phase 2\)\n(.*?)(?=^## )",
+        r"(?ms)^## Operational context, story and states(?: \(Phase 2\))?\n(.*?)(?=^## )",
         GUIDE.read_text(encoding="utf-8"),
     )
-    assert section, "the guide has a Phase 2 section"
+    assert section, "the guide describes the operational context"
     return _flat(section.group(1))
 
 
-def test_increment_has_exactly_one_operational_context_named_in_charter() -> None:
-    code = _code()
-    framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    assert re.findall(r"(?m)^package\s+(\w+)\s*\{", code) == [PACKAGE], "one global package per file"
-    contexts = re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", code)
-    contexts += re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", framing)
-    assert contexts == [CONTEXT]
-    charter = braced_body(framing, "item oddMonitoringCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
-    assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[:2] == [FRAMING_PACKAGE, PACKAGE]
+def test_one_operational_context_in_the_odd_sources() -> None:
+    from odd_sources import odd_sources
+
+    assert re.findall(r"(?m)^package\s+(\w+)\s*\{", _code()) == [PACKAGE]
+    contexts = [
+        (path, name)
+        for path in odd_sources()
+        for name in re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", strip_comments(path.read_text(encoding="utf-8")))
+    ]
+    assert contexts == [(MODEL, CONTEXT)]
 
 
-def test_system_of_interest_is_black_box_and_boundary_matches_phase_zero() -> None:
+def test_system_of_interest_is_a_black_box_with_named_imports() -> None:
     raw = _raw()
     code = _code()
-    framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "item oddMonitoringCharter : IncrementCharter")
-    soi_usage = re.search(r"systemOfInterest\s*=\s*(\w+)\s*;", charter).group(1)
-    assert re.search(rf"\bpart\s+{soi_usage}\s*:\s*{SOI_TYPE}\s*;", framing)
-
     context = braced_body(code, f"part {CONTEXT} : SystemContext")
     assert re.search(rf"\bpart\s+{SOI}\s*:\s*{SOI_TYPE}\s*:>>\s*systemOfInterest\s*;", context)
-    assert not re.search(rf"\bpart\s+{SOI}\s*:[^;{{]*\{{", context), "SoI must stay a black box in phase 2"
+    assert not re.search(rf"\bpart\s+{SOI}\s*:[^;{{]*\{{", context), "SoI must stay a black box in the operational context"
     parts = dict(re.findall(r"\bpart\s+(\w+)\s*:\s*(\w+)", _top(context)))
     assert parts == {SOI: SOI_TYPE, **CONTEXT_PARTS}
 
@@ -250,20 +235,20 @@ def test_system_of_interest_is_black_box_and_boundary_matches_phase_zero() -> No
     assert "part oddStatusPresentation : ODDStatusPresentation;" in aaos_body
 
     for pkg, symbol in (
-        (FRAMING_PACKAGE, SOI_TYPE),
-        (FRAMING_PACKAGE, "oddHighwayAvailabilityConcern"),
-        (FRAMING_PACKAGE, "oddOperationalStateConcern"),
-        (DA_FRAMING_PACKAGE, "DriverAssistanceSystem"),
+        (SYSTEM_PACKAGE, SOI_TYPE),
+        (SYSTEM_PACKAGE, "oddHighwayAvailabilityConcern"),
+        (SYSTEM_PACKAGE, "oddOperationalStateConcern"),
+        (DA_SYSTEM_PACKAGE, "DriverAssistanceSystem"),
         (DA_OC_PACKAGE, "SCORECommandAndWarningPath"),
         (MW_OC_PACKAGE, "AAOSSDVGuestExecutionDomain"),
     ):
         assert f"private import {pkg}::{symbol};" in code, f"{symbol} must be imported singly from {pkg}"
         assert not re.search(rf"\b(?:part|item)\s+def\s+{symbol}\b", code), f"reuse {symbol}, never redeclare"
-    for forbidden_wildcard in (FRAMING_PACKAGE, DA_FRAMING_PACKAGE, DA_OC_PACKAGE, MW_OC_PACKAGE):
+    for forbidden_wildcard in (SYSTEM_PACKAGE, DA_SYSTEM_PACKAGE, DA_OC_PACKAGE, MW_OC_PACKAGE):
         assert not re.search(rf"\bprivate\s+import\s+{forbidden_wildcard}::\*", code)
 
     ctx_doc = _doc(raw, f"part {CONTEXT} : SystemContext")
-    for phrase in ("oddMonitoringVerificationEnvironment", "black box", "System 1 roles only"):
+    for phrase in ("black box", "System 1 roles only"):
         assert phrase in ctx_doc, phrase
 
 
@@ -323,6 +308,7 @@ def test_context_and_story_hold_system_one_roles_only() -> None:
         r"\w*Testbed\w*|\w*Injector\w*|\w*Recorder\w*|\w*Evaluator\w*|\w*Host\w*|"
         r"\w*Probe\w*|oddMonitoringVerificationEnvironment)\b"
     )
+    assert "oddMonitoringVerificationEnvironment" not in raw
     assert not re.search(forbidden_code, context)
     for name in (STORY, *SCENARIOS):
         assert not re.search(forbidden_code, braced_body(code, f"use case {name}")), name
@@ -335,7 +321,7 @@ def test_context_and_story_hold_system_one_roles_only() -> None:
         *[(f"use case {name}", braced_body(raw, f"use case {name}")) for name in (STORY, *SCENARIOS)],
         (
             "part def EnvironmentalConditionSource",
-            _doc(raw, "part def EnvironmentalConditionSource").replace(SYS2_EXPLICIT_BOUNDARY, ""),
+            _doc(raw, "part def EnvironmentalConditionSource"),
         ),
     ]
     for label, text in sys1_blocks:
@@ -389,7 +375,7 @@ def test_boundary_flows_and_control_successions_preserve_aebs_independence() -> 
     assert re.search(rf"\baction\s+oddMonitoringOperation\s*:\s*{OPERATION}\s*;", code)
 
 
-def test_three_operational_views_frame_phase_two_and_phase_one_concerns() -> None:
+def test_three_operational_views_frame_context_and_system_concerns() -> None:
     code = _code()
     assert re.findall(r"\bview\s+(\w+)", _package()) == [
         "oddMonitoringOperationalContextView",
@@ -431,27 +417,33 @@ def test_three_operational_views_frame_phase_two_and_phase_one_concerns() -> Non
     assert "filter @ SysML::StateUsage;" in state_view
 
 
-def test_dependencies_and_comments_trace_to_phase_zero() -> None:
-    raw = _raw()
+def test_only_integration_and_observability_dependencies_remain() -> None:
     code = _code()
-    framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
+    integration = f"{SYSTEM_PACKAGE}::asmODDBuildsOnDrivingBaseline"
+    observability = f"{SYSTEM_PACKAGE}::gapODDObservabilityOracleVsOnboard"
     deps = re.findall(r"\bdependency\s+(\w+)\s+from\s+([\w:]+)\s+to\s+([\w:]+)\s*;", code)
-    assert len(deps) == 10
-    for _, _, supplier in deps:
-        assert supplier.startswith(f"{FRAMING_PACKAGE}::"), supplier
-        name = supplier.split("::")[-1]
-        assert re.search(rf"\b(?:requirement|part|item)\s+{name}\s*:", framing), f"{name} not found in framing"
+    assert len(deps) == len(re.findall(r"\bdependency\b", code))
+    assert sorted(deps) == sorted([
+        ("oddCandidateApplicationOnDrivingBaseline", f"{CONTEXT}::driverAssistanceApplication", integration),
+        ("oddScorePathOnDrivingBaseline", f"{CONTEXT}::scorePath", integration),
+        ("environmentalSourceOnObservabilityGap", "EnvironmentalConditionSource", observability),
+        ("externalWorldItemOnObservabilityGap", "ExternalWorldObservation", observability),
+    ])
 
-    abouts = re.findall(r"\bcomment\s+(\w+)\s+about\s+([\w:]+)", raw)
+
+def test_comments_annotate_the_protected_path_and_input_boundary() -> None:
+    abouts = re.findall(r"\bcomment\s+(\w+)\s+about\s+([\w:]+)", _code())
     assert abouts == [
-        ("oddProtectedAEBSIndependenceComment", f"{FRAMING_PACKAGE}::oddAEBSModificationOutOfScope"),
-        ("oddObservabilitySourceBoundaryComment", f"{FRAMING_PACKAGE}::gapODDObservabilityOracleVsOnboard"),
+        ("oddProtectedAEBSIndependenceComment", f"{CONTEXT}::protectedAEBSPath"),
+        ("oddObservabilitySourceBoundaryComment", f"{SYSTEM_PACKAGE}::gapODDObservabilityOracleVsOnboard"),
     ]
 
 
-def test_phase_two_keeps_abstraction_hygiene_prose_clarity_and_unique_declarations() -> None:
+def test_context_keeps_abstraction_hygiene_prose_clarity_and_unique_declarations() -> None:
     raw = _raw()
     code = _code()
+    assert not re.search(r"\b(?:INC-ODD-001|DE4SDV_ODDMonitoringFraming|[Pp]hases?\s+\d+|odd\w+Scope)\b", raw)
+    assert set(re.findall(r"\bgapODD\w+", raw)) == {"gapODDObservabilityOracleVsOnboard"}
     assert check_naming.check_identifier_tokens_in_text(raw, display_path=MODEL.name, suffix=".sysml") == []
     assert check_prose_clarity.check_text(raw, path=MODEL.relative_to(ROOT).as_posix(), suffix=".sysml") == []
     assert not re.search(r"\b(?:verify|satisfy)\s+\w+", code)
@@ -465,9 +457,9 @@ def test_phase_two_keeps_abstraction_hygiene_prose_clarity_and_unique_declaratio
         "ODDStatusNotificationRequest",
         "DriverODDNotification",
     ):
-        assert braced_body(code, f"item def {item_name}").split() == ["doc"], f"{item_name} stays untyped in phase 2"
+        assert braced_body(code, f"item def {item_name}").split() == ["doc"], f"{item_name} stays untyped in the operational context"
 
-    for label, text in ((MODEL.name, raw), ("guide Phase 2 section", _guide_section())):
+    for label, text in ((MODEL.name, raw), ("guide operational context", _guide_section())):
         assert not PAST_BEHAVIOR.findall(text), f"{label} reports past behavior: {PAST_BEHAVIOR.findall(text)}"
         assert not APPROVAL.findall(text), f"{label} makes approval claim: {APPROVAL.findall(text)}"
         assert not DATED.findall(text), f"{label} contains dated word: {DATED.findall(text)}"
@@ -475,9 +467,9 @@ def test_phase_two_keeps_abstraction_hygiene_prose_clarity_and_unique_declaratio
         flattened = _flat(re.sub(r"(?m)^\s*\*\s?", " ", body_text))
         for sentence in re.split(r"(?<=[.;:])\s+", flattened):
             bare = re.sub(IDENTITY, "", sentence)
-            assert not FORM_OR_PROTOCOL.search(bare), f"{label} leaks phase 5/8 detail or number: {sentence}"
+            assert not FORM_OR_PROTOCOL.search(bare), f"{label} leaks requirement or realization detail or number: {sentence}"
 
-    kinds = r"(?:part def|part|item def|action def|action|state def|use case def|use case|concern|view|dependency)"
+    kinds = r"(?:part def|part|item def|item|action def|action|state def|use case def|use case|concern|view|dependency)"
     declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", code))
     assert len(declared) >= 35
     anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
@@ -492,12 +484,14 @@ def test_phase_two_keeps_abstraction_hygiene_prose_clarity_and_unique_declaratio
     assert not taken, f"declaration collision with another package: {taken}"
 
 
-def test_guide_has_phase_two_section_and_links_operational_context() -> None:
+def test_guide_links_operational_context_and_identifies_roles() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     assert "../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_operational_context.sysml" in guide
     flat = _guide_section()
     for phrase in (
-        "Phase 2 draws the boundary that Phase 0 states and does not move it.",
+        "`oddMonitoringOperationalContext`",
+        "`ODDComplianceMonitorSystem`",
+        "black box",
         "`HighwayCorridorEnvironment`",
         "`EnvironmentalConditionSource`",
         "`SubjectVehicle`",

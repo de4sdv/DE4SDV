@@ -98,6 +98,20 @@ PACKAGE_RE = re.compile(rf"\bpackage\s+{SHORT_NAME}(\w+)\s*\{{")
 _SHORT_NAME_RE = re.compile(r"<'([^']+)'>")
 
 
+def top_level_package_files(folders: dict[Path, set[str]]) -> dict[str, list[Path]]:
+    """Find every declaration of each requested package, including duplicates in one file."""
+    declared: dict[str, list[Path]] = {}
+    for folder, expected in folders.items():
+        for path in sorted(folder.glob("*.sysml")):
+            # Indentation does not determine ownership.
+            code = verification_code(path.read_text(encoding="utf-8"))
+            for match in PACKAGE_RE.finditer(code):
+                package = match[1]
+                if package in expected and code.count("{", 0, match.start()) == code.count("}", 0, match.start()):
+                    declared.setdefault(package, []).append(path)
+    return declared
+
+
 def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     """Return the model files of the packages a charter names in ``expectedArtifacts``.
 
@@ -106,8 +120,8 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     list and not every file of the folder. During consolidation, look for
     verification packages in shared verification and the driving contexts,
     classifications, needs, requirements, functions, logical architectures
-    and physical software realizations in ADAS/AD. The ODD and HMI charters
-    each span three folders with one permitted owner per layer. Require
+    and physical software realizations in ADAS/AD. The historical ODD and remaining
+    HMI layouts span three folders with one permitted owner per layer. Require
     exactly one top-level declaration across the permitted folders for each name.
     Return the files sorted. Reject values other than plain package names.
     """
@@ -138,7 +152,6 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     )
     not_plain = [value for value in named if not re.fullmatch(r"\w+", value)]
     assert not not_plain, f"charter {charter} names values that are not plain package names: {not_plain}"
-    declared: dict[str, list[Path]] = {}
     local = charter_file.parent.resolve()
     folders = {local: set(named)}
     split_domains = {
@@ -179,14 +192,7 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
         }
         if layers:
             folders[local.parent.parent / "shared-assets/adas-ad"] = layers
-    for folder, expected in folders.items():
-        for path in sorted(folder.glob("*.sysml")):
-            # A charter names global packages. Indentation does not determine ownership.
-            code = verification_code(path.read_text(encoding="utf-8"))
-            for match in PACKAGE_RE.finditer(code):
-                package = match[1]
-                if package in expected and code.count("{", 0, match.start()) == code.count("}", 0, match.start()):
-                    declared.setdefault(package, []).append(path)
+    declared = top_level_package_files(folders)
     unresolved = [package for package in named if len(declared.get(package, [])) != 1
                   or (owners and declared[package][0].parent != owners.get(package, local))]
     scope = "its folder" if len(folders) == 1 else "the permitted folders"

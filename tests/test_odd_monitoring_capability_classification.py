@@ -17,6 +17,7 @@ import re
 import sys
 from pathlib import Path
 
+from odd_sources import SYSTEM, VERIFICATION, original_framing
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,8 +28,7 @@ from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: 
 from test_odd_monitoring_operational_context import IDENTITY  # noqa: E402
 
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
-ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
-FRAMING = ODD_DIR / "odd_monitoring_framing.sysml"
+BENCH = VERIFICATION / "odd_monitoring_verification_evidence.sysml"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 CONTEXT = ADAS / "odd_monitoring_operational_context.sysml"
 MODEL = ADAS / "odd_monitoring_capability_classification.sysml"
@@ -42,7 +42,7 @@ SCOPE_MODEL = ROOT / "model-based-product-line-engineering/scoping/de4sdv_aebs_p
 GUIDE = ROOT / "docs/guides/odd-monitoring-increment.md"
 
 PACKAGE = "DE4SDV_ODDMonitoringCapabilityClassification"
-FRAMING_PACKAGE = "DE4SDV_ODDMonitoringFraming"
+SYSTEM_PACKAGE = "DE4SDV_ODDMonitoringSystem"
 CONTEXT_PACKAGE = "DE4SDV_ODDMonitoringOperationalContext"
 COMMENT_NAME = "oddMonitoringScopeDecisions"
 SCOPE_GAP = "gapODDProductLineAdmissionOpen"
@@ -50,7 +50,7 @@ GUIDE_MODEL_LINK = "../../textual-notation-of-model/packages/shared-assets/adas-
 PROVENANCE = (
     "Refactor equivalence: baseline/pre-mbple-consolidation-2026-12, packages/features/odd/. "
     "Baseline record: configuration-management/baselines/bl-odd-001-p11.md. "
-    "The package body is unchanged. No new run or verdict."
+    "No new run or verdict."
 )
 
 CHARACTERISTIC_KINDS = (
@@ -59,7 +59,7 @@ CHARACTERISTIC_KINDS = (
     "DeferredProductLineScope",
     "CommonProductLineCapability",
 )
-BODY = f"comment {COMMENT_NAME} about {FRAMING_PACKAGE}::{SCOPE_GAP}"
+BODY = f"comment {COMMENT_NAME} about {SYSTEM_PACKAGE}::{SCOPE_GAP}"
 ADR = re.compile(r"\bADR \d{4}(?: decisions? \d)?\b")
 STALE_SCOPE_WORDING = re.compile(r"(?i)scope pull request|takes? effect")
 
@@ -82,61 +82,28 @@ ADMISSION_OVERCLAIMS = (
 )
 
 HEADER_REASONS = (
-    "INC-ODD-001, phase 3, adds no characteristic that distinguishes member products.",
-    "It records no feature candidate and no deferred scope.",
-    "Core elements are common by default and get no record.",
-    "The highway corridor ODD specification ({odd_def}, {odd_spec_in}) and runtime COD anchor ({cod_part}) get none.",
-    "The increment evaluates one restrictive ODD specification for one configuration.",
-    "Its framing puts multi-member ODD variability and governed product-line scope admission out of scope ({var_out}).",
-    "No member product differs by its ODD specification or bounds.",
-    "The runtime ODD monitor ({monitor_def}, {monitor_in}) gets none.",
-    "Engagement gating, fail-closed compliance tracking, bounded exit triggering and recovery hysteresis are "
-    "internal behavior of one candidate monitor, not selectable member features.",
-    "Concrete numeric bounds and fallback selection stay open for phases 5 to 8 ({bounds_gap}, {fallback_gap}).",
-    "ODD status presentation ({hmi_role}, {notify_in}) gets none.",
-    "Under ADR 0026, the HMI display is common content of every governed member (driverHMIDisplay, feature "
-    "{hmi_feature}), and this increment changes no feature.",
-    "How ODD notifications stay distinct from the independent AEBS collision warning stays open ({hmi_gap}).",
-    "The operational context roles ({corridor_def}, {env_source}, {vehicle}, {driver}) and untyped phase 2 boundary "
-    "items get none.",
-    "They are operational context roles and exchanges around one monitor ({obs_gap}), not selectable member features.",
-    "This increment varies nothing of {vehicle} or {driver}.",
-    "The reused driver-assistance candidate ({da_def}), Eclipse S-CORE path ({score_path}) and AAOS SDV guest "
-    "({guest_def}) get none.",
-    "Their driving stack is classified in INC-DRIVING-002.",
-    "{vp_feature}, {score_feature} and {guest_feature} are features of the feature model, and this increment changes "
-    "no feature.",
-    "The protected AEBS path ({aebs_def}) gets none.",
-    "Vehicle-Target AEBS, the independence of the protected emergency command path and the HMI display stay common "
-    "to the three governed planned reference members under ADR 0014, ADR 0023 and ADR 0026.",
-    "This increment leaves the protected AEBS path unaltered ({aebs_out}).",
-    "Highway operational states ({states_def}), scenarios ({sc_first} to {sc_last}) and startup perception-loss "
-    "handling ({carryover_gap}) get none.",
-    "Phase 5 states them as requirements and phase 10 judges them.",
-    "Deterministic projection ({proj_in}, {proj_gap}), measured verdicts ({verdict_in}) and the verification "
-    "environment ({bench}) get none.",
-    "They are phase 10 evidence and System 2 enablers, which the governed scope keeps out of System 1 product "
-    "variability.",
-    "The items that phase 0 puts out of scope get none: they are out-of-scope items of the framing.",
+    "The highway specification ({odd_def}) and observed conditions ({cod_part}) describe one corridor.",
+    "The monitor ({monitor_def}) checks engagement, fail-closed withdrawal and recovery, not selectable features.",
+    "The context roles ({corridor_def}, {env_source}, {vehicle}, {driver}) and their exchanges do not vary by member.",
+    "The source boundary ({obs_gap}) distinguishes external observations from onboard inputs.",
+    "The candidate uses {da_def} ({vp_feature}), {score_path} ({score_feature}) and {guest_def} ({guest_feature}).",
+    "The notification role ({hmi_role}) uses the common display ({hmi_feature}) without changing {aebs_def}.",
+    "The operational states ({states_def}), scenarios ({sc_first} to {sc_last}) and startup perception loss "
+    "describe behavior, not product choices.",
+    "Projection scripts, verdicts and the bench ({bench}) belong to System 2, outside vehicle variability.",
 )
 
 SCOPE_COMMENT = (
-    "Phase 3 classifies highway ODD specification and runtime ODD monitoring against the governed product-line scope "
-    "(ADR 0014, ADR 0023 and ADR 0026). It names the scope decisions that stay open beyond this increment. This "
-    "increment admits nothing; any scope change follows the change control of ADR 0014. "
-    "- Runtime ODD monitoring admission: no member differs by highway ODD specification or runtime ODD monitoring "
-    "in this increment, so neither is a feature candidate. Whether a future scope decision takes runtime ODD "
-    "monitoring as common content of every member or as an optional feature after INC-ODD-001 is open. "
+    "- Runtime ODD monitoring admission: no planned member differs by highway ODD specification or runtime monitor. "
+    "Neither is a feature candidate. A decision under ADR 0014 on common or optional monitoring is open. "
     "- Governed common content: Vehicle-Target AEBS, protected emergency command path independence and the HMI "
-    "display stay common to the three governed planned reference members (ADR 0014, ADR 0023 and ADR 0026). How "
-    "driver ODD notifications coexist with the AEBS collision warning ({hmi_gap}) and which bounded fallback governs "
-    "exit ({fallback_gap}) stay open without altering the protected emergency path. "
-    "- Later ODD and sensing variability: multi-member ODD comparison (such as camera-only versus LiDAR-plus-camera "
-    "envelopes) or selectable ODD profiles would be product variability outside the governed scope. Vehicle Platform "
-    "Integration Mode is the only product variability that the governed scope admits (standalone, aaosIntegrated, "
-    "scoreIntegrated). Whether ODD envelope variability enters the scope as deferred variability is open. "
-    "- Feature-model configuration: no feature of the feature model expresses an ODD specification or runtime ODD "
-    "monitor. A phase 9 configuration selects none for them and leaves the feature model unchanged."
+    "display stay common to the three planned reference members under ADR 0014, ADR 0023 and ADR 0026. "
+    "The exit trigger and ODD notification do not replace emergency braking or its collision warning. "
+    "- Later ODD and sensing variability: the governed scope varies only Vehicle Platform Integration Mode "
+    "(standalone, aaosIntegrated, scoreIntegrated). A decision on selectable profiles or separate envelopes "
+    "for camera-only and LiDAR-plus-camera sensing is open. "
+    "- Feature-model configuration: no feature selects the highway specification or runtime monitor. "
+    "The candidate reuses the driving stack and leaves the feature model unchanged."
 )
 
 GUIDE_PARTS = (
@@ -144,9 +111,7 @@ GUIDE_PARTS = (
     f"[capability classification]({GUIDE_MODEL_LINK}) records no feature candidate and no deferred scope. "
     "Core elements are common by default and get no record.",
     "Highway ODD specification and runtime monitor:** `HighwayCorridorODD` and `ODDComplianceMonitorSystem` serve "
-    "one configuration. Multi-member ODD variability and scope admission are out of scope "
-    "(`oddProductLineVariabilityOutOfScope`). No member differs by ODD bounds or monitor behavior "
-    "(`gapODDNumericBoundsAndDeadlinesOpen`, `gapODDFallbackMechanismOpen`).",
+    "one configuration. Neither the bounds nor the fallback behavior distinguish planned members.",
     "Operational context roles and flows:** `HighwayCorridorEnvironment`, `EnvironmentalConditionSource`, "
     "`SubjectVehicle`, `Driver` and the untyped Phase 2 boundary items frame one monitor "
     "(`gapODDObservabilityOracleVsOnboard`). They are operational context roles, not selectable member features.",
@@ -155,17 +120,16 @@ GUIDE_PARTS = (
     "features of the feature model. `ODDStatusPresentation` uses the common HMI display (`hmiDisplay`, "
     "`driverHMIDisplay` under ADR 0026). This increment changes no feature.",
     "Protected AEBS path:** Vehicle-Target AEBS, protected emergency command path independence and the HMI display "
-    "stay common (ADR 0014, ADR 0023, ADR 0026). This increment leaves `ProtectedAEBSPath` unaltered "
-    "(`oddAEBSModificationOutOfScope`).",
+    "stay common (ADR 0014, ADR 0023, ADR 0026). ODD notification does not change `ProtectedAEBSPath`.",
     "States, scenarios, projection and verification environment:** `HighwayOperationalStates` and `SC-ODD-001` to "
-    "`SC-ODD-006` frame behavior that Phase 5 specifies and Phase 10 judges. Projection scripts "
-    "(`oddProjectionInScope`), verdicts (`oddVerdictEvidenceInScope`) and the simulation bench "
+    "`SC-ODD-006` frame behavior that Phase 5 specifies and Phase 10 judges. Projection scripts, verdicts "
+    "and the simulation bench "
     "(`oddMonitoringVerificationEnvironment`) stay System 2 enablers outside product variability.",
     "Scope decisions** (`gapODDProductLineAdmissionOpen`): a future ADR 0014 scope decision may treat runtime ODD "
-    "monitoring as common content or as an optional feature. Multi-member ODD envelope variability and HMI or "
-    "fallback interactions stay open beyond this increment. This increment admits nothing. The one blocking check of "
-    "Phase 3 evaluates the characteristics recorded. This phase records none, so the Method Check reports Phase 3 as "
-    "vacuous. Review judges the classification.",
+    "monitoring as common content or as an optional feature. A decision on multi-member ODD envelopes "
+    "remains open. This increment admits nothing. The one blocking check of "
+    "Phase 3 evaluates the characteristics recorded. This phase records none, so the historical Method Check reports "
+    "Phase 3 as vacuous. Review judges the classification.",
 )
 
 
@@ -191,7 +155,7 @@ def _comment(about: str) -> str:
 
 
 def _item(text: str, marker: str) -> str:
-    items = [item for item in text.split(" - ") if item.startswith(marker)]
+    items = [item for item in text.removeprefix("- ").split(" - ") if item.startswith(marker)]
     assert len(items) == 1, f"one item of the comment names {marker}"
     return items[0].strip()
 
@@ -211,7 +175,7 @@ def _guide_section() -> str:
 def _names() -> dict[str, str]:
     context_raw = CONTEXT.read_text(encoding="utf-8")
     context = strip_comments(context_raw)
-    framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
+    system = strip_comments(SYSTEM.read_text(encoding="utf-8"))
     features = "\n".join(strip_comments(path.read_text(encoding="utf-8")) for path in FEATURE_MODEL_FILES)
 
     first_sc_body = braced_body(context_raw, "use case driveWithinDeclaredHighwayEnvelope")
@@ -219,22 +183,15 @@ def _names() -> dict[str, str]:
 
     found = {
         "odd_def": re.search(r"\bitem\s+def\s+(HighwayCorridorODD)\s*:>\s*OperationalDesignDomain\b", context),
-        "odd_spec_in": re.search(r"\bitem\s+(oddSpecificationInScope)\s*:\s*InScopeItem\b", framing),
         "cod_part": re.search(r"\bitem\s+(highwayCurrentOperationalDomain)\s*:\s*CurrentOperationalDomain\b", context),
-        "var_out": re.search(r"\bitem\s+(oddProductLineVariabilityOutOfScope)\s*:\s*OutOfScopeItem\b", framing),
-        "monitor_def": re.search(r"\bpart\s+def\s+(ODDComplianceMonitorSystem)\b", framing),
-        "monitor_in": re.search(r"\bitem\s+(oddRuntimeMonitorInScope)\s*:\s*InScopeItem\b", framing),
-        "bounds_gap": re.search(r"\bitem\s+(gapODDNumericBoundsAndDeadlinesOpen)\s*:\s*IncrementGap\b", framing),
-        "fallback_gap": re.search(r"\bitem\s+(gapODDFallbackMechanismOpen)\s*:\s*IncrementGap\b", framing),
+        "monitor_def": re.search(r"\bpart\s+def\s+(ODDComplianceMonitorSystem)\b", system),
         "hmi_role": re.search(r"\bpart\s+def\s+(ODDStatusPresentation)\s*\{", context),
-        "notify_in": re.search(r"\bitem\s+(oddDriverNotificationInScope)\s*:\s*InScopeItem\b", framing),
         "hmi_feature": re.search(r"<'F-CAPABILITY-HMI-DISPLAY'>\s+(\w+)\[", features),
-        "hmi_gap": re.search(r"\bitem\s+(gapODDHmiPresentationBoundaryOpen)\s*:\s*IncrementGap\b", framing),
         "corridor_def": re.search(r"\bpart\s+def\s+(HighwayCorridorEnvironment)\s*:>\s*RoadEnvironment\b", context),
         "env_source": re.search(r"\bpart\s+def\s+(EnvironmentalConditionSource)\s*\{", context),
         "vehicle": re.search(r"\bpart\s+subjectVehicle\s*:\s*(SubjectVehicle)\b", context),
         "driver": re.search(r"\bpart\s+driver\s*:\s*(Driver)\b", context),
-        "obs_gap": re.search(r"\bitem\s+(gapODDObservabilityOracleVsOnboard)\s*:\s*IncrementGap\b", framing),
+        "obs_gap": re.search(r"\bitem\s+(gapODDObservabilityOracleVsOnboard)\s*:\s*IncrementGap\b", system),
         "da_def": re.search(r"::(DriverAssistanceSystem);", context),
         "score_path": re.search(r"::(SCORECommandAndWarningPath);", context),
         "guest_def": re.search(r"::(AAOSSDVGuestExecutionDomain);", context),
@@ -242,17 +199,12 @@ def _names() -> dict[str, str]:
         "score_feature": re.search(r"<'F-PLATFORM-MIDDLEWARE-ECLIPSE-SCORE'>\s+(\w+)\[", features),
         "guest_feature": re.search(r"<'F-PLATFORM-GUEST-MIDDLEWARE-ANDROID-SDV'>\s+(\w+)\[", features),
         "aebs_def": re.search(r"\bpart\s+def\s+(ProtectedAEBSPath)\s*\{", context),
-        "aebs_out": re.search(r"\bitem\s+(oddAEBSModificationOutOfScope)\s*:\s*OutOfScopeItem\b", framing),
         "states_def": re.search(r"\bstate\s+def\s+(HighwayOperationalStates)\b", context),
         "sc_first": re.search(r"\b(SC-ODD-001)\b", first_sc_body),
         "sc_last": re.search(r"\b(SC-ODD-006)\b", last_sc_body),
-        "carryover_gap": re.search(r"\bitem\s+(gapODDCameraPathLossCarryover)\s*:\s*IncrementGap\b", framing),
-        "proj_in": re.search(r"\bitem\s+(oddProjectionInScope)\s*:\s*InScopeItem\b", framing),
-        "proj_gap": re.search(r"\bitem\s+(gapODDOpenODDProjectionContractOpen)\s*:\s*IncrementGap\b", framing),
-        "verdict_in": re.search(r"\bitem\s+(oddVerdictEvidenceInScope)\s*:\s*InScopeItem\b", framing),
         "bench": re.search(
             r"\bpart\s+(oddMonitoringVerificationEnvironment)\s*:\s*System2EngineeringAndAssuranceSystem\b",
-            framing,
+            strip_comments(BENCH.read_text(encoding="utf-8")),
         ),
     }
     missing = [k for k, v in found.items() if v is None]
@@ -270,7 +222,7 @@ def test_classification_records_no_characteristic_and_no_view() -> None:
     body = re.search(rf"^package {PACKAGE} \{{(.*)\}}\s*$", code, re.M | re.S)
     assert body and " ".join(body.group(1).split()) == BODY
     assert re.findall(r"\bcomment\s+(\w+)\s+about\s+(\S+)", code) == [
-        (COMMENT_NAME, f"{FRAMING_PACKAGE}::{SCOPE_GAP}"),
+        (COMMENT_NAME, f"{SYSTEM_PACKAGE}::{SCOPE_GAP}"),
     ]
     assert "CLS-" not in raw
     assert check_naming.check_identifier_tokens_in_text(raw, display_path=MODEL.name, suffix=".sysml") == []
@@ -300,17 +252,17 @@ def test_header_gives_each_unrecorded_item_its_model_fact_reason() -> None:
 
 
 def test_scope_decisions_are_grounded_in_live_governed_scope() -> None:
-    text = _comment(f"{FRAMING_PACKAGE}::{SCOPE_GAP}")
-    assert text == SCOPE_COMMENT.format(**_names())
+    text = _comment(f"{SYSTEM_PACKAGE}::{SCOPE_GAP}")
+    assert text == SCOPE_COMMENT
     for marker in ("Runtime ODD monitoring admission:", "Later ODD and sensing variability:"):
         assert re.search(r"\bis open\.$", _item(text, marker)), marker
-    assert _item(text, "Governed common content:").endswith("stay open without altering the protected emergency path.")
+    assert _item(text, "Governed common content:").endswith("do not replace emergency braking or its collision warning.")
     assert _item(text, "Feature-model configuration:").endswith("leaves the feature model unchanged.")
 
-    # Verify framing package name and comment target exist in comment-stripped INC-ODD-001 framing.
-    framing_code = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    assert re.search(rf"(?m)^package\s+{re.escape(FRAMING_PACKAGE)}\s*\{{", framing_code)
-    gaps = set(re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\b", framing_code))
+    # Resolve the named comment to the live admission gap, not to the archived charter.
+    system_code = strip_comments(SYSTEM.read_text(encoding="utf-8"))
+    assert re.search(rf"(?m)^package\s+{re.escape(SYSTEM_PACKAGE)}\s*\{{", system_code)
+    gaps = set(re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\b", system_code))
     assert SCOPE_GAP in gaps
 
     # Structurally verify the live governed scope: 3 planned members, 1 variation part with 3 alternatives,
@@ -335,13 +287,13 @@ def test_scope_decisions_are_grounded_in_live_governed_scope() -> None:
         assert cited in common_items, cited
 
 
-def test_charter_names_classification_package_and_touches_no_phase_9_vocabulary() -> None:
-    framing_code = strip_comments(FRAMING.read_text(encoding="utf-8"))
+def test_original_charter_names_classification_package_and_live_slice_has_no_phase_9_vocabulary() -> None:
+    framing_code = strip_comments(original_framing())
     charter_body = braced_body(framing_code, "item oddMonitoringCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter_body, re.S)
     assert artifacts, "charter lists expectedArtifacts"
     listed = re.findall(r'"([^"]+)"', artifacts.group(1))
-    assert listed[:3] == [FRAMING_PACKAGE, CONTEXT_PACKAGE, PACKAGE], listed
+    assert listed[:3] == ["DE4SDV_ODDMonitoringFraming", CONTEXT_PACKAGE, PACKAGE], listed
     raw = _raw()
     for banned in (
         "PLEML",

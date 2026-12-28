@@ -28,8 +28,6 @@ sys.path.insert(0, str(ROOT))
 from scripts import check_naming, check_prose_clarity  # noqa: E402
 
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
-ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
-FRAMING = ODD_DIR / "odd_monitoring_framing.sysml"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 OPERATIONAL_CONTEXT = ADAS / "odd_monitoring_operational_context.sysml"
 NEEDS_REQUIREMENTS = ADAS / "odd_monitoring_needs_requirements.sysml"
@@ -263,7 +261,7 @@ ALLOCATIONS = {
 
 ALLOCATION_COUNT = 18
 
-DEFERRED_TO_PHASE_8 = {
+REALIZATION_CONSTRAINTS = {
     "reqExchangeODDMonitorOutputsOverEclipseSCORE": "REQ-ODD-009",
     "reqIssueZeroCommandsToIndependentEmergencyBrakingPath": "REQ-ODD-012",
 }
@@ -645,8 +643,10 @@ def _all_prose_blocks() -> list[str]:
     return [b for b in blocks if b]
 
 
-def test_the_charter_includes_the_phase_6_package() -> None:
-    framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
+def test_the_original_charter_includes_the_phase_6_package() -> None:
+    from odd_sources import original_framing
+
+    framing = strip_comments(original_framing())
     charter = braced_body(framing, "item oddMonitoringCharter : IncrementCharter")
     artifacts = re.findall(r'"(\w+)"', re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S).group(1))
     assert artifacts.index(PACKAGE) == artifacts.index("DE4SDV_ODDMonitoringNeedsRequirements") + 1
@@ -783,7 +783,7 @@ def test_eleven_requirements_allocate_across_eighteen_allocations() -> None:
     assert len(requirements) == 13
     functional = [name for _, name, kind in requirements if kind == "FunctionalRequirementCandidate"]
     assert len(functional) == 10 and all(name in allocated for name in functional)
-    assert {name for _, name, _ in requirements} - set(allocated) == set(DEFERRED_TO_PHASE_8)
+    assert {name for _, name, _ in requirements} - set(allocated) == set(REALIZATION_CONSTRAINTS)
     assert set(allocated) <= {name for _, name, _ in requirements}
     assert set().union(*allocated.values()) == set(FUNCTIONS), "every function carries a requirement"
 
@@ -804,44 +804,43 @@ def test_eleven_requirements_allocate_across_eighteen_allocations() -> None:
     assert allocated["reqTriggerFailClosedDisengagementOnObservationLoss"] == exit_chain
 
 
-def test_req_odd_009_and_req_odd_012_defer_to_phase_8_and_no_satisfaction() -> None:
+def test_req_odd_009_and_req_odd_012_constrain_realization_without_functional_satisfaction() -> None:
     header = _header()
     assert "REQ-ODD-009" in header and "REQ-ODD-012" in header
-    assert "Phase 7" in header and "Phase 8" in header
+    assert "independent emergency braking path" in header and "realizing elements" in header
     code = _code()
     assert not re.search(r"\b(?:satisfy|refine)\b", code), "phase 6 asserts no satisfaction or refinement"
     req_pairs = {(s, n) for s, n, _ in _requirements()}
-    for name, short in DEFERRED_TO_PHASE_8.items():
+    for name, short in REALIZATION_CONSTRAINTS.items():
         assert not re.search(rf"\b(?:allocate|dependency|satisfy|refine)\b[^;]*\b{name}\b", code), short
         assert (short, name) in req_pairs
+    assert "Option A" not in _raw()
 
+
+def test_functional_assumptions_and_input_boundary_annotate_the_system() -> None:
     raw = _raw()
-    assert re.search(
-        r"\bcomment\s+oddReadinessProbeDeferredToPhase8\s+about\s+asmODDDeclaredBoundsSufficientForIncrement\b",
-        raw,
-    )
-    assert re.search(
-        r"\bcomment\s+oddPhase6GapDeferrals\s+about\s+gapODDObservabilityOracleVsOnboard\b",
-        raw,
-    )
-    deferrals_match = re.search(
-        r"\bcomment\s+oddPhase6GapDeferrals\s+about\s+gapODDObservabilityOracleVsOnboard\s*/\*(.*?)\*/",
-        raw,
-        re.S,
-    )
-    assert deferrals_match
-    deferrals_text = " ".join(re.sub(r"(?m)^\s*\*\s?", "", deferrals_match.group(1)).split())
-    assert "Phase 10 owns static analysis and bus-trace verification of REQ-ODD-012" in deferrals_text
-    assert "Option A" not in raw
+    targets = re.findall(r"\bcomment\s+(\w+)\s+about\s+(\w+)\b", _code())
+    assert targets == [
+        ("oddCorridorClassificationBasis", "asmODDDeclaredBoundsSufficient"),
+        ("oddFunctionalObservationBoundary", "gapODDObservabilityOracleVsOnboard"),
+    ]
+    for (name, target), phrases in zip(targets, (
+        ("Town06_Opt", "470.6 m", "23 junctions", "corridor map-zone metadata"),
+        ("two boundary ports", "protectedAEBSPath", "static analysis", "bus-trace", "REQ-ODD-012"),
+    ), strict=True):
+        note = re.search(rf"\bcomment\s+{name}\s+about\s+{target}\s*/\*(.*?)\*/", raw, re.S)
+        assert note, name
+        text = _flat(re.sub(r"(?m)^\s*\*\s?", "", note.group(1)))
+        for phrase in phrases:
+            assert phrase in text, (name, phrase)
+    assert not re.search(r"(?i)\bphase\s*\d|DE4SDV_ODDMonitoringFraming|ForIncrement\b", raw)
 
 
 @pytest.mark.parametrize("group", list(ALLOCATION_GROUPS))
 def test_allocation_groups_are_ordered_and_documented(group: str) -> None:
     raw = _raw()
     assert re.search(rf"(?m)^  comment\s+{group}\b", raw), group
-    alloc_section = raw.split("/* Requirement-to-function allocations (allocatedTo) */", 1)[1].split(
-        "/* Phase 6 probe-sequencing and gap-deferral records */", 1
-    )[0]
+    alloc_section = re.split(r"\bcomment\s+\w+\s+about\b", _code(), maxsplit=1)[0]
     names = re.findall(r"(?m)^  comment\s+(\w+)|^  allocation\s+(\w+)", alloc_section)
     order = [comment or allocation for comment, allocation in names]
     start = order.index(group)
@@ -1102,11 +1101,11 @@ def test_imports_lexical_hygiene_and_cross_model_name_uniqueness() -> None:
         "DE4SDV_OperationalDomain::PerceptionInputHealth",
         "DE4SDV_OperationalDomain::PrecipitationClass",
         "DE4SDV_OperationalDomain::RoadwayClass",
-        "DE4SDV_ODDMonitoringFraming::ODDComplianceMonitorSystem",
-        "DE4SDV_ODDMonitoringFraming::asmODDDeclaredBoundsSufficientForIncrement",
-        "DE4SDV_ODDMonitoringFraming::gapODDObservabilityOracleVsOnboard",
-        "DE4SDV_ODDMonitoringFraming::oddBoundaryObservationExchangeConcern",
-        "DE4SDV_ODDMonitoringFraming::oddFailClosedMonitorStateConcern",
+        "DE4SDV_ODDMonitoringSystem::ODDComplianceMonitorSystem",
+        "DE4SDV_ODDMonitoringSystem::asmODDDeclaredBoundsSufficient",
+        "DE4SDV_ODDMonitoringSystem::gapODDObservabilityOracleVsOnboard",
+        "DE4SDV_ODDMonitoringSystem::oddBoundaryObservationExchangeConcern",
+        "DE4SDV_ODDMonitoringSystem::oddFailClosedMonitorStateConcern",
         "DE4SDV_ODDMonitoringOperationalContext::AssistanceActivationRequest",
         "DE4SDV_ODDMonitoringOperationalContext::DriverODDNotification",
         "DE4SDV_ODDMonitoringOperationalContext::EngagementGateCommand",

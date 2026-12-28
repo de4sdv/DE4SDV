@@ -230,9 +230,20 @@ def test_committed_evidence_bundle_files_are_complete_and_sha256_bound() -> None
         assert subprocess.check_output(["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT).strip() == b"true"
 
 
-def test_current_topology_redirects_only_the_six_moved_configuration_inputs() -> None:
+def test_live_exporter_role_uses_the_system_source_without_renaming_its_key() -> None:
+    code = strip_comments(SLICE.read_text(encoding="utf-8"))
+    topology = braced_body(code, "part oddMonitoringBenchRuntimeTopology : ODDMonitoringBenchRuntimeTopology")
+    role = braced_body(topology, "part :>> framingModelConfigRole")
+    assert 'attribute :>> roleName = "sysml_framing";' in role
+    assert 'attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml";' in role
+
+
+def test_current_topology_redirects_only_the_seven_moved_configuration_inputs() -> None:
     recorded = json.loads((EV_DIR / "session_summary.json").read_text(encoding="utf-8"))["configRoleDigests"]
     expected = {role: entry["repoPath"] for role, entry in recorded.items()}
+    # The exporter keeps this key. Only the live source path changes, never the run record.
+    assert expected["sysml_framing"] == "textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml"
+    expected["sysml_framing"] = "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
     for role, owner in {
         "sysml_operational_context": "adas-ad",
         "sysml_needs_and_requirements": "adas-ad",

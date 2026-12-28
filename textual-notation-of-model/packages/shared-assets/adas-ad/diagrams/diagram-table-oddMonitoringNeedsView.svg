@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2034" viewBox="0 0 1200 2034" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1674" viewBox="0 0 1200 1674" role="img" aria-labelledby="title description">
   <title id="title">table-oddMonitoringNeedsView</title>
   <desc id="description">table-oddMonitoringNeedsView. Generated from SysIDE grid CSV.</desc>
   <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
@@ -22,16 +22,16 @@
   <text x="852" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="852" dy="0">Source</tspan>
   </text>
-  <rect x="0" y="94" width="120" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="0" y="94" width="120" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">NEED-ODD-001</tspan>
   </text>
-  <rect x="120" y="94" width="360" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="120" y="94" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="132" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="132" dy="0">needEngagementPermittedInsideDeclared</tspan>
     <tspan x="132" dy="20">Envelope</tspan>
   </text>
-  <rect x="480" y="94" width="360" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="480" y="94" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="492" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="492" dy="0">The vehicle occupants and road users need</tspan>
     <tspan x="492" dy="20">the runtime Operational Design Domain</tspan>
@@ -42,32 +42,28 @@
     <tspan x="492" dy="20">and observation-validity precondition</tspan>
     <tspan x="492" dy="20">holds.</tspan>
   </text>
-  <rect x="840" y="94" width="360" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="840" y="94" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="852" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="852" dy="0">INC-ODD-001 oddHighwayAvailabilityConcern,</tspan>
+    <tspan x="852" dy="0">oddHighwayAvailabilityConcern,</tspan>
     <tspan x="852" dy="20">oddOperationalStateConcern,</tspan>
     <tspan x="852" dy="20">oddMonitorRealizationStructureConcern,</tspan>
-    <tspan x="852" dy="20">scope items oddSpecificationInScope and</tspan>
-    <tspan x="852" dy="20">oddRuntimeMonitorInScope, assumptions</tspan>
+    <tspan x="852" dy="20">highwayCorridorODD, assumptions</tspan>
     <tspan x="852" dy="20">asmODDBuildsOnDrivingBaseline and</tspan>
-    <tspan x="852" dy="20">asmODDDeclaredBoundsSufficientFor</tspan>
-    <tspan x="852" dy="20">Increment, gaps</tspan>
-    <tspan x="852" dy="20">gapODDNumericBoundsAndDeadlinesOpen,</tspan>
-    <tspan x="852" dy="20">gapODDOpenODDProjectionContractOpen and</tspan>
+    <tspan x="852" dy="20">asmODDDeclaredBoundsSufficient, gap</tspan>
     <tspan x="852" dy="20">gapODDProductLineAdmissionOpen, scenario</tspan>
     <tspan x="852" dy="20">SC-ODD-001</tspan>
   </text>
-  <rect x="0" y="354" width="120" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="274" width="120" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">NEED-ODD-002</tspan>
   </text>
-  <rect x="120" y="354" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="132" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="120" y="274" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="132" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="132" dy="0">needEngagementWithheldOutsideDeclared</tspan>
     <tspan x="132" dy="20">Envelope</tspan>
   </text>
-  <rect x="480" y="354" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="492" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="480" y="274" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="492" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="492" dy="0">The vehicle occupants and road users need</tspan>
     <tspan x="492" dy="20">the runtime Operational Design Domain</tspan>
     <tspan x="492" dy="20">monitor to withhold highway driving</tspan>
@@ -76,28 +72,25 @@
     <tspan x="492" dy="20">condition or operating condition lies</tspan>
     <tspan x="492" dy="20">outside the declared envelope.</tspan>
   </text>
-  <rect x="840" y="354" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="852" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="852" dy="0">INC-ODD-001 oddHighwayAvailabilityConcern,</tspan>
-    <tspan x="852" dy="20">scope items oddSpecificationInScope and</tspan>
-    <tspan x="852" dy="20">oddRuntimeMonitorInScope, assumptions</tspan>
+  <rect x="840" y="274" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="852" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="852" dy="0">oddHighwayAvailabilityConcern,</tspan>
+    <tspan x="852" dy="20">highwayCorridorODD, assumptions</tspan>
     <tspan x="852" dy="20">asmODDBuildsOnDrivingBaseline and</tspan>
-    <tspan x="852" dy="20">asmODDDeclaredBoundsSufficientFor</tspan>
-    <tspan x="852" dy="20">Increment, gap</tspan>
-    <tspan x="852" dy="20">gapODDNumericBoundsAndDeadlinesOpen,</tspan>
-    <tspan x="852" dy="20">scenario SC-ODD-002</tspan>
+    <tspan x="852" dy="20">asmODDDeclaredBoundsSufficient, scenario</tspan>
+    <tspan x="852" dy="20">SC-ODD-002</tspan>
   </text>
-  <rect x="0" y="534" width="120" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="434" width="120" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">NEED-ODD-003</tspan>
   </text>
-  <rect x="120" y="534" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="132" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="120" y="434" width="360" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="132" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="132" dy="0">needBoundedExitOnOperatingEnvelope</tspan>
     <tspan x="132" dy="20">Departure</tspan>
   </text>
-  <rect x="480" y="534" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="492" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="480" y="434" width="360" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="492" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="492" dy="0">The vehicle occupants and road users need</tspan>
     <tspan x="492" dy="20">the runtime Operational Design Domain</tspan>
     <tspan x="492" dy="20">monitor to initiate a bounded exit</tspan>
@@ -106,28 +99,25 @@
     <tspan x="492" dy="20">corridor condition or operating condition</tspan>
     <tspan x="492" dy="20">leaves the declared envelope.</tspan>
   </text>
-  <rect x="840" y="534" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="852" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="852" dy="0">INC-ODD-001 oddHighwayAvailabilityConcern,</tspan>
+  <rect x="840" y="434" width="360" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="852" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="852" dy="0">oddHighwayAvailabilityConcern,</tspan>
     <tspan x="852" dy="20">oddScoreMonitorAndNotificationPathConcern,</tspan>
-    <tspan x="852" dy="20">scope items oddSpecificationInScope and</tspan>
-    <tspan x="852" dy="20">oddRuntimeMonitorInScope, assumption</tspan>
-    <tspan x="852" dy="20">asmODDBuildsOnDrivingBaseline, gaps</tspan>
-    <tspan x="852" dy="20">gapODDNumericBoundsAndDeadlinesOpen and</tspan>
-    <tspan x="852" dy="20">gapODDFallbackMechanismOpen, scenarios SC-</tspan>
-    <tspan x="852" dy="20">ODD-003 and SC-ODD-004</tspan>
+    <tspan x="852" dy="20">highwayCorridorODD, assumption</tspan>
+    <tspan x="852" dy="20">asmODDBuildsOnDrivingBaseline, scenarios</tspan>
+    <tspan x="852" dy="20">SC-ODD-003 and SC-ODD-004</tspan>
   </text>
-  <rect x="0" y="714" width="120" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="738" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="594" width="120" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="618" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">NEED-ODD-004</tspan>
   </text>
-  <rect x="120" y="714" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="132" y="738" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="120" y="594" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="132" y="618" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="132" dy="0">needEngagementWithheldOnUnobserved</tspan>
     <tspan x="132" dy="20">Conditions</tspan>
   </text>
-  <rect x="480" y="714" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="492" y="738" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="480" y="594" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="492" y="618" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="492" dy="0">The vehicle occupants and road users need</tspan>
     <tspan x="492" dy="20">the runtime Operational Design Domain</tspan>
     <tspan x="492" dy="20">monitor to withhold highway driving</tspan>
@@ -136,28 +126,24 @@
     <tspan x="492" dy="20">condition observation or perception-health</tspan>
     <tspan x="492" dy="20">observation is stale or unavailable.</tspan>
   </text>
-  <rect x="840" y="714" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="852" y="738" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="852" dy="0">INC-ODD-001 oddHighwayAvailabilityConcern,</tspan>
-    <tspan x="852" dy="20">oddFailClosedMonitorStateConcern, scope</tspan>
-    <tspan x="852" dy="20">item oddRuntimeMonitorInScope, assumption</tspan>
-    <tspan x="852" dy="20">asmODDDeclaredBoundsSufficientFor</tspan>
-    <tspan x="852" dy="20">Increment, gaps</tspan>
-    <tspan x="852" dy="20">gapODDNumericBoundsAndDeadlinesOpen and</tspan>
-    <tspan x="852" dy="20">gapODDCameraPathLossCarryover, scenario</tspan>
-    <tspan x="852" dy="20">SC-ODD-005</tspan>
+  <rect x="840" y="594" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="852" y="618" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="852" dy="0">oddHighwayAvailabilityConcern,</tspan>
+    <tspan x="852" dy="20">oddFailClosedMonitorStateConcern,</tspan>
+    <tspan x="852" dy="20">assumption asmODDDeclaredBoundsSufficient,</tspan>
+    <tspan x="852" dy="20">scenario SC-ODD-005</tspan>
   </text>
-  <rect x="0" y="894" width="120" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="754" width="120" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">NEED-ODD-005</tspan>
   </text>
-  <rect x="120" y="894" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="132" y="918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="120" y="754" width="360" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="132" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="132" dy="0">needBoundedFailClosedExitOnUnobserved</tspan>
     <tspan x="132" dy="20">Conditions</tspan>
   </text>
-  <rect x="480" y="894" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="492" y="918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="480" y="754" width="360" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="492" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="492" dy="0">The vehicle occupants and road users need</tspan>
     <tspan x="492" dy="20">the runtime Operational Design Domain</tspan>
     <tspan x="492" dy="20">monitor to initiate a bounded fail-closed</tspan>
@@ -166,29 +152,24 @@
     <tspan x="492" dy="20">condition observation or perception-health</tspan>
     <tspan x="492" dy="20">observation becomes stale or unavailable.</tspan>
   </text>
-  <rect x="840" y="894" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="852" y="918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="852" dy="0">INC-ODD-001 oddHighwayAvailabilityConcern,</tspan>
-    <tspan x="852" dy="20">oddFailClosedMonitorStateConcern, scope</tspan>
-    <tspan x="852" dy="20">item oddRuntimeMonitorInScope, assumption</tspan>
-    <tspan x="852" dy="20">asmODDDeclaredBoundsSufficientFor</tspan>
-    <tspan x="852" dy="20">Increment, gaps</tspan>
-    <tspan x="852" dy="20">gapODDNumericBoundsAndDeadlinesOpen,</tspan>
-    <tspan x="852" dy="20">gapODDFallbackMechanismOpen and</tspan>
-    <tspan x="852" dy="20">gapODDCameraPathLossCarryover, scenario</tspan>
-    <tspan x="852" dy="20">SC-ODD-005</tspan>
+  <rect x="840" y="754" width="360" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="852" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="852" dy="0">oddHighwayAvailabilityConcern,</tspan>
+    <tspan x="852" dy="20">oddFailClosedMonitorStateConcern,</tspan>
+    <tspan x="852" dy="20">assumption asmODDDeclaredBoundsSufficient,</tspan>
+    <tspan x="852" dy="20">scenario SC-ODD-005</tspan>
   </text>
-  <rect x="0" y="1094" width="120" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="914" width="120" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">NEED-ODD-006</tspan>
   </text>
-  <rect x="120" y="1094" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="132" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="120" y="914" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="132" y="938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="132" dy="0">needOccupantNotificationOfEnvelopeStateAnd</tspan>
     <tspan x="132" dy="20">Cause</tspan>
   </text>
-  <rect x="480" y="1094" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="492" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="480" y="914" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="492" y="938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="492" dy="0">The vehicle occupants need the runtime</tspan>
     <tspan x="492" dy="20">Operational Design Domain monitor to</tspan>
     <tspan x="492" dy="20">publish declared envelope availability,</tspan>
@@ -196,28 +177,25 @@
     <tspan x="492" dy="20">exit cause distinctly from collision</tspan>
     <tspan x="492" dy="20">warnings.</tspan>
   </text>
-  <rect x="840" y="1094" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="852" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="852" dy="0">INC-ODD-001 oddHighwayAvailabilityConcern,</tspan>
+  <rect x="840" y="914" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="852" y="938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="852" dy="0">oddHighwayAvailabilityConcern,</tspan>
     <tspan x="852" dy="20">oddBoundaryObservationExchangeConcern,</tspan>
-    <tspan x="852" dy="20">scope items oddRuntimeMonitorInScope and</tspan>
-    <tspan x="852" dy="20">oddDriverNotificationInScope, gaps</tspan>
+    <tspan x="852" dy="20">ODDStatusPresentation, gap</tspan>
     <tspan x="852" dy="20">gapODDObservabilityOracleVsOnboard,</tspan>
-    <tspan x="852" dy="20">gapODDFallbackMechanismOpen and</tspan>
-    <tspan x="852" dy="20">gapODDHmiPresentationBoundaryOpen,</tspan>
     <tspan x="852" dy="20">scenarios SC-ODD-001 to SC-ODD-006</tspan>
   </text>
-  <rect x="0" y="1274" width="120" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1054" width="120" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">NEED-ODD-007</tspan>
   </text>
-  <rect x="120" y="1274" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="132" y="1298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="120" y="1054" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="132" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="132" dy="0">needStableEligibilityRecoveryAfterEnvelope</tspan>
     <tspan x="132" dy="20">Return</tspan>
   </text>
-  <rect x="480" y="1274" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="492" y="1298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="480" y="1054" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="492" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="492" dy="0">The vehicle occupants and road users need</tspan>
     <tspan x="492" dy="20">the runtime Operational Design Domain</tspan>
     <tspan x="492" dy="20">monitor to restore highway driving</tspan>
@@ -228,28 +206,25 @@
     <tspan x="492" dy="20">validity precondition holds continuously</tspan>
     <tspan x="492" dy="20">across a bounded recovery interval.</tspan>
   </text>
-  <rect x="840" y="1274" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="852" y="1298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="852" dy="0">INC-ODD-001 oddHighwayAvailabilityConcern,</tspan>
-    <tspan x="852" dy="20">oddFailClosedMonitorStateConcern, scope</tspan>
-    <tspan x="852" dy="20">items oddSpecificationInScope and</tspan>
-    <tspan x="852" dy="20">oddRuntimeMonitorInScope, assumption</tspan>
-    <tspan x="852" dy="20">asmODDDeclaredBoundsSufficientFor</tspan>
-    <tspan x="852" dy="20">Increment, gap</tspan>
-    <tspan x="852" dy="20">gapODDNumericBoundsAndDeadlinesOpen,</tspan>
-    <tspan x="852" dy="20">scenario SC-ODD-006</tspan>
+  <rect x="840" y="1054" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="852" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="852" dy="0">oddHighwayAvailabilityConcern,</tspan>
+    <tspan x="852" dy="20">oddFailClosedMonitorStateConcern,</tspan>
+    <tspan x="852" dy="20">highwayCorridorODD, assumption</tspan>
+    <tspan x="852" dy="20">asmODDDeclaredBoundsSufficient, scenario</tspan>
+    <tspan x="852" dy="20">SC-ODD-006</tspan>
   </text>
-  <rect x="0" y="1474" width="120" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1254" width="120" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">NEED-ODD-008</tspan>
   </text>
-  <rect x="120" y="1474" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="132" y="1498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="120" y="1254" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="132" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="132" dy="0">needExplicitDriverRequestForReEngagement</tspan>
     <tspan x="132" dy="20">AfterExit</tspan>
   </text>
-  <rect x="480" y="1474" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="492" y="1498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="480" y="1254" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="492" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="492" dy="0">The vehicle occupants and road users need</tspan>
     <tspan x="492" dy="20">the runtime Operational Design Domain</tspan>
     <tspan x="492" dy="20">monitor to require a new driver activation</tspan>
@@ -257,52 +232,47 @@
     <tspan x="492" dy="20">assistance re-engagement after an envelope</tspan>
     <tspan x="492" dy="20">departure or observation loss.</tspan>
   </text>
-  <rect x="840" y="1474" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="852" y="1498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="852" dy="0">INC-ODD-001 oddHighwayAvailabilityConcern,</tspan>
-    <tspan x="852" dy="20">scope item oddRuntimeMonitorInScope,</tspan>
-    <tspan x="852" dy="20">assumption asmODDBuildsOnDrivingBaseline,</tspan>
-    <tspan x="852" dy="20">gap gapODDNumericBoundsAndDeadlinesOpen,</tspan>
-    <tspan x="852" dy="20">scenario SC-ODD-006</tspan>
+  <rect x="840" y="1254" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="852" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="852" dy="0">oddHighwayAvailabilityConcern, assumption</tspan>
+    <tspan x="852" dy="20">asmODDBuildsOnDrivingBaseline, scenario</tspan>
+    <tspan x="852" dy="20">SC-ODD-006</tspan>
   </text>
-  <rect x="0" y="1614" width="120" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1394" width="120" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">NEED-ODD-009</tspan>
   </text>
-  <rect x="120" y="1614" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="132" y="1638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="120" y="1394" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="132" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="132" dy="0">needIndependentEmergencyBrakingUnaltered</tspan>
   </text>
-  <rect x="480" y="1614" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="492" y="1638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="480" y="1394" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="492" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="492" dy="0">The vehicle occupants and road users need</tspan>
     <tspan x="492" dy="20">the runtime Operational Design Domain</tspan>
     <tspan x="492" dy="20">monitor to leave independent emergency</tspan>
     <tspan x="492" dy="20">braking unaltered across highway</tspan>
     <tspan x="492" dy="20">operation.</tspan>
   </text>
-  <rect x="840" y="1614" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="852" y="1638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="852" dy="0">INC-ODD-001 oddHighwayAvailabilityConcern,</tspan>
+  <rect x="840" y="1394" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="852" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="852" dy="0">oddHighwayAvailabilityConcern,</tspan>
     <tspan x="852" dy="20">oddScoreMonitorAndNotificationPathConcern,</tspan>
-    <tspan x="852" dy="20">scope item oddRuntimeMonitorInScope, out-</tspan>
-    <tspan x="852" dy="20">of-scope item</tspan>
-    <tspan x="852" dy="20">oddAEBSModificationOutOfScope, assumption</tspan>
-    <tspan x="852" dy="20">asmODDBuildsOnDrivingBaseline, gap</tspan>
-    <tspan x="852" dy="20">gapODDFallbackMechanismOpen, scenarios SC-</tspan>
-    <tspan x="852" dy="20">ODD-001 to SC-ODD-006</tspan>
+    <tspan x="852" dy="20">protectedAEBSPath, assumption</tspan>
+    <tspan x="852" dy="20">asmODDBuildsOnDrivingBaseline, scenarios</tspan>
+    <tspan x="852" dy="20">SC-ODD-001 to SC-ODD-006</tspan>
   </text>
-  <rect x="0" y="1794" width="120" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1514" width="120" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">NEED-ODD-010</tspan>
   </text>
-  <rect x="120" y="1794" width="360" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="132" y="1818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="120" y="1514" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="132" y="1538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="132" dy="0">needMonitorIdentifiesProjectedODDAnd</tspan>
     <tspan x="132" dy="20">ConfigurationPerRun</tspan>
   </text>
-  <rect x="480" y="1794" width="360" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="492" y="1818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="480" y="1514" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="492" y="1538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="492" dy="0">The product-line engineers and</tspan>
     <tspan x="492" dy="20">verification engineers need the runtime</tspan>
     <tspan x="492" dy="20">Operational Design Domain monitor to</tspan>
@@ -311,18 +281,11 @@
     <tspan x="492" dy="20">monitor ruleset configuration and</tspan>
     <tspan x="492" dy="20">revision.</tspan>
   </text>
-  <rect x="840" y="1794" width="360" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="852" y="1818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="852" dy="0">INC-ODD-001</tspan>
-    <tspan x="852" dy="20">oddVerdictAndProjectionAssuranceConcern,</tspan>
-    <tspan x="852" dy="20">scope items oddProjectionInScope and</tspan>
-    <tspan x="852" dy="20">oddVerdictEvidenceInScope, assumptions</tspan>
-    <tspan x="852" dy="20">asmODDSimulatedWorldStandsIn and</tspan>
-    <tspan x="852" dy="20">asmODDDeclaredBoundsSufficientFor</tspan>
-    <tspan x="852" dy="20">Increment, gaps</tspan>
-    <tspan x="852" dy="20">gapODDOpenODDProjectionContractOpen,</tspan>
-    <tspan x="852" dy="20">gapODDCameraPathLossCarryover and</tspan>
-    <tspan x="852" dy="20">gapODDProductLineAdmissionOpen, scenarios</tspan>
-    <tspan x="852" dy="20">SC-ODD-001 to SC-ODD-006</tspan>
+  <rect x="840" y="1514" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="852" y="1538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="852" dy="0">oddVerdictAndProjectionAssuranceConcern,</tspan>
+    <tspan x="852" dy="20">assumption asmODDDeclaredBoundsSufficient,</tspan>
+    <tspan x="852" dy="20">gap gapODDProductLineAdmissionOpen,</tspan>
+    <tspan x="852" dy="20">scenarios SC-ODD-001 to SC-ODD-006</tspan>
   </text>
 </svg>

@@ -19,7 +19,8 @@ import sys
 from pathlib import Path
 
 from driving_sources import ASSISTANCE_FRAMING as DRIVING_FRAMING, original_assistance_framing
-from sysml_shapes import braced_body, strip_comments
+from odd_sources import ADAS, SYSTEM, VERIFICATION, odd_sources, original_framing, original_source
+from sysml_shapes import braced_body, strip_comments, verification_code
 from test_saf_domains import SAF_FILE, _domains
 from test_views_per_phase import _canonical_list
 
@@ -372,7 +373,7 @@ APPLICABLE_PHASES = [
 
 
 def _raw() -> str:
-    return MODEL.read_text(encoding="utf-8")
+    return original_framing()
 
 
 def _code() -> str:
@@ -468,10 +469,8 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
     assert "from oddMonitoringScope to oddMonitoringQuestion;" in code
     assert "dependency oddMonitoringQuestionToProblem" in code
     assert "from oddMonitoringQuestion to oddMonitoringProblem;" in code
-    assert "dependency oddMonitoringUsesAssistanceCandidate" in code
-    assert "private import DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem;" in code
-    assert "driverAssistanceBaselineDecision" not in code
-    assert "from asmODDBuildsOnDrivingBaseline to candidateDriverAssistanceSystem;" in code
+    assert "dependency oddMonitoringBuildsOnDrivingBaseline" in code
+    assert "from asmODDBuildsOnDrivingBaseline to driverAssistanceBaselineDecision;" in code
     assert "dependency oddMonitoringAddressesDeclaredConditionsGap" in code
     assert "from oddMonitoringProblem to gapDeclaredOperatingConditions;" in code
 
@@ -493,7 +492,7 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
         assert anchor in driving_text, f"cited INC-DRIVING-002 anchor missing: {anchor}"
 
 
-def test_assumptions_and_gaps_are_undisposed_and_grounded() -> None:
+def test_original_assumptions_and_gaps_are_grounded() -> None:
     code = _code()
     assert _declared("IncrementAssumption") == set(ASSUMPTIONS)
     gap_order = re.findall(r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*IncrementGap\b", code)
@@ -677,19 +676,21 @@ def test_identity_is_unique_registered_and_declarations_do_not_collide() -> None
         for path in root.rglob("*.sysml"):
             if f"<'{IDENTITY}'>" in path.read_text(encoding="utf-8"):
                 declarations.append(path.relative_to(ROOT).as_posix())
-    assert declarations == [MODEL.relative_to(ROOT).as_posix()]
+    assert not declarations
     assert _raw().count(f"<'{IDENTITY}'>") == 1
     assert IDENTITY.split("-")[1] in check_naming.REGISTERED_SUBJECTS
     assert check_naming.check_identifier_tokens_in_text(_raw(), display_path=MODEL.name, suffix=".sysml") == []
 
     kinds = r"(?:part def|part|item def|item|occurrence def|occurrence|requirement def|requirement|concern def|concern|view def|view|dependency)"
-    declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", _code()))
-    assert len(declared) >= 41
+    assert SYSTEM.is_file()
+    current = verification_code(SYSTEM.read_text(encoding="utf-8"))
+    declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", current))
+    assert {"ODDComplianceMonitorSystem", "oddComplianceMonitorSystem", *PHASE1_CONCERNS} <= declared
     anywhere = re.compile(rf"(?m)^\s*{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:
         for path in sorted(root.rglob("*.sysml")):
-            if path == MODEL:
+            if path == SYSTEM:
                 continue
             for name in anywhere.findall(strip_comments(path.read_text(encoding="utf-8"))):
                 if name in declared:
@@ -703,6 +704,9 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     assert "**Status: baselined (Phase 11).**" in flat
     assert "Phase 10 verification and evidence." not in flat
     assert "The increment ended at its baseline decision." in flat
+    assert "`baseline/pre-mbple-consolidation-2026-12`" in guide
+    assert "`sysml_framing`" in guide and "`odd_monitoring_system.sysml`" in guide
+    assert "The five withdrawn gaps belong only to the historical record." in flat
     assert "The next model obligation is" not in flat
     assert "A readiness probe comes before the architecture rests on what it tests" in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
@@ -762,7 +766,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     for phrase in (
         "held by the parties whose interest it states.",
         "The vehicle occupants and the road users hold their own concern beside the engineering roles.",
-        "The framing viewpoint frames all seven, and a view of a later phase that answers a concern frames it as well.",
+        "The seven concerns belong to the monitor. Each answering viewpoint frames its concern directly.",
         "They do not judge whether the stakeholder, risk and viewpoint coverage is adequate; review does.",
     ):
         assert phrase in concerns_flat, phrase
@@ -784,7 +788,8 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
         assert phrase in boundaries, phrase
 
     for target in (
-        "../../textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml",
+        "../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml",
+        "../../configuration-management/baselines/bl-odd-001-p11.md",
         "../../textual-notation-of-model/packages/architecture/operational_domain.sysml",
         "../../textual-notation-of-model/packages/features/odd/VIEWS.md",
         "../../textual-notation-of-model/packages/features/odd/upstream.md",
@@ -795,6 +800,124 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     assert "odd-monitoring-increment.md" in METHOD_TOOLS_GUIDE.read_text(encoding="utf-8")
     assert "textual-notation-of-model/packages/features/odd/upstream.md" in SOURCE_NOTES.read_text(encoding="utf-8")
     assert guide.endswith("\n") and not guide.endswith("\n\n")
+
+
+def test_monitor_owns_the_feature_dependency_assistance_context_and_input_limits() -> None:
+    assert SYSTEM.is_file(), "The shared ADAS/AD monitor boundary is missing"
+    raw = SYSTEM.read_text(encoding="utf-8")
+    code = _flat(verification_code(raw))
+    assert "package DE4SDV_ODDMonitoringSystem {" in code
+    assert "part def ODDComplianceMonitorSystem {" in code
+    assert "part oddComplianceMonitorSystem : ODDComplianceMonitorSystem;" in code
+    assert "private import DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem;" in code
+    assert "private import DE4SDV_DriverAssistanceSystem::gapDeclaredOperatingConditions;" in code
+    assert "dependency oddMonitoringUsesAssistanceCandidate from asmODDBuildsOnDrivingBaseline to candidateDriverAssistanceSystem;" in code
+    assert "dependency oddMonitoringAddressesDeclaredConditionsGap from oddComplianceMonitorSystem to gapDeclaredOperatingConditions;" in code
+    assert ("dependency oddComplianceMonitorSystemOnVisionPilotFeature from oddComplianceMonitorSystem to "
+            "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::visionPilot;") in code
+    assert sorted(re.findall(r"\bitem (\w+) : IncrementAssumption\b", code)) == [
+        "asmODDBuildsOnDrivingBaseline", "asmODDDeclaredBoundsSufficient",
+    ]
+    assert "System2EngineeringAndAssuranceSystem" not in code
+    assert not re.search(r"\b(?:IncrementCharter|IncrementScope|IncrementEngineeringQuestion|IncrementLifecycleDecision|"
+                         r"IncrementBaselineDecision|IncrementFramingViewpoint|InScopeItem|OutOfScopeItem|ProblemStatement)\b",
+                         code)
+    assert not re.search(r"(?i)\b(?:phase \d+|this increment|INC-ODD-001|INC-DRIVING-002)\b", raw)
+    assert not APPROVAL.findall(raw) and not PAST_BEHAVIOR.findall(raw) and not DATED.findall(raw)
+    boundary = _flat(braced_body(raw, "part def ODDComplianceMonitorSystem").replace("*", ""))
+    for phrase in ("right-hand traffic", "at least two lanes per direction", "no junctions", "no vulnerable road users",
+                   "geofenced authorized zone", "timestamped", "perception input health", "activation requests",
+                   "inODD", "boundaryWarning", "outOfODD", "unknownFailClosed", "recovery hysteresis",
+                   "disengagement trigger", "exit cause", "protected AEBS path"):
+        assert phrase in boundary, phrase
+    assert not re.search(r"CARLA|Town06_Opt|OpenDRIVE|projection script|cloud host", boundary)
+    limit = _flat(braced_body(raw, "item gapODDObservabilityOracleVsOnboard : IncrementGap").replace("*", ""))
+    assert all(term in limit for term in ("7421", "7422", "CARLA", "onboard weather perception"))
+    admission = _flat(braced_body(raw, "item gapODDProductLineAdmissionOpen : IncrementGap").replace("*", ""))
+    assert all(term in admission for term in ("ODD-CONFIG-001", "ML OOD", "OMS", "lateral", "sensor calibration", "ADR 0014"))
+
+
+def test_original_concerns_keep_their_holders_and_answering_viewpoints() -> None:
+    assert SYSTEM.is_file(), "The monitor concerns must not depend on a charter"
+    code = verification_code(SYSTEM.read_text(encoding="utf-8"))
+    assert re.findall(r"\bconcern\s+(\w+)\s*:", code) == list(PHASE1_CONCERNS)
+    consumers = {path: verification_code(path.read_text(encoding="utf-8")) for path in odd_sources() if path != SYSTEM}
+    for name, (kind, _items, _part, holders, _sentences, answers) in PHASE1_CONCERNS.items():
+        body = braced_body(code, f"concern {name} : {kind}")
+        assert re.findall(r"\bstakeholder\s+(\w+)\s*:\s*(\w+)\s*;", body) == holders, name
+        target = rf"\bframe\s+(?:DE4SDV_ODDMonitoringSystem\s*::\s*)?{name}\s*;"
+        actual = []
+        for path, source in consumers.items():
+            for decl, viewpoint in re.findall(r"\b(viewpoint\s+\w+\s*:\s*(\w+))\s*\{", source):
+                for _ in re.finditer(target, braced_body(source, decl)):
+                    assert f"private import DE4SDV_ODDMonitoringSystem::{name};" in source, path
+                    actual.append(viewpoint)
+        expected = [viewpoint for _, viewpoint in answers]
+        if name == "oddVerdictAndProjectionAssuranceConcern":
+            # The monitor specifies the criteria. Verification still owns the answer.
+            expected.append("SystemRequirementDefinitionViewpoint")
+            source = consumers[ADAS / "odd_monitoring_needs_requirements.sysml"]
+            table = braced_body(source, "view oddMonitoringRequirementsView : TVD::TableView")
+            declaration = "viewpoint selectedODDRequirementDefinitionViewpoint : SystemRequirementDefinitionViewpoint"
+            assert table.count(declaration) == 1
+            before = table.partition(declaration)[0]
+            assert before.count("{") == before.count("}"), "The table must own the viewpoint, not a column"
+            assert re.fullmatch(
+                rf"\s*frame\s+oddMonitoringRequirementTraceConcern\s*;\s*frame\s+{name}\s*;\s*",
+                braced_body(table, declaration),
+            )
+        # A qualified viewpoint type can escape the header scan, but not the frame count.
+        assert sum(len(re.findall(target, source)) for source in consumers.values()) == len(expected), name
+        assert sorted(actual) == sorted(expected), name
+
+
+def _retired_references(folder: Path) -> dict[Path, set[str]]:
+    retired = set(IN_SCOPE) | set(OUT_OF_SCOPE) | (set(GAPS) - {
+        "gapODDObservabilityOracleVsOnboard", "gapODDProductLineAdmissionOpen",
+    }) | {PACKAGE, "oddMonitoringCharter", "oddMonitoringIncrement", "oddMonitoringProblem", "oddMonitoringQuestion",
+          "oddMonitoringDecision", "oddMonitoringScope", "oddMonitoringBoundary", "oddMonitoringBaselineDecision",
+          "asmODDDeclaredBoundsSufficientForIncrement", "oddMonitoringFramingView", "odd_monitoring_framing"}
+    # Discover sources independently of the expected packages and their filenames.
+    found = {}
+    for path in folder.rglob("*.sysml"):
+        words = set(re.findall(r"\w+", path.read_text(encoding="utf-8")))
+        if words & retired:
+            found[path] = words & retired
+    return found
+
+
+def test_renamed_source_cannot_hide_a_charter_or_a_withdrawn_gap(tmp_path: Path) -> None:
+    path = tmp_path / "legacy.sysml"
+    path.write_text(
+        "package DE4SDV_ODDMonitoringFraming { item gapODDFallbackMechanismOpen : IncrementGap; }",
+        encoding="utf-8",
+    )
+    assert _retired_references(tmp_path) == {path: {PACKAGE, "gapODDFallbackMechanismOpen"}}
+
+
+def test_no_retired_charter_or_withdrawn_gap_consumers_in_living_sources() -> None:
+    assert not MODEL.exists(), "The work record must not own a live system"
+    assert not (ODD_DIR / "diagrams/diagram-oddMonitoringFramingView.svg").exists()
+    for folder in (ODD_DIR, ADAS, VERIFICATION):
+        assert not _retired_references(folder), folder
+
+
+def test_all_odd_needs_and_requirements_keep_their_statement_and_monitor_subject() -> None:
+    [path] = [p for p in odd_sources() if p.stem == "odd_monitoring_needs_requirements"]
+    before = original_source(path.stem)
+    current = path.read_text(encoding="utf-8")
+    statements = r"require constraint statement\s*\{.*?\}"
+    assert len(re.findall(statements, before, re.S)) == 23
+    assert re.findall(statements, current, re.S) == re.findall(statements, before, re.S)
+    code = strip_comments(current)
+    declarations = r"\brequirement\s+<'(?:NEED|REQ)-ODD-\d+'>\s+\w+\s*:\s*\w+"
+    names = re.findall(declarations, code)
+    assert len(names) == 23 and names == re.findall(declarations, strip_comments(before))
+    for decl in names:
+        body = braced_body(code, decl)
+        assert re.findall(r"\bsubject\s+([^;]+);", body) == [
+            "oddComplianceMonitor :> DE4SDV_ODDMonitoringSystem::oddComplianceMonitorSystem"
+        ], decl
 
 
 def test_upstream_record_states_standards_research_and_no_contact() -> None:

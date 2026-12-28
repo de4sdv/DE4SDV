@@ -224,17 +224,31 @@ def test_driving_story_keeps_the_framing_concern_explanation(view, concern, purp
     assert "IncrementFramingViewpoint" not in stories and "IncrementFramingViewpoint" not in configured
 
 
+def test_odd_single_concern_views_keep_the_monitor_questions() -> None:
+    model = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
+    markdown = render_markdown(model)
+    for view, question in (
+        ("oddMonitoringSystemProcessView", "who supplies observations"),
+        ("oddMonitoringStateTableView", "distinguish nominal compliance"),
+        ("oddMonitoringPhysicalStructureView", "physical and software elements realize the monitor"),
+        ("oddMonitoringPhysicalInternalExchangeView", "engagement gates and fallback triggers over Eclipse S-CORE"),
+    ):
+        [_, body] = markdown.split(f"### `{view}`\n\n")
+        assert question in body.split("\n", 1)[0], view
+
+
 def test_odd_story_and_state_table_keep_the_framing_questions() -> None:
     packages = ROOT / "textual-notation-of-model/packages"
     adas = render_markdown(packages / "shared-assets/adas-ad")
-    framing = render_markdown(packages / "features/odd")
+    configured = render_markdown(packages / "features/odd")
+    assert "oddMonitoringFramingView" not in configured
     for view, concern, purpose in (
         ("oddMonitoringOperationalStoryView", "oddHighwayAvailabilityConcern", "only inside its declared highway corridor"),
         ("oddOperationalStateTableView", "oddOperationalStateConcern", "which operational states govern highway operation"),
     ):
         assert f"### `{view}`" in adas
         [row] = [line for line in _concern_rows(adas, view) if f"`{concern}`" in line]
-        assert purpose in row and row in framing.splitlines(), row
+        assert purpose in row and row not in configured.splitlines(), row
 
 
 def test_hmi_story_keeps_the_driver_question_from_framing() -> None:
@@ -278,12 +292,13 @@ def test_relative_folder_keeps_named_import_explanations(tmp_path: Path, monkeyp
     assert render_markdown(Path("verification")) == expected
 
 
-def test_cross_folder_explanations_need_an_unambiguous_named_import(tmp_path: Path) -> None:
+@pytest.mark.parametrize("same_folder", [False, True])
+def test_single_view_resolves_a_named_concern_before_and_after_a_move(tmp_path: Path, same_folder: bool) -> None:
     packages = tmp_path / "packages"
-    context = packages / "features/route"
     review = packages / "shared-assets/verification"
+    context = review if same_folder else packages / "features/route"
     context.mkdir(parents=True)
-    review.mkdir(parents=True)
+    review.mkdir(parents=True, exist_ok=True)
     provider = "package Route { concern limit { doc /* Check the speed. */ } }"
     (context / "route.sysml").write_text(provider, encoding="utf-8")
     (context / "other.sysml").write_text(
@@ -306,7 +321,8 @@ def test_cross_folder_explanations_need_an_unambiguous_named_import(tmp_path: Pa
     assert explanation("private import Other::limit;") == "Check the distance."
     fallback = explanation("/* import Route::limit; */")
     assert fallback.startswith("Shows the model elements")
-    assert explanation("private import Route::*;") == fallback
+    if not same_folder:
+        assert explanation("private import Route::*;") == fallback
     assert explanation("private import Route::limit; private import Other::limit;") == fallback
     assert explanation("private import Route::limit; private import Unknown::limit;") == fallback
     assert explanation("private import Route::limit; concern limit { doc /* Local. */ }") == "Local."
@@ -320,6 +336,111 @@ def test_cross_folder_explanations_need_an_unambiguous_named_import(tmp_path: Pa
     (context / "duplicate.sysml").write_text(provider, encoding="utf-8")
     assert explanation("private import Route::limit;") == fallback
     assert explanation("private import Route::limit; " + nested, second="") == fallback
+
+
+def test_named_provider_in_two_folders_is_ambiguous_even_next_to_the_view(tmp_path: Path) -> None:
+    local = tmp_path / "packages/shared-assets/verification"
+    remote = tmp_path / "packages/features/route"
+    for folder, label in ((local, "Nearby"), (remote, "Elsewhere")):
+        folder.mkdir(parents=True)
+        (folder / "route.sysml").write_text(
+            f"package Route {{ concern limit {{ doc /* {label}. */ }} }}", encoding="utf-8",
+        )
+    for declaration, expected in (
+        ("", "Shows the model elements selected to address the limit concern."),
+        ("concern limit { doc /* Local. */ }", "Local."),
+    ):
+        (local / "check.sysml").write_text(
+            "package Review { private import Route::limit; " + declaration +
+            " view checkView { frame limit; } view jointView { frame limit; frame other; } }",
+            encoding="utf-8",
+        )
+        [(_, views)] = collect_views(local)
+        assert [view.concerns["limit"] for view in views] == [expected, expected]
+
+
+def test_each_view_uses_its_enclosing_package_imports(tmp_path: Path) -> None:
+    (tmp_path / "providers.sysml").write_text(
+        "package Road { concern limit { doc /* Speed. */ } }"
+        "package Stop { concern limit { doc /* Distance. */ } }", encoding="utf-8",
+    )
+    (tmp_path / "views.sysml").write_text(
+        "package Travel { private import Road::limit; view drive { frame limit; }"
+        "  package Inner { private import Stop::limit; view slow { frame limit; } } }"
+        "package Halt { private import Stop::limit; view stop { frame limit; frame other; } }",
+        encoding="utf-8",
+    )
+    [(_, views)] = collect_views(tmp_path)
+    assert [(view.name, view.concerns["limit"]) for view in views] == [
+        ("drive", "Speed."), ("slow", "Distance."), ("stop", "Distance."),
+    ]
+
+
+@pytest.mark.parametrize("external", [False, True])
+def test_duplicate_provider_in_one_file_has_no_winner(tmp_path: Path, external: bool) -> None:
+    review = tmp_path / "packages/shared-assets/verification"
+    provider = tmp_path / "packages/features/route" if external else review
+    review.mkdir(parents=True)
+    provider.mkdir(parents=True, exist_ok=True)
+    (provider / "providers.sysml").write_text(
+        "package Road { concern limit { doc /* Speed. */ } }"
+        "package Road { concern limit { doc /* Distance. */ } }", encoding="utf-8",
+    )
+    (review / "views.sysml").write_text(
+        "package Review { private import Road::limit; view drive { frame limit; } }", encoding="utf-8",
+    )
+    [(_, [view])] = collect_views(review)
+    assert view.concerns["limit"].startswith("Shows the model elements")
+
+
+def test_undocumented_local_member_shadows_import_and_nested_prose(tmp_path: Path) -> None:
+    (tmp_path / "road.sysml").write_text(
+        "package Road { concern limit { doc /* Speed. */ } }", encoding="utf-8",
+    )
+    (tmp_path / "views.sysml").write_text(
+        "package Review { private import Road::limit; concern limit : C;"
+        "  package Hidden { concern limit { doc /* Distance. */ } }"
+        "  view alone { frame limit; } view joint { frame limit; frame other; } }", encoding="utf-8",
+    )
+    [(_, views)] = collect_views(tmp_path)
+    assert len(views) == 2
+    for view in views:
+        assert view.concerns["limit"].startswith("Shows the model elements")
+
+
+@pytest.mark.parametrize("nearby", ["documented", "duplicate", "missing-member"])
+def test_relative_import_stops_at_nearest_package(tmp_path: Path, nearby: str) -> None:
+    (tmp_path / "road.sysml").write_text(
+        "package Road { concern limit { doc /* Speed. */ } }", encoding="utf-8",
+    )
+    provider = "package Road { concern limit { doc /* Distance. */ } }"
+    if nearby == "duplicate":
+        provider *= 2
+    elif nearby == "missing-member":
+        provider = "package Road {}"
+    (tmp_path / "views.sysml").write_text(
+        "package Travel { " + provider +
+        " package Review { private import Road::limit; view check { frame limit; } } }",
+        encoding="utf-8",
+    )
+    [(_, [view])] = collect_views(tmp_path)
+    expected = "Distance." if nearby == "documented" else "Shows the model elements selected to address the limit concern."
+    assert view.concerns["limit"] == expected
+
+
+@pytest.mark.parametrize("second", ["", "frame other;"], ids=["single", "multiple"])
+def test_inline_semicolon_concern_shadows_provider_and_local_member(tmp_path: Path, second: str) -> None:
+    (tmp_path / "views.sysml").write_text(
+        "package Road { concern limit { doc /* Speed. */ } }"
+        "package Review { private import Road::limit; view check { viewpoint checkVP : V {"
+        " frame concern limit : C; " + second + " } } view ordinary { frame limit; } }"
+        "package Local { concern limit { doc /* Distance. */ }"
+        " view localCheck { frame concern limit : C; " + second + " } }", encoding="utf-8",
+    )
+    [(_, [check, ordinary, local])] = collect_views(tmp_path)
+    assert ordinary.concerns["limit"] == "Speed."
+    for view in (check, local):
+        assert view.concerns["limit"].startswith("Shows the model elements")
 
 
 def _simulation_view_notes(view: str) -> str:

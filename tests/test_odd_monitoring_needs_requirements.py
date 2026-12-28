@@ -1,12 +1,8 @@
-"""Content pins for the ODD monitoring stakeholder needs (INC-ODD-001, Phase 4).
+"""Stakeholder needs, planned reviews and requirements of the runtime ODD monitor.
 
-Each need follows the strict NRM / GtWR v4 stakeholder-need pattern, states one
-singular expectation without purpose clauses or bare acronyms, is held by the
-parties the runtime ODD compliance monitor serves, leads its source with the
-Phase 1 concern it derives from, and has one planned stakeholder review on the
-Phase 2 use cases it covers. The five reviewer-question concerns stay on the
-reviews and in their parent needs' sources and rationales. These tests read
-SysML and Markdown text; semantic validation belongs to licensed Syside.
+These checks cover the living system boundary, reviewer questions, need
+and requirement text, technical traces and feature links. Semantic validation
+belongs to licensed Syside.
 """
 
 from __future__ import annotations
@@ -24,19 +20,15 @@ from scripts import check_naming, check_prose_clarity  # noqa: E402
 from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: E402
 
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
-ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
-FRAMING = ODD_DIR / "odd_monitoring_framing.sysml"
 ADAS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad"
 CONTEXT = ADAS / "odd_monitoring_operational_context.sysml"
 MODEL = ADAS / "odd_monitoring_needs_requirements.sysml"
 GUIDE = ROOT / "docs/guides/odd-monitoring-increment.md"
 
 PACKAGE = "DE4SDV_ODDMonitoringNeedsRequirements"
-FRAMING_PACKAGE = "DE4SDV_ODDMonitoringFraming"
+SYSTEM_PACKAGE = "DE4SDV_ODDMonitoringSystem"
 CONTEXT_PACKAGE = "DE4SDV_ODDMonitoringOperationalContext"
-CLASSIFICATION_PACKAGE = "DE4SDV_ODDMonitoringCapabilityClassification"
-SYSTEM_OF_INTEREST = f"{FRAMING_PACKAGE}::oddComplianceMonitorSystem"
-INCREMENT = "INC-ODD-001"
+SYSTEM_OF_INTEREST = f"{SYSTEM_PACKAGE}::oddComplianceMonitorSystem"
 GUIDE_MODEL_LINK = "../../textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
 
 ALL_SIX_USE_CASES = (
@@ -48,7 +40,7 @@ ALL_SIX_USE_CASES = (
     "recoverEligibilityAfterReturnInsideEnvelope",
 )
 
-#: need -> (short name, declared stakeholder roles, Phase 1 concern leading source)
+#: need -> (short name, declared stakeholder roles, system concern leading source)
 NEEDS = {
     "needEngagementPermittedInsideDeclaredEnvelope": (
         "NEED-ODD-001",
@@ -102,7 +94,7 @@ NEEDS = {
     ),
 }
 
-#: need -> (short name of planned review, plan usage name, Phase 2 use cases)
+#: need -> (short name of planned review, plan usage name, operational use cases)
 VALIDATION = {
     "needEngagementPermittedInsideDeclaredEnvelope": (
         "SC-ODD-007",
@@ -156,7 +148,7 @@ VALIDATION = {
     ),
 }
 
-#: Phase 2 use case -> scenario identity
+#: operational use case -> scenario identity
 SCENARIOS = {
     "driveWithinDeclaredHighwayEnvelope": "SC-ODD-001",
     "inhibitEngagementOutsideHighwayEnvelope": "SC-ODD-002",
@@ -166,8 +158,8 @@ SCENARIOS = {
     "recoverEligibilityAfterReturnInsideEnvelope": "SC-ODD-006",
 }
 
-#: Every non-boundary Phase 1 concern of INC-ODD-001
-PHASE1_CONCERNS = {
+#: Every stakeholder concern of the ODD system
+SYSTEM_CONCERNS = {
     "oddHighwayAvailabilityConcern",
     "oddOperationalStateConcern",
     "oddFailClosedMonitorStateConcern",
@@ -203,28 +195,24 @@ REVIEWED_CONCERNS = {
         (
             "needIndependentEmergencyBrakingUnaltered",
             "Can system architects and systems engineers confirm",
-            "that the Eclipse S-CORE monitoring and notification path leaves the protected AEBS path unaltered "
-            "(oddAEBSModificationOutOfScope, gapODDFallbackMechanismOpen)?",
+            "that the Eclipse S-CORE monitoring and notification path leaves the protected AEBS path unaltered?",
         ),
     ],
     "oddFailClosedMonitorStateConcern": [
         (
             "needEngagementWithheldOnUnobservedConditions",
             "Can safety experts and systems engineers confirm",
-            "how pre-activation gating depends on the platform-independent unknown fail-closed monitor state "
-            "(gapODDCameraPathLossCarryover)?",
+            "how pre-activation gating depends on the platform-independent unknown fail-closed monitor state?",
         ),
         (
             "needBoundedFailClosedExitOnUnobservedConditions",
             "Can safety experts and systems engineers inspect",
-            "the platform-independent fail-closed monitor states across freshness supervision and exit triggering "
-            "(gapODDCameraPathLossCarryover, gapODDFallbackMechanismOpen)?",
+            "the platform-independent fail-closed monitor states across freshness supervision and exit triggering?",
         ),
         (
             "needStableEligibilityRecoveryAfterEnvelopeReturn",
             "Can safety experts and systems engineers confirm",
-            "how recovery hysteresis fits into the platform-independent fail-closed monitor state machine "
-            "(gapODDNumericBoundsAndDeadlinesOpen)?",
+            "how recovery hysteresis fits into the platform-independent fail-closed monitor state machine?",
         ),
     ],
     "oddBoundaryObservationExchangeConcern": [
@@ -303,7 +291,7 @@ PLATFORM_IN_STATEMENT = re.compile(
 
 
 def _raw() -> str:
-    assert MODEL.is_file(), "phase 4 of INC-ODD-001 needs a stakeholder needs model"
+    assert MODEL.is_file(), "missing ODD needs and requirements"
     return MODEL.read_text(encoding="utf-8")
 
 
@@ -347,14 +335,16 @@ def _scenarios_in_text(text: str) -> set[str]:
 
 
 def _concern_holders(concern_name: str) -> set[str]:
-    framing_code = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    match = re.search(rf"\bconcern\s+{concern_name}\s*:\s*\w+\s*\{{", framing_code)
-    assert match, f"{concern_name} exists in framing"
-    body = braced_body(framing_code, match.group(0).rstrip(" {"))
+    from odd_sources import SYSTEM
+
+    system_code = strip_comments(SYSTEM.read_text(encoding="utf-8"))
+    match = re.search(rf"\bconcern\s+{concern_name}\s*:\s*\w+\s*\{{", system_code)
+    assert match, f"{concern_name} exists in the system package"
+    body = braced_body(system_code, match.group(0).rstrip(" {"))
     return set(re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", body))
 
 
-def test_phase_four_needs_structure_holders_and_strict_nrm_gtwr_rules() -> None:
+def test_needs_structure_holders_and_strict_nrm_gtwr_rules() -> None:
     raw = _raw()
     code = _code()
     assert len(re.findall(rf"^package {PACKAGE} \{{", raw, re.M)) == 1
@@ -398,19 +388,18 @@ def test_phase_four_needs_structure_holders_and_strict_nrm_gtwr_rules() -> None:
             )
 
         src = _attr(body, "source")
-        assert src.startswith(f"{INCREMENT} {lead_concern}"), (short_id, src)
+        assert src.split(",", 1)[0] == lead_concern, (short_id, src)
         assert not re.search(r"\bconcern\s+\w+Concern\b", src), f"{short_id}: avoid 'concern <name>' in source"
         concerns_in_src = set(re.findall(r"\bodd\w+Concern\b", src))
-        assert concerns_in_src <= PHASE1_CONCERNS, (short_id, concerns_in_src - PHASE1_CONCERNS)
+        assert concerns_in_src <= SYSTEM_CONCERNS, (short_id, concerns_in_src - SYSTEM_CONCERNS)
         covered_concerns.update(concerns_in_src)
 
         rat = _attr(body, "rationale")
-        assert "Phase 5 derives its requirements" in rat, f"{short_id}: missing Phase 5 handover in rationale"
         assert "Operational Design Domain (ODD)" in rat, f"{short_id}: expand ODD acronym in rationale (GtWR R37)"
         assert not NUMBER_WITH_UNIT.findall(rat), f"{short_id}: numeric threshold leaked into rationale"
         assert not CLAUSE_NUMBER.findall(rat), f"{short_id}: clause number in rationale"
 
-    assert covered_concerns == PHASE1_CONCERNS, f"uncovered Phase 1 concerns: {sorted(PHASE1_CONCERNS - covered_concerns)}"
+    assert covered_concerns == SYSTEM_CONCERNS, f"uncovered system concerns: {sorted(SYSTEM_CONCERNS - covered_concerns)}"
 
 
 def test_planned_stakeholder_reviews_cover_scenarios_and_reviewer_concerns() -> None:
@@ -429,7 +418,7 @@ def test_planned_stakeholder_reviews_cover_scenarios_and_reviewer_concerns() -> 
         assoc_re = rf"\bconnection\s+\w+\s*:\s*ValidationPlanningAssociation\s+connect\s+{need_name}\s+to\s+{plan_name}\s*;"
         assert re.search(assoc_re, code), f"{plan_id}: missing ValidationPlanningAssociation to {need_name}"
 
-        # Dependencies match expected Phase 2 use cases exactly.
+        # Dependencies match expected operational use cases exactly.
         deps = re.findall(
             rf"\bdependency\s+\w+\s+from\s+{plan_name}\s+to\s+{CONTEXT_PACKAGE}::(\w+)\s*;",
             code,
@@ -460,19 +449,44 @@ def test_planned_stakeholder_reviews_cover_scenarios_and_reviewer_concerns() -> 
             assert f"{lead_in} {question}" in plan_doc, (concern, plan_id)
 
 
-def test_phase_four_views_charter_prose_hygiene_and_unique_declarations() -> None:
+def test_all_subjects_specialize_the_living_monitor() -> None:
+    subjects = re.findall(r"\bsubject\s+(\w+)\s*:>\s*([\w:]+)\s*;", _code())
+    assert subjects == [("oddComplianceMonitor", SYSTEM_OF_INTEREST)] * (len(NEEDS) + len(REQUIREMENTS))
+
+
+def test_sources_and_rationales_use_only_current_system_records() -> None:
+    raw = _raw()
+    assert set(re.findall(r"\b(?:asm|gap)ODD\w+", raw)) == {
+        "asmODDBuildsOnDrivingBaseline", "asmODDDeclaredBoundsSufficient",
+        "gapODDObservabilityOracleVsOnboard", "gapODDProductLineAdmissionOpen",
+    }
+    identity = _need_body(raw, "NEED-ODD-010", "needMonitorIdentifiesProjectedODDAndConfigurationPerRun")
+    rationale = _attr(identity, "rationale")
+    assert "System 2 limits the measured verdicts to highway simulation on Town06_Opt for one configuration." in rationale
+    assert "The declared inputs suffice only with health and freshness checks and fail-closed handling (asmODDDeclaredBoundsSufficient)." in rationale
+    # Four criteria refer to the realization by its original phase name.
+    live = re.sub(r'attribute\s*:>>\s*successCriteria\s*=\s*"[^"]*";', "", raw)
+    assert not re.search(r"\b(?:INC-ODD-001|odd\w+Scope|oddMonitoringVerificationEnvironment|"
+                         r"DE4SDV_ODDMonitoringFraming|[Pp]hases?\s+\d+|[Cc]harter)\b", live)
+
+
+def test_statements_and_success_criteria_match_the_original_record() -> None:
+    from odd_sources import original_source
+
+    original = original_source(MODEL.stem)
+    raw = _raw()
+    for name, (short_id, *_) in {**NEEDS, **REQUIREMENTS}.items():
+        declaration = f"requirement <'{short_id}'> {name} :"
+        old = braced_body(original, declaration)
+        current = braced_body(raw, declaration)
+        assert _statement(current) == _statement(old), short_id
+        if name in REQUIREMENTS:
+            assert _attr(current, "successCriteria") == _attr(old, "successCriteria"), short_id
+
+
+def test_needs_views_prose_hygiene_and_unique_declarations() -> None:
     raw = _raw()
     code = _code()
-
-    # Charter registration
-    framing_code = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter_body = braced_body(framing_code, "item oddMonitoringCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter_body, re.S)
-    assert artifacts
-    listed = re.findall(r'"([^"]+)"', artifacts.group(1))
-    assert listed[:4] == [FRAMING_PACKAGE, CONTEXT_PACKAGE, CLASSIFICATION_PACKAGE, PACKAGE], listed
-
-    # Two Phase 4 table views framing oddMonitoringNeedsConcern
     concern_body = braced_body(code, "concern oddMonitoringNeedsConcern : StakeholderNeedsConcern")
     assert "subject;" in concern_body
     assert re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", concern_body) == [
@@ -502,9 +516,10 @@ def test_phase_four_views_charter_prose_hygiene_and_unique_declarations() -> Non
     assert not APPROVAL.findall(raw), f"approval claim: {APPROVAL.findall(raw)}"
     assert not DATED.findall(raw), f"dated word: {DATED.findall(raw)}"
     assert not CLAUSE_NUMBER.findall(raw), f"clause number: {CLAUSE_NUMBER.findall(raw)}"
-    phase4_only = raw.split("/* ───────────────────────── Phase 5: requirements", 1)[0]
-    phase4_body = phase4_only.split(f"package {PACKAGE}", 1)[1]
-    assert not NUMBER_WITH_UNIT.findall(phase4_body), f"number with unit in phase 4: {NUMBER_WITH_UNIT.findall(phase4_body)}"
+    needs, separator, _ = raw.partition("comment termsOfTheODDMonitoringRequirements")
+    assert separator
+    needs_body = needs.split(f"package {PACKAGE}", 1)[1]
+    assert not NUMBER_WITH_UNIT.findall(needs_body), "numeric criteria belong to requirements, not needs"
 
     # Global uniqueness of package-level declarations
     kinds = r"(?:requirement|part|occurrence|item|connection|dependency|concern|view)"
@@ -522,7 +537,7 @@ def test_phase_four_views_charter_prose_hygiene_and_unique_declarations() -> Non
     assert not taken, f"declaration collision with another package: {taken}"
 
 
-def test_guide_documents_phase_four_needs_and_reviews() -> None:
+def test_guide_documents_needs_and_reviews() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     assert f"]({GUIDE_MODEL_LINK})" in guide
     assert guide.count("## Stakeholder needs (Phase 4)") == 1
@@ -543,7 +558,7 @@ def test_guide_documents_phase_four_needs_and_reviews() -> None:
     assert "tests/test_odd_monitoring_needs_requirements.py" in guide
 
 
-#: Phase 5 requirements -> (short id, kind, parent need name, verification method, pinned statement fragment)
+#: Requirements -> (short id, kind, parent need name, verification method, pinned statement fragment)
 REQUIREMENTS = {
     "reqLoadDeterministicProjectedODDRuleset": (
         "REQ-ODD-001",
@@ -670,7 +685,7 @@ def _req_body(raw: str, short_id: str, name: str, kind: str) -> str:
     return braced_body(raw, f"requirement <'{short_id}'> {name} : {kind}")
 
 
-def test_phase_five_requirements_derivations_gtwr_and_rule5_isolation() -> None:
+def test_requirements_derivations_gtwr_and_rule5_isolation() -> None:
     raw = _raw()
     code = _code()
 
@@ -681,15 +696,15 @@ def test_phase_five_requirements_derivations_gtwr_and_rule5_isolation() -> None:
     assert [(name, short_id, kind) for short_id, name, kind in declared] == [
         (name, spec[0], spec[1]) for name, spec in REQUIREMENTS.items()
     ]
-    assert len(declared) == 13, "framing cap allows at most thirteen requirements"
-    assert not re.search(r"\bsatisfy\b", code), "phase 5 declares no satisfy links"
+    assert len(declared) == 13, "retain all thirteen requirements"
+    assert not re.search(r"\bsatisfy\b", code), "requirements declare no satisfy links"
 
-    # Exactly one DerivesFromNeed per requirement, covering every Phase 4 need.
+    # Exactly one DerivesFromNeed per requirement, covering every need.
     derivations = re.findall(r"\bconnection\s+\w+\s*:\s*DerivesFromNeed\s+connect\s+(\w+)\s+to\s+(\w+)\s*;", code)
     assert len(derivations) == len(REQUIREMENTS)
     derived_by_req = {req: need for need, req in derivations}
     assert len(derived_by_req) == len(REQUIREMENTS)
-    assert set(derived_by_req.values()) == set(NEEDS), "every Phase 4 need derives at least one Phase 5 requirement"
+    assert set(derived_by_req.values()) == set(NEEDS), "every need derives at least one requirement"
 
     all_req_text_parts: list[str] = []
     for name, (short_id, kind, parent_need, method, fragment) in REQUIREMENTS.items():
@@ -753,27 +768,29 @@ def test_phase_five_requirements_derivations_gtwr_and_rule5_isolation() -> None:
         assert f"- {head}:" in terms_text, f"missing term definition: {head}"
         assert head.lower() in all_req_lower, f"unused defined term: {head}"
 
-    # Rule 5 feature-model links (Phase 9, owner decision of 2026-12-06):
-    # oddComplianceMonitorSystem -> visionPilot (in framing); only REQ-ODD-009 -> eclipseSCORE + guestAndroidSDV.
+
+def test_only_the_system_and_exchange_requirement_bind_to_features() -> None:
+    from odd_sources import SYSTEM
+
     watched = {"oddComplianceMonitorSystem", *REQUIREMENTS, *(spec[0] for spec in REQUIREMENTS.values())}
     allowed = {
         (
-            "odd_monitoring_framing.sysml",
+            SYSTEM,
             "oddComplianceMonitorSystem",
             "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::visionPilot",
         ),
         (
-            "odd_monitoring_needs_requirements.sysml",
+            MODEL,
             "reqExchangeODDMonitorOutputsOverEclipseSCORE",
             "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::eclipseSCORE",
         ),
         (
-            "odd_monitoring_needs_requirements.sysml",
+            MODEL,
             "reqExchangeODDMonitorOutputsOverEclipseSCORE",
             "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::guestAndroidSDV",
         ),
     }
-    found_links: set[tuple[str, str, str]] = set()
+    found_links: list[tuple[Path, str, str]] = []
     dep_re = re.compile(r"\bdependency\b[^;{]*\bfrom\b(.*?)\bto\b([^;]+);", re.S)
     for root in MODEL_ROOTS:
         for path in sorted(root.rglob("*.sysml")):
@@ -784,23 +801,21 @@ def test_phase_five_requirements_derivations_gtwr_and_rule5_isolation() -> None:
                     if any(tok in supplier for tok in ("SDVProductLineFeatureTree", "PLEML", "DE4SDV_SDVPlatformStack")):
                         for bare in clients:
                             if bare in watched:
-                                found_links.add((path.name, bare, supplier))
-    assert found_links == allowed, found_links
+                                found_links.append((path, bare, supplier))
+    assert sorted(found_links) == sorted(allowed), found_links
 
 
-def test_phase_five_gap_comments_view_and_guide_parity() -> None:
+def test_annotations_cover_declared_bounds_and_the_observability_limit() -> None:
+    code = _code()
+    assert re.findall(r"\bcomment\s+(\w+)\s+about\s+([\w:]+)", code) == [
+        ("oddBoundsAndFallback", f"{CONTEXT_PACKAGE}::highwayCorridorODD"),
+        ("oddSimulationInputObligations", f"{SYSTEM_PACKAGE}::gapODDObservabilityOracleVsOnboard"),
+    ]
+
+
+def test_requirement_view_and_guide_parity() -> None:
     raw = _raw()
     code = _code()
-
-    assert re.search(
-        rf"\bcomment\s+oddBoundsAndFallbackFixedInPhase5\s+about\s+{FRAMING_PACKAGE}::gapODDNumericBoundsAndDeadlinesOpen\b",
-        raw,
-    )
-    assert re.search(
-        rf"\bcomment\s+oddSystem2ObligationsOfPhase5\s+about\s+{FRAMING_PACKAGE}::gapODDObservabilityOracleVsOnboard\b",
-        raw,
-    )
-
     trace_concern = braced_body(code, "concern oddMonitoringRequirementTraceConcern : RequirementTraceConcern")
     assert "subject;" in trace_concern
     assert re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", trace_concern) == [

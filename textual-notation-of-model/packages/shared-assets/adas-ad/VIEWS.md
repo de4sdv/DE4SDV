@@ -753,7 +753,7 @@ System architects and software developers need the nested software and platform 
 
 ### `oddMonitoringFunctionBreakdownView`
 
-System architects and verification engineers need the functions of the runtime ODD monitor and each phase 5 requirement mapped to its carrying functions.
+System architects and verification engineers need to see which runtime ODD monitor functions carry each allocated requirement.
 
 - **Source:** `odd_monitoring_functional_architecture.sysml`
 - **Viewpoint:** `oddFunctionBreakdownViewpoint` (`SystemFunctionalBreakdownStructureViewpoint`)
@@ -768,7 +768,7 @@ System architects and verification engineers need the functions of the runtime O
 
 ### `oddMonitoringRequirementFunctionMatrixView`
 
-System architects and verification engineers need the functions of the runtime ODD monitor and each phase 5 requirement mapped to its carrying functions.
+System architects and verification engineers need to see which runtime ODD monitor functions carry each allocated requirement.
 
 - **Source:** `odd_monitoring_functional_architecture.sysml`
 - **Viewpoint:** `oddRequirementFunctionViewpoint` (`SystemRequirementTraceabilityViewpoint`)
@@ -782,7 +782,7 @@ System architects and verification engineers need the functions of the runtime O
 
 ### `oddMonitoringSystemProcessView`
 
-Systems engineers and safety experts need to see which external entities exchange operating-condition observations, health metadata, activation requests, fallback triggers and driver notifications.
+Systems engineers and safety experts need to see who supplies observations, health metadata and activation requests.
 
 - **Source:** `odd_monitoring_functional_architecture.sysml`
 - **Viewpoint:** `oddSystemProcessViewpoint` (`SystemProcessViewpoint`)
@@ -797,7 +797,7 @@ Systems engineers and safety experts need to see which external entities exchang
 
 ### `oddMonitoringStateTableView`
 
-Safety experts and systems engineers need to see the fail-closed compliance states of the runtime monitor, independent of the realizing platform.
+Safety experts and systems engineers need to distinguish nominal compliance, boundary warning, exit and unknown fail-closed states.
 
 - **Source:** `odd_monitoring_functional_architecture.sysml`
 - **Viewpoint:** `oddStateTableViewpoint` (`SystemStateViewpoint`)
@@ -811,7 +811,7 @@ Safety experts and systems engineers need to see the fail-closed compliance stat
 
 ### `oddMonitoringFunctionalInterfaceView`
 
-Systems engineers and software developers need the conceptual interfaces of the runtime ODD monitor before phase 7 allocates functions and phase 8 places software.
+Systems engineers and software developers need the conceptual interfaces of the runtime ODD monitor for function allocation and software placement.
 
 - **Source:** `odd_monitoring_functional_architecture.sysml`
 - **Viewpoint:** `oddFunctionalInterfaceViewpoint` (`SystemInterfaceDefinitionViewpoint`)
@@ -841,7 +841,7 @@ System architects and software developers need the logical elements of the runti
 
 ### `oddMonitoringFunctionMappingView`
 
-System architects and verification engineers need each function of phase 6 allocated to the logical element that carries it.
+System architects and verification engineers need each monitor function allocated to the logical element that carries it.
 
 - **Source:** `odd_monitoring_logical_architecture.sysml`
 - **Viewpoint:** `oddFunctionMappingViewpoint` (`SystemFunctionMappingViewpoint`)
@@ -900,12 +900,11 @@ Systems engineers and product-line engineers need the stakeholder needs of the r
 
 ### `oddMonitoringRequirementsView`
 
-Verification engineers and open-source reviewers need each requirement of the runtime ODD monitor traced to the need it derives from.
-
 - **Source:** `odd_monitoring_needs_requirements.sysml`
 - **Viewpoint:** `selectedODDRequirementDefinitionViewpoint` (`SystemRequirementDefinitionViewpoint`)
 - **View type:** `TVD::TableView`
-- **Concern:** `oddMonitoringRequirementTraceConcern`
+- **Concern:** `oddMonitoringRequirementTraceConcern` — Verification engineers and open-source reviewers need each requirement of the runtime ODD monitor traced to the need it derives from.
+- **Concern:** `oddVerdictAndProjectionAssuranceConcern` — Product-line engineers and verification engineers need a measured verdict per requirement for in-ODD operation, inhibition, exit, sensor loss and recovery.
 - **Exposes:** `reqLoadDeterministicProjectedODDRuleset`, `reqEvaluateCODSampleIntoMonitorStateWithin100Ms`, `reqPermitEngagementInsideDeclaredHighwayODD`, `reqWithholdEngagementOutsideDeclaredHighwayODD`, `reqTriggerControlledDisengagementOnODDDeparture`, `reqWithholdEngagementWhenMonitorStateIsUnknownFailClosed`, `reqTriggerFailClosedDisengagementOnObservationLoss`, `reqPublishMonitorStateAndCauseSeparatelyWithin200Ms`, `reqExchangeODDMonitorOutputsOverEclipseSCORE`, `reqRestoreEligibilityAfter3SecondsContinuousRecovery`, `reqRequireNewDriverRequestAfterControlledDisengagement`, `reqIssueZeroCommandsToIndependentEmergencyBrakingPath`, `reqRecordMonitorRunIdentityBeforeFirstSample`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
@@ -960,7 +959,7 @@ System architects, systems engineers and open-source reviewers need to see what 
 
 ### `oddMonitoringPhysicalStructureView`
 
-System architects and product-line engineers need to see which physical and software elements realize the runtime ODD monitor (asmODDBuildsOnDrivingBaseline).
+System architects and product-line engineers need to see which physical and software elements realize the monitor in the assistance configuration.
 
 - **Source:** `odd_monitoring_physical_software_realization.sysml`
 - **Viewpoint:** `oddPhysicalStructureViewpoint` (`PhysicalStructureDefinitionViewpoint`)
@@ -975,7 +974,7 @@ System architects and product-line engineers need to see which physical and soft
 
 ### `oddMonitoringPhysicalLogicalMappingView`
 
-System architects and verification engineers need each phase 7 logical element allocated to the System 1 software element that carries it.
+System architects and verification engineers need each logical element allocated to the System 1 software element that carries it.
 
 - **Source:** `odd_monitoring_physical_software_realization.sysml`
 - **Viewpoint:** `oddPhysicalLogicalMappingViewpoint` (`PhysicalLogicalMappingViewpoint`)
@@ -989,7 +988,7 @@ System architects and verification engineers need each phase 7 logical element a
 
 ### `oddMonitoringPhysicalInternalExchangeView`
 
-System architects and systems engineers need to see which physical roles exchange COD observations, engagement gates and fallback triggers over Eclipse S-CORE.
+System architects and systems engineers need to trace COD observations, engagement gates and fallback triggers over Eclipse S-CORE.
 
 - **Source:** `odd_monitoring_physical_software_realization.sysml`
 - **Viewpoint:** `oddPhysicalInternalExchangeViewpoint` (`PhysicalInternalExchangeViewpoint`)

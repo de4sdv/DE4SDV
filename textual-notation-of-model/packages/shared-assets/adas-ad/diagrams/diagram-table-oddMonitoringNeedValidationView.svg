@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="3574" viewBox="0 0 720 3574" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="3354" viewBox="0 0 720 3354" role="img" aria-labelledby="title description">
   <title id="title">table-oddMonitoringNeedValidationView</title>
   <desc id="description">table-oddMonitoringNeedValidationView. Generated from SysIDE grid CSV.</desc>
   <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
@@ -14,11 +14,11 @@
   <text x="372" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="372" dy="0">Review</tspan>
   </text>
-  <rect x="0" y="94" width="360" height="560" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="0" y="94" width="360" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">engagementPermissionValidationPlan</tspan>
   </text>
-  <rect x="360" y="94" width="360" height="560" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="360" y="94" width="360" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="372" dy="0">For NEED-ODD-001, a planned stakeholder</tspan>
     <tspan x="372" dy="20">review. While nominal highway driving runs</tspan>
@@ -45,15 +45,14 @@
     <tspan x="372" dy="20">product-line engineers confirm which</tspan>
     <tspan x="372" dy="20">element loads the projected ruleset</tspan>
     <tspan x="372" dy="20">separately from System 2 tools</tspan>
-    <tspan x="372" dy="20">(gapODDOpenODDProjectionContractOpen,</tspan>
-    <tspan x="372" dy="20">gapODDProductLineAdmissionOpen)?</tspan>
+    <tspan x="372" dy="20">(gapODDProductLineAdmissionOpen)?</tspan>
   </text>
-  <rect x="0" y="654" width="360" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="634" width="360" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">engagementWithholdingValidationPlan</tspan>
   </text>
-  <rect x="360" y="654" width="360" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="372" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="360" y="634" width="360" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="372" dy="0">For NEED-ODD-002, a planned stakeholder</tspan>
     <tspan x="372" dy="20">review. While pre-activation inhibition</tspan>
     <tspan x="372" dy="20">runs (SC-ODD-002), can verification</tspan>
@@ -64,12 +63,12 @@
     <tspan x="372" dy="20">highway corridor or operating condition</tspan>
     <tspan x="372" dy="20">lies outside the declared envelope?</tspan>
   </text>
-  <rect x="0" y="854" width="360" height="360" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="834" width="360" height="360" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">envelopeExitValidationPlan</tspan>
   </text>
-  <rect x="360" y="854" width="360" height="360" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="372" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="360" y="834" width="360" height="360" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="372" dy="0">For NEED-ODD-003, a planned stakeholder</tspan>
     <tspan x="372" dy="20">review. While environmental exit and speed</tspan>
     <tspan x="372" dy="20">or zone boundary exit run (SC-ODD-003 and</tspan>
@@ -86,14 +85,14 @@
     <tspan x="372" dy="20">and systems engineers confirm how ODD</tspan>
     <tspan x="372" dy="20">state, inhibition cause and exit cause</tspan>
     <tspan x="372" dy="20">reach AAOS SDV beside the INC-DRIVING-002</tspan>
-    <tspan x="372" dy="20">candidate (gapODDFallbackMechanismOpen)?</tspan>
+    <tspan x="372" dy="20">candidate?</tspan>
   </text>
-  <rect x="0" y="1214" width="360" height="300" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1194" width="360" height="280" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">failClosedWithholdingValidationPlan</tspan>
   </text>
-  <rect x="360" y="1214" width="360" height="300" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="372" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="360" y="1194" width="360" height="280" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="1218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="372" dy="0">For NEED-ODD-004, a planned stakeholder</tspan>
     <tspan x="372" dy="20">review. While stale or unavailable</tspan>
     <tspan x="372" dy="20">observations run during pre-activation</tspan>
@@ -106,15 +105,14 @@
     <tspan x="372" dy="20">safety experts and systems engineers</tspan>
     <tspan x="372" dy="20">confirm how pre-activation gating depends</tspan>
     <tspan x="372" dy="20">on the platform-independent unknown fail-</tspan>
-    <tspan x="372" dy="20">closed monitor state</tspan>
-    <tspan x="372" dy="20">(gapODDCameraPathLossCarryover)?</tspan>
+    <tspan x="372" dy="20">closed monitor state?</tspan>
   </text>
-  <rect x="0" y="1514" width="360" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1474" width="360" height="300" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">failClosedExitValidationPlan</tspan>
   </text>
-  <rect x="360" y="1514" width="360" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="372" y="1538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="360" y="1474" width="360" height="300" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="1498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="372" dy="0">For NEED-ODD-005, a planned stakeholder</tspan>
     <tspan x="372" dy="20">review. While stale or unavailable</tspan>
     <tspan x="372" dy="20">observations run during active assistance</tspan>
@@ -128,16 +126,14 @@
     <tspan x="372" dy="20">and systems engineers inspect the</tspan>
     <tspan x="372" dy="20">platform-independent fail-closed monitor</tspan>
     <tspan x="372" dy="20">states across freshness supervision and</tspan>
-    <tspan x="372" dy="20">exit triggering</tspan>
-    <tspan x="372" dy="20">(gapODDCameraPathLossCarryover,</tspan>
-    <tspan x="372" dy="20">gapODDFallbackMechanismOpen)?</tspan>
+    <tspan x="372" dy="20">exit triggering?</tspan>
   </text>
-  <rect x="0" y="1854" width="360" height="460" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1774" width="360" height="440" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">occupantNotificationValidationPlan</tspan>
   </text>
-  <rect x="360" y="1854" width="360" height="460" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="372" y="1878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="360" y="1774" width="360" height="440" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="1798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="372" dy="0">For NEED-ODD-006, a planned stakeholder</tspan>
     <tspan x="372" dy="20">review. While the six highway ODD</tspan>
     <tspan x="372" dy="20">scenarios run (SC-ODD-001 to SC-ODD-006),</tspan>
@@ -158,15 +154,14 @@
     <tspan x="372" dy="20">(gapODDObservabilityOracleVsOnboard)? Can</tspan>
     <tspan x="372" dy="20">systems engineers and safety experts</tspan>
     <tspan x="372" dy="20">confirm that driver ODD notifications stay</tspan>
-    <tspan x="372" dy="20">distinct from collision warnings</tspan>
-    <tspan x="372" dy="20">(gapODDHmiPresentationBoundaryOpen)?</tspan>
+    <tspan x="372" dy="20">distinct from collision warnings?</tspan>
   </text>
-  <rect x="0" y="2314" width="360" height="300" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="2338" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="2214" width="360" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">eligibilityRecoveryValidationPlan</tspan>
   </text>
-  <rect x="360" y="2314" width="360" height="300" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="372" y="2338" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="360" y="2214" width="360" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="2238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="372" dy="0">For NEED-ODD-007, a planned stakeholder</tspan>
     <tspan x="372" dy="20">review. While eligibility recovery runs</tspan>
     <tspan x="372" dy="20">after exit or observation loss (SC-</tspan>
@@ -179,15 +174,14 @@
     <tspan x="372" dy="20">Can safety experts and systems engineers</tspan>
     <tspan x="372" dy="20">confirm how recovery hysteresis fits into</tspan>
     <tspan x="372" dy="20">the platform-independent fail-closed</tspan>
-    <tspan x="372" dy="20">monitor state machine</tspan>
-    <tspan x="372" dy="20">(gapODDNumericBoundsAndDeadlinesOpen)?</tspan>
+    <tspan x="372" dy="20">monitor state machine?</tspan>
   </text>
-  <rect x="0" y="2614" width="360" height="220" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="2638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="2494" width="360" height="220" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2518" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">manualReEngagementValidationPlan</tspan>
   </text>
-  <rect x="360" y="2614" width="360" height="220" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="372" y="2638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="360" y="2494" width="360" height="220" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="2518" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="372" dy="0">For NEED-ODD-008, a planned stakeholder</tspan>
     <tspan x="372" dy="20">review. While eligibility recovery runs</tspan>
     <tspan x="372" dy="20">after exit or observation loss (SC-</tspan>
@@ -199,12 +193,12 @@
     <tspan x="372" dy="20">engagement rather than re-engaging</tspan>
     <tspan x="372" dy="20">automatically?</tspan>
   </text>
-  <rect x="0" y="2834" width="360" height="320" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="2858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="2714" width="360" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2738" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">emergencyBrakingIndependenceValidationPlan</tspan>
   </text>
-  <rect x="360" y="2834" width="360" height="320" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="372" y="2858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="360" y="2714" width="360" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="2738" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="372" dy="0">For NEED-ODD-009, a planned stakeholder</tspan>
     <tspan x="372" dy="20">review. While the six highway ODD</tspan>
     <tspan x="372" dy="20">scenarios run (SC-ODD-001 to SC-ODD-006),</tspan>
@@ -217,16 +211,14 @@
     <tspan x="372" dy="20">system architects and systems engineers</tspan>
     <tspan x="372" dy="20">confirm that the Eclipse S-CORE monitoring</tspan>
     <tspan x="372" dy="20">and notification path leaves the protected</tspan>
-    <tspan x="372" dy="20">AEBS path unaltered</tspan>
-    <tspan x="372" dy="20">(oddAEBSModificationOutOfScope,</tspan>
-    <tspan x="372" dy="20">gapODDFallbackMechanismOpen)?</tspan>
+    <tspan x="372" dy="20">AEBS path unaltered?</tspan>
   </text>
-  <rect x="0" y="3154" width="360" height="420" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="3178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="2994" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="3018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">oddRunIdentityValidationPlan</tspan>
   </text>
-  <rect x="360" y="3154" width="360" height="420" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="372" y="3178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="360" y="2994" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="3018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="372" dy="0">For NEED-ODD-010, a planned stakeholder</tspan>
     <tspan x="372" dy="20">review. While the six highway ODD</tspan>
     <tspan x="372" dy="20">scenarios run (SC-ODD-001 to SC-ODD-006),</tspan>
@@ -239,13 +231,10 @@
     <tspan x="372" dy="20">edited parallel ODD copy? Does each</tspan>
     <tspan x="372" dy="20">verdict bind to the scenario table,</tspan>
     <tspan x="372" dy="20">simulator build and Town06_Opt single-</tspan>
-    <tspan x="372" dy="20">configuration limits</tspan>
-    <tspan x="372" dy="20">(asmODDSimulatedWorldStandsIn,</tspan>
-    <tspan x="372" dy="20">gapODDOpenODDProjectionContractOpen,</tspan>
-    <tspan x="372" dy="20">gapODDCameraPathLossCarryover)? Does every</tspan>
-    <tspan x="372" dy="20">pass or fail verdict remain an honest</tspan>
-    <tspan x="372" dy="20">outcome with no hardware sensor, on-road,</tspan>
-    <tspan x="372" dy="20">safety, SOTIF or product-line admission</tspan>
-    <tspan x="372" dy="20">claim (gapODDProductLineAdmissionOpen)?</tspan>
+    <tspan x="372" dy="20">configuration limits? Does every pass or</tspan>
+    <tspan x="372" dy="20">fail verdict remain an honest outcome with</tspan>
+    <tspan x="372" dy="20">no hardware sensor, on-road, safety, SOTIF</tspan>
+    <tspan x="372" dy="20">or product-line admission claim</tspan>
+    <tspan x="372" dy="20">(gapODDProductLineAdmissionOpen)?</tspan>
   </text>
 </svg>

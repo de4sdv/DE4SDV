@@ -2,32 +2,20 @@
  * DE4SDV Operational Design Domain (ODD) monitoring variability and
  * configuration model slice.
  *
- * INC-ODD-001, phase 9: the configured product of the runtime ODD monitor,
- * carrying configuration identity ODD-CONFIG-001. It composes two parts. The
- * first part is the platform-stack projection that the configurator generates
- * from the receipt of driver_assistance_visionpilot_score_reference.sysml. The
- * second part is the phase 8 physical and software realization of the runtime
- * ODD monitor (ODDMonitoringPhysicalSystem).
+ * ODD-CONFIG-001 composes the platform-stack projection and the physical
+ * and software realization of the monitor (ODDMonitoringPhysicalSystem).
+ * Neither the highway ODD specification nor the monitor adds a feature.
+ * The configurator generates DriverAssistanceVisionPilotSCOREReference from
+ * the receipt for driver_assistance_visionpilot_score_reference.sysml.
+ * The same configuration serves DRIVING-CONFIG-002, HMI-CONFIG-001,
+ * EE-CONFIG-001 and EE-CONFIG-002. Each product has a separate identity.
+ * The feature configuration and generated projection own the selections.
+ * This package names selected layers but does not select variants.
  *
- * Phase 3 records no feature-model delta for highway ODD specification or
- * runtime ODD monitoring. Therefore, this phase reuses the VisionPilot S-CORE
- * reference configuration of INC-DRIVING-002. It changes no feature, no
- * constraint, no shared asset, no configuration, no receipt, and no
- * projection. The configured product types its platform stack by the generated
- * projection DriverAssistanceVisionPilotSCOREReference. That same
- * configuration configures DRIVING-CONFIG-002, HMI-CONFIG-001,
- * EE-CONFIG-001, and EE-CONFIG-002; by the kernel, one configuration can
- * configure multiple configured products. The feature configuration and generated projection own
- * every variant selection. No element here restates them. Its docs name
- * selected layers, and a guard test keeps those names equal to the receipt.
- *
- * Rule 5 of the increment workflow (dependency form, owner decision of
- * 2026-12-06) sits beside its clients. In the framing package,
- * oddComplianceMonitorSystem depends on visionPilot because INC-ODD-001 scopes
- * one highway ODD monitor for the INC-DRIVING-002 candidate. In the needs and
- * requirements package, only REQ-ODD-009 depends on eclipseSCORE and
- * guestAndroidSDV. The remaining twelve requirements carry zero feature links
- * of their own. This package holds no rule-5 link.
+ * The monitor depends on visionPilot in the shared ADAS/AD system model.
+ * Only REQ-ODD-009 also depends on eclipseSCORE and guestAndroidSDV in the
+ * needs and requirements package. The other twelve requirements have no
+ * feature dependencies of their own. These traces do not derive a product.
  *
  * The receipt records the configuration as valid, and the governed scope does
  * not admit it. The configured product specializes ProductLineConfiguredProduct
@@ -46,11 +34,11 @@ package DE4SDV_ODDMonitoringVariabilityConfiguration {
     doc /*
      * Configured product of the runtime ODD monitor in the VisionPilot S-CORE
      * reference configuration. It composes the generated platform-stack
-     * projection beside ODDMonitoringPhysicalSystem from phase 8. That
+     * projection beside ODDMonitoringPhysicalSystem. That
      * realization covers the central computer hosting
      * ODDComplianceMonitorSoftwareRealization and Eclipse S-CORE services,
      * plus the SDV Core and IVI AAOS SDV guests. Local parts compose the
-     * projection and phase 8 realization; they select no variant.
+     * projection and realization; they select no variant.
      *
      * Two bindings connect the central computer's referenced main-side layers
      * to the selected stack. The first binding equates centralComputer.os to
@@ -71,10 +59,9 @@ package DE4SDV_ODDMonitoringVariabilityConfiguration {
      * AndroidSDVMiddleware.
      *
      * The reused configuration also selects camera sensing, the HMI display,
-     * adaptive cruise control, and lane-keep assist. No shared asset resolves
-     * those selections in SysML, so the projection lists them outside the
-     * stack bindings. This increment claims nothing of adaptive cruise control
-     * or lane-keep assist.
+     * adaptive cruise control, and lane-keep assist. The projection lists
+     * those selections outside the stack bindings. This product makes no
+     * claim about adaptive cruise control or lane-keep assist.
      *
      * This definition specializes ProductLineConfiguredProduct and no
      * member-product type because the governed scope does not admit the reused
@@ -90,32 +77,26 @@ package DE4SDV_ODDMonitoringVariabilityConfiguration {
 
   part <'ODD-CONFIG-001'> configuredProduct : ODDMonitoringVisionPilotSCOREConfiguredProduct {
     doc /*
-     * ODD-CONFIG-001: configuration identity that phase 10 evidence of
-     * INC-ODD-001 binds, matching DRIVING-CONFIG-002, HMI-CONFIG-001,
-     * EE-CONFIG-001, and EE-CONFIG-002. This identity binds the exact receipt from which the
-     * configurator generated DriverAssistanceVisionPilotSCOREReference.
-     * receiptSha256 holds the SHA-256 of
-     * model-based-product-line-engineering/feature-models/receipts/sdv_product_line.receipt.json,
-     * which evaluates driverAssistanceVisionPilotSCOREReference. A future
-     * receipt re-cut preserves this identity and rebinds receiptSha256 here.
-     * Any pull request that rebinds it states whether the configuration's own
-     * receipt record changed. Phase 10 evidence binding ODD-CONFIG-001 also
-     * records the receipt SHA-256 it ran against.
+     * ODD-CONFIG-001 identifies the monitored configuration. The attribute
+     * receiptSha256 binds the receipt for driverAssistanceVisionPilotSCOREReference:
+     * model-based-product-line-engineering/feature-models/receipts/sdv_product_line.receipt.json.
+     * A receipt refresh preserves the identity and updates the digest here.
+     * Each pull request that updates the digest reports whether this
+     * configuration's record changed. The retained evidence keeps the
+     * receipt digest from its run.
      *
-     * This product inherits two open phase 8 realization gaps and the phase 0
-     * admission gap. GAP-ODD-001 covers the unbuilt mw::com 7423 engagement
-     * gate consumer seam inside the INC-DRIVING-002 candidate. GAP-ODD-002
-     * covers the unbuilt AAOS SDV Core 0x4df4 broker catalog, Data Tunnel
-     * topic, and IVI presentation app. gapODDProductLineAdmissionOpen keeps
-     * ADR 0014 scope admission outside this increment. On the verification
-     * bench, System 2 simulation infrastructure stands in for the highway world,
-     * weather injection, and vehicle feeds outside System 1.
+     * Two realization gaps remain. GAP-ODD-001 covers gate consumer
+     * wiring inside VisionPilot, not the standalone consumer on mw::com
+     * 7423. GAP-ODD-002 covers IVI installation and execution of the
+     * presentation app, not the broker entry for 0x4df4. The admission
+     * decision under ADR 0014 remains open (gapODDProductLineAdmissionOpen).
+     * System 2 supplies the simulated highway, weather and vehicle feeds.
      *
      * Configuration evidence only. This usage proves no ODD monitor, candidate
      * gate, gateway, presentation, or platform behavior and no requirement
      * satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "1f2f80caa8df00bc1ed0d090b67fa333d18926ee1d62dca300c4b9fb5f576938";
+    attribute receiptSha256 : ScalarValues::String = "a1864a3d7e42bc47fc0cf9bebbe90f7971f796160eb4b51abaa4f454fc096c8d";
   }
 
   dependency oddConfiguredRealizationTrace
@@ -129,7 +110,7 @@ package DE4SDV_ODDMonitoringVariabilityConfiguration {
     to DE4SDV_ODDMonitoringPhysicalSoftwareRealization::gapODDStatusGuestBrokerAndAppUnbuilt;
   dependency oddConfiguredProductAdmissionGap
     from configuredProduct
-    to DE4SDV_ODDMonitoringFraming::gapODDProductLineAdmissionOpen;
+    to DE4SDV_ODDMonitoringSystem::gapODDProductLineAdmissionOpen;
 
   concern oddProductLineConfigurationConcern : ProductLineConfigurationConcern {
     doc /*
@@ -151,10 +132,10 @@ package DE4SDV_ODDMonitoringVariabilityConfiguration {
     doc /*
      * System architects, verification engineers and open-source reviewers need
      * the assembly of ODD-CONFIG-001. It pairs the platform-stack projection
-     * with ODDMonitoringPhysicalSystem from phase 8. Two bindings connect the
+     * with ODDMonitoringPhysicalSystem. Two bindings connect the
      * central computer's referenced OS and hypervisor to the selected Linux
      * and KVM variants. Owned S-CORE services and guest VM layers remain
-     * unbound beside the stack. Phase 10 then verifies one configured product.
+     * unbound beside the stack. The cases target one configured product.
      * This concern addresses assembled assets, not the variation space.
      */
     subject;
@@ -205,11 +186,11 @@ package DE4SDV_ODDMonitoringVariabilityConfiguration {
       frame oddProductModelAssemblyConcern;
     }
     doc /*
-     * Configured product of INC-ODD-001. Its definition holds the
+     * Configured product for the highway ODD monitor. Its definition holds the
      * platform-stack projection, ODDMonitoringPhysicalSystem, and two
      * central-computer bindings. The view also exposes the configuredProduct
-     * usage ODD-CONFIG-001 that phase 10 evidence binds. It filters out
-     * phase 8 allocations because they target standalone phase 8 usages.
+     * usage ODD-CONFIG-001 that the evidence identifies. It filters out
+     * allocations that target standalone physical usages.
      */
     expose ODDMonitoringVisionPilotSCOREConfiguredProduct;
     expose ODDMonitoringVisionPilotSCOREConfiguredProduct::oddPlatformStack;

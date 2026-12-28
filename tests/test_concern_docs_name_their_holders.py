@@ -13,8 +13,8 @@ A concern without a doc shows no text that could name the wrong party, so it is
 not checked; the count of documented concerns is pinned so that deleting a doc
 cannot make the check pass.
 
-Charters identify the remaining HMI and ODD packages. Discover the two driving
-candidates and the shared visualization bench directly from their sources.
+Only the HMI packages still rely on a charter. Discover the ODD monitor,
+driving candidates and shared visualization bench directly from their sources.
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ from pathlib import Path
 import pytest
 
 from driving_sources import assistance_sources, closed_loop_sources
+from odd_sources import odd_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ROOT / "textual-notation-of-model" / "packages"
@@ -33,8 +34,6 @@ PACKAGES = ROOT / "textual-notation-of-model" / "packages"
 CHARTERS = {
     "INC-HMI-001": ("features/hmi/hmi_display_framing.sysml",
                     "hmiDisplayCharter", "HMI001", 12),
-    "INC-ODD-001": ("features/odd/odd_monitoring_framing.sysml",
-                    "oddMonitoringCharter", "ODD001", 22),
 }
 
 #: kernel stakeholder role -> the words a doc uses for it (singular; plurals contain it)
@@ -99,6 +98,8 @@ def _sources():
     for increment, (charter_file, charter, _prefix, _least) in CHARTERS.items():
         for package in _expected_artifacts(charter_file, charter):
             yield increment, package_files[package]
+    for path in odd_sources():
+        yield "ODD", path
     for path in closed_loop_sources():
         yield "ClosedLoop", path
     for path in assistance_sources():
@@ -134,13 +135,13 @@ def test_every_charter_package_resolves_to_one_file():
 
 
 PREFIXES = {key: entry[2] for key, entry in CHARTERS.items()} | {
-    "AEBSVisualization": "AEBS010", "ClosedLoop": "DRIVING001", "Assistance": "DRIVING002",
+    "AEBSVisualization": "AEBS010", "ClosedLoop": "DRIVING001", "Assistance": "DRIVING002", "ODD": "ODD001",
 }
 
 
 def test_every_scope_keeps_its_documented_concerns():
     minimum = {key: entry[3] for key, entry in CHARTERS.items()} | {
-        "AEBSVisualization": 7, "ClosedLoop": 12, "Assistance": 7,
+        "AEBSVisualization": 7, "ClosedLoop": 12, "Assistance": 7, "ODD": 21,
     }
     for scope, least in minimum.items():
         names = [name for key, name, *_rest in DOCUMENTED if key == scope]

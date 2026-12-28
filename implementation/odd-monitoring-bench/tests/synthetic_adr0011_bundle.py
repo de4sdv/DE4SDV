@@ -386,7 +386,7 @@ def build_synthetic_export_bundle(
         sched_attrs.update(schedule_overrides)
 
     role_specs = [
-        ("framingModelConfigRole", "sysml_framing", "textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml"),
+        ("framingModelConfigRole", "sysml_framing", "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"),
         ("operationalDomainModelConfigRole", "sysml_operational_domain_types", "textual-notation-of-model/packages/architecture/operational_domain.sysml"),
         ("operationalContextModelConfigRole", "sysml_operational_context", "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_operational_context.sysml"),
         ("needsRequirementsModelConfigRole", "sysml_needs_and_requirements", "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"),

@@ -314,11 +314,12 @@ VIEWPOINT_RE = re.compile(
     rf"\bviewpoint\s+{SHORT_NAME}([A-Za-z_]\w*)\s*:\s*({QUALIFIED_NAME})\s*\{{"
 )
 FRAME_RE = re.compile(
-    rf"\bframe\s+(?:concern\s+)?({QUALIFIED_NAME}(?:\.\w+)*)\s*(?::\s*{QUALIFIED_NAME}\s*)?[;{{]"
+    rf"\bframe\s+(?P<declaration>concern\s+)?(?P<name>{QUALIFIED_NAME}(?:\.\w+)*)"
+    rf"\s*(?::\s*{QUALIFIED_NAME}\s*)?[;{{]"
 )
-PACKAGE_RE = re.compile(rf"\bpackage\s+({QUALIFIED_NAME})\s*\{{")
+PACKAGE_RE = re.compile(rf"\bpackage\s+{SHORT_NAME}({QUALIFIED_NAME})\s*\{{")
 IMPORT_RE = re.compile(rf"\bimport\s+({QUALIFIED_NAME})::(\w+|\*)\s*;")
-CONCERN_RE = re.compile(r"\bconcern\s+(\w+)\b[^;{}]*\{")
+CONCERN_RE = re.compile(rf"\bconcern\s+{SHORT_NAME}(?!def\b)(\w+)\b[^;{{}}]*[;{{]")
 DOC_RE = re.compile(r"\bdoc\b")
 # Match multiline notes (//* ... */) before ordinary // line notes.
 NON_CODE_RE = re.compile(r"""//?\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""", re.S)
@@ -371,14 +372,41 @@ def _concern_doc(text: str, code: str, start: int) -> str:
     return ""
 
 
+def _scopes(text: str, code: str, owner: str = "", offset: int = 0):
+    """Keep declaration offsets and package boundaries, including sibling packages in one file."""
+    pieces = []
+    pos = 0
+    for package in _direct(PACKAGE_RE, code):
+        start = package.end()
+        body = _body(code, start)
+        end = start + len(body)
+        name = f"{owner}::{package[1]}" if owner else package[1]
+        yield from _scopes(text[start:end], body, name, offset + start)
+        # Do not let a parent discover views or docs inside its child packages.
+        pieces.extend((code[pos:package.start()], " " * (end + 1 - package.start())))
+        pos = end + 1
+    yield owner, offset, text, "".join(pieces) + code[pos:]
+
+
 def _concern_docs(text: str, code: str) -> dict[str, str]:
-    package = PACKAGE_RE.search(code)
-    start = package.end() if package else 0
-    body = _body(code, start) if package else code
-    return {
-        m[1]: _concern_doc(text, code, start + m.end())
-        for m in _direct(CONCERN_RE, body)
-    }
+    docs = {}
+    for match in _direct(CONCERN_RE, code):
+        name = match[1]
+        # An undocumented or ambiguous local name still shadows imports.
+        if name in docs or match[0].endswith(";"):
+            docs[name] = ""
+        else:
+            docs[name] = _concern_doc(text, code, match.end())
+    return docs
+
+
+def _providers(scopes, owners: set[str] | None = None) -> dict[str, dict[str, str]]:
+    found = {}
+    for name, _, text, code in scopes:
+        if name and (owners is None or name in owners):
+            # Never choose between duplicate package declarations by source order.
+            found[name] = {} if name in found else _concern_docs(text, code)
+    return found
 
 
 def _fallback(concern: str) -> str:
@@ -395,34 +423,40 @@ def _external_concerns(folder: Path, owners: set[str]) -> dict[str, dict[str, st
     roots = ("features", "shared-assets")
     if not owners or folder.parent.name not in roots or folder.parent.parent.name != "packages":
         return {}
-    found = {}
-    for root in roots:
-        for path in (folder.parent.parent / root).glob("*/*.sysml"):
-            if path.parent == folder or path.is_symlink() or path.parent.is_symlink():
-                continue
-            text = path.read_text(encoding="utf-8")
-            if not any(owner in text for owner in owners):
-                continue
-            code = _mask_non_code(text)
-            package = PACKAGE_RE.search(code)
-            if package and package[1] in owners:
-                # Never choose between duplicate package declarations by file order.
-                name = package[1]
-                found[name] = {} if name in found else _concern_docs(text, code)
-    return found
+
+    def sources():
+        for root in roots:
+            for path in (folder.parent.parent / root).glob("*/*.sysml"):
+                if path.parent == folder or path.is_symlink() or path.parent.is_symlink():
+                    continue
+                text = path.read_text(encoding="utf-8")
+                if any(owner.split("::", 1)[0] in text for owner in owners):
+                    yield from _scopes(text, _mask_non_code(text))
+
+    return _providers(sources(), owners)
+
+
+def _import_candidates(scope: str, owner: str):
+    """Look up the first segment in the nearest enclosing namespace first."""
+    first = owner.split("::", 1)[0]
+    while scope:
+        yield f"{scope}::{first}", f"{scope}::{owner}"
+        scope = scope.rpartition("::")[0]
+    yield first, owner
 
 
 def _visible_docs(
-    text: str, code: str, packages: dict[str, dict[str, str]], external: dict[str, dict[str, str]],
+    scope: str, text: str, code: str, packages: dict[str, dict[str, str]], external: dict[str, dict[str, str]],
 ) -> tuple[dict[str, str], set[str]]:
     """Keep local precedence. Only named imports can cross folder boundaries."""
-    package = PACKAGE_RE.search(code)
-    body = _body(code, package.end()) if package else code
-    local = packages[package[1]] if package and package[1] in packages else _concern_docs(text, code)
+    local = _concern_docs(text, code)
     visible = dict(local)
     imported = set()
-    for match in _direct(IMPORT_RE, body):
-        owner, member = match.groups()
+    for match in _direct(IMPORT_RE, code):
+        relative, member = match.groups()
+        # A nearer package hides the outer one even if the member is absent.
+        owner = next((path for first, path in _import_candidates(scope, relative)
+                      if first in packages or first in external or path in packages or path in external), relative)
         definitions = packages.get(owner, external.get(owner, {}))
         names = packages.get(owner, {}) if member == "*" else (member,)
         for name in names:
@@ -430,25 +464,31 @@ def _visible_docs(
                 continue
             # A second named import is ambiguous even if its owner is unavailable.
             visible[name] = definitions.get(name, "") if name not in visible else ""
-            # Do not let a missing or ambiguous external import fall back to
-            # an unrelated declaration in the file for a single frame.
-            if owner not in packages:
+            # Named imports retain their meaning when a file moves into this
+            # folder. An ambiguous name must not pick a nested declaration.
+            if member != "*":
                 imported.add(name)
     return visible, imported
 
 
-def _single_explanation(text: str, code: str, name: str) -> str:
+def _single_explanation(text: str, code: str, name: str, inline: int | None) -> str:
     # Preserve the single-concern index's local opening-doc convention.
-    declaration = re.search(rf"\bconcern\s+{re.escape(name)}\b[^;{{}}]*\{{\s*doc\b", code)
-    if declaration:
-        match = re.match(r"\s*/\*(.*?)\*/", text[declaration.end():], re.S)
+    start = inline
+    if start is None:
+        local = [m for m in _direct(CONCERN_RE, code) if m[1] == name]
+        if len(local) != 1 or local[0][0].endswith(";"):
+            return _fallback(name)
+        start = local[0].end()
+    doc = re.match(r"\s*doc\b", code[start:])
+    if doc:
+        match = re.match(r"\s*/\*(.*?)\*/", text[start + doc.end():], re.S)
         if match:
             return _first_sentence(_clean_doc(match[1]))
     return _fallback(name)
 
 
 def _parse_view(
-    text: str, code: str, view: re.Match, docs: dict[str, str], cross_folder: set[str] | None = None,
+    text: str, code: str, view: re.Match, docs: dict[str, str], named_imports: set[str] | None = None,
 ) -> ViewSpec:
     block = _body(code, view.end())
     spec = ViewSpec(name=view[1], view_type=view[2] or "")
@@ -462,17 +502,27 @@ def _parse_view(
             (vp.end() + frame.end(), frame)
             for frame in _direct(FRAME_RE, _body(block, vp.end()))
         )
+    inline = None
+    undocumented = set()
     for end, frame in sorted(frames):
-        name = frame[1]
+        name = frame["name"]
         doc = docs.get(name)
         if frame[0].endswith("{"):
-            doc = _concern_doc(text, code, view.end() + end)
+            start = view.end() + end
+            if inline is None:
+                inline = start
+            doc = _concern_doc(text, code, start)
+        elif frame["declaration"]:
+            # An inline declaration without a body has no documentation of its own.
+            undocumented.add(name)
+            spec.concerns[name] = _fallback(name)
+            continue
         spec.concerns.setdefault(name, doc or _fallback(name))
-    # Keep the existing opening-doc convention within a folder. A moved
-    # view can also name its framing concern explicitly in another folder.
-    inline = any(frame[0].endswith("{") for _, frame in frames)
-    if len(spec.concerns) == 1 and (inline or not cross_folder or spec.concern not in cross_folder):
-        spec.concerns[spec.concern] = _single_explanation(text, code, spec.concern)
+    # Local and inline concerns keep the opening-doc convention. A named
+    # import uses the provider's explanation regardless of folder.
+    if (len(spec.concerns) == 1 and spec.concern not in undocumented
+            and (inline is not None or not named_imports or spec.concern not in named_imports)):
+        spec.concerns[spec.concern] = _single_explanation(text, code, spec.concern, inline)
     spec.exposes = [
         text[view.end() + m.start(1) : view.end() + m.end(1)]
         for m in EXPOSE_RE.finditer(block) if m[1] != spec.name
@@ -486,10 +536,20 @@ def _parse_view(
     return spec
 
 
+def _views(scopes, packages, external) -> list[ViewSpec]:
+    ordered = []
+    for scope, offset, text, code in scopes:
+        if not VIEW_RE.search(code):
+            continue
+        docs, named_imports = _visible_docs(scope, text, code, packages, external)
+        for view in VIEW_RE.finditer(code):
+            ordered.append((offset + view.start(), _parse_view(text, code, view, docs, named_imports)))
+    return [spec for _, spec in sorted(ordered)]
+
+
 def parse_view_spec(model_text: str, name: str) -> ViewSpec | None:
-    code = _mask_non_code(model_text)
-    view = next((m for m in VIEW_RE.finditer(code) if m[1] == name), None)
-    return _parse_view(model_text, code, view, _concern_docs(model_text, code)) if view else None
+    scopes = list(_scopes(model_text, _mask_non_code(model_text)))
+    return next((v for v in _views(scopes, _providers(scopes), {}) if v.name == name), None)
 
 
 def artifact_filename(view_name: str, view_type: str) -> str:
@@ -502,26 +562,27 @@ def artifact_filename(view_name: str, view_type: str) -> str:
 
 
 def collect_views(folder: Path) -> list[tuple[Path, list[ViewSpec]]]:
-    sources = []
-    packages = {}
+    sources = {}
+    owners = set()
     for path in sorted(folder.glob("*.sysml")):
         text = path.read_text(encoding="utf-8")
-        code = _mask_non_code(text)
-        sources.append((path, text, code))
-        package = PACKAGE_RE.search(code)
-        if package and "concern" in code:
-            packages[package[1]] = _concern_docs(text, code)
-    owners = set()
-    for _, _, code in sources:
-        framed = {frame[1] for frame in FRAME_RE.finditer(code)}
-        owners.update(m[1] for m in IMPORT_RE.finditer(code) if m[2] in framed and m[1] not in packages)
+        sources[path] = list(_scopes(text, _mask_non_code(text)))
+        for scope, _, _, code in sources[path]:
+            framed = {frame["name"] for frame in FRAME_RE.finditer(code) if not frame["declaration"]}
+            for match in _direct(IMPORT_RE, code):
+                if match[2] in framed:
+                    for first, path_name in _import_candidates(scope, match[1]):
+                        owners.update((first, path_name))
+    packages = _providers(scope for scopes in sources.values() for scope in scopes)
     external = _external_concerns(folder, owners)
+    # A provider beside the view is no more authoritative than one elsewhere.
+    for owner in packages.keys() & external.keys():
+        packages[owner] = {}
     out = []
-    for path, text, code in sources:
-        views = list(VIEW_RE.finditer(code))
+    for path, scopes in sources.items():
+        views = _views(scopes, packages, external)
         if views:
-            docs, cross_folder = _visible_docs(text, code, packages, external)
-            out.append((path, [_parse_view(text, code, view, docs, cross_folder) for view in views]))
+            out.append((path, views))
     return out
 
 

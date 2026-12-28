@@ -1,33 +1,8 @@
-"""INC-ODD-001 phase 10 (slices 10a and 10b-1): planned verification cases,
-System 2 bench runtime topology, and assurance structure.
+"""Structural checks for the ODD verification bench, cases and bounded assurance argument.
 
-Lexical and structural pins on DE4SDV_ODDMonitoringVerificationEvidence, not semantic validation:
-
-- charter placement right after DE4SDV_ODDMonitoringVariabilityConfiguration;
-- bounded scenario (SC-ODD-001..SC-ODD-006) and evidence-outcome enums plus a total verdict map
-  onto VerdictKind;
-- two retained evidence record schemas (RetainedODDMonitoringRunEvidence and
-  RetainedODDMonitoringRealizationInspection) with exact (name, type) attributes, binding
-  ODD-CONFIG-001, receipt SHA-256 and the single generated-on-the-fly
-  highway_corridor.openodd.json / odd_run_identity.json contract, with zero retained instances in
-  slice 10a and every requirement REQ-ODD-001..REQ-ODD-013 kept at VVStatus::NotStarted;
-- verification bench ODDMonitoringVerificationBench binding ODD-CONFIG-001 and oddMonitorSoftware
-  (no member-product claim), System 2 performer oddMonitoringVerificationSystem, and open gap
-  GAP-ODD-003 (gapODDVerificationEnvironmentOpen) continuing open framing and Phase 8 gaps and
-  assumptions while bounding readiness probe P1 (odd-p1-20261205T224415Z) as feasibility data only;
-- thirteen 1:1 verification case definitions and usages (VC-ODD-001..VC-ODD-013) matching
-  REQ-ODD-001..REQ-ODD-013 methods (inspect for REQ-ODD-001, analyze for REQ-ODD-012, test for the
-  other eleven), exact verificationMethod/Scenarios/Criteria/Status attributes, judged-run and
-  inconclusive rules, and zero satisfy statements;
-- seven assurance claims covering all seven non-boundary Phase 1 concerns parsed from framing,
-  seven supporting arguments citing all thirteen verification cases, fourteen counter-claims
-  binding all eight framing OutOfScopeItems plus assumptions, engineering question and open gaps,
-  and both canonical Phase 10 views (oddMonitoringAssuranceView framing
-  oddVerdictAndProjectionAssuranceConcern and oddMonitoringVerificationCasesView framing
-  oddMonitoringVerificationCasesConcern) plus GRID_METADATA and VIEWS.md parity;
-- unique top-level declared names, naming acceptance, lexical hygiene, prose clarity (slice and
-  guide Phase 10a), single OpenODD JSON discipline (zero YAML or second-JSON drift) and guide
-  Phase 10a parity.
+The configured monitor is the System 1 subject. System 2 owns the environment,
+its simulation assumption and the retained campaign records. These source checks
+do not replace Syside validation or confer a verdict on a different revision.
 """
 
 from __future__ import annotations
@@ -42,17 +17,19 @@ if str(ROOT) not in sys.path:
 
 from scripts import check_naming, check_prose_clarity  # noqa: E402
 from scripts.render_grid_csv import GRID_METADATA  # noqa: E402
-from sysml_shapes import braced_body, strip_comments  # noqa: E402
-from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: E402
-from test_odd_monitoring_physical_software_realization import (  # noqa: E402
-    CLAUSE_NUMBER,
-    GENERIC_REVIEWERS,
-)
+from sysml_shapes import braced_body, strip_comments, verification_code  # noqa: E402
 
-ODD = ROOT / "textual-notation-of-model" / "packages" / "features" / "odd"
+PAST_BEHAVIOR = re.compile(
+    r"(?i)\b(?:braked|stopped|rejected|detected|routed|forwarded|passed|failed|"
+    r"dropped|recovered|crashed|hung|delivered)\b"
+)
+APPROVAL = re.compile(r"(?i)\b(?:compliant|complies|certified|homologated|type-approved|admitted)\b")
+DATED = re.compile(r"(?i)\b(?:already|still|yet|today|currently|settled?)\b")
+CLAUSE_NUMBER = re.compile(r"(?i)\b(?:clause|section|chapter)\s+\d+(?:\.\d+)*\b")
+GENERIC_REVIEWERS = re.compile(r"(?<!open-source )\breviewers?\b", re.IGNORECASE)
+
 SHARED = ROOT / "textual-notation-of-model/packages/shared-assets"
 SLICE = SHARED / "verification/odd_monitoring_verification_evidence.sysml"
-FRAMING = ODD / "odd_monitoring_framing.sysml"
 NEEDS = SHARED / "adas-ad/odd_monitoring_needs_requirements.sysml"
 VIEWS_INDEX = SLICE.parent / "VIEWS.md"
 GUIDE = ROOT / "docs" / "guides" / "odd-monitoring-increment.md"
@@ -115,7 +92,7 @@ CASES = [
         "(inspect, analyze)",
         "both",
         "inspect, analyze",
-        "Phase 8 realization, full monitor software, and judged runs (SC-ODD-001 to SC-ODD-006)",
+        "Physical and software realization, full monitor software, and judged runs (SC-ODD-001 to SC-ODD-006)",
         "Pass if realization inspection and judged run identity records show the full runtime ODD monitor reads every bound solely from deterministic SysML-projected highway_corridor.openodd.json with zero overrides and zero parallel copies; fail on override or drift; inconclusive if missing or unjudged.",
     ),
     (
@@ -211,7 +188,7 @@ CASES = [
         "(test, analyze)",
         "both",
         "test, analyze",
-        "Phase 8 realization and SC-ODD-001 to SC-ODD-006",
+        "Physical and software realization and SC-ODD-001 to SC-ODD-006",
         "Pass if realization inspection and judged run bus traces confirm all permit/inhibit gates and controlled disengagement triggers traverse Eclipse S-CORE to candidate and status publications traverse Eclipse S-CORE toward AAOS SDV; fail on bypass; inconclusive if missing or unjudged.",
     ),
     (
@@ -247,7 +224,7 @@ CASES = [
         "analyze",
         "both",
         "analyze",
-        "Phase 8 realization, monitor code and SC-ODD-001 to SC-ODD-006",
+        "Physical and software realization, monitor code and SC-ODD-001 to SC-ODD-006",
         "Pass if realization analysis and judged run bus traces show zero static interfaces, commands, gates, or state overrides to protected AEBS; fail on any hook or command; inconclusive if missing or unjudged.",
     ),
     (
@@ -273,17 +250,9 @@ ENVIRONMENT_DEPENDENCIES = {
         "gapODDVerificationEnvironmentOpen",
         "oddMonitoringVerificationSystem",
     ),
-    "oddEnvironmentGapContinuesOpenODDProjection": (
-        "gapODDVerificationEnvironmentOpen",
-        "gapODDOpenODDProjectionContractOpen",
-    ),
     "oddEnvironmentGapContinuesObservabilityBoundary": (
         "gapODDVerificationEnvironmentOpen",
         "gapODDObservabilityOracleVsOnboard",
-    ),
-    "oddEnvironmentGapContinuesCameraCarryover": (
-        "gapODDVerificationEnvironmentOpen",
-        "gapODDCameraPathLossCarryover",
     ),
     "oddEnvironmentGapContinuesCandidateGateConsumer": (
         "gapODDVerificationEnvironmentOpen",
@@ -299,11 +268,11 @@ ENVIRONMENT_DEPENDENCIES = {
     ),
     "oddEnvironmentGapContinuesDeclaredBoundsAssumption": (
         "gapODDVerificationEnvironmentOpen",
-        "asmODDDeclaredBoundsSufficientForIncrement",
+        "asmODDDeclaredBoundsSufficient",
     ),
 }
 
-#: (claim name, answered Phase 1 concern, pinned scope/criterion phrases)
+#: (claim name, answered system concern, pinned scope/criterion phrases)
 CLAIM_SPECS = [
     (
         "oddHighwayAvailabilityClaim",
@@ -473,8 +442,11 @@ ARGUMENT_CASE_CITATIONS = {
 COUNTER_CLAIM_SPECS = [
     (
         "oddCounterClaimProseOrSunnyDayIsNoVerdict",
-        "oddMonitoringQuestion",
-        ("prose operating-conditions note or an informal sunny-day run is not an answer", "(oddMonitoringQuestion)"),
+        "oddVerdictAndProjectionAssuranceClaim",
+        (
+            "prose operating-conditions note or an informal sunny-day run is not an answer",
+            "Every requirement needs an explicit pass or fail verdict across all six highway scenarios.",
+        ),
     ),
     (
         "oddCounterClaimSimulatedTown06WorldOnly",
@@ -489,47 +461,71 @@ COUNTER_CLAIM_SPECS = [
     (
         "oddCounterClaimDrivingBaselineIsNoODDEvidence",
         "asmODDBuildsOnDrivingBaseline",
-        ("BL-DRIVING-002-P11) records provide no verification evidence for any REQ-ODD requirement", "(asmODDBuildsOnDrivingBaseline)"),
+        ("BL-DRIVING-002-P11 records provide no verification evidence for any REQ-ODD requirement", "(asmODDBuildsOnDrivingBaseline)"),
     ),
     (
         "oddCounterClaimNoFullTaxonomyCoverage",
-        "oddFullTaxonomyOutOfScope",
-        ("Exhaustive ISO 34503 or ASAM OpenODD 1.0.0 attribute modeling", "stays outside this increment (oddFullTaxonomyOutOfScope)"),
+        "asmODDDeclaredBoundsSufficient",
+        (
+            "Exhaustive ISO 34503 or ASAM OpenODD 1.0.0 attribute modeling is not verified.",
+            "seven declared highway OD attributes and perception health",
+        ),
     ),
     (
         "oddCounterClaimNoOODOMSOrVisionLanguageMonitoring",
-        "oddOodOmsMonitoringOutOfScope",
-        ("out-of-distribution (OOD) monitoring", "stay outside this increment (oddOodOmsMonitoringOutOfScope)"),
+        "oddOperationalStateClassificationClaim",
+        (
+            "Classification does not cover machine-learning out-of-distribution (OOD) monitoring",
+            "out-of-model-scope (OMS) monitoring, or onboard vision-language ODD perception",
+        ),
     ),
     (
         "oddCounterClaimNoDriverAttentionMonitoring",
-        "oddDriverMonitoringOutOfScope",
-        ("Driver attention monitoring", "stay outside this increment (oddDriverMonitoringOutOfScope)"),
+        "oddHighwayAvailabilityClaim",
+        (
+            "Driver attention monitoring, hands-on-wheel supervision",
+            "takeover readiness scoring, and driver override ergonomics are not verified.",
+        ),
     ),
     (
         "oddCounterClaimNoLateralMRMControl",
-        "oddMrmVehicleControlOutOfScope",
-        ("Minimal Risk Maneuver (MRM) lateral lane-change planning", "stays outside this increment (oddMrmVehicleControlOutOfScope)"),
+        "oddHighwayAvailabilityClaim",
+        (
+            "Minimal Risk Maneuver (MRM) lateral lane-change planning",
+            "highway shoulder beyond controlled disengagement triggering is not verified.",
+        ),
     ),
     (
         "oddCounterClaimNoProtectedAEBSModification",
-        "oddAEBSModificationOutOfScope",
-        ("neither alter nor re-verify the protected Autoware AEBS application", "(oddAEBSModificationOutOfScope)"),
+        "oddScoreMonitorAndAEBSIsolationClaim",
+        (
+            "neither alter nor re-verify the protected Autoware AEBS application",
+            "its independent command path, or its verification criteria.",
+        ),
     ),
     (
         "oddCounterClaimNoMultiMemberODDVariability",
-        "oddProductLineVariabilityOutOfScope",
-        ("Multi-member ODD product-line comparison", "stays outside this single-configuration increment (oddProductLineVariabilityOutOfScope)"),
+        "gapODDProductLineAdmissionOpen",
+        (
+            "Multi-member ODD product-line comparison is not verified.",
+            "camera-only versus LiDAR-plus-camera envelopes",
+        ),
     ),
     (
         "oddCounterClaimNoOnRoadOrSensorCalibration",
-        "oddOnRoadAndSensorsOutOfScope",
-        ("No on-road vehicle operation, physical meteorological or perception sensor calibration", "(oddOnRoadAndSensorsOutOfScope)"),
+        "asmODDSimulatedWorldStandsIn",
+        (
+            "No on-road vehicle operation, physical meteorological or perception sensor calibration",
+            "hardware-in-the-loop timing claim follows from any case.",
+        ),
     ),
     (
         "oddCounterClaimNoSafetySOTIFOrCompliance",
-        "oddSafetyComplianceOutOfScope",
-        ("No safety case, ASIL allocation, SOTIF release argument", "certification claim follows from any case (oddSafetyComplianceOutOfScope)"),
+        "oddVerdictAndProjectionAssuranceClaim",
+        (
+            "No safety case, ASIL allocation, SOTIF release argument",
+            "freedom-from-interference proof, compliance, homologation, type approval, or certification claim follows from any case.",
+        ),
     ),
     (
         "oddCounterClaimNoMemberProductOrScopeAdmission",
@@ -541,7 +537,7 @@ COUNTER_CLAIM_SPECS = [
         "gapODDVerificationEnvironmentOpen",
         (
             "Bounded residual scope: campaign odd-live-20261206 yields Pass (bounded) on all thirteen cases",
-            "Explicit residual bounds remain open in GAP-ODD-003 for phase 11 disposition.",
+            "GAP-ODD-003 defers the residual bench limits.",
         ),
     ),
 ]
@@ -597,8 +593,10 @@ def _doc_flat(text: str) -> str:
     return _flat(re.sub(r"(?m)^\s*\*\s?", " ", text))
 
 
-def test_the_charter_names_phase_10_after_phase_9() -> None:
-    charter = braced_body(_code(FRAMING), "item oddMonitoringCharter : IncrementCharter")
+def test_original_charter_names_verification_last() -> None:
+    from odd_sources import original_framing
+
+    charter = braced_body(strip_comments(original_framing()), "item oddMonitoringCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -606,6 +604,66 @@ def test_the_charter_names_phase_10_after_phase_9() -> None:
     assert names[-1] == PACKAGE
     assert names.count(PACKAGE) == 1
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
+
+
+def test_preserve_the_original_evidence_claims_and_arguments_verbatim() -> None:
+    from odd_sources import original_source
+
+    # 1ff71fdc preserves the record, not a new execution. Keep the 22 records,
+    # all claims and arguments verbatim, including the limits on each claim.
+    original = original_source(SLICE.stem)
+    current = _raw()
+    start = "  item oddRun01NominalClearDayEvidence :"
+    end = "  item oddCounterClaimProseOrSunnyDayIsNoVerdict :"
+    for marker in (start, end):
+        assert original.count(marker) == current.count(marker) == 1
+    assert current[current.index(start):current.index(end)] == original[original.index(start):original.index(end)]
+
+
+def test_system_2_owns_the_environment_and_simulation_assumption() -> None:
+    raw = _raw()
+    code = verification_code(raw)
+    environment = "part oddMonitoringVerificationEnvironment : System2EngineeringAndAssuranceSystem"
+    assumption = "item asmODDSimulatedWorldStandsIn : IncrementAssumption"
+    for decl in (environment, assumption):
+        assert code.count(decl + " {") == 1, decl
+    bench = _doc_flat(braced_body(raw, environment))
+    for token in ("Town06_Opt", "OpenDRIVE", "ASAM OpenODD 1.0.0", "System 2", "outside System 1"):
+        assert token in bench, token
+    assert (
+        "System 2 must deterministically project the ASAM OpenODD 1.0.0 JSON artifact, "
+        "monitor ruleset configuration and scenario tables from SysML v2."
+    ) in bench
+    assert "No one maintains a second ODD specification by hand." in bench
+    limit = _doc_flat(braced_body(raw, assumption))
+    assert "no physical weather, real sensor, real GNSS map-matching or on-road evidence" in limit
+    assert "Every measured verdict belongs to that simulated environment and configuration only." in limit
+
+
+def test_system_1_does_not_depend_on_the_verification_environment() -> None:
+    from odd_sources import SYSTEM, odd_sources
+
+    sources = odd_sources()
+    assert SYSTEM in sources and SLICE in sources and len(sources) == 9
+    for source in sources:
+        if source != SLICE:
+            code = verification_code(_raw(source))
+            for symbol in (PACKAGE, "oddMonitoringVerificationEnvironment", "asmODDSimulatedWorldStandsIn"):
+                assert symbol not in code, (source, symbol)
+
+
+def test_no_retired_framing_or_withdrawn_gaps_in_live_assurance() -> None:
+    raw = _raw()
+    for retired in (
+        "DE4SDV_ODDMonitoringFraming", "odd_monitoring_framing.sysml", "oddMonitoringQuestion",
+        "OutOfScope", "IncrementCharter", "asmODDDeclaredBoundsSufficientForIncrement",
+        "gapODDNumericBoundsAndDeadlinesOpen", "gapODDFallbackMechanismOpen",
+        "gapODDOpenODDProjectionContractOpen", "gapODDCameraPathLossCarryover",
+        "gapODDHmiPresentationBoundaryOpen",
+    ):
+        assert retired not in raw, retired
+    assert not re.search(r"(?i)\b(?:phase\s+\d+|this increment|charter)\b", raw)
+    assert check_prose_clarity.check_text(raw, path=SLICE.relative_to(ROOT).as_posix(), suffix=".sysml") == []
 
 
 def test_bounded_enums_total_verdict_map_and_retained_evidence_instances() -> None:
@@ -667,7 +725,7 @@ def test_bounded_enums_total_verdict_map_and_retained_evidence_instances() -> No
     ):
         assert phrase in insp_doc, phrase
 
-    # Pin exact top-level item definitions and item usages (gap + 22 retained evidence + claims/args/counter-claims).
+    # Pin exact top-level item definitions and item usages (assumption + gap + 22 retained evidence + claims/args/counter-claims).
     top_item_defs = re.findall(r"(?m)^  item\s+def\s+(\w+)\b", code)
     assert top_item_defs == [
         "RetainedODDMonitoringRunEvidence",
@@ -678,6 +736,7 @@ def test_bounded_enums_total_verdict_map_and_retained_evidence_instances() -> No
     ]
     top_items = re.findall(r"(?m)^  item\s+(?!def\b)(?:<'[^']+'>\s+)?(\w+)\b", code)
     assert top_items == [
+        "asmODDSimulatedWorldStandsIn",
         "gapODDVerificationEnvironmentOpen",
         *RETAINED_EVIDENCE_ITEMS,
         *CLAIMS,
@@ -700,7 +759,7 @@ def test_verification_bench_binds_odd_config_001_and_tracks_open_system_2_enviro
         in _flat(bench)
     )
     assert (
-        "ref part oddVerifiedMonitor :> DE4SDV_ODDMonitoringFraming::oddComplianceMonitorSystem "
+        "ref part oddVerifiedMonitor :> DE4SDV_ODDMonitoringSystem::oddComplianceMonitorSystem "
         "= oddSystem1ConfiguredProduct.oddMonitoringRealization.centralComputer.oddMonitorSoftware;"
     ) in _flat(bench)
     assert len(re.findall(r"\bpart\b", bench)) == 2
@@ -713,21 +772,29 @@ def test_verification_bench_binds_odd_config_001_and_tracks_open_system_2_enviro
         "7ecb7ac8",
         "EVID-ODD-001 to EVID-ODD-021",
         "EVID-ODD-022",
-        "asmODDDeclaredBoundsSufficientForIncrement",
+        "asmODDDeclaredBoundsSufficient",
         "gapODDObservabilityOracleVsOnboard",
         "GAP-ODD-001",
         "GAP-ODD-002",
         "sdv_someip_broker_agent",
-        "phase 11 disposition",
+        "SC-ODD-007 to SC-ODD-016",
+        "asmODDSimulatedWorldStandsIn",
+        "odd_candidate_gate_consumer",
+        "sdv_ivi_cf",
     ):
         assert token in gap_doc, token
 
+    gap = braced_body(code, "item <'GAP-ODD-003'> gapODDVerificationEnvironmentOpen : IncrementGap")
+    assert re.findall(r"attribute\s*:>>\s*disposition\s*=\s*LifecycleDisposition::(\w+)\s*;", gap) == ["deferred"]
     vsys = braced_body(code, "part oddMonitoringVerificationSystem : System2EngineeringAndAssuranceSystem")
     performs = re.findall(r"(?m)^\s*perform\s+(\w+)\s*;", vsys)
     assert performs == [c[1] for c in CASES]
     assert len(re.findall(r"\bperform\b", vsys)) == len(CASES)
 
-    flat_code = _flat(code)
+    flat_code = _flat(verification_code(raw))
+    for symbol in ("asmODDDeclaredBoundsSufficient", "asmODDBuildsOnDrivingBaseline",
+                   "gapODDObservabilityOracleVsOnboard", "gapODDProductLineAdmissionOpen"):
+        assert f"private import DE4SDV_ODDMonitoringSystem::{symbol};" in flat_code
     for dep_name, (src, dst) in ENVIRONMENT_DEPENDENCIES.items():
         assert f"dependency {dep_name} from {src} to {dst};" in flat_code, dep_name
 
@@ -826,11 +893,28 @@ def test_thirteen_verification_cases_verify_req_odd_001_to_013_one_to_one_with_e
         assert "subject verifiedBench :> oddMonitoringVerificationBench;" in ubody, vc_id
 
 
-def test_assurance_claims_arguments_counter_claims_and_both_phase_10_views() -> None:
+def test_counter_claims_bind_only_to_their_specific_claims_assumptions_and_gaps() -> None:
+    code = verification_code(_raw())
+    links = re.findall(r"\bdependency\s+(\w+)\s+from\s+(oddCounterClaim\w+)\s+to\s+([^;]+);", code)
+    assert sorted(links) == sorted((name + "BoundTo", name, target) for name, target in COUNTER_CLAIMS)
+    view = braced_body(code, "view oddMonitoringAssuranceView")
+    exposed = re.findall(r"\bexpose\s+(\w+)\s*;", view)
+    for link, counter_claim, target in links:
+        for name in (link, counter_claim, target):
+            assert exposed.count(name) == 1, name
+
+
+def test_all_system_concerns_have_a_claim() -> None:
+    from odd_sources import SYSTEM
+
+    system = verification_code(_raw(SYSTEM))
+    assert sorted(re.findall(r"\bconcern\s+(\w+)\s*:", system)) == sorted(spec[1] for spec in CLAIM_SPECS)
+
+
+def test_assurance_claims_arguments_counter_claims_and_both_views() -> None:
     code = _code()
     raw = _raw()
-    flat_code = _flat(code)
-    framing_code = _code(FRAMING)
+    flat_code = _flat(verification_code(raw))
 
     assert "item def ODDMonitoringClaim :> AssuranceClaim;" in code
     assert "item def ODDMonitoringArgument :> AssuranceArgument;" in code
@@ -851,14 +935,9 @@ def test_assurance_claims_arguments_counter_claims_and_both_phase_10_views() -> 
         body = braced_body(code, f"item {item_name} : {item_type}")
         assert "ref part :>> claimSubject : ODDMonitoringVerificationBench;" in body, item_name
 
-    # Cross-check all 7 non-boundary Phase 1 concerns parsed from framing are answered by the 7 claims.
-    framing_concerns = [
-        name
-        for name, kind in re.findall(r"(?m)^  concern\s+(\w+)\s*:\s*(\w+)\s*\{", framing_code)
-        if kind != "IncrementBoundaryConcern"
-    ]
-    assert [concern for _claim, concern, _phrases in CLAIM_SPECS] == framing_concerns
     for claim_name, concern_name, phrases in CLAIM_SPECS:
+        assert f"private import DE4SDV_ODDMonitoringSystem::{concern_name};" in flat_code
+        assert f"dependency {claim_name}AnswersConcern from {claim_name} to {concern_name};" in flat_code
         c_raw = _doc_flat(braced_body(raw, f"item {claim_name} : ODDMonitoringClaim"))
         assert f"Answers {concern_name} for ODD-CONFIG-001" in c_raw, claim_name
         for phrase in phrases:
@@ -871,10 +950,6 @@ def test_assurance_claims_arguments_counter_claims_and_both_phase_10_views() -> 
             "yield pass, fails on any fail, and stays open on inconclusive or error." in a_raw
         ), arg_name
 
-    # Cross-check all 8 framing OutOfScopeItems are formally bound by counter-claims.
-    framing_oos = set(re.findall(r"(?m)^  item\s+(\w+)\s*:\s*OutOfScopeItem\s*\{", framing_code))
-    bound_targets = {target for _cc, target in COUNTER_CLAIMS}
-    assert framing_oos <= bound_targets, f"unbound OutOfScopeItem(s): {sorted(framing_oos - bound_targets)}"
     for cc_name, _target, phrases in COUNTER_CLAIM_SPECS:
         cc_raw = _doc_flat(braced_body(raw, f"item {cc_name} : ODDMonitoringCounterClaim"))
         for phrase in phrases:
@@ -889,12 +964,10 @@ def test_assurance_claims_arguments_counter_claims_and_both_phase_10_views() -> 
         cited = [s.strip() for s in m.group(1).split(",")]
         assert cited == expected_cases, (dep_name, cited)
 
-    for cc_name, target in COUNTER_CLAIMS:
-        assert f"dependency {cc_name}BoundTo from {cc_name} to {target};" in flat_code, cc_name
-
     expected_total_deps = (
         len(ENVIRONMENT_DEPENDENCIES)
         + 4  # System 2 bench topology realization, configured-product, highway ODD, and ruleset bounds bindings
+        + len(CLAIM_SPECS)  # claim to system concern
         + len(CLAIM_SUPPORT_DEPS)
         + len(ARGUMENT_CASE_CITATIONS)
         + len(COUNTER_CLAIMS)
@@ -924,13 +997,20 @@ def test_assurance_claims_arguments_counter_claims_and_both_phase_10_views() -> 
         *RETAINED_EVIDENCE_ITEMS,
         "ODDMonitoringVerificationBench",
         "gapODDVerificationEnvironmentOpen",
-        *(target for _, target in COUNTER_CLAIMS if target != "gapODDVerificationEnvironmentOpen"),
+        "asmODDSimulatedWorldStandsIn",
+        "gapODDObservabilityOracleVsOnboard",
+        "asmODDBuildsOnDrivingBaseline",
+        "asmODDDeclaredBoundsSufficient",
+        "gapODDProductLineAdmissionOpen",
+        *(concern for _, concern, _ in CLAIM_SPECS),
+        *(f"{claim}AnswersConcern" for claim in CLAIMS),
         *CLAIM_SUPPORT_DEPS,
         *ARGUMENT_CASE_CITATIONS,
         *(f"{cc}BoundTo" for cc, _ in COUNTER_CLAIMS),
     ]
     actual_exposed = re.findall(r"\bexpose\s+([^;]+);", vbody)
     assert actual_exposed == required_exposed
+    assert {target for _, target in COUNTER_CLAIMS} <= set(actual_exposed)
 
     # Verification-case definition table view, concern, grid metadata, and VIEWS.md parity.
     concerns = re.findall(r"(?m)^  concern\s+(\w+)\s*:\s*(\w+)\s*\{", code)
@@ -957,15 +1037,12 @@ def test_assurance_claims_arguments_counter_claims_and_both_phase_10_views() -> 
     section = index.split("## `odd_monitoring_verification_evidence.sysml`", 1)[1].split("\n## ", 1)[0]
     assert re.findall(r"^### `(\w+)`", section, re.M) == views
 
-    import test_views_per_phase as vpp
-    assert not any(inc == "INC-ODD-001" for inc, _v in vpp.KNOWN_DEVIATIONS)
-
 
 def test_system_2_odd_bench_runtime_topology_binds_ruleset_score_guest_geometry_and_schedule() -> None:
     code = _code()
     flat_code = _flat(code)
 
-    # Pin exact top-level part definitions and usages so zero System 1 parts sneak into Phase 10.
+    # System 2 references the configured product rather than owning any System 1 part.
     top_part_defs = re.findall(r"(?m)^  part\s+def\s+(\w+)\b", code)
     assert top_part_defs == [
         "ODDMonitoringVerificationBench",
@@ -982,6 +1059,7 @@ def test_system_2_odd_bench_runtime_topology_binds_ruleset_score_guest_geometry_
     ]
     top_parts = re.findall(r"(?m)^  part\s+(?!def\b)(\w+)\b", code)
     assert top_parts == [
+        "oddMonitoringVerificationEnvironment",
         "oddMonitoringVerificationBench",
         "oddMonitoringVerificationSystem",
         "oddMonitoringBenchRuntimeTopology",
@@ -1405,7 +1483,6 @@ def test_naming_lexical_hygiene_prose_clarity_single_openodd_json_and_unique_dec
 
     assert check_naming.check_identifier_tokens_in_text(raw, display_path=SLICE.name, suffix=".sysml") == []
     assert check_naming.check_identifier_tokens_in_text(_raw(GUIDE), display_path=GUIDE.name, suffix=".md") == []
-    assert check_prose_clarity.check_text(raw, path=SLICE.relative_to(ROOT).as_posix(), suffix=".sysml") == []
     assert check_prose_clarity.check_text(guide_p10, path=GUIDE.relative_to(ROOT).as_posix(), suffix=".md") == []
 
     for label, text in ((SLICE.name, raw), ("guide Phase 10a section", guide_p10)):
@@ -1452,23 +1529,19 @@ def test_naming_lexical_hygiene_prose_clarity_single_openodd_json_and_unique_dec
     assert not taken, f"declared in another package too: {taken}"
 
 
-def test_the_guide_has_a_phase_10_section_and_names_phase_11_next() -> None:
+def test_guide_distinguishes_verification_from_validation_and_records_baseline() -> None:
     guide = _raw(GUIDE)
-    frame_sec = _flat(guide.split("## Authoritative frame", 1)[1].split("\n## ", 1)[0])
-    assert (
-        f"[SysML verification and evidence]({GUIDE_LINK}): "
-        "`DE4SDV_ODDMonitoringVerificationEvidence`, holding thirteen verification "
-        "cases (`VC-ODD-001` to `VC-ODD-013`) and twenty-two retained evidence records "
-        "(`EVID-ODD-001` to `EVID-ODD-022`). It also holds the assurance structure, "
-        "two Phase 10 review views, the System 2 bench runtime model and "
-        "`GAP-ODD-003`."
-    ) in frame_sec
-
+    overview = _flat(guide.split("## Authoritative frame", 1)[1].split("\n## ", 1)[0])
+    for token in (
+        f"[SysML verification and evidence]({GUIDE_LINK})", f"`{PACKAGE}`", "VC-ODD-001", "VC-ODD-013",
+        "EVID-ODD-001", "EVID-ODD-022", "System 2", "GAP-ODD-003",
+    ):
+        assert token in overview, token
     assert guide.count(GUIDE_HEADING + "\n") == 1
     assert (
         guide.index("## Variability and configuration (Phase 9)")
         < guide.index(GUIDE_HEADING)
-        < guide.index("## What the framing already records as open")
+        < guide.index("## Baseline (Phase 11)")
     )
     raw_section = guide.split(GUIDE_HEADING + "\n", 1)[1].split("\n## ", 1)[0]
     assert f"]({GUIDE_LINK})" in raw_section
@@ -1518,7 +1591,7 @@ def test_the_guide_has_a_phase_10_section_and_names_phase_11_next() -> None:
     nxt = _flat(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0])
     assert nxt.count(GUIDE_NEXT) == 1
     assert "The next model obligation is" not in flat
-    check = _flat(guide.split("## Check the framing change", 1)[1])
+    check = _flat(guide.split("## Check ", 1)[1])
     assert "tests/test_odd_monitoring_verification_evidence.py" in check
     assert "tests/test_odd_monitoring_live_evidence.py" in check
     assert "tests/test_odd_monitoring_baseline.py" in check

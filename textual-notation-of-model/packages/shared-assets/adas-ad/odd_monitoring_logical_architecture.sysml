@@ -6,21 +6,21 @@
  *
  * DE4SDV Operational Design Domain (ODD) monitoring logical architecture.
  *
- * INC-ODD-001, phase 7: the logical architecture of the runtime ODD monitor.
- * Which technology-independent logical elements realize the seven functions of
- * phase 6?
+ * Which technology-independent logical elements realize the seven functions
+ * of the runtime ODD monitor?
  *
  * The decomposition subject is the system of interest one level inside its
- * phase 6 functional boundary. ODDComplianceMonitorLogicalSystem specializes
+ * functional boundary. ODDComplianceMonitorLogicalSystem specializes
  * ODDComplianceMonitorFunctionalBoundary under the LogicalArchitecture anchor,
- * keeps its five boundary ports, and owns five logical elements. All phase 2
- * context elements stay outside and undivided. Functions stay in phase 6.
+ * keeps its five boundary ports, and owns five logical elements. All operational
+ * context elements stay outside and undivided. Functions stay in the functional
+ * architecture.
  * ODDMonitoringResponsibility assigns each function to its logical element.
  * The standalone monitor and the vehicle use these assignments.
  * An allocation assigns responsibility only; it
  * makes no realization, deployment, safety, or runtime claim.
  *
- * Five logical elements carry seven functions (owner decision of 2026-12-05).
+ * Five logical elements carry seven functions.
  * Functions share a logical element when nothing asks for separate placement.
  * They split where a requirement constrains an exchange, an observability
  * boundary isolates observation sources, or publication stays one-way. The
@@ -42,7 +42,7 @@
  * so both share one logical element. The status publisher emits monitor state
  * and active cause within 200 ms on a separate channel and feeds zero upstream
  * element. It stands alone to keep status publication strictly one-way
- * (gapODDHmiPresentationBoundaryOpen).
+ * (REQ-ODD-008).
  *
  * Five boundary delegations link the inherited ports to the elements that take
  * or provide their items. Onboard and external observations delegate
@@ -58,10 +58,9 @@
  * publisher or engagement gate into upstream elements, and zero ports touch
  * the independent emergency braking path. REQ-ODD-009 constrains the platform
  * path carrying monitor outputs, and REQ-ODD-012 forbids commands, gates, or
- * overrides to the independent emergency braking path. Phase 8 carries both
- * design constraints by the elements that it places on those paths. Nothing
- * here names a platform, process, transport, serialization format, or signal
- * catalogue.
+ * overrides to the independent emergency braking path. The realizing elements
+ * carry both design constraints. Nothing here names a platform, process,
+ * transport, serialization format, or signal catalogue.
  */
 
 package DE4SDV_ODDMonitoringLogicalArchitecture {
@@ -170,9 +169,9 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
      * and verbatim runtime settings. Both functions share startup custody with
      * zero downstream runtime input, so both share one logical element. It
      * gives active ruleset bounds to the observation supervisor and compliance
-     * evaluator and takes nothing from another logical element. Phase 8
-     * selects the concrete ruleset loader, file layout, and startup identity
-     * recorder.
+     * evaluator and takes nothing from another logical element. The software
+     * design specifies the concrete ruleset loader, file layout, and startup
+     * identity recorder.
      */
     port oddRulesetBoundsOut : ODDRulesetBoundsOutbound;
   }
@@ -189,8 +188,8 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
      * invalid sample and every stream silence past 200 ms of simulation time,
      * and passes supervised samples only to the compliance evaluator. It
      * stands alone to isolate observation-source separation and freshness
-     * supervision from compliance state logic. Phase 8 maps its onboard and
-     * external inputs to concrete software interfaces and signal types.
+     * supervision from compliance state logic. The software design maps its
+     * onboard and external inputs to concrete software interfaces and signal types.
      */
     port oddOnboardInputIn : ODDOnboardObservationInbound;
     port oddWorldInputIn : ODDExternalWorldObservationInbound;
@@ -211,8 +210,8 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
      * observations hold for 3.0 s to 3.5 s of simulation time. Any
      * interruption resets that recovery timer. It stands alone as the single
      * authority for monitor compliance state transitions and supplies
-     * assessments to the engagement gate and status publisher. Phase 8
-     * realizes this element in monitor software.
+     * assessments to the engagement gate and status publisher. The monitor
+     * software realizes this element.
      */
     port oddEvaluatorRulesetIn : ODDRulesetBoundsInbound;
     port oddSupervisedSampleIn : ODDSupervisedCODSampleInbound;
@@ -241,8 +240,8 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
      * triggering and engagement gating share active-assistance state and the
      * single gate output, so both share one logical element. It sends gate
      * decision events only to the status publisher and touches no independent
-     * emergency braking path. Phase 8 realizes its output over the platform
-     * path constrained by REQ-ODD-009 and REQ-ODD-012.
+     * emergency braking path. The software design routes its output over the
+     * platform path constrained by REQ-ODD-009 and REQ-ODD-012.
      */
     port oddDriverRequestIn : ODDAssistanceActivationRequestInbound;
     port oddGateAssessmentIn : ODDComplianceAssessmentInbound;
@@ -260,9 +259,8 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
      * channel distinct from collision warnings. It takes compliance
      * assessments from the compliance evaluator and gate decision events from
      * the engagement gate, and feeds zero upstream element. It stands alone so
-     * status publication stays strictly one-way
-     * (gapODDHmiPresentationBoundaryOpen). Phase 8 realizes its output over
-     * the platform path constrained by REQ-ODD-009.
+     * status publication stays strictly one-way (REQ-ODD-008). The software
+     * design routes its output over the platform path constrained by REQ-ODD-009.
      */
     port oddStatusAssessmentIn : ODDComplianceAssessmentInbound;
     port oddStatusGateEventIn : ODDGateDecisionEventInbound;
@@ -273,8 +271,8 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
 
   #LogicalArchitecture part def ODDComplianceMonitorLogicalSystem :> ODDComplianceMonitorFunctionalBoundary {
     doc /*
-     * The runtime ODD monitor of phase 2, one level inside the phase 6
-     * functional boundary, with five logical elements and eleven connections.
+     * The runtime ODD monitor, one level inside the functional boundary,
+     * with five logical elements and eleven connections.
      * The five inherited boundary ports delegate to the elements that take or
      * provide their items. Onboard vehicle observations and external world
      * observations delegate separately to the observation supervisor, and
@@ -301,7 +299,7 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
     part oddEngagementGate : ODDEngagementGate;
     part oddStatusPublisher : ODDStatusPublisher;
 
-    // The boundary items, delegated from the inherited ports of phase 6.
+    // The boundary items, delegated from the inherited functional ports.
     connection oddOnboardObservationDelegation
       connect onboardObservationIn to oddObservationSupervisor.oddOnboardInputIn;
     connection oddExternalWorldObservationDelegation
@@ -365,10 +363,10 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
   concern oddMonitoringLogicalStructureConcern : ConceptualStructureConcern {
     doc /*
      * System architects and software developers need the logical elements of
-     * the runtime ODD monitor one level inside its functional boundary. Before
-     * phase 8 allocates each logical element to physical and software
-     * elements, they need to see which logical elements exist. They also need
-     * each element's responsibility, its ports, and why each stands alone.
+     * the runtime ODD monitor one level inside its functional boundary. To
+     * allocate responsibilities to physical and software elements, they need
+     * to see which logical elements exist. They also need each element's
+     * responsibility, its ports, and why each stands alone.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -391,10 +389,10 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
 
   concern oddMonitoringFunctionMappingConcern : ConceptualFunctionMappingConcern {
     doc /*
-     * System architects and verification engineers need each function of phase
-     * 6 allocated to the logical element that carries it. They also need each
-     * logical element to carry a function before phase 8 allocates logical
-     * elements and phase 10 verifies their requirements.
+     * System architects and verification engineers need each monitor function
+     * allocated to the logical element that carries it. Each logical element
+     * must carry a function so they can trace its requirements to software
+     * and verification.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -443,8 +441,8 @@ package DE4SDV_ODDMonitoringLogicalArchitecture {
      * compliance evaluator, and compliance assessments run to the engagement
      * gate and status publisher. Gate decision events run to the status
      * publisher. Zero feedback runs from the engagement gate or status
-     * publisher into upstream elements. Phase 8 maps these exchanges onto
-     * concrete software interfaces and platform paths.
+     * publisher into upstream elements. The software design maps these
+     * exchanges onto concrete software interfaces and platform paths.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

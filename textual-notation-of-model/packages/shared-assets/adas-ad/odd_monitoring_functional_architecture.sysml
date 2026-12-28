@@ -2,12 +2,11 @@
  * Refactor equivalence: baseline/pre-mbple-consolidation-2026-12,
  * packages/features/odd/. Baseline record:
  * configuration-management/baselines/bl-odd-001-p11.md.
- * The package body is unchanged. No new run or verdict.
+ * The functions and allocations are unchanged. No new run or verdict.
  *
  * DE4SDV Operational Design Domain (ODD) monitoring functional architecture.
  *
- * INC-ODD-001, phase 6: the functions of the runtime ODD monitor and the
- * requirements of phase 5 each carries. Seven functions load the projected ODD
+ * Seven functions of the runtime ODD monitor load the projected ODD
  * ruleset, record monitor run identity, supervise Current Operational Domain
  * (COD) observations, and evaluate compliance with recovery hysteresis. They
  * also compute exit-condition triggers, gate highway engagement, and publish
@@ -16,9 +15,9 @@
  * design constraints stay unallocated here: REQ-ODD-009 places monitor outputs
  * over Eclipse S-CORE toward the driver-assistance candidate and AAOS SDV
  * guest. REQ-ODD-012 forbids commands, gates, or state overrides to the
- * independent emergency braking path. Phase 7 allocates the seven functions to
- * technology-independent logical elements. Phase 8 carries REQ-ODD-009 and
- * REQ-ODD-012 by dependency from the realizing elements. An allocation assigns
+ * independent emergency braking path. The logical architecture allocates the
+ * seven functions to technology-independent logical elements. The realizing
+ * elements depend on REQ-ODD-009 and REQ-ODD-012. An allocation assigns
  * responsibility only (allocatedTo); it asserts no satisfaction. No logical
  * element, software process, transport protocol, or platform technology is
  * chosen here. No hardware sensor, on-road, safety, SOTIF, compliance, or
@@ -46,12 +45,13 @@
  * Eclipse S-CORE path carries gates to the driver-assistance candidate and
  * status requests to ODD status presentation. Those external actions lie
  * outside the monitor scope. ODDMonitoringSystemProcess runs the monitor
- * between those seven phase 2 context parts, bound by reference.
+ * between those seven operational context parts, bound by reference.
  * ODDMonitorComplianceStates defines the four fail-closed monitor states and
  * twelve transitions. ODDComplianceMonitorFunctionalBoundary defines the five
  * conceptual boundary ports. No vehicle signal specification is imported or
  * used anywhere in this package. Interface quantities use ISQ values or
- * DE4SDV_OperationalDomain enumerations, and signal typing starts in phase 8.
+ * DE4SDV_OperationalDomain enumerations. Signal typing belongs to the
+ * software design.
  */
 
 package DE4SDV_ODDMonitoringFunctionalArchitecture {
@@ -64,11 +64,11 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
   private import DE4SDV_OperationalDomain::PerceptionInputHealth;
   private import DE4SDV_OperationalDomain::PrecipitationClass;
   private import DE4SDV_OperationalDomain::RoadwayClass;
-  private import DE4SDV_ODDMonitoringFraming::ODDComplianceMonitorSystem;
-  private import DE4SDV_ODDMonitoringFraming::asmODDDeclaredBoundsSufficientForIncrement;
-  private import DE4SDV_ODDMonitoringFraming::gapODDObservabilityOracleVsOnboard;
-  private import DE4SDV_ODDMonitoringFraming::oddBoundaryObservationExchangeConcern;
-  private import DE4SDV_ODDMonitoringFraming::oddFailClosedMonitorStateConcern;
+  private import DE4SDV_ODDMonitoringSystem::ODDComplianceMonitorSystem;
+  private import DE4SDV_ODDMonitoringSystem::asmODDDeclaredBoundsSufficient;
+  private import DE4SDV_ODDMonitoringSystem::gapODDObservabilityOracleVsOnboard;
+  private import DE4SDV_ODDMonitoringSystem::oddBoundaryObservationExchangeConcern;
+  private import DE4SDV_ODDMonitoringSystem::oddFailClosedMonitorStateConcern;
   private import DE4SDV_ODDMonitoringOperationalContext::AssistanceActivationRequest;
   private import DE4SDV_ODDMonitoringOperationalContext::DriverODDNotification;
   private import DE4SDV_ODDMonitoringOperationalContext::EngagementGateCommand;
@@ -154,9 +154,8 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
 
   item def ODDMonitorRunIdentityRecord {
     doc /*
-     * The monitor run identity record of one run, by the phase 5 term monitor
-     * run identity. Recorded before evaluating the first COD sample of the
-     * run.
+     * The monitor records the run identity before evaluating the first COD
+     * sample of the run.
      */
   }
 
@@ -208,13 +207,13 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
     attribute eventTime : ISQ::DurationValue;
   }
 
-  /* The functions of the context elements of phase 2 */
+  // Functions of the operational context elements
 
   action def ODDMonitoringContextFunction {
     doc /*
-     * A behavior of a phase 2 context element while the runtime ODD monitor
+     * A behavior of an operational context element while the runtime ODD monitor
      * operates. It lies outside the monitor scope: the monitor does not
-     * provide it and no phase 5 requirement allocates to it.
+     * provide it and no monitor requirement allocates to it.
      */
   }
 
@@ -292,7 +291,7 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
      * Supplies active bounds to observation supervision and compliance
      * evaluation. Sends projected artifact SHA-256 digests to
      * oddRecordMonitorRunIdentity before the first COD sample. Concrete schema
-     * layout and software loader belong to phase 8.
+     * layout and loader belong to the software design.
      */
     out rulesetBounds : ODDProjectedRulesetBounds;
     out rulesetIdentityReport : ODDElementIdentityReport;
@@ -470,7 +469,7 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
   action def ODDMonitoringSystemProcess {
     doc /*
      * One run of the runtime ODD monitor in operation, as a process. Its seven
-     * participants bind by reference to the parts of the phase 2 operational
+     * participants bind by reference to the parts of the operational
      * context, keeping one context. Subject-vehicle sensing supplies onboard
      * observations, and the external environmental source supplies world
      * conditions separately. The driver requests highway assistance and
@@ -501,7 +500,7 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
      */
     ref part subjectVehicle : SubjectVehicle = oddMonitoringOperationalContext::subjectVehicle {
       doc /*
-       * Phase 2 subject vehicle: senses ego speed, lane-marking state, and
+       * Subject vehicle: senses ego speed, lane-marking state, and
        * perception input health at the 100 ms simulation-time cadence.
        */
       perform action oddSenseVehicleAndPerception : ODDSenseVehicleAndPerception;
@@ -509,7 +508,7 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
 
     ref part environmentalConditionSource : EnvironmentalConditionSource = oddMonitoringOperationalContext::environmentalConditionSource {
       doc /*
-       * Phase 2 external environmental condition source: supplies roadway
+       * External environmental condition source: supplies roadway
        * class, authorized zone, precipitation, visibility range, and
        * illumination separately from onboard sensing.
        */
@@ -518,7 +517,7 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
 
     ref part driver : Driver = oddMonitoringOperationalContext::driver {
       doc /*
-       * Phase 2 driver: sends highway assistance activation requests and
+       * Driver: sends highway assistance activation requests and
        * receives ODD notifications with zero feedback to the monitor.
        */
       perform action oddRequestHighwayAssistance : ODDRequestHighwayAssistance;
@@ -527,7 +526,7 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
 
     ref part oddComplianceMonitor : ODDComplianceMonitorSystem = oddMonitoringOperationalContext::oddComplianceMonitor {
       doc /*
-       * Phase 2 system of interest: performs oddMonitoringFunctionalFlow in
+       * System of interest: performs oddMonitoringFunctionalFlow in
        * simulation time. Loads the projected ruleset and records run identity
        * first, then classifies each COD sample within 100 ms. Gates activation
        * and publishes status within 200 ms. On active departure, triggers
@@ -543,7 +542,7 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
 
     ref part scorePath : SCORECommandAndWarningPath = oddMonitoringOperationalContext::scorePath {
       doc /*
-       * Phase 2 Eclipse S-CORE path: carries engagement gates and
+       * Eclipse S-CORE path: carries engagement gates and
        * disengagement triggers to the driver-assistance candidate and status
        * requests to ODD status presentation.
        */
@@ -552,7 +551,7 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
 
     ref part driverAssistanceApplication : DriverAssistanceSystem = oddMonitoringOperationalContext::driverAssistanceApplication {
       doc /*
-       * Phase 2 driver-assistance candidate: engages only on a permit gate and
+       * Driver-assistance candidate: engages only on a permit gate and
        * executes controlled disengagement when commanded. Sends nothing back.
        */
       perform action oddGateDriverAssistance : ODDGateDriverAssistance;
@@ -560,7 +559,7 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
 
     ref part oddStatusPresentation : ODDStatusPresentation = oddMonitoringOperationalContext::aaosSDVGuest::oddStatusPresentation {
       doc /*
-       * Phase 2 ODD status presentation: presents ODD state, inhibition
+       * ODD status presentation: presents ODD state, inhibition
        * reason, and exit cause to the driver distinctly from collision
        * warnings. Sends nothing back to the monitor.
        */
@@ -811,9 +810,9 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
   part def ODDComplianceMonitorFunctionalBoundary :> ODDComplianceMonitorSystem {
     doc /*
      * The runtime ODD monitor as a conceptual functional boundary. Declares
-     * three input ports and two output ports matching the five phase 2
+     * three input ports and two output ports matching the five context
      * boundary exchanges with zero port to protectedAEBSPath. Each item
-     * specializes its phase 2 item with ISQ quantities and
+     * specializes its operational context item with ISQ quantities and
      * DE4SDV_OperationalDomain types without signal-catalogue coupling.
      * Performs the one functional flow usage of the runtime ODD monitor.
      */
@@ -920,45 +919,36 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
   allocation oddPublishMonitorStatusResponsibility
     allocate reqPublishMonitorStateAndCauseSeparatelyWithin200Ms to ODDMonitoringFunctionalFlow::oddPublishMonitorStatus;
 
-  /* Phase 6 probe-sequencing and gap-deferral records */
-
-  comment oddReadinessProbeDeferredToPhase8 about asmODDDeclaredBoundsSufficientForIncrement
+  comment oddCorridorClassificationBasis about asmODDDeclaredBoundsSufficient
     /*
-     * Owner decision of 2026-12-05: build technology-independent Phase 6
-     * functional architecture first and run the Town06_Opt readiness probe
-     * before Phase 8 physical realization, matching increment-workflow.md.
-     * Offline inspection of the committed Town06_Opt OpenDRIVE map confirms
-     * multi-lane divided straights up to 470.6 m, 23 junctions, and solid,
-     * broken, and none road marks, while all non-junction roads carry type
-     * town so roadwayClass relies on corridor map-zone metadata. Live weather,
-     * fog visibility, speed above 113 km/h, lane-marking degradation, and
-     * Eclipse S-CORE hook observability wait for the Phase 8 readiness probe.
+     * The committed Town06_Opt OpenDRIVE map has multi-lane divided straights
+     * up to 470.6 m and 23 junctions. Road marks include solid, broken, and none.
+     * All non-junction roads have type town. The roadwayClass input therefore
+     * relies on corridor map-zone metadata. Map inspection alone cannot show
+     * live weather, fog visibility, speed above 113 km/h, lane-marking
+     * degradation, or Eclipse S-CORE hook observability.
      */
 
-  comment oddPhase6GapDeferrals about gapODDObservabilityOracleVsOnboard
+  comment oddFunctionalObservationBoundary about gapODDObservabilityOracleVsOnboard
     /*
-     * Phase 6 separates onboard vehicle observations from external world feeds
-     * across two boundary ports, keeps ODD status publications distinct from
-     * collision warnings, and leaves zero port or flow to protectedAEBSPath.
-     * Phase 7 allocates the seven functions to technology-independent logical
-     * elements. Phase 8 owns the Town06_Opt readiness probe, concrete software
-     * realization, Eclipse S-CORE transport (REQ-ODD-009) and zero-AEBS
-     * interface (REQ-ODD-012) architecture dependencies, AAOS SDV display
-     * separation (gapODDHmiPresentationBoundaryOpen), ASAM OpenODD 1.0.0
-     * projection schema layout (gapODDOpenODDProjectionContractOpen), and
-     * signal mappings. Phase 10 owns static analysis and bus-trace
-     * verification of REQ-ODD-012 and measured verdicts across SC-ODD-001 to
-     * SC-ODD-006.
+     * The monitor separates onboard vehicle observations from external world
+     * feeds across two boundary ports. It keeps ODD status publications distinct
+     * from collision warnings and has no port or flow to protectedAEBSPath.
+     * The software design specifies the signal mappings, the ASAM OpenODD
+     * 1.0.0 projection schema, and the separate AAOS SDV display path.
+     * Its dependencies cover Eclipse S-CORE transport (REQ-ODD-009) and the
+     * absence of an emergency braking interface (REQ-ODD-012).
+     * Verification of REQ-ODD-012 requires static analysis and bus-trace
+     * checks. Measured verdicts cover SC-ODD-001 to SC-ODD-006 on the bench only.
      */
 
   /* Views */
 
   concern oddMonitoringFunctionsConcern : FunctionalBehaviorConcern {
     doc /*
-     * System architects and verification engineers need the functions of the
-     * runtime ODD monitor and each phase 5 requirement mapped to its carrying
-     * functions. Phase 7 assigns those functions to logical elements, and
-     * phase 10 verifies each requirement on them.
+     * System architects and verification engineers need to see which runtime
+     * ODD monitor functions carry each allocated requirement. They use these
+     * assignments to trace the requirements to logical elements and verification.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -1049,9 +1039,9 @@ package DE4SDV_ODDMonitoringFunctionalArchitecture {
   concern oddMonitoringInterfaceConcern : FunctionalInterfaceConcern {
     doc /*
      * Systems engineers and software developers need the conceptual interfaces
-     * of the runtime ODD monitor before phase 7 allocates functions and phase
-     * 8 places software. Each boundary port states its item, direction, and
-     * specialized phase 2 item; signal typing starts in phase 8.
+     * of the runtime ODD monitor for function allocation and software placement.
+     * Each boundary port states its item, direction, and specialized context
+     * item. Signal typing belongs to the software design.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
