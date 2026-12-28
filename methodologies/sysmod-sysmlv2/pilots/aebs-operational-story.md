@@ -25,6 +25,39 @@ Check the open criteria for intervention, non-activation, override and failure
 handling. The [assurance model](../../../textual-notation-of-model/packages/shared-assets/verification/aebs_assurance_needs_requirements.sysml)
 assigns trace maintenance to the engineering team, not the vehicle.
 
+## Start before the vehicle decides
+
+Read `approachVehicleTarget` in the [vehicle-target encounters](../../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_vehicle_target_encounters.sysml).
+It uses the same vehicle, driver, target and road. The original story covers
+the same-lane response. The new story also covers approaches where the
+vehicle should neither warn nor brake. These are draft expectations.
+
+Ask the driver, occupants and other road users about both missed and
+unnecessary intervention. Follow each `Contrast` dependency to its two
+examples. For `lostTargetReport`, stop when the application stops reporting
+the car. What can the vehicle still observe? Would that information separate
+a completed turn from a car stopped across the path in time to act?
+If the observations fit both, record the uncertainty. Do not infer clearance,
+order a stop or authorize a restart from the missing report alone.
+
+Use the [driving situations](../../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_operational_context.sysml)
+as references for the following comparisons, not as evidence for AEBS:
+
+| Reference | Initial speeds in km/h | What changes the expected response? |
+| --- | --- | --- |
+| `SC-DRIVING-012` | 20, 42 or 60 towards a stopped car | Move the car from the lane to the roadside. |
+| `SC-DRIVING-013` | 30 or 60 behind a car at 20 | Compare early slowing, a driver response to a warning and too little braking. |
+| `SC-DRIVING-014` | 30 towards a bend | Follow the curved path past the car outside the barrier. |
+| `SC-DRIVING-015` | 40 behind a turning car | Compare a clear path with a turn that leaves the car in the way. |
+
+Report the bend and turn separately. These guidance situations lie outside
+the driving candidate's declared conditions. The speeds are comparison
+settings, not activation limits. Only the evaluator may use scenario labels
+and simulator ground truth. Distinguish a request from a warning the driver
+receives and from the braking the vehicle applies. Review timing, braking
+demand and relative impact speed against the applicable criteria before
+judging performance.
+
 ## What the bench can show
 
 The [simulation deployment](../../../textual-notation-of-model/packages/shared-assets/verification/aebs_simulation_deployment.sysml)

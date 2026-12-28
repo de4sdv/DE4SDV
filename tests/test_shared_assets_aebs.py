@@ -56,6 +56,107 @@ def test_vehicle_story_keeps_the_scope_of_the_original_encounter():
     assert "Explain action or non-action against the selected assumptions" in scope
 
 
+def _encounters() -> str:
+    source = ADAS / "aebs_vehicle_target_encounters.sysml"
+    assert source.is_file(), "missing vehicle-target alternatives to the same-lane story"
+    code = code_with_offsets(source.read_text(encoding="utf-8"))
+    code = " ".join(re.sub(r"\bdoc\b", "", code).split())
+    package = "package DE4SDV_AEBSVehicleTargetOperationalContext"
+    assert code.startswith(package + " {")
+    return _body(code, package)
+
+
+def _direct_members(body: str) -> str:
+    """Keep member headers and statements, not lookalikes in a nested scope."""
+    while "{" in body:
+        body, removed = re.subn(r"\{[^{}]*\}", ";", body)
+        assert removed, "unbalanced braces"
+    assert "}" not in body
+    return body
+
+
+def _member_body(scope: str, declaration: str) -> str:
+    assert declaration + " ;" in _direct_members(scope), declaration
+    return _body(scope, declaration)
+
+
+def test_encounters_separate_warning_and_braking_for_each_road_outcome():
+    code = _encounters()
+    expected = {
+        "stationaryCarInPath": ("true", "true"),
+        "stationaryCarBesidePath": ("false", "false"),
+        "slowerCarWithConflict": ("true", "true"),
+        "driverSlowsAfterWarning": ("true", "false"),
+        "slowerCarWithoutConflict": ("false", "false"),
+        "stationaryCarBeyondBend": ("false", "false"),
+        "turningCarClearsPath": ("false", "false"),
+        "turningCarBlocksPath": ("true", "true"),
+    }
+    members = _direct_members(code)
+    assert Counter(re.findall(r"\boccurrence (\w+) : VehicleTargetEncounter\b", members)) == Counter(expected.keys())
+    [targets] = re.findall(r"\bdependency roadAlternatives from approachVehicleTarget to ([^;]+);", members)
+    assert Counter(targets.split(", ")) == Counter(expected.keys())
+    for name, (warning, braking) in expected.items():
+        body = _body(code, f"occurrence {name} : VehicleTargetEncounter")
+        assert _statements(body) == Counter([
+            f"attribute :>> driverWarningExpected = {warning}",
+            f"attribute :>> emergencyBrakingExpected = {braking}",
+        ]), name
+
+
+def test_encounters_use_the_original_vehicle_roles_before_the_intervention_decision():
+    code = _encounters()
+    members = _direct_members(code)
+    assert "private import DE4SDV_AEBSOperationalContext::aebsOperationalContext;" in members
+    use_case = "use case def ApproachVehicleTarget :> SYSMODSystemUseCaseBase"
+    roles = re.findall(r"\b(?:subject|actor) [^;]+;", _direct_members(_member_body(code, use_case)))
+    assert roles == [
+        "subject subjectVehicle : AEBSSubjectVehicle;", "actor driver : Driver;",
+        "actor vehicleTarget : VehicleTarget;", "actor roadEnvironment : RoadEnvironment;",
+    ]
+    story = _member_body(code, "use case approachVehicleTarget : ApproachVehicleTarget")
+    assert _statements(story) == Counter([
+        "subject subjectVehicle = aebsOperationalContext::subjectVehicle",
+        "actor driver = aebsOperationalContext::driver",
+        "actor vehicleTarget = aebsOperationalContext::vehicleTarget",
+        "actor roadEnvironment = aebsOperationalContext::roadEnvironment",
+    ])
+    definition = _member_body(code, "occurrence def VehicleTargetEncounter :> Scenario")
+    assert _statements(definition) == Counter([
+        "attribute driverWarningExpected : Boolean", "attribute emergencyBrakingExpected : Boolean",
+    ])
+    for question in ("missedIntervention", "unnecessaryIntervention"):
+        concern = _member_body(code, f"concern {question} : OperationalStoryConcern")
+        assert _statements(concern) == Counter([
+            "subject vehicle : AEBSSubjectVehicle", "stakeholder driver : RoadUser",
+            "stakeholder occupant : VehicleOccupant", "stakeholder otherRoadUser : RoadUser",
+        ])
+    view = _member_body(code, "view aebsVehicleTargetEncounterView")
+    framing = _member_body(view, "viewpoint encounterStory : OperationalStoryViewpoint")
+    assert _statements(framing) == Counter(["frame missedIntervention", "frame unnecessaryIntervention"])
+    scenarios = re.findall(r"\boccurrence (\w+) : (?:VehicleTargetEncounter|Scenario)\b", members)
+    assert Counter(re.findall(r"\bexpose ([^;]+);", _direct_members(view))) == Counter(
+        f"DE4SDV_AEBSVehicleTargetOperationalContext::{name}" for name in ["approachVehicleTarget", *scenarios]
+    )
+
+
+def test_encounters_challenge_the_same_application_history_on_different_roads():
+    code = _direct_members(_encounters())
+    challenges = {"missedTarget", "weakBraking", "missingCycle", "lostTargetReport"}
+    assert Counter(re.findall(r"\boccurrence (\w+) : Scenario\b", code)) == Counter(challenges)
+    # A missing report is neither clearance nor a trigger. The same challenge
+    # must reach contrasting outcomes, not just another braking example.
+    expected = {
+        "mitigationReference": ("approachVehicleTarget", "DE4SDV_AEBSOperationalContext::vehicleTargetForwardCollisionStory"),
+        "missedTargetContrast": ("missedTarget", "stationaryCarInPath, stationaryCarBesidePath"),
+        "weakBrakingContrast": ("weakBraking", "slowerCarWithConflict, driverSlowsAfterWarning"),
+        "missingCycleContrast": ("missingCycle", "stationaryCarInPath, stationaryCarBeyondBend"),
+        "lostReportContrast": ("lostTargetReport", "turningCarBlocksPath, turningCarClearsPath"),
+    }
+    links = re.findall(r"\bdependency (?!roadAlternatives )([\w]+) from (\w+) to ([^;]+);", code)
+    assert Counter(links) == Counter((name, *ends) for name, ends in expected.items())
+
+
 def test_vehicle_story_binds_only_the_subject_and_its_operational_partners():
     code = _code("aebs_operational_context.sysml")
     assert "part def AEBSSubjectVehicle :> SubjectVehicle;" in code
