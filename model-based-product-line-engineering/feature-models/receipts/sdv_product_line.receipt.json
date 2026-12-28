@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "5d9b9122ecbeb1558338fda84e73cb08ad574fb57f10f7c17a7103f7231308e4",
+    "content_sha256": "4c16da053818ecfbbf3d542c3254399d07d2642f385629d03d2e7ffdf9bf4f9e",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "1003f101e09a32f951a67ccc221a62fbdeaf430baaf41ab9429327d89a727edf"
+    "sha256": "a5e34fccb7d17066c9cb21ed71ee900af2ad51c0e4e452556e41b3d41c8963a4"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -7249,8 +7249,8 @@
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "78dd8c544ecdca182afb6784c039846fe4c22758",
-    "executor_revision": "78dd8c544ecdca182afb6784c039846fe4c22758"
+    "bundle_git_commit": "53689136da211eac4d55a2e17e4941c2c5fb654b",
+    "executor_revision": "53689136da211eac4d55a2e17e4941c2c5fb654b"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -7682,9 +7682,39 @@
     },
     {
       "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_functional_architecture.sysml",
+      "sha256": "dec8e00fae5a79edd871c516f7bb8d08d84cb62ac6af6a9d9a0f1dcb1557ddea",
+      "size": 33471
+    },
+    {
+      "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_logical_architecture.sysml",
+      "sha256": "b21f8bc412c9072bc05b7e7306f183801c870d119171d68b29307695d6a5d186",
+      "size": 14082
+    },
+    {
+      "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml",
+      "sha256": "3a4a6e0dceb8133e13133cc6540bf2cf1b988466da59b7c8d4b8b45b0f16a5a9",
+      "size": 72415
+    },
+    {
+      "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_operational_context.sysml",
-      "sha256": "479842cfd953a1bbd2430570eee7e5544e0c0d2e053581a0aabf331284a4f115",
-      "size": 27840
+      "sha256": "029e3d7b713d433a31f799b9933e6b3f528323ce4579b0c867c30a68e1e203a9",
+      "size": 27648
+    },
+    {
+      "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml",
+      "sha256": "4efe0a98a7c8aa1ff9fa12b3553ec60d445a44c23d37ca8142ccba8307dee966",
+      "size": 74056
+    },
+    {
+      "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml",
+      "sha256": "46ac5928ccd429c588f5009f0f40313497c42d71e3319f35de37ffb021755814",
+      "size": 23161
     },
     {
       "authority": "reviewed",
@@ -7790,6 +7820,12 @@
     },
     {
       "authority": "reviewed",
+      "path": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+      "sha256": "c2cd82da89eb7077d2ed9e14e2c4369cd167814d1da17ec9c946b4539f2b015a",
+      "size": 73779
+    },
+    {
+      "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
       "sha256": "8256466e034699cc306008b8a9e94842265b59296ef9260e834639a785d30cc6",
       "size": 207761
@@ -7836,7 +7872,12 @@
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml": "1159bf878ce94eb9d4e2cd8d59b941af8e9645660b4ee9f9e5f09bb64bd1870a",
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml": "a0f699083c12567ca4a7b0ad74823f6233cf359f9e162b03dfba70f186f24943",
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_system.sysml": "79e15d8bd7416fbfea6412a474ac45d6211c23726bde46587f20a463f424d4a9",
-    "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_operational_context.sysml": "d6ab679eee1773a1eb691de0d0b0797cd51076d324c3e6ec2e286a65c0b30635",
+    "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_functional_architecture.sysml": "499ca9d2150921ef3e8c812248ae54fd304b3766b90af30b7d14de7849fe77f5",
+    "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_logical_architecture.sysml": "f517f665f20923908aef9c84964bca1b42830840cd78b1d5e07d55eaf1df15ea",
+    "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml": "fd2ce5ae580319d00bba9579d61ef2f4118dffd8cdd2ad6b10a130aa8cbc35eb",
+    "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_operational_context.sysml": "1b46cb18d16f0eb6d5795f07aea8726e63e594760c1a8d06f21fcea684693090",
+    "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml": "ab2cc8e25e660bbf9ceb38f0534302cea9eb70af043484b0494aee48e6c08e1c",
+    "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml": "195a85af0247e497eed96a2542056813f379bd5e79673b1dbe58142ceaf49ec0",
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_aaos_sdv_software_realization.sysml": "356a8cad9aae08cb7f6aa3e3128319d126a68bdbf783e9cc08c29bf111187ed1",
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml": "f71e2189352be156ddd500e9bc8b8a588ea429f71a7fdc2a5c93612a264d8912",
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_score_software_realization.sysml": "b6df96fe20890b3bf9721cc3b01f269755b44fff52d8b24c119b0d6889d62438",
@@ -7854,6 +7895,7 @@
     "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml": "80d90c51608e9e4e02b10c73c87d9d10ff0f7e8d9663f9dbe5a0783f78b385c7",
     "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml": "3b92c9c7cac5ec30bb04b6cbcac9b893c0d20183e28e0daedbcadcd3c6bd6a5f",
     "textual-notation-of-model/packages/shared-assets/verification/ee_verification.sysml": "3fe0e858c76a63f714572c3f71dc3015ae660d6a31c4150fe7072fce56a3ed02",
+    "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml": "84d8be81ea8f3af4af01b361e3e10652c5c250e02ef5cd0b2528a709077e0664",
     "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml": "0f386620fa6b73b18add965182501ed1ed91340bc765208e4b9f3038cbb73c15",
     "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml": "32463415a6833e3fab285b10fcc1e4dcf549fdc3a3aba5783517422fb55459dc"
   }

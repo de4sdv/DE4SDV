@@ -113,9 +113,8 @@ on the collision warning and on the indication of the AEBS status.
 
 ## Concerns (Phase 1)
 
-The shared system records nine stakeholder questions. The design and
-assurance views frame eight directly. Classification records the remaining
-question in `hmiDisplayContentScopeDecisions` without a separate view.
+The views frame all nine stakeholder questions. A view can show what to
+check even when the answer is still open.
 
 - **What the driver sees:** `hmiDriverSupervisionConcern`. What the driving
   application perceives beside the speed: its lane, the path it fits to that
@@ -138,7 +137,9 @@ question in `hmiDisplayContentScopeDecisions` without a separate view.
   member's driving application. The scenes of the other driving applications
   are out of scope. Product-line capability classification; product-line
   engineers. Phase 3 classifies content without adding a distinguishing
-  characteristic. The common content is still an open question.
+  characteristic. `hmiDisplayNeedsView` frames the question.
+  `hmiDisplayContentScopeDecisions` records the choices left to make.
+  The common content is still an open question.
 - **The warning's sequence:** `hmiWarningSequenceConcern`. The sequence from
   the warning request to the warning on the display and to its sound,
   independent of the elements that realize it. It includes the time of each
@@ -178,7 +179,9 @@ question in `hmiDisplayContentScopeDecisions` without a separate view.
   realization without a run. VC-HMI-010 also checks a change to one part of
   the display outside the runs. A recording of a display that looks right is
   no verdict. Argumentation assurance; product-line engineers and verification
-  engineers. Answered by the argumentation assurance view of Phase 10.
+  engineers. `hmiDisplayRequirementsView` shows which requirements to check.
+  In Phase 10, `hmiDisplayAssuranceView` shows how to judge the evidence.
+  Neither view establishes a verdict.
 
 ## Operational context and story (Phase 2)
 

@@ -193,6 +193,21 @@ def test_stakeholder_questions_keep_their_types_holders_and_answering_views():
             assert f"private import {PACKAGE}::{concern};" in text
 
 
+def test_live_guide_covers_the_framed_questions_without_deciding_content_or_verdicts():
+    section = guide_section("Concerns (Phase 1)")
+    intro, *items = section.split("\n- **")
+    names = re.findall(r"\bconcern (\w+) :", code(SYSTEM))
+    assert len(names) == 9
+    assert [item.split("`", 2)[1] for item in items] == names
+    assert "The views frame all nine stakeholder questions." in " ".join(intro.split())
+    by_name = dict(zip(names, (" ".join(item.split()) for item in items)))
+    variance = by_name["hmiContentVarianceConcern"]
+    assert "`hmiDisplayNeedsView`" in variance and "common content is still an open question" in variance
+    verdict = by_name["hmiDisplayVerdictConcern"]
+    assert "`hmiDisplayRequirementsView`" in verdict and "`hmiDisplayAssuranceView`" in verdict
+    assert "no verdict" in verdict
+
+
 def test_needs_and_requirements_target_the_living_usage_independently_of_case_coverage():
     text = code(DESIGN / "hmi_display_needs_requirements.sysml")
     found = re.findall(r"requirement <'((?:NEED|REQ)-HMI-\d+)'> (\w+)", text)
