@@ -53,6 +53,7 @@ on:
       - "textual-notation-of-model/packages/architecture/execution_environments.sysml"
       - "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml"
       - "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml"
+      - "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml"
   workflow_dispatch:
     inputs:
       ref:

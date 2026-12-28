@@ -142,7 +142,8 @@ def is_variability_digested_source(
     path = source.get("path")
     if not isinstance(path, str) or source.get("authority") != "reviewed":
         return False
-    return path not in {library_source, kernel_source, scope_source}
+    protected = evaluator.non_asset_source_keys(library_source, kernel_source, scope_source, SCOPE_SOURCE)
+    return evaluator.source_label_key(path) not in protected
 
 
 def _safe_relative(base: Path, rel: Any, what: str) -> Path:
@@ -396,11 +397,14 @@ def stale_reasons(receipt: Mapping[str, Any], receipt_path: Path, root: Path = R
     if bound != pinned:
         reasons.append(f"the receipt binds PLEML {bound.get('version')} at {bound.get('path')}, and the production "
                        f"lock pins {pinned['version']} at {pinned['path']}; rerun the licensed evaluation")
-    library = {source["path"]: source for source in receipt.get("sources") or []}.get(pinned["path"])
+    manifest = {source["path"]: source for source in receipt.get("sources") or []}
+    library = manifest.get(pinned["path"])
     if payload["library_source"] != pinned["path"] or library is None or library.get("sha256") != pinned["sha256"]:
         reasons.append("the elements were not serialized with the pinned PLEML library; rerun the licensed "
                        "evaluation")
     var_digests = receipt.get("variability_digests") or {}
+    for label in sorted(set(var_digests) - manifest.keys()):
+        reasons.append(f"{label} is not in the source manifest; cannot apply a variability digest")
     scope_path = (receipt.get("evaluation") or {}).get("admission_authority")
     for source in receipt.get("sources") or []:
         try:
@@ -435,9 +439,14 @@ def source_advisories(receipt: Mapping[str, Any], root: Path = ROOT) -> list[str
     if not var_digests:
         return []
     advisories: list[str] = []
+    evaluation = receipt.get("evaluation") or {}
     for source in receipt.get("sources") or []:
         rel = source.get("path")
-        if rel not in var_digests:
+        if rel not in var_digests or not is_variability_digested_source(
+            source, library_source=evaluation.get("library_source", evaluator.LIBRARY_SOURCE),
+            kernel_source=evaluation.get("kernel_source", evaluator.KERNEL_SOURCE),
+            scope_source=evaluation.get("admission_authority"),
+        ):
             continue
         try:
             path = _safe_relative(root, rel, "source path")

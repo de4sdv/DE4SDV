@@ -300,7 +300,14 @@ the job performs these steps:
    ([`run_ple_authority.py`](../../scripts/run_ple_authority.py)) and validate
    the governed scope as production does. Build the authority bundle without
    the compute probe. Include the other PLEML files, shared-asset supersets,
-   governed scope, derivation kernel and library.
+   governed scope, derivation kernel, requirements kernel and library.
+   Stakeholder needs and system requirements both use `requirement`. The
+   evaluator follows their types in the requirements kernel so that a need
+   does not count as a system requirement. A short name cannot tell them apart.
+   Kernel definitions classify obligations. A feature or a derived variant
+   cannot select those definitions as shared assets.
+   Both kernels, the library and the scope require full file digests.
+   An alternate source label does not remove this check from the pinned files.
 5. Import the bundle into an ephemeral SysML v2 API and verify the full-payload
    readback (the API round trip).
 6. Hand the bundle to the evaluator entry point, `write_receipts` of
@@ -334,11 +341,12 @@ receipts was approved on 2026-10-19. Unlicensed CI re-runs the evaluator on the
 committed elements
 and refuses a receipt that is stale by digest or does not reproduce. Each
 receipt binds every bundle document by digest. A change to a feature model,
-configuration, superset, governed scope, kernel, or library therefore makes the
-receipt stale:
+configuration, governed scope, either kernel or the library makes the receipt
+stale, even if only the prose changes. For shared assets with a structural
+digest, a prose-only change gives an advisory instead.
 
-- When a document changes, the authority job writes fresh receipts into
-  `authority/receipts/` of its evidence; commit those.
+- When a document change makes the receipt stale, use the fresh receipts and
+  elements from `authority/receipts/` in the authority job's evidence.
 - When only the evaluator changes what it reports, the replay fails; refresh
   the receipts offline with
   `python scripts/run_pleml_configuration_evaluation.py refresh <receipt>...`.

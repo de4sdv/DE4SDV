@@ -44,7 +44,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 sys.dont_write_bytecode = True
 
-from de4sdv.semantic import pleml_package, pleml_receipts
+from de4sdv.semantic import pleml_configuration, pleml_package, pleml_receipts
 from de4sdv.sysml_api import baseline
 from de4sdv.sysml_api.baseline import BaselineExportBundle, BaselineManifest, build_export_bundle
 from de4sdv.sysml_api.client import ApiClient
@@ -120,12 +120,14 @@ SERIALIZED_FIXTURES = (*FIXTURES, *COMPUTE_PROBE)
 #: Reviewed documents the PLEML models reference: the shared-asset supersets
 #: their bindings and derivations target, the governed scope their
 #: correspondences target, and the kernel definitions of their derivation
-#: rules and projection metadata (ADR 0022, step S2k).
+#: rules, projection metadata and requirement classifiers. Without the
+#: classifiers a stakeholder need can look like a leaf requirement.
 REFERENCED_SOURCES = (
     "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml",
     "textual-notation-of-model/packages/architecture/execution_environments.sysml",
     f"{PLE}/scoping/de4sdv_aebs_product_line_scope.sysml",
     "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
+    pleml_configuration.REQUIREMENTS_KERNEL_SOURCE,
 )
 #: Directory where living shared-asset SysML files reside under ADR 0029.
 SHARED_ASSETS_DIR = "textual-notation-of-model/packages/shared-assets"
