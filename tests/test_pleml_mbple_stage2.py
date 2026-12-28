@@ -525,6 +525,165 @@ def test_connected_system1_trees_write_one_component_receipt_alongside_separate_
     assert sys2_doc not in sys1_receipt["model_sources"]
 
 
+@pytest.mark.parametrize("protected", [evaluator.LIBRARY_SOURCE, evaluator.KERNEL_SOURCE,
+                                       evaluator.REQUIREMENTS_KERNEL_SOURCE, receipts.SCOPE_SOURCE,
+                                       "alternate/library.sysml", "alternate/derivation.sysml", SCOPE])
+def test_reviewed_method_inputs_are_not_shared_assets_under_equivalent_labels(protected):
+    for label in (protected, "./" + protected, protected.replace("/", "/./"), protected.replace("/", "\\")):
+        assert not receipts.is_variability_digested_source(
+            {"path": label, "authority": "reviewed"}, library_source="./alternate/library.sysml",
+            kernel_source="./alternate/derivation.sysml", scope_source="./" + SCOPE,
+        )
+
+
+@pytest.mark.parametrize("source", [evaluator.REQUIREMENTS_KERNEL_SOURCE, evaluator.KERNEL_SOURCE],
+                         ids=["requirements", "derivation"])
+@pytest.mark.parametrize("prefix", ["", "./"])
+@pytest.mark.parametrize("supplied_digest", [False, True])
+def test_method_kernels_always_need_a_full_file_digest(tmp_path, monkeypatch, supplied_digest, prefix, source):
+    """A prose-only change to either method input invalidates both replay and offline refresh."""
+    kernel = prefix + source
+    derivation = kernel if source == evaluator.KERNEL_SOURCE else evaluator.KERNEL_SOURCE
+    monkeypatch.setattr(receipts, "model_contract", lambda root=ROOT: synthetic_contract(derivation))
+    monkeypatch.setattr(receipts, "SCOPE_SOURCE", SCOPE)
+    monkeypatch.setattr(receipts, "validate_scope_elements", _synthetic_scope_validator)
+    monkeypatch.setattr(receipts, "pinned_library", lambda: dict(SYNTHETIC_LIBRARY))
+
+    line = PlatformLine(PlemlGraph(library=evaluator.LIBRARY_SOURCE, kernel=derivation), governed=True)
+    line.configure("member", "autoware", "noMiddleware", "linux", "noHypervisor", projection_name="Member")
+    if source == evaluator.REQUIREMENTS_KERNEL_SOURCE:
+        line.graph.element("Package", kernel, declaredName="SyntheticClassifiers")
+    original = b"package SyntheticClassifiers { doc /* First text. */ }"
+    root = tmp_path / "tree"
+    bundle = _make_bundle(line.graph, root, file_contents={kernel: original})
+    result = cli.write_receipts(bundle, tmp_path / "receipts", serializer=SERIALIZER, source_root=root)
+    assert not result["failures"]
+    [path] = result["receipts"]
+    receipt = receipts.replay(path, root)
+    assert line.graph.assets in receipt["variability_digests"]
+    assert [s["sha256"] for s in receipt["sources"] if s["path"] == kernel] == [receipts.sha256(original)]
+
+    if supplied_digest:
+        receipt["variability_digests"][kernel] = receipts.variability_sha256(original)
+        receipts.write_receipt(path, receipt)
+        reason = "must be checked by full file digest"
+    else:
+        reason = "changed after the serialization"
+    edited = original.replace(b"First", b"Other")
+    assert edited != original and receipts.variability_sha256(edited) == receipts.variability_sha256(original)
+    (root / kernel).write_bytes(edited)
+    for read in (receipts.replay, receipts.refreshed):
+        with pytest.raises(receipts.StaleReceipt, match=f"{kernel} {reason}"):
+            read(path, root)
+    assert not receipts.source_advisories(receipt, root)
+    # Advisories read the evaluation independently, even after replay failed.
+    receipt["evaluation"]["kernel_source"] = "alternate/derivation.sysml"
+    assert not receipts.source_advisories(receipt, root)
+    if not supplied_digest:
+        assert kernel not in receipt["variability_digests"]
+
+
+def test_variability_digest_must_name_a_manifest_source(tmp_path, monkeypatch):
+    monkeypatch.setattr(receipts, "model_contract", lambda root=ROOT: synthetic_contract())
+    monkeypatch.setattr(receipts, "SCOPE_SOURCE", SCOPE)
+    monkeypatch.setattr(receipts, "validate_scope_elements", _synthetic_scope_validator)
+    monkeypatch.setattr(receipts, "pinned_library", lambda: dict(SYNTHETIC_LIBRARY))
+    line = PlatformLine(PlemlGraph(library=evaluator.LIBRARY_SOURCE), governed=True)
+    line.configure("member", "autoware", "noMiddleware", "linux", "noHypervisor", projection_name="Member")
+    root = tmp_path / "tree"
+    result = cli.write_receipts(_make_bundle(line.graph, root), tmp_path / "receipts",
+                                serializer=SERIALIZER, source_root=root)
+    assert not result["failures"]
+    [path] = result["receipts"]
+    receipt = receipts.replay(path, root)
+    kernel = evaluator.REQUIREMENTS_KERNEL_SOURCE
+    assert kernel not in {source["path"] for source in receipt["sources"]}
+    receipt["variability_digests"][kernel] = receipts.variability_sha256(b"package SyntheticClassifiers {}")
+    receipts.write_receipt(path, receipt)
+    for read in (receipts.replay, receipts.refreshed):
+        with pytest.raises(receipts.StaleReceipt, match=f"{kernel} is not in the source manifest"):
+            read(path, root)
+
+
+@pytest.mark.parametrize("binding", ["feature", "derived"])
+@pytest.mark.parametrize("prefix", ["", "./"])
+@pytest.mark.parametrize("source", [evaluator.REQUIREMENTS_KERNEL_SOURCE, evaluator.KERNEL_SOURCE,
+                                    "alternate/derivation.sysml", evaluator.LIBRARY_SOURCE, receipts.SCOPE_SOURCE],
+                         ids=["requirements", "derivation", "configured", "library", "scope"])
+def test_method_classifier_cannot_be_a_shared_asset_binding_client(binding, prefix, source):
+    ctx = _build_multi_layer_mbple_graph(library="alternate/library.sysml")
+    graph = ctx["graph"]
+    package = graph.element("Package", prefix + source, declaredName="SyntheticClassifiers")
+    classifier = graph.own(package, "OwningMembership", "RequirementDefinition",
+                           member_name="FunctionalRequirementCandidate", declaredName="FunctionalRequirementCandidate")
+    if binding == "feature":
+        graph.binding(classifier, ctx["ped"], name="bindClassifier")
+    else:
+        graph.derived_variant_binding(classifier, ctx["adapter_var"]["autowareToSCORE"], name="bindClassifier")
+    ctx["configure"]("member", mw_feature=ctx["score"], ped_on=True)
+    with pytest.raises(evaluator.PlemlShapeError, match="bindClassifier.*not a living shared asset"):
+        graph.evaluate(kernel_source="./alternate/derivation.sysml")
+
+
+@pytest.mark.parametrize("source", [evaluator.REQUIREMENTS_KERNEL_SOURCE, evaluator.KERNEL_SOURCE],
+                         ids=["requirements", "derivation"])
+def test_method_kernel_is_not_a_transitive_obligation_source(source):
+    ctx = _build_multi_layer_mbple_graph()
+    graph = ctx["graph"]
+    package = graph.element("Package", source, declaredName="SyntheticClassifiers")
+    internal = graph.own(package, "OwningMembership", "RequirementUsage", member_name="methodOnly",
+                         declaredName="methodOnly", declaredShortName="REQ-METHOD-ONLY", isVariation=False)
+    graph.subject(internal, "detector", ctx["ped_sub_def"])
+    ctx["configure"]("member", mw_feature=ctx["score"], ped_on=True)
+    [model] = graph.evaluate(kernel_source="alternate/derivation.sysml")["feature_models"]
+    assert not model["integrity_errors"]
+    [row] = model["configurations"]
+    assert row["valid"]
+    active = {r["element_id"] for r in row["active_requirements"]}
+    assert ctx["subject_bound_req"] in active
+    assert internal not in active
+
+
+@pytest.mark.parametrize("link", ["subset", "type-only"])
+def test_verified_usage_keeps_its_identity_and_asset_links(link):
+    graph = PlemlGraph()
+    model = graph.feature_model("ExampleModel")
+    tree = graph.tree(model, "tree")
+    feature = graph.feature(tree, "monitor", (0, 1))
+    for name, count in (("included", 1), ("excluded", 0)):
+        graph.setting(graph.configuration(model, name, tree), feature, (count, count))
+
+    graph.shared_assets()
+    definition = graph.own(graph.asset_package, "OwningMembership", "RequirementDefinition", declaredName="ReportDef")
+    graph.binding(definition, feature)
+    package = graph.asset_package
+    if link == "type-only":
+        package = graph.element("Package", "checks.sysml", declaredName="Checks")
+    requirement = graph.own(package, "OwningMembership", "RequirementUsage", declaredName="reportStatus")
+    graph.typed(requirement, definition)
+    if link == "subset":
+        base = graph.own(package, "OwningMembership", "RequirementUsage", declaredName="baseStatus")
+        graph.subsets(requirement, base)
+    direct = graph.own(package, "OwningMembership", "VerificationCaseDefinition", declaredName="DirectCheck")
+    objective = graph.own(direct, "ObjectiveMembership", "RequirementUsage")
+    graph.relate(objective, "RequirementVerificationMembership", verifiedRequirement=ref(requirement))
+    wrapped = graph.verification_case(package, "WrappedCheck", [requirement])
+    # A forward ownership edge also identifies the wrapper without its inverse.
+    [membership] = [element for element in graph.elements
+                    if element["@type"] == "RequirementVerificationMembership" and "memberElement" in element]
+    del graph.by_id[membership["memberElement"]["@id"]]["owningRelationship"]
+
+    [result] = graph.evaluate()["feature_models"]
+    assert not result["integrity_errors"]
+    rows = {row["configuration"]: row for row in result["configurations"]}
+    assert set(rows) == {"included", "excluded"} and all(row["valid"] for row in rows.values())
+    for name, row in rows.items():
+        selected = name == "included"
+        assert (requirement in {r["element_id"] for r in row["active_requirements"]}) == selected
+        cases = {case["element_id"]: case["verified_requirements"] for case in row["active_verification_cases"]}
+        assert cases == ({direct: ["reportStatus"], wrapped: ["reportStatus"]} if selected else {})
+
+
 def test_variability_digest_ignores_shared_asset_prose_edits_but_catches_structural_edits(tmp_path, monkeypatch):
     """Routine doc/comment edits in living shared assets stay valid with a provenance advisory;
     structural edits or non-shared-asset edits make the receipt stale."""

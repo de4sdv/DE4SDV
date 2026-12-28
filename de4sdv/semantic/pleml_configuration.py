@@ -47,9 +47,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from itertools import product
+from pathlib import PurePosixPath
 from typing import Any, Iterable, Mapping, Sequence
 
 from de4sdv.semantic import pleml_package
+from de4sdv.sysml_api.product_line_scope import SCOPE_SOURCE
 from de4sdv.sysml_api.repository import element_id, reference_ids
 
 SCHEMA = "de4sdv.pleml-configuration-evaluation/v1"
@@ -139,6 +141,18 @@ KERNEL = KernelVocabulary(
     unassigned_binding_time="UnassignedBindingTime",
     derived_variant_binding="DerivedVariantBinding",
 )
+
+
+def source_label_key(source: str) -> str:
+    """Compare serializer labels only. File access still requires a checked relative path."""
+    return PurePosixPath(source.replace("\\", "/")).as_posix()
+
+
+def non_asset_source_keys(*configured: str | None) -> set[str]:
+    """Configured labels supplement the pinned inputs; they never replace them."""
+    labels = (LIBRARY_SOURCE, KERNEL_SOURCE, REQUIREMENTS_KERNEL_SOURCE, SCOPE_SOURCE, *configured)
+    return {source_label_key(label) for label in labels if label is not None}
+
 
 # -- reasons -----------------------------------------------------------------------------
 
@@ -627,8 +641,15 @@ class _Graph:
                 candidate = self.target(rel, "verifiedRequirement") or self.member_of(relationship)
                 if candidate is None or candidate not in self.by_id:
                     continue
+                # Only the reference owned by `verify` wraps a target. A directly verified
+                # usage keeps its own identity, even if it subsets another requirement.
+                wrapper = (self.owning_relationship_kind(candidate) == "RequirementVerificationMembership"
+                           or candidate in reference_ids(rel.get("ownedRelatedElement")))
+                if self.kind(candidate) == "RequirementUsage" and not wrapper:
+                    targets.append(candidate)
+                    continue
                 resolved: list[str] = []
-                for general in self.generals(candidate, "ReferenceSubsetting", "Subsetting", "FeatureTyping"):
+                for general in self.generals(candidate, "ReferenceSubsetting", "Subsetting"):
                     target = self._unwrap_feature_chain(general)
                     if target in self.by_id and self.by_id[target].get("@type") in _REQUIREMENT_KINDS:
                         resolved.append(target)
@@ -777,7 +798,7 @@ class _Identity:
         for eid, elem in graph.by_id.items():
             if elem.get("@type") != "RequirementDefinition":
                 continue
-            src = graph.sources[eid].replace("\\", "/").lstrip("./")
+            src = source_label_key(graph.sources[eid])
             decl_name = elem.get("declaredName") or elem.get("name")
             if src == REQUIREMENTS_KERNEL_SOURCE and decl_name in _EXCLUDED_REQUIREMENT_KERNEL_DEFS:
                 roots.add(eid)
@@ -944,6 +965,11 @@ class _FeatureModel:
         self.scope = scope
         self.graph = identity.graph
         self.model_sources = set(model_sources)
+        # Retaining the requirements kernel for typing does not make its classifiers product assets.
+        protected_keys = non_asset_source_keys(identity.library_source, identity.kernel_source,
+                                               scope.source if scope is not None else None, *self.model_sources)
+        self.non_asset_sources = {src for src in set(self.graph.sources.values())
+                                  if source_label_key(src) in protected_keys}
         self.tree, self.definition = tree, definition
         self.features: dict[str, _Feature] = {}
         self.constraints: list[_Constraint] = []
@@ -1321,9 +1347,7 @@ class _FeatureModel:
             # Record enclosing container chains (including typing slot usages) for requirements
             # not reached via any declared projection root, and preserve direct non-Package owner
             # chains when a projected `require` target is also directly owned outside projections.
-            excluded_sources = set(self.model_sources) | {self.identity.library_source, self.identity.kernel_source}
-            if self.scope is not None:
-                excluded_sources.add(self.scope.source)
+            excluded_sources = self.non_asset_sources
 
             typing_usages: dict[str, list[str]] = {}
             for uid in sorted(graph.by_id, key=graph.order.__getitem__):
@@ -1675,10 +1699,7 @@ class _FeatureModel:
             # ADR 0027 Decision 3: element-level #FeatureBinding for non-variant shared-asset elements
             if client not in graph.by_id:
                 raise PlemlShapeError(f"binding {graph.label(dependency)} targets an element outside the set")
-            forbidden_sources = set(self.model_sources) | {self.identity.library_source, self.identity.kernel_source}
-            if self.scope is not None:
-                forbidden_sources.add(self.scope.source)
-            if graph.sources[client] in forbidden_sources:
+            if graph.sources[client] in self.non_asset_sources:
                 raise PlemlShapeError(f"binding {graph.label(dependency)} binds {graph.label(client)}, which is not "
                                       "a living shared asset")
             if graph.kind(client) in {"Package", "LibraryPackage", "Documentation", "Comment"}:
@@ -1797,10 +1818,7 @@ class _FeatureModel:
             if client not in graph.by_id:
                 raise PlemlShapeError(f"derived variant binding {graph.label(dependency)} targets an element outside "
                                       "the set")
-            forbidden_sources = set(self.model_sources) | {self.identity.library_source, self.identity.kernel_source}
-            if self.scope is not None:
-                forbidden_sources.add(self.scope.source)
-            if graph.sources[client] in forbidden_sources:
+            if graph.sources[client] in self.non_asset_sources:
                 raise PlemlShapeError(f"derived variant binding {graph.label(dependency)} binds "
                                       f"{graph.label(client)}, which is not a living shared asset")
             if graph.kind(client) in {"Package", "LibraryPackage", "Documentation", "Comment"}:
@@ -2223,9 +2241,7 @@ class _FeatureModel:
     def _shared_asset_sources(self) -> set[str]:
         """Shared-asset documents referenced by this feature model, including transitive requirement/verification docs."""
         graph = self.graph
-        excluded = set(self.model_sources) | {self.identity.library_source, self.identity.kernel_source}
-        if self.scope is not None:
-            excluded.add(self.scope.source)
+        excluded = self.non_asset_sources
         sources: set[str] = set()
         for binding in self.bindings:
             sources.add(graph.sources[binding["variant_id"]])
@@ -2253,7 +2269,17 @@ class _FeatureModel:
                         sources.add(src)
                         changed = True
                 elif elem_kind in _VERIFICATION_KINDS:
-                    linked = [*graph.subject_targets(eid), *graph.verified_requirements(eid)]
+                    verified = graph.verified_requirements(eid)
+                    linked = [*graph.subject_targets(eid), *verified]
+                    # A verified usage can reach a shared asset through its type or subset.
+                    # These links discover documents, not alternative verification targets.
+                    for req in verified:
+                        if graph.sources[req] in excluded:
+                            continue
+                        for general in graph.generals(req, "FeatureTyping", "Subsetting", "ReferenceSubsetting"):
+                            target = graph._unwrap_feature_chain(general)
+                            if target in graph.by_id and graph.kind(target) in _REQUIREMENT_KINDS:
+                                linked.append(target)
                     if any(graph.sources[t] in sources for t in linked):
                         sources.add(src)
                         changed = True

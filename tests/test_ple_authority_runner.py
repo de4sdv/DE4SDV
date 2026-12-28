@@ -1,7 +1,7 @@
 """The PLE authority runner (scripts/run_ple_authority.py) without a licence.
 
-The serializer, the API service and the evaluator are test doubles here:
-nothing in this file is serializer output or licensed evidence. The tests pin
+The serializer and API service are test doubles. The classifier test runs
+the evaluator on synthetic inputs. None of this is licensed evidence. The tests pin
 what the runner refuses before it touches an input, how it labels and
 serializes the documents, what the authority bundle holds, the loopback-only
 API round trip, the library byte check, and the receipts written through the
@@ -22,8 +22,10 @@ from types import SimpleNamespace
 
 import pytest
 
+from de4sdv.semantic import pleml_configuration as evaluator
 from de4sdv.sysml_api.baseline import BaselineManifest, BaselineSource
 from scripts import run_ple_authority as runner
+from tests.pleml_graph_fixtures import PlemlGraph, ref, synthetic_contract
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "scripts/run_ple_authority.py"
@@ -215,6 +217,78 @@ def _documents() -> dict:
     labels = [runner.LIBRARY["label"], *PLEML, *runner.REFERENCED_SOURCES, "textual-notation-of-model/x.sysml"]
     return {label: [{"@id": f"{label}#{n}", "@type": "Namespace",
                      "ownedRelationship": [{"@id": "outside-the-bundle"}]} for n in range(2)] for label in labels}
+
+
+def test_authority_keeps_needs_out_of_active_requirements(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The evaluator needs the classifier, not just its pruned identifier."""
+    assets = f"{runner.SHARED_ASSETS_DIR}/example/obligations.sysml"
+    checks = f"{runner.SHARED_ASSETS_DIR}/verification/checks.sysml"
+    monkeypatch.setattr(runner, "shared_asset_sources", lambda: (assets, checks))
+    graph = PlemlGraph(model=runner.FEATURE_MODELS[0], library=runner.LIBRARY["label"], assets=assets)
+    model = graph.feature_model("ExampleModel")
+    tree = graph.tree(model, "tree")
+    feature = graph.feature(tree, "monitor", (0, 1))
+    for name, count in (("included", 1), ("excluded", 0)):
+        graph.setting(graph.configuration(model, name, tree), feature, (count, count))
+
+    system = graph.shared_assets()
+    graph.binding(system, feature)
+    kernel = evaluator.REQUIREMENTS_KERNEL_SOURCE
+    package = graph.element("Package", kernel, declaredName="SyntheticClassifiers")
+
+    def obligation(name: str, classifier: str) -> tuple[str, str]:
+        definition = graph.own(package, "OwningMembership", "RequirementDefinition",
+                               member_name=classifier, declaredName=classifier)
+        usage = graph.own(graph.asset_package, "OwningMembership", "RequirementUsage",
+                          member_name=name, declaredName=name, declaredShortName=f"REQ-{name}")
+        graph.typed(usage, definition)
+        graph.subject(usage, "subjectSystem", system)
+        return usage, definition
+
+    need, need_type = obligation("driverNeed", "StakeholderNeedCandidate")
+    requirement, requirement_type = obligation("reportStatus", "FunctionalRequirementCandidate")
+
+    # No case has its own subject. The verified usage alone controls discovery and activation.
+    def direct_case(owner: str, name: str) -> str:
+        case = graph.own(owner, "OwningMembership", "VerificationCaseDefinition", declaredName=name)
+        objective = graph.own(case, "ObjectiveMembership", "RequirementUsage")
+        graph.relate(objective, "RequirementVerificationMembership", verifiedRequirement=ref(requirement))
+        return case
+
+    local = direct_case(graph.asset_package, "LocalCheck")
+    check_package = graph.element("Package", checks, declaredName="Checks")
+    separate = direct_case(check_package, "SeparateCheck")
+    wrapped = graph.verification_case(graph.asset_package, "WrappedCheck", [requirement])
+    check = graph.own(check_package, "OwningMembership", "VerificationCaseUsage", declaredName="checkStatus")
+    graph.typed(check, separate)
+    documents = _documents()
+    for element in graph.elements:
+        documents.setdefault(graph.sources[element["@id"]], []).append(element)
+    bundle = runner.authority_bundle(documents, "a" * 40, b"library", read=lambda path: b"source")
+    elements = list(bundle.elements.values())
+    bindings = evaluator.kernel_bindings(synthetic_contract(), elements, bundle.element_sources)
+    report = evaluator.evaluate(elements, bundle.element_sources, model_sources=[graph.model],
+                                library_source=graph.library, kernel_bindings=bindings,
+                                external_references=bundle.external_references)
+    [result] = report["feature_models"]
+    assert not result["integrity_errors"]
+    rows = result["configurations"]
+    assert len(rows) == 2 and all(row["valid"] for row in rows)
+    assert bundle.element_sources[need] == bundle.element_sources[requirement] == assets
+    assert {row["configuration"]: [req["element_id"] for req in row["active_requirements"]]
+            for row in rows} == {"included": [requirement], "excluded": []}
+    assert [row["authority"] for row in bundle.source_manifest if row["path"] == kernel] == ["reviewed"]
+    retained = evaluator._Graph(elements, bundle.element_sources, bundle.external_references)
+    for usage, definition in ((need, need_type), (requirement, requirement_type)):
+        assert retained.generals(usage, "FeatureTyping") == [definition]
+        assert retained.kind(definition) == "RequirementDefinition"
+        assert retained.sources[definition] == kernel
+    cases = {local, separate, wrapped, check}
+    assert bundle.element_sources[separate] == checks
+    assert {row["configuration"]: {case["element_id"] for case in row["active_verification_cases"]}
+            for row in rows} == {"included": cases, "excluded": set()}
+    for case in cases:
+        assert retained.verified_requirements(case) == [requirement]
 
 
 def test_the_authority_bundle_holds_exactly_the_authority_documents() -> None:
