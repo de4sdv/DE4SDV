@@ -254,11 +254,12 @@ def test_odd_story_and_state_table_keep_the_framing_questions() -> None:
 def test_hmi_story_keeps_the_driver_question_from_framing() -> None:
     packages = ROOT / "textual-notation-of-model/packages"
     design = render_markdown(packages / "shared-assets/hmi")
-    framing = render_markdown(packages / "features/hmi")
+    configured = render_markdown(packages / "features/hmi")
     assert "### `hmiDisplayOperationalStoryView`" in design
     [row] = [line for line in _concern_rows(design, "hmiDisplayOperationalStoryView")
              if "`hmiDriverSupervisionConcern`" in line]
-    assert "what the driving application perceives" in row and row in framing.splitlines(), row
+    assert "what the driving application perceives" in row and "InScope" not in row, row
+    assert "IncrementFramingViewpoint" not in configured and "hmiDisplayFramingView" not in configured
 
 
 @pytest.mark.parametrize("domain, view, concern", [
@@ -268,9 +269,10 @@ def test_hmi_story_keeps_the_driver_question_from_framing() -> None:
 ])
 def test_shared_hmi_views_explain_their_framing_concern(domain, view, concern):
     packages = ROOT / "textual-notation-of-model/packages"
-    framing = render_markdown(packages / "features/hmi")
-    [line] = [row for row in _concern_rows(framing, "hmiDisplayFramingView") if f"`{concern}`" in row]
-    explanation = line.split(" — ", 1)[1]
+    system = (packages / "shared-assets/hmi/hmi_display_system.sysml").read_text(encoding="utf-8")
+    doc = system.split(f"concern {concern} :", 1)[1].split("/*", 1)[1].split("*/", 1)[0]
+    explanation = " ".join(" ".join(line.strip().lstrip("*").strip() for line in doc.splitlines()).split())
+    explanation = explanation.split(". ", 1)[0].rstrip(".") + "."
     markdown = render_markdown(packages / "shared-assets" / domain)
     assert f"### `{view}`\n\n{explanation}\n" in markdown
 

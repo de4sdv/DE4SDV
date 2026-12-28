@@ -1,6 +1,6 @@
 """Content pins for the HMI display requirements (INC-HMI-001, phase 5), not semantic validation.
 
-Phase 5 derives the requirements of the HMI display, the system of interest the charter declares, from the six
+Phase 5 derives the requirements of the HMI display, the system of interest the shared model declares, from the six
 needs of phase 4; they rest on REQ-AEBS-002 and REQ-AEBS-013. The SpecifyRequirements rules of the increment workflow
 are checked by Method Check; these pins hold what review settled on top of them:
 
@@ -18,7 +18,7 @@ are checked by Method Check; these pins hold what review settled on top of them:
 - the guide's phase 5 section, its bullets, its decisions and the next obligation, phase 6;
 - the upstream record's permalink for each line range that a rationale cites;
 - no claim the charter excludes, the word patterns of the tests that read the same files, no satisfy link, and as
-  feature links only the dependencies of phase 9: beside the requirements, and the framing's of the HMI display.
+  feature links only the dependencies of phase 9: beside the requirements, and the system's of the HMI display.
 
 The tests read the model text; they do not parse SysML. They state their own constants.
 """
@@ -29,6 +29,7 @@ import hashlib
 import re
 from pathlib import Path
 
+from hmi_sources import SYSTEM as HMI_SYSTEM
 from sysml_shapes import braced_body, short_name_declarations, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,11 +37,11 @@ NOTATION = ROOT / "textual-notation-of-model"
 HMI = NOTATION / "packages/features/hmi"
 DESIGN = HMI.parents[1] / "shared-assets/hmi"
 MODEL = DESIGN / "hmi_display_needs_requirements.sysml"
-FRAMING = HMI / "hmi_display_framing.sysml"
+FRAMING = HMI_SYSTEM
 GUIDE = ROOT / "docs/guides/hmi-display-increment.md"
 RECORD = HMI / "upstream.md"
 MODEL_ROOTS = (NOTATION, ROOT / "model-based-product-line-engineering")
-SUBJECT_LINE = "subject hmiDisplay :> DE4SDV_HmiDisplayFraming::hmiDisplaySystem;"
+SUBJECT_LINE = "subject hmiDisplay :> DE4SDV_HmiDisplaySystem::hmiDisplaySystem;"
 GUIDE_LINK = "../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml"
 
 #: the needs of phase 4 -> their short names
@@ -124,32 +125,32 @@ STATEMENTS = {
 #: requirement -> its source, pinned whole
 SOURCES = {
     "reqShowTheSceneAsGiven": (
-        "NEED-HMI-001; hmiDisplayInputsConcern; hmiContentVarianceConcern; scope item hmiSceneInScope; gaps "
+        "NEED-HMI-001; hmiDisplayInputsConcern; hmiContentVarianceConcern; system hmiDisplaySystem; gaps "
         "gapHmiSceneOutput and gapHmiSceneContent; scenarios SC-HMI-001 to SC-HMI-007"),
     "reqMarkTheObjectTheSystemActsOn": (
-        "NEED-HMI-001; scope item hmiSceneInScope; gap gapHmiSceneContent; scenarios SC-HMI-001 and SC-HMI-002"),
+        "NEED-HMI-001; system hmiDisplaySystem; gap gapHmiSceneContent; scenarios SC-HMI-001 and SC-HMI-002"),
     "reqShowTheVehicleSpeed": (
-        "NEED-HMI-002; scope item hmiSpeedInScope; scenarios SC-HMI-001, SC-HMI-002 and SC-HMI-007"),
+        "NEED-HMI-002; system hmiDisplaySystem; scenarios SC-HMI-001, SC-HMI-002 and SC-HMI-007"),
     "reqCollisionWarningWhileRequested": (
-        "NEED-HMI-003; REQ-AEBS-002; hmiWarningSequenceConcern; scope item hmiCollisionWarningInScope; gap "
+        "NEED-HMI-003; REQ-AEBS-002; hmiWarningSequenceConcern; system hmiDisplaySystem; gap "
         "gapHmiRendererCollisionWarning; scenarios SC-HMI-001, SC-HMI-002 and SC-HMI-007"),
     "reqStartEachWarningModeWithinLimit": (
         "NEED-HMI-003; REQ-AEBS-002; hmiWarningSequenceConcern; gap gapHmiWarningPresentation; scenarios SC-HMI-001 "
         "and SC-HMI-002"),
     "reqShowOutdatedElementsAsOutdated": (
-        "NEED-HMI-005; hmiContentCurrencyConcern; scope item hmiStaleContentInScope; scenarios SC-HMI-001 to "
+        "NEED-HMI-005; hmiContentCurrencyConcern; system hmiDisplaySystem; scenarios SC-HMI-001 to "
         "SC-HMI-007"),
     "reqShowWarningUnavailableWhileRequestOutdated": (
         "NEED-HMI-005; REQ-AEBS-013; hmiContentCurrencyConcern; gap gapHmiWarningAvailability; scenarios SC-HMI-001 "
         "to SC-HMI-007"),
     "reqSpeedAndWarningThroughOutages": (
-        "NEED-HMI-004; REQ-AEBS-013; hmiAndroidOutageConcern; scope item hmiAndroidOutageInScope; scenarios "
+        "NEED-HMI-004; REQ-AEBS-013; hmiAndroidOutageConcern; system hmiDisplaySystem; scenarios "
         "SC-HMI-003 to SC-HMI-006"),
     "reqRendererSplitAndInputPaths": (
-        "NEED-HMI-004; hmiRendererAllocationConcern; hmiRendererPathConcern; scope item hmiRendererSplitInScope; gaps "
+        "NEED-HMI-004; hmiRendererAllocationConcern; hmiRendererPathConcern; system hmiDisplaySystem; gaps "
         "gapHmiRendererIntegration and gapHmiMemberGuestLayout"),
     "reqRecordDisplayIdentity": (
-        "NEED-HMI-006; hmiDisplayVerdictConcern; scope item hmiVerdictEvidenceInScope; assumption "
+        "NEED-HMI-006; hmiDisplayVerdictConcern; system hmiDisplaySystem; assumption "
         "asmHmiSimulationStandsIn; scenarios SC-HMI-001 to SC-HMI-007"),
 }
 #: requirement -> its rationale, pinned whole
@@ -171,7 +172,7 @@ RATIONALES = {
         "that a display that shows each scene late cannot hide behind REQ-HMI-006. During an outage in the IVI VM the "
         "app that draws the scene cannot show it; REQ-HMI-006 then shows the scene as outdated, and once the app "
         "gives its first frame again this requirement holds again. A display that shows the simulator's record of the "
-        "scene or an estimate of its own shows another scene (hmiSimulatorTruthOutOfScope)."),
+        "scene or an estimate of its own shows another scene (hmiDisplayInputsConcern)."),
     "reqMarkTheObjectTheSystemActsOn": (
         "NEED-HMI-001 asks for the closest object in the path, which the system acts on, marked apart from the other "
         "objects. At 014e0e7a the fusion takes as the closest object the nearest detection of the first level, or of "
@@ -252,7 +253,7 @@ RATIONALES = {
         "changes. The limit in wall-clock time counts from the arrival of the newest value of the input, so it "
         "catches every input stopping, when the newest time stops as well. Late and missing values give one state, "
         "outdated, and phase 8 states how an outdated element looks; the visual design stays out of scope "
-        "(hmiHumanFactorsOutOfScope). An element is shown as current again once it is current, which is the validity "
+        "(HmiDisplaySystem). An element is shown as current again once it is current, which is the validity "
         "rule of the display; the converse, current while it is current, keeps a display from showing everything as "
         "outdated. The state of each element counts on its own, so a late scene leaves the vehicle speed current. No "
         "safety claim is made."),
@@ -263,11 +264,11 @@ RATIONALES = {
         "warning request carries no indication of its own availability (gapHmiWarningAvailability), and one of its "
         "events comes for each plan, telling whether it asks, so the display learns from their age that the warning "
         "cannot come: the warning is unavailable while the warning request is outdated. A signal of its own would "
-        "need a change of the driver-assistance system (hmiCandidateChangeOutOfScope). The warning shows as available "
+        "need a change of the driver-assistance system (HmiDisplaySystem). The warning shows as available "
         "again once the warning request is current, which is the validity rule; the converse keeps a display from "
         "showing the warning as unavailable at all times. In SC-HMI-007 the Eclipse S-CORE path ends carrying the "
         "request, and the display shows the warning as unavailable while the driver still sees the vehicle speed. A "
-        "renderer that cannot give the warning, such as a sound output that is out, is left for a later increment "
+        "renderer that cannot give the warning, such as a sound output that is out, remains outside the design "
         "(warningAvailabilityFixedInPhase5). No safety claim is made."),
     "reqSpeedAndWarningThroughOutages": (
         "While the drawing of the scene or Android in the IVI VM is out, the driver-assistance system goes on driving "
@@ -287,7 +288,7 @@ RATIONALES = {
         "This is a design constraint on the realization of the HMI display, from the owner's decision of 2026-11-17: "
         "the high availability renderer in an SDV Media VM draws the speed and the collision warning and gives its "
         "sound, and an app in the IVI VM draws the scene, so that the speed and the warning do not depend on Android "
-        "in the IVI VM (hmiRendererSplitInScope). The boundary puts the paths from the SDV Core VM inside the display "
+        "in the IVI VM (HmiDisplaySystem). The boundary puts the paths from the SDV Core VM inside the display "
         "and the Eclipse S-CORE path outside it. How a collision warning and its sound reach the renderer is open "
         "(gapHmiRendererCollisionWarning), and so is how the renderer and the guest fit a bench "
         "(gapHmiRendererIntegration). Phases 6 to 8 decide the elements on each path and how the app tells the "
@@ -521,7 +522,7 @@ KIND_OPENING = {"design constraint": "This is a design constraint", "performance
 #: comment name -> (the elements it is about, its text), pinned whole
 GAP_COMMENTS = {
     "warningPresentationFixedInPhase5": (
-        ("DE4SDV_HmiDisplayFraming::gapHmiWarningPresentation",),
+        ("DE4SDV_HmiDisplaySystem::gapHmiWarningPresentation",),
         (
             "What phase 5 fixes of this gap, and what stays open. Fixed: the HMI display starts each mode of the "
             "collision warning within 0.1 s of wall-clock time after the start of a request reaches it (REQ-HMI-005), "
@@ -538,18 +539,18 @@ GAP_COMMENTS = {
             "driver-assistance increment stays open; the realization and the verdicts of that increment stay as they "
             "are.")),
     "warningAvailabilityFixedInPhase5": (
-        ("DE4SDV_HmiDisplayFraming::gapHmiWarningAvailability",),
+        ("DE4SDV_HmiDisplaySystem::gapHmiWarningAvailability",),
         (
             "What phase 5 fixes of this gap, and what stays open. Fixed: the HMI display learns that the collision "
             "warning is unavailable from the age of the events of the warning request, with no signal of its own: the "
             "warning is unavailable while the warning request is outdated, and available again once it is current "
-            "(REQ-HMI-007 and the term current). Open, for a later increment: a renderer that cannot give the "
+            "(REQ-HMI-007 and the term current). Still open: a renderer that cannot give the "
             "warning, such as a sound output that is out or a high availability renderer that cannot draw it, makes "
-            "the warning unavailable as well, and no requirement of this increment states what the display shows "
+            "the warning unavailable as well, and no display requirement states what the display shows "
             "then. A signal of the driver-assistance system of its own stays a change of that system, out of scope "
             "here.")),
     "hmiTestbedObligationsOfPhase5": (
-        ("DE4SDV_HmiDisplayFraming::gapHmiRendererIntegration",),
+        ("DE4SDV_HmiDisplaySystem::gapHmiRendererIntegration",),
         (
             "What the criteria of phase 5 ask of System 2: each is an obligation of the verification environment and "
             "none a criterion of the HMI display. The bench runs the simulation no faster than wall-clock time. The "
@@ -572,8 +573,7 @@ REMOVED_COMMENTS = ("perceivedSceneContract", "warningRequestContract")
 #: the two header paragraphs of phase 5, pinned whole
 HEADER_PHASE_FIVE_SET = (
     "Phase 5: the requirements derived from these needs, each with one subject, the HMI display, one verification "
-    "method and its success criteria. They derive from the needs and rest on REQ-AEBS-002 and REQ-AEBS-013, and the "
-    "scope of the increment caps them at ten. From the driver-assistance increment the terms take the form of the "
+    "method and its success criteria. They derive from the needs and rest on REQ-AEBS-002 and REQ-AEBS-013, and cover ten obligations. From the driver-assistance increment the terms take the form of the "
     "warning request and the start of each mode; from the files of VisionPilot at 014e0e7a they take the levels, the "
     "fixed distance of 150 m and the sign that the fusion declares for the speed of the closest object. The "
     "rationales name those files by their file names, and upstream.md gives each with its path. Set here, each with "
@@ -591,7 +591,7 @@ HEADER_PHASE_FIVE_VARIABILITY = (
     "own. Phase 3 classes the HMI display as content of every member of the governed scope and leaves open which of "
     "its content is common, so phase 9 claims no member."
     # the links of the system of interest
-    " In the framing, phase 9 makes the system of interest depend on the features visionPilot and guestAndroidSDV. "
+    " The shared model makes the system of interest depend on the features visionPilot and guestAndroidSDV. "
     "Every requirement follows it, and none carries a link of its own. REQ-HMI-003 to REQ-HMI-007 name no variant "
     "beyond their subject.")
 #: the header sentence that phase 5 replaces
@@ -604,8 +604,8 @@ CONCERN = "hmiDisplayRequirementTraceConcern"
 CONCERN_DOC = (
     "Verification engineers and open-source reviewers need each requirement of the HMI display traced to the need it "
     "derives from. They also need each requirement's source, rationale, verification method, and success criteria to "
-    "judge whether the requirements answer the needs and can be verified. No concern of the framing names this table: "
-    "hmiDisplayVerdictConcern asks a verdict for each requirement and scenario, and the table gives those "
+    "judge whether the requirements answer the needs and can be verified. No system concern names this table: "
+    "hmiDisplayVerdictConcern asks for a verdict for each applicable requirement and scenario, and the table gives those "
     "requirements.")
 CONCERN_HOLDERS = [("reviewer", "OpenSourceReviewer"), ("verificationEngineer", "VerificationEngineer")]
 #: Owner decision of 2026-11-04 (the workflow's views per phase): phase 5 has one table, typed by
@@ -629,10 +629,7 @@ GUIDE_STATUS_OLD = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification and "
     "Phase 4 stakeholder needs, proposal.**")
 GUIDE_STATUS_NEW = (
-    "**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
-    "capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers Phase 6 "
-    "functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, and Phase 9 "
-    "variability and configuration. It includes the first slice of Phase 10 verification and evidence.")
+    "**Status: proposal.** The shared display has ten planned cases and no case results.")
 GUIDE_FRAME_LINE = f"- [SysML requirements]({GUIDE_LINK}): the Phase 5 requirements of the HMI display."
 GUIDE_PHASE_FOUR_OLD = (
     "No need states a number or names a drawing: Phase 5 derives the requirements and their limits, how the app in "
@@ -647,12 +644,7 @@ GUIDE_PHASE_FOUR_NEW = (
     "warning request asks for and carries.")
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 5**, the requirements."
 GUIDE_NEXT_NEW = (
-    "The next model obligation is **Phase 10**: verification and evidence, its second slice. That second slice "
-    "follows the readiness probes and adds the bench, the runs, the retained records, and the statuses. The first "
-    "slice holds the cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` "
-    "read; `verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, "
-    "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
-    "from the cases to implementation before the probes, and claim no runtime gate.")
+    "The next model obligation is to establish the bench and retain run and inspection records. Eleven open gaps still need a disposition decision.")
 GUIDE_HEADING = "## Requirements (Phase 5)"
 #: the blocks of the guide's Phase 5 section, in order; BULLETS and DECISIONS stand for the two lists
 GUIDE_BLOCKS = (
@@ -752,7 +744,7 @@ GUIDE_DECISIONS = (
         "two periods of 0.1 s. Late and missing values count alike."),
     (
         "The warning is unavailable while the warning request is outdated and available again once it is current. A "
-        "renderer that cannot give the warning is left for a later increment."),
+        "renderer that cannot give the warning remains outside the design."),
     (
         "The speed and the warning hold throughout each outage in the IVI VM. While the app that draws the scene "
         "gives no frame, the display shows the scene as outdated. That happens within the limits of the term current "
@@ -1163,7 +1155,7 @@ def test_the_phase_4_contract_comments_are_now_stated_in_the_rationales():
 
 def test_the_phase_9_links_are_the_only_feature_links_of_the_display_and_its_requirements():
     # Phase 9 declares the links of rule 5 in its dependency form with their clients: the requirements' here, the
-    # system of interest's in the framing. The links are pinned by name, client and feature in
+    # system of interest's in the system. The links are pinned by name, client and feature in
     # tests/test_hmi_display_variability_configuration.py.
     from test_hmi_display_variability_configuration import FEATURE, LINKS, SUBJECT_LINKS
 
@@ -1185,12 +1177,12 @@ def test_the_phase_9_links_are_the_only_feature_links_of_the_display_and_its_req
     # the method declares no satisfy link in phase 5
     assert not re.search(r"\bsatisfy\b", _code()), "phase 5 declares no satisfy link"
     # no other model file declares a dependency of the HMI display or of one of the ten, by its plain, its qualified
-    # or its short name, quoted or not, other than the framing's link of the system of interest
-    subject = (r"(?:DE4SDV_HmiDisplayFraming::)?'?hmiDisplaySystem'?|"
+    # or its short name, quoted or not, other than the system's link of the system of interest
+    subject = (r"(?:DE4SDV_HmiDisplaySystem::)?'?hmiDisplaySystem'?|"
                rf"(?:DE4SDV_HmiDisplayNeedsRequirements::)?(?:'?(?:{names})'?|'(?:{shorts})')")
     for path in sorted(p for root in MODEL_ROOTS for p in root.rglob("*.sysml")):
         if path == MODEL:
-            assert not re.search(r"\bdependency\s+\w+\s+from\s+(?:DE4SDV_HmiDisplayFraming::)?hmiDisplaySystem\b",
+            assert not re.search(r"\bdependency\s+\w+\s+from\s+(?:DE4SDV_HmiDisplaySystem::)?hmiDisplaySystem\b",
                                  _code())
             continue
         for dependency in re.findall(r"\bdependency\b[^;{]*", strip_comments(path.read_text(encoding="utf-8"))):
@@ -1277,7 +1269,7 @@ def test_the_guide_states_phase_5_and_the_next_obligation():
     guide = _guide()
     assert guide.count(GUIDE_HEADING + "\n") == 1
     assert guide.index("## Stakeholder needs (Phase 4)") < guide.index(GUIDE_HEADING) \
-        < guide.index("## What the framing already records as open")
+        < guide.index("## Open display questions")
     raw_section = _guide_section(guide)
     blocks = re.split(r"\n\s*\n", raw_section.strip())
     shown = []

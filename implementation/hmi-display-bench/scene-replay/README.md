@@ -18,15 +18,15 @@ It then writes the replay scene file through `../scene-form/scene_form.py`.
 ## Model elements
 
 The [HMI design](../../../textual-notation-of-model/packages/shared-assets/hmi/)
-is separate from the [framing](../../../textual-notation-of-model/packages/features/hmi/hmi_display_framing.sysml)
+uses the [shared display boundary](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml)
 and the [verification cases](../../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml).
 
-- `gapHmiSceneContent` in the framing: the candidate's detections carry a
+- `gapHmiSceneContent` in the shared display model: the candidate's detections carry a
   level, and the closest object in its path carries a distance and a
   speed. Other detections are placed via the candidate's camera geometry,
   which must match the simulated camera. Panel estimates stay out.
-- `hmiSimulatorTruthOutOfScope` and `hmiCandidateChangeOutOfScope` in
-  the framing: no simulator record, no estimate of the display's own;
+- `HmiDisplaySystem` in
+  the shared display model: no simulator record, no estimate of the display's own;
   the candidate's files are only read.
 - The form in the [realization](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml):
   `DisplaySceneMessage`, `DisplayScenePoint` and `DisplaySceneObject`
@@ -152,7 +152,7 @@ the log or from any simulator record.
   frame; its `H.yaml` comes from the simulated camera's settings and pose.
 - p10_1-full (session `incoming_20261119T134840Z`): out of the replay. Its
   `H.yaml` is the candidate's upstream calibration, not the simulated
-  camera's, which `gapHmiSceneContent` in the framing requires.
+  camera's, which `gapHmiSceneContent` in the shared display model requires.
 - score_calib_steer (session `incoming_20261119T174606Z`): replayed, 541
   recorded frames; the same simulated camera's `H.yaml`. Its recording
   (4.5 GB) was read on the test host only, and only its extracted values
@@ -196,7 +196,7 @@ six frames total, in frame order. A frame without a fused value is skipped.
 The rule counts scene objects (the boxes the panel places; see
 `sceneObjects` above), not every logged box. Because the display shows
 placed objects only, this reflects the rule's reading of the candidate's
-"detections" (`gapHmiSceneContent` in the framing).
+"detections" (`gapHmiSceneContent` in the shared display model).
 
 ## Tests
 
@@ -217,11 +217,11 @@ evidence.
 
 The scenes are a replay of a recorded run, not the car's display. The
 reader is a test-side reading of a recording, not the open realization
-translation into `DisplaySceneMessage` (`hmi_display_physical_software_realization.sysml:91-94`).
+translation into `DisplaySceneMessage` (`hmi_display_physical_software_realization.sysml, DisplaySceneMessage`).
 The recording is no output of the candidate at its boundary
-(`gapHmiSceneOutput` in the framing). Nothing here judges
+(`gapHmiSceneOutput` in the shared display model). Nothing here judges
 how well the candidate perceives. It meets no requirement, runs no
 verification case, and gives no verdict or evidence
-(`hmi_verification.sysml:1232-1237`). A verdict read on
+(`hmi_verification.sysml, hmiCounterClaimEnvironmentOpenNoVerdict`). A verdict read on
 these scenes holds for them, not for a candidate output
-(`hmi_verification.sysml:1176-1182`).
+(`hmi_verification.sysml, hmiCounterClaimSceneFromAStandIn`).

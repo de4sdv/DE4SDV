@@ -24,7 +24,7 @@ later. The message inside the file is the display's own form,
 ## Model elements it carries
 
 The [HMI design](../../../textual-notation-of-model/packages/shared-assets/hmi/)
-is separate from the [framing](../../../textual-notation-of-model/packages/features/hmi/hmi_display_framing.sysml)
+uses the [shared display boundary](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml)
 and the [verification cases](../../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml).
 
 - `DisplaySceneMessage` in `hmi_display_physical_software_realization.sysml`:
@@ -156,8 +156,8 @@ PYTHONPATH=implementation/hmi-display-bench/scene-form \
 
 The form verifies nothing. It meets no requirement and runs no
 verification case. No evidence record exists, and every claim of the slice
-is a claim to be proven (`hmi_verification.sysml:1232-1237`). A file
+is a claim to be proven (`hmi_verification.sysml, hmiCounterClaimEnvironmentOpenNoVerdict`). A file
 in this form holds the scenes of a stand-in or of a replay. It is no output
 of the candidate at its boundary, which gives no scene yet. A verdict read
 on these scenes holds for them, not for a candidate output
-(`hmi_verification.sysml:1176-1182`).
+(`hmi_verification.sysml, hmiCounterClaimSceneFromAStandIn`).

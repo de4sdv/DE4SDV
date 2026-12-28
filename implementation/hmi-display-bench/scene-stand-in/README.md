@@ -8,7 +8,7 @@ The first look shows the scene drawing app's own drawing of a scene on a
 test host. The display draws the scene that the driving candidate gives.
 However, the candidate gives no scene at its boundary yet. Whether the
 scene can leave the candidate's process without changing what it perceives
-and plans is open (`gapHmiSceneOutput` in `hmi_display_framing.sysml`).
+and plans is open (`gapHmiSceneOutput` in `hmi_display_system.sysml`).
 Until the candidate gives a scene, a context stand-in gives the display
 its scenes.
 
@@ -87,7 +87,7 @@ and carry no timing meaning.
 ## Model elements
 
 The [HMI design](../../../textual-notation-of-model/packages/shared-assets/hmi/)
-is separate from the [framing](../../../textual-notation-of-model/packages/features/hmi/hmi_display_framing.sysml)
+uses the [shared display boundary](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml)
 and the [verification cases](../../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml).
 
 - The context stand-in: the scene reaches the display as a Data Tunnel
@@ -109,19 +109,19 @@ and the [verification cases](../../../textual-notation-of-model/packages/shared-
   when that one is nearer, a cut-in"
   (REQ-HMI-002, `rationale`).
 - What is out of scope: the simulator's own record of the scene
-  (`hmiSimulatorTruthOutOfScope` in the framing).
+  (`HmiDisplaySystem` in the shared display model).
 
 ## What it is not
 
 The stand-in verifies nothing. "The scene that the cases read is the one
 that the context stand-in of phase 8 publishes"
-(`hmi_verification.sysml:39-41`). A verdict of
+(`hmi_verification.sysml, hmiCounterClaimSceneFromAStandIn`). A verdict of
 REQ-HMI-001 or REQ-HMI-002 holds only for the scenes of that stand-in,
 not for an output of the candidate
-(`hmi_verification.sysml:1176-1182`). No case has
+(`hmi_verification.sysml, hmiCounterClaimSceneFromAStandIn`). No case has
 started and no evidence record exists; every claim of the slice is a
 claim to be proven
-(`hmi_verification.sysml:1232-1237`). The scenes claim
+(`hmi_verification.sysml, hmiCounterClaimEnvironmentOpenNoVerdict`). The scenes claim
 no realism and stand for no run.
 
 ## Regenerate and check

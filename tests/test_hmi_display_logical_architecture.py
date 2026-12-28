@@ -29,6 +29,7 @@ import re
 
 import pytest
 
+from hmi_sources import SYSTEM as HMI_SYSTEM, sources as hmi_sources
 from sysml_shapes import braced_body, strip_comments
 from test_hmi_display_framing import APPROVAL, PAST_BEHAVIOR
 from test_hmi_display_functional_architecture import (DESIGN_TECHNOLOGY_WORDS, EXCLUDED_WORD_SHA256,
@@ -39,7 +40,7 @@ HMI = ROOT / "textual-notation-of-model/packages/features/hmi"
 DESIGN = HMI.parents[1] / "shared-assets/hmi"
 MODEL = DESIGN / "hmi_display_logical_architecture.sysml"
 FUNCTIONAL = DESIGN / "hmi_display_functional_architecture.sysml"
-FRAMING = HMI / "hmi_display_framing.sysml"
+FRAMING = HMI_SYSTEM
 GUIDE = ROOT / "docs/guides/hmi-display-increment.md"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 PACKAGE = "DE4SDV_HmiDisplayLogicalArchitecture"
@@ -263,17 +264,9 @@ GRID = (
 
 #: The guide: its Status line, its line in the frame and the next obligation, as phase 8 moves them.
 GUIDE_STATUS = (
-    "**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
-    "capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers Phase 6 "
-    "functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, and Phase 9 "
-    "variability and configuration. It includes the first slice of Phase 10 verification and evidence.")
+    "**Status: proposal.** The shared display has ten planned cases and no case results.")
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 10**: verification and evidence, its second slice. That second slice "
-    "follows the readiness probes and adds the bench, the runs, the retained records, and the statuses. The first "
-    "slice holds the cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` "
-    "read; `verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, "
-    "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
-    "from the cases to implementation before the probes, and claim no runtime gate.")
+    "The next model obligation is to establish the bench and retain run and inspection records. Eleven open gaps still need a disposition decision.")
 GUIDE_HEADING = "## Logical architecture (Phase 7)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_logical_architecture.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML logical architecture]({GUIDE_LINK}): the Phase 7 logical architecture of the HMI "
@@ -431,14 +424,8 @@ def _guide_section(guide: str) -> str:
     return guide.split(GUIDE_HEADING + "\n", 1)[1].split("\n## ", 1)[0]
 
 
-def test_the_charter_names_the_package_after_the_functional_architecture():
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "item hmiDisplayCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
-    assert artifacts
-    names = re.findall(r'"([^"]+)"', artifacts.group(1))
-    assert names.index(PACKAGE) == names.index(FUNCTIONAL_PACKAGE) + 1
-    assert names.count(PACKAGE) == 1
+def test_living_package_discovery():
+    assert MODEL in hmi_sources()
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
 
 
@@ -774,7 +761,7 @@ def test_the_guide_has_a_phase_7_section_and_names_the_next_obligation():
     guide = _guide()
     assert guide.count(GUIDE_HEADING + "\n") == 1
     assert guide.index("## Functional architecture (Phase 6)") < guide.index(GUIDE_HEADING) \
-        < guide.index("## What the framing already records as open")
+        < guide.index("## Open display questions")
     raw_section = _guide_section(guide)
     assert f"]({GUIDE_LINK})" in raw_section
     blocks = [" ".join(block.split()) for block in re.split(r"\n\s*\n", raw_section.strip())]
@@ -797,7 +784,7 @@ def test_the_guide_has_a_phase_7_section_and_names_the_next_obligation():
     assert "The next model obligation is **Phase 7**" not in flat
     assert "The next model obligation is **Phase 8**" not in flat
     assert flat.count("The next model obligation is") == 1
-    check = " ".join(guide.split("## Check the framing change", 1)[1].split())
+    check = " ".join(guide.split("## Check the display model", 1)[1].split())
     assert ("`python -m pytest tests/test_hmi_display_framing.py tests/test_hmi_display_functional_architecture.py "
             "tests/test_hmi_display_logical_architecture.py tests/test_hmi_display_physical_software_realization.py "
             "tests/test_hmi_display_variability_configuration.py tests/test_hmi_display_verification_evidence.py "

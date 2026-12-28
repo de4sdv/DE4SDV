@@ -64,12 +64,13 @@ also defines ontology rules, product-line derivation, and trace vocabulary
 [`packages/shared-assets/`](packages/shared-assets/) (`adas-ad`, `ee-vehicle-network`,
 `hmi`, `platform-software`, `vehicle`, `verification`).
 Shared platform packages live under
-[`packages/architecture/`](packages/architecture/), and feature increment
-packages live under [`packages/features/`](packages/features/) (`driving`,
-`hmi`, `odd`). The HMI charter and configuration stay in `features/hmi/`.
-Its [design views](packages/shared-assets/hmi/VIEWS.md) and
-[verification cases](packages/shared-assets/verification/hmi_verification.sysml)
-live in shared assets.
+[`packages/architecture/`](packages/architecture/). Reference configurations
+remain in [`packages/features/`](packages/features/).
+The [HMI display](packages/shared-assets/hmi/hmi_display_system.sysml) owns
+its boundary, concerns and design limits. See its
+[design views](packages/shared-assets/hmi/VIEWS.md),
+[configured product](packages/features/hmi/hmi_display_variability_configuration.sysml)
+and [verification environment and cases](packages/shared-assets/verification/hmi_verification.sysml).
 
 Feature packages import from both packages and select the relevant
 `viewpoint def` elements. Each feature package adds feature-specific concern

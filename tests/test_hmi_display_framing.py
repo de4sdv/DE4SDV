@@ -1,9 +1,8 @@
-"""Content pins for the framing of the HMI display increment, not semantic validation.
+"""Pin the retired work record and guide at the pre-MBPLE snapshot.
 
-The framing of INC-HMI-001 holds Phase 0 and the Phase 1 concerns. These tests hold its structure
-to the method's Phase 0 and Phase 1 shapes, pin each decided statement by its own phrase, and hold
-the guide, the folder's upstream record and the rows that name the increment elsewhere to the model.
-They read the model text; they do not parse SysML.
+This is not a baseline decision. Current checks cover unique identities,
+upstream records and references. See test_hmi_display_living_system for the
+live display, its concerns, limits and configured realization.
 
 What they do not hold: a sentence that no pin names can change inside a doc of the model or
 inside the record, and a report of a run in words that the scan for past behavior does not list
@@ -17,6 +16,7 @@ import sys
 from pathlib import Path
 
 from driving_sources import ASSISTANCE_FRAMING as DRIVING_FRAMING, original_assistance_framing
+from hmi_sources import SYSTEM, original_framing, original_guide
 from sysml_shapes import braced_body, strip_comments
 from test_saf_domains import SAF_FILE, _domains
 from test_views_per_phase import _canonical_list
@@ -339,7 +339,7 @@ APPROVAL = re.compile(r"(?i)\b(?:compliant|complies|certified|homologated|type-a
 
 
 def _raw() -> str:
-    return MODEL.read_text(encoding="utf-8")
+    return original_framing()
 
 
 def _code() -> str:
@@ -386,7 +386,7 @@ def _record_section(record: str, heading: str) -> str:
 
 
 def test_increment_declares_the_phase_zero_shape():
-    assert MODEL.is_file(), "the increment needs a framing model"
+    assert _raw(), "the pre-MBPLE snapshot has an HMI work record"
     code = _code()
     assert re.findall(r"(?m)^package\s+(\w+)\s*\{", code) == [PACKAGE], "one global package per file"
     assert "occurrence def HmiDisplayIncrement :> EngineeringIncrement;" in code
@@ -752,13 +752,13 @@ def test_no_text_of_the_framing_reports_a_run_an_approval_or_an_admission():
     assert "[HMI upstream record](textual-notation-of-model/packages/features/hmi/upstream.md)" in texts["index row"]
 
 
-def test_the_identity_is_declared_once_and_its_subject_is_registered():
+def test_only_history_declares_the_increment_and_the_subject_stays_registered():
     declarations = []
     for root in MODEL_ROOTS:
         for path in root.rglob("*.sysml"):
             if f"<'{IDENTITY}'>" in path.read_text(encoding="utf-8"):
                 declarations.append(path.relative_to(ROOT).as_posix())
-    assert declarations == [MODEL.relative_to(ROOT).as_posix()]
+    assert declarations == []
     assert _raw().count(f"<'{IDENTITY}'>") == 1
     assert IDENTITY.split("-")[1] in check_naming.REGISTERED_SUBJECTS
     assert check_naming.check_identifier_tokens_in_text(_raw(), display_path=MODEL.name, suffix=".sysml") == []
@@ -768,13 +768,14 @@ def test_the_package_declares_no_name_that_another_model_package_declares():
     # Two packages may declare the same name, but a lookup by name then finds two elements, and a check that
     # reads a folder by name sees one increment's element as the other's.
     kinds = r"(?:part def|part|item def|item|occurrence def|occurrence|requirement def|requirement|concern def|concern|view def|view|dependency)"
-    declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", _code()))
-    assert len(declared) >= 35, "the population of the check must not be vacuous"
+    live = strip_comments(SYSTEM.read_text(encoding="utf-8"))
+    declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", live))
+    assert len(declared) == 25, "two parts, two links, eleven gaps, one assumption and nine concerns"
     anywhere = re.compile(rf"(?m)^\s*{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:
         for path in sorted(root.rglob("*.sysml")):
-            if path == MODEL:
+            if path == SYSTEM:
                 continue
             for name in anywhere.findall(strip_comments(path.read_text(encoding="utf-8"))):
                 if name in declared:
@@ -783,7 +784,7 @@ def test_the_package_declares_no_name_that_another_model_package_declares():
 
 
 def test_the_guide_states_the_models_question_and_scope_and_no_more():
-    guide = GUIDE.read_text(encoding="utf-8")
+    guide = original_guide()
     assert ("**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
             "capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers Phase 6 "
             "functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, and "
@@ -806,7 +807,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
                    "#questions-requiring-upstream-engagement",
                    "driver-assistance-increment.md",
                    "../architecture-decisions/0026-hmi-display-in-every-member-product.md",
-                   "../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml"):
+                   "../../textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml"):
         assert f"]({target})" in guide, target
     flat = _flat(guide)
     for phrase in ("No implementation, run, result, product-line admission or compliance is claimed.",
@@ -854,7 +855,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
 def test_the_guide_lists_each_gap_as_an_open_point_in_the_models_own_words():
     order = re.findall(r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*IncrementGap\b", _code())
     assert order == list(OPEN_POINTS) == list(GAPS), "one open point for each gap, in the model's order"
-    guide = GUIDE.read_text(encoding="utf-8")
+    guide = original_guide()
     open_points = guide.split("## What the framing already records as open", 1)[1].split("\n## ", 1)[0]
     bullets = re.findall(r"(?ms)^- \*\*(.+?)\*\*\s+\(`(\w+)`\)\.\s+(.*?)(?=^- \*\*|\n\n)", open_points)
     assert len(re.findall(r"(?m)^- ", open_points)) == len(bullets), "every bullet has a label and names its gap"
@@ -1106,7 +1107,7 @@ def _definition_and_holders(name: str) -> str:
 
 
 def test_the_guide_lists_the_phase_one_concerns_with_their_holders():
-    guide = GUIDE.read_text(encoding="utf-8")
+    guide = original_guide()
     assert guide.index("## What the increment judges") < guide.index("## Concerns (Phase 1)") \
         < guide.index("## What the framing already records as open")
     section = guide.split("## Concerns (Phase 1)", 1)[1].split("\n## ", 1)[0]

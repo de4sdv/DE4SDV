@@ -14,8 +14,8 @@ suffix fails here so the mapping is extended deliberately. A package that
 holds needs and requirements belongs to phases 4 and 5 and may use the
 viewpoints of both.
 
-The scope includes shared assets, configured driving and ODD subjects and the packages
-that live charters list in ``expectedArtifacts``. The views the merged increments published before the
+The scope includes shared assets and configured driving, ODD and HMI subjects.
+The views the merged increments published before the
 decision are pinned as the known deviations and left alone: retyping them would
 reopen accepted phases for a method tidy-up. A new deviation fails; a pinned
 one that disappears fails too, so the list stays honest. For the context and
@@ -40,11 +40,6 @@ METHOD_DOCS = ROOT / "methodologies" / "sysmod-sysmlv2"
 WORKFLOW = METHOD_DOCS / "increment-workflow.md"
 SAF_CATALOGUE = PACKAGES / "methods" / "saf" / "SAF_Viewpoints.sysml"
 DE4SDV_CATALOGUE = PACKAGES / "methods" / "de4sdv" / "de4sdv_method_concerns_and_viewpoints.sysml"
-
-#: increment -> (file declaring the charter, charter name)
-CHARTERS = {
-    "INC-HMI-001": ("features/hmi/hmi_display_framing.sysml", "hmiDisplayCharter"),
-}
 
 #: package-name suffix -> the phases whose content the package holds
 PACKAGE_PHASES = {
@@ -133,15 +128,6 @@ def _package_files() -> dict[str, list[Path]]:
         for name in PACKAGE.findall(_code(path)):
             files.setdefault(name, []).append(path)
     return files
-
-
-def _expected_artifacts(charter_file: str, charter: str) -> list[str]:
-    text = (PACKAGES / charter_file).read_text(encoding="utf-8")
-    declaration = re.search(rf"\b{charter}\b[^;{{]*\{{", text)
-    assert declaration, f"charter {charter} not found in {charter_file}"
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", _body(text, declaration.end() - 1), re.DOTALL)
-    assert artifacts, f"charter {charter} lists no expectedArtifacts"
-    return re.findall(r'"(\w+)"', artifacts.group(1))
 
 
 def _phases_of(package: str) -> tuple[int, ...]:
@@ -247,16 +233,8 @@ def _views_in_code(text: str, path: Path):
 def _views() -> list[tuple[str, str, tuple[int, ...], str, str]]:
     package_files = _package_files()
     found = []
-    for increment, (charter_file, charter) in CHARTERS.items():
-        for package in _expected_artifacts(charter_file, charter):
-            phases = _phases_of(package)
-            paths = package_files.get(package, [])
-            assert len(paths) == 1, f"{package} is declared in {len(paths)} files"
-            for owner, view, viewpoint in _file_views(paths[0]):
-                assert owner == package, (paths[0], view, owner, package)
-                found.append((increment, package, phases, view, viewpoint))
     # These configured subjects are not yet replaced by unified product models.
-    for folder in ("features/driving", "features/odd"):
+    for folder in ("features/driving", "features/odd", "features/hmi"):
         for path in sorted((PACKAGES / folder).glob("*.sysml")):
             for package, view, viewpoint in _file_views(path):
                 assert package_files[package] == [path]
@@ -296,7 +274,6 @@ def _trial_views(tmp_path, monkeypatch, folder, text):
     target.parent.mkdir(parents=True)
     target.write_text(f"package TrialOperationalContext {{\n{text}\n}}", encoding="utf-8")
     monkeypatch.setitem(globals(), "PACKAGES", tmp_path)
-    monkeypatch.setitem(globals(), "CHARTERS", {})
     return [(name, viewpoint) for _, _, _, name, viewpoint in _views()]
 
 
@@ -559,9 +536,9 @@ def test_a_second_owner_cannot_reuse_a_pinned_view(live_views, name):
         _check_phase_viewpoints([*live_views, duplicate])
 
 
-@pytest.mark.parametrize("increment", sorted(CHARTERS))
-def test_each_live_increment_is_in_scope(increment, live_views):
-    assert any(view[0] == increment for view in live_views)
+@pytest.mark.parametrize("folder", ["features/driving", "features/odd", "features/hmi"])
+def test_each_configured_folder_is_in_scope(folder, live_views):
+    assert any(scope == folder and phases == (9,) for scope, _, phases, _, _ in live_views)
 
 
 @pytest.mark.parametrize("prefix", ["closedLoopDriving", "driverAssistance"])
@@ -648,22 +625,18 @@ def test_driving_questions_are_framed_by_the_views_that_address_them(stem):
                     assert f"private import {qualified};" in imports, item
 
 
-def test_hmi_design_views_keep_their_chartered_packages_and_phases(live_views):
-    chartered = [(package, phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
-                 if scope == "INC-HMI-001" and phases not in {(0, 1), (9,), (10,)}]
-    shared = [(package, phases, name, viewpoint) for scope, package, phases, name, viewpoint in live_views
-              if scope == "shared-assets/hmi"]
-    assert len(chartered) == len({row[2] for row in chartered}) == 16
-    assert sorted(shared) == sorted(chartered)
-
-
-def test_hmi_assurance_has_one_owner_visible_in_both_scopes(live_views):
-    owners = [(scope, package, phases, viewpoint) for scope, package, phases, name, viewpoint in live_views
-              if name == "hmiDisplayAssuranceView"]
-    assert sorted(owners) == [
-        (scope, "DE4SDV_HmiDisplayVerificationEvidence", (10,), "ArgumentationAssuranceViewpoint")
-        for scope in ("INC-HMI-001", "shared-assets/verification")
+def test_hmi_views_keep_one_owner_each_without_a_charter(live_views):
+    owned = [(scope, phases, name, vp) for scope, package, phases, name, vp in live_views
+             if package.startswith("DE4SDV_HmiDisplay")]
+    assert len(owned) == len({row[2] for row in owned}) == 19
+    assert sorted((scope, phases, name) for scope, phases, name, _ in owned if scope != "shared-assets/hmi") == [
+        ("features/hmi", (9,), "hmiDisplayProductLineConfigurationView"),
+        ("features/hmi", (9,), "hmiDisplayProductModelAssemblyView"),
+        ("shared-assets/verification", (10,), "hmiDisplayAssuranceView"),
     ]
+    assert [vp for _, _, name, vp in owned if name == "hmiDisplayAssuranceView"] == ["ArgumentationAssuranceViewpoint"]
+    assert sorted(phases for scope, phases, _, _ in owned if scope == "shared-assets/hmi") == (
+        [(2,)] * 2 + [(4, 5)] * 3 + [(6,)] * 5 + [(7,)] * 3 + [(8,)] * 3)
 
 
 @pytest.mark.parametrize("prefix", ["closedLoopDriving", "driverAssistance"])

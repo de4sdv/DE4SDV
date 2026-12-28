@@ -15,14 +15,15 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from sysml_shapes import charter_package_files, strip_comments
+from hmi_sources import SYSTEM as HMI_SYSTEM, sources as hmi_sources
+from sysml_shapes import strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 HMI = ROOT / "textual-notation-of-model" / "packages" / "features" / "hmi"
 DESIGN = HMI.parents[1] / "shared-assets/hmi"
 SLICE = HMI.parents[1] / "shared-assets/verification/hmi_verification.sysml"
 REQUIREMENTS = DESIGN / "hmi_display_needs_requirements.sysml"
-FRAMING = HMI / "hmi_display_framing.sysml"
+FRAMING = HMI_SYSTEM
 PHYSICAL = DESIGN / "hmi_display_physical_software_realization.sysml"
 VARIABILITY = HMI / "hmi_display_variability_configuration.sysml"
 GUIDE = ROOT / "docs" / "guides" / "hmi-display-increment.md"
@@ -35,13 +36,7 @@ INSPECTION_RECORD = "RetainedHmiDisplayRealizationInspection"
 OUTCOME = "HmiDisplayEvidenceOutcome"
 VERDICT_MAP = "MapHmiDisplayEvidenceOutcomeToVerdict"
 GAP = "GAP-HMI-005"
-NEXT_OBLIGATION = ("The next model obligation is **Phase 10**: verification and evidence, its second slice. That "
-                   "second slice follows the readiness probes and adds the bench, the runs, the retained records, "
-                   "and the statuses. The first slice holds the cases that `verificationCaseVerifiesRequirement` and "
-                   "`requirementVerifiedByVerificationCase` read; `verificationCaseHasEvidenceRecordOrStatus` stays "
-                   "advisory until runs exist. With those two checks met, the first open blocking check of the Method "
-                   "Check is Phase 11's `incrementHasBaselineDecision`. Do not jump from the cases to implementation "
-                   "before the probes, and claim no runtime gate.")
+NEXT_OBLIGATION = ("The next model obligation is to establish the bench and retain run and inspection records. Eleven open gaps still need a disposition decision.")
 GAP_NAME = "gapHmiVerificationEnvironmentOpen"
 IDENTITY_TERM = "the identity-term amendment of phase 10"
 SCENE_FORM = "the scene-form amendment of phase 10"
@@ -75,12 +70,12 @@ INSPECTION_ATTRIBUTES = [
     ("inspectorIdentity", "ScalarValues::String"), ("claimBoundary", "ScalarValues::String")]
 #: counter-claim -> (the record that keeps it open, its file)
 COUNTER_CLAIMS = {
-    "RecordingIsNoVerdict": ("hmiDisplayQuestion", FRAMING),
-    "SimulatedConfigurationOnly": ("asmHmiSimulationStandsIn", FRAMING),
+    "RecordingIsNoVerdict": ("hmiDisplayVerdictConcern", FRAMING),
+    "SimulatedConfigurationOnly": ("asmHmiSimulationStandsIn", SLICE),
     "DrivingBenchResultsNoEvidence": ("asmHmiDrivingBenchReuse", FRAMING),
     "SceneFromAStandIn": ("gapHmiSceneOutput", FRAMING),
-    "PerceptionNotJudged": ("hmiPerceptionQualityOutOfScope", FRAMING),
-    "NoComplianceOrApproval": ("hmiOnRoadOperationOutOfScope", FRAMING),
+    "PerceptionNotJudged": ("hmiDisplayInputsConcern", FRAMING),
+    "NoComplianceOrApproval": ("hmiDisplayVerdictConcern", FRAMING),
     "NoMemberProduct": ("gapHmiDisplayInProductLine", FRAMING),
     "NoUpstreamEndorsement": ("gapHmiUpstreamContact", FRAMING),
     "DrawingToleranceUnset": ("gapHmiDrawingToleranceUnset", PHYSICAL),
@@ -89,7 +84,7 @@ COUNTER_CLAIMS = {
 #: what GAP-HMI-005 continues: its dependency name -> (target, the package that declares the target)
 GAP_CONTINUES = {
     "hmiEnvironmentGapContinuesRendererIntegration": ("gapHmiRendererIntegration", FRAMING),
-    "hmiEnvironmentGapContinuesRendererAssumption": ("asmHmiRendererWithoutGraphicsCard", FRAMING),
+    "hmiEnvironmentGapContinuesRendererAssumption": ("asmHmiRendererWithoutGraphicsCard", SLICE),
     "hmiEnvironmentGapContinuesBenchSpeedFeed": ("gapHmiBenchSpeedFeed", PHYSICAL),
 }
 #: the term of the display identity names these elements of phase 8 since the identity-term amendment
@@ -114,13 +109,13 @@ CLAIMS = {"DisplayInputs": "hmiDisplayInputsConcern", "ContentVariance": "hmiCon
           "RendererPath": "hmiRendererPathConcern", "DisplayVerdict": "hmiDisplayVerdictConcern"}
 VERDICT_CONCERN = "hmiDisplayVerdictConcern"
 OWNER_CHOICES = ("The five choices of this slice are the owner decision of 2026-11-26, as INC-DRIVING-002 took them: "
-                 "one case per requirement; an outcome vocabulary and a verdict map of the increment's own, with the "
+                 "one case per requirement; an outcome vocabulary and a verdict map specific to the display, with the "
                  "six literals of INC-DRIVING-002; the claims, their arguments and the counter-claims now, the "
-                 "counter-claims from the non-claims of the framing; one evidence record per run, read by every case "
+                 "counter-claims from the non-claims of the system; one evidence record per run, read by every case "
                  "of that run; and the test environment as a gap that continues the gaps of phase 8 until the "
                  "readiness probes fix its host and its topology.")
 GUIDE_CHOICES = ("The five choices of the slice follow the owner decision of 2026-11-26, as INC-DRIVING-002 took "
-                 "them. First, one case per requirement, an outcome vocabulary of the increment's own, and the claims "
+                 "them. First, one case per requirement, an outcome vocabulary specific to the display, and the claims "
                  "now. Second, one evidence record per run and the test environment as a gap.")
 GUIDE_CORRECTIONS = ("Phase 8 also takes two corrections in place. COVESA VSS types the distance to the "
                      "object that the system acts on in the scene message, and GAP-HMI-003 is carried "
@@ -147,8 +142,8 @@ CLAIM_TEXTS = {
         "application. While the candidate gives no scene, that source is the context stand-in of phase 8 "
         "(gapHmiSceneOutput). A claim to be proven: no case has started.",
         "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
-        "receipt; it excludes the scenes of the other driving applications of the product line, and which content "
-        "becomes common to the member products, which is for the lifecycle decision."),
+        "receipt; it excludes scenes from other driving applications and does not decide which content is common. "
+        "That question belongs to product-line classification under the change control of ADR 0014."),
     "WarningSequence": (
         "Answers hmiWarningSequenceConcern. This holds for HMI-CONFIG-001 in the simulated configuration, in the runs "
         "named by the criteria of REQ-HMI-004 and REQ-HMI-005. Each collision warning mode turns on less than 0.1 s "
@@ -166,7 +161,7 @@ CLAIM_TEXTS = {
         "request is outdated, the display shows the collision warning as unavailable, and at no other time. Each "
         "change appears within 0.1 s of wall-clock time. A claim to be proven: no case has started.",
         "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
-        "receipt; it excludes the visual design of an outdated element (hmiHumanFactorsOutOfScope)."),
+        "receipt; it excludes the visual design of an outdated element (HmiDisplaySystem)."),
     "AndroidOutage": (
         "Answers hmiAndroidOutageConcern. This holds for HMI-CONFIG-001 in the simulated configuration, throughout "
         "the IVI VM outage of each SC-HMI-003 to SC-HMI-006 run named by REQ-HMI-008. During each outage, every "
@@ -191,9 +186,12 @@ CLAIM_TEXTS = {
     "DisplayVerdict": (
         "Answers hmiDisplayVerdictConcern. For HMI-CONFIG-001 in the simulated configuration, the HMI display meets "
         "REQ-HMI-001 to REQ-HMI-008 and REQ-HMI-010 in their named SC-HMI-001 to SC-HMI-007 runs. The phase 8 "
-        "realization meets the success criteria of REQ-HMI-009. Each verdict is a pass or a fail for its requirement "
-        "and scenarios, bound to candidate revision, display identity, and HMI-CONFIG-001 with its receipt. Each "
-        "verdict holds what the display shows against what its sources give and when. While the candidate gives no "
+        "realization meets the success criteria of REQ-HMI-009. The aim is a pass or a fail for each applicable "
+        "requirement and scenario. An inconclusive or error verdict leaves the argument open. Run verdicts bind "
+        "the candidate revision, display identity and HMI-CONFIG-001 with its receipt. Presentation checks compare "
+        "what the display shows with what its sources give and when. VC-HMI-010 checks the identity record before "
+        "the first frame, independent hashes of the named files and a different identity after one part changes. "
+        "While the candidate gives no "
         "scene, the scene source is the phase 8 context stand-in (gapHmiSceneOutput). A fail stays a recorded result. "
         "A claim to be proven: no case has started.",
         "The claim requires the retained records of the runs and the record of the inspection that its argument "
@@ -208,24 +206,33 @@ SKELETON = [
     '  private import DE4SDV_IncrementGovernance::*;',
     '  private import DE4SDV_AssuranceVocabulary::*;',
     '  private import DE4SDV_HmiDisplayNeedsRequirements::*;',
-    '  private import DE4SDV_HmiDisplayFraming::asmHmiDrivingBenchReuse;',
-    '  private import DE4SDV_HmiDisplayFraming::asmHmiRendererWithoutGraphicsCard;',
-    '  private import DE4SDV_HmiDisplayFraming::asmHmiSimulationStandsIn;',
-    '  private import DE4SDV_HmiDisplayFraming::gapHmiDisplayInProductLine;',
-    '  private import DE4SDV_HmiDisplayFraming::gapHmiRendererIntegration;',
-    '  private import DE4SDV_HmiDisplayFraming::gapHmiSceneOutput;',
-    '  private import DE4SDV_HmiDisplayFraming::gapHmiUpstreamContact;',
-    '  private import DE4SDV_HmiDisplayFraming::hmiDisplayQuestion;',
-    '  private import DE4SDV_HmiDisplayFraming::hmiDisplayVerdictConcern;',
-    '  private import DE4SDV_HmiDisplayFraming::hmiDisplayVerificationEnvironment;',
-    '  private import DE4SDV_HmiDisplayFraming::hmiOnRoadOperationOutOfScope;',
-    '  private import DE4SDV_HmiDisplayFraming::hmiPerceptionQualityOutOfScope;',
+    '  private import DE4SDV_HmiDisplaySystem::asmHmiDrivingBenchReuse;',
+    '  private import DE4SDV_HmiDisplaySystem::gapHmiSceneOutput;',
+    '  private import DE4SDV_HmiDisplaySystem::gapHmiSceneContent;',
+    '  private import DE4SDV_HmiDisplaySystem::hmiDisplayInputsConcern;',
+    '  private import DE4SDV_HmiDisplaySystem::gapHmiRendererCollisionWarning;',
+    '  private import DE4SDV_HmiDisplaySystem::gapHmiRendererIntegration;',
+    '  private import DE4SDV_HmiDisplaySystem::gapHmiWarningPresentation;',
+    '  private import DE4SDV_HmiDisplaySystem::gapHmiWarningAvailability;',
+    '  private import DE4SDV_HmiDisplaySystem::gapHmiMemberGuestLayout;',
+    '  private import DE4SDV_HmiDisplaySystem::gapHmiStandaloneLinuxDisplay;',
+    '  private import DE4SDV_HmiDisplaySystem::gapHmiAAOSIntegratedGuestDisplay;',
+    '  private import DE4SDV_HmiDisplaySystem::gapHmiDisplayInProductLine;',
+    '  private import DE4SDV_HmiDisplaySystem::gapHmiUpstreamContact;',
+    '  private import DE4SDV_HmiDisplaySystem::hmiDisplayVerdictConcern;',
     '  private import DE4SDV_HmiDisplayPhysicalSoftwareRealization::gapHmiBenchSpeedFeed;',
     '  private import DE4SDV_HmiDisplayPhysicalSoftwareRealization::gapHmiDrawingToleranceUnset;',
     '  private import VerificationCases::*;',
     '  private import VerificationMethodKind::*;',
     '  private import SAF_Viewpoints::*;',
     '  private import Views::*;',
+    '  part hmiDisplayVerificationEnvironment : System2EngineeringAndAssuranceSystem {',
+    '    doc /*…*/',
+    '  item asmHmiRendererWithoutGraphicsCard : IncrementAssumption {',
+    '    doc /*…*/',
+    '  item asmHmiSimulationStandsIn : IncrementAssumption {',
+    '    doc /*…*/',
+    '  comment phase8RendererReadinessOpen about asmHmiRendererWithoutGraphicsCard /*…*/',
     '  enum def HmiDisplayScenarioIdentity {',
     '    doc /*…*/',
     '    warningScenarios;',
@@ -271,7 +278,7 @@ SKELETON = [
     '  part def HmiDisplayVerificationBench {',
     '    doc /*…*/',
     '    ref part system1ConfiguredProduct :> DE4SDV_HmiDisplayVariabilityConfiguration::configuredProduct;',
-    '    ref part displayRealization :> DE4SDV_HmiDisplayFraming::hmiDisplaySystem = system1ConfiguredProduct.displayRealization;',
+    '    ref part displayRealization :> DE4SDV_HmiDisplaySystem::hmiDisplaySystem = system1ConfiguredProduct.displayRealization;',
     '  part hmiDisplayVerificationBench : HmiDisplayVerificationBench;',
     "  item <'GAP-HMI-005'> gapHmiVerificationEnvironmentOpen : IncrementGap {",
     '    doc /*…*/',
@@ -659,12 +666,12 @@ SKELETON = [
     '  dependency hmiRendererAllocationArgumentCitesCases from hmiRendererAllocationArgument to rendererSplitAndInputPathsVerification;',
     '  dependency hmiRendererPathArgumentCitesCases from hmiRendererPathArgument to rendererSplitAndInputPathsVerification;',
     '  dependency hmiDisplayVerdictArgumentCitesCases from hmiDisplayVerdictArgument to showTheSceneAsGivenVerification, markTheObjectTheSystemActsOnVerification, showTheVehicleSpeedVerification, collisionWarningWhileRequestedVerification, startEachWarningModeWithinLimitVerification, showOutdatedElementsAsOutdatedVerification, showWarningUnavailableWhileRequestOutdatedVerification, speedAndWarningThroughOutagesVerification, rendererSplitAndInputPathsVerification, recordDisplayIdentityVerification;',
-    '  dependency hmiCounterClaimRecordingIsNoVerdictBoundTo from hmiCounterClaimRecordingIsNoVerdict to hmiDisplayQuestion;',
+    '  dependency hmiCounterClaimRecordingIsNoVerdictBoundTo from hmiCounterClaimRecordingIsNoVerdict to hmiDisplayVerdictConcern;',
     '  dependency hmiCounterClaimSimulatedConfigurationOnlyBoundTo from hmiCounterClaimSimulatedConfigurationOnly to asmHmiSimulationStandsIn;',
     '  dependency hmiCounterClaimDrivingBenchResultsNoEvidenceBoundTo from hmiCounterClaimDrivingBenchResultsNoEvidence to asmHmiDrivingBenchReuse;',
     '  dependency hmiCounterClaimSceneFromAStandInBoundTo from hmiCounterClaimSceneFromAStandIn to gapHmiSceneOutput;',
-    '  dependency hmiCounterClaimPerceptionNotJudgedBoundTo from hmiCounterClaimPerceptionNotJudged to hmiPerceptionQualityOutOfScope;',
-    '  dependency hmiCounterClaimNoComplianceOrApprovalBoundTo from hmiCounterClaimNoComplianceOrApproval to hmiOnRoadOperationOutOfScope;',
+    '  dependency hmiCounterClaimPerceptionNotJudgedBoundTo from hmiCounterClaimPerceptionNotJudged to hmiDisplayInputsConcern;',
+    '  dependency hmiCounterClaimNoComplianceOrApprovalBoundTo from hmiCounterClaimNoComplianceOrApproval to hmiDisplayVerdictConcern;',
     '  dependency hmiCounterClaimNoMemberProductBoundTo from hmiCounterClaimNoMemberProduct to gapHmiDisplayInProductLine;',
     '  dependency hmiCounterClaimNoUpstreamEndorsementBoundTo from hmiCounterClaimNoUpstreamEndorsement to gapHmiUpstreamContact;',
     '  dependency hmiCounterClaimDrawingToleranceUnsetBoundTo from hmiCounterClaimDrawingToleranceUnset to gapHmiDrawingToleranceUnset;',
@@ -713,12 +720,21 @@ SKELETON = [
     '    expose RetainedHmiDisplayRealizationInspection;',
     '    expose HmiDisplayVerificationBench;',
     '    expose gapHmiVerificationEnvironmentOpen;',
-    '    expose hmiDisplayQuestion;',
+    '    expose hmiDisplayVerdictConcern;',
+    '    expose hmiDisplayVerificationEnvironment;',
+    '    expose asmHmiRendererWithoutGraphicsCard;',
     '    expose asmHmiSimulationStandsIn;',
     '    expose asmHmiDrivingBenchReuse;',
     '    expose gapHmiSceneOutput;',
-    '    expose hmiPerceptionQualityOutOfScope;',
-    '    expose hmiOnRoadOperationOutOfScope;',
+    '    expose gapHmiSceneContent;',
+    '    expose hmiDisplayInputsConcern;',
+    '    expose gapHmiRendererCollisionWarning;',
+    '    expose gapHmiRendererIntegration;',
+    '    expose gapHmiWarningPresentation;',
+    '    expose gapHmiWarningAvailability;',
+    '    expose gapHmiMemberGuestLayout;',
+    '    expose gapHmiStandaloneLinuxDisplay;',
+    '    expose gapHmiAAOSIntegratedGuestDisplay;',
     '    expose gapHmiDisplayInProductLine;',
     '    expose gapHmiUpstreamContact;',
     '    expose gapHmiDrawingToleranceUnset;',
@@ -767,13 +783,12 @@ DOC_TEXTS = [
         "among SC-HMI-001 to SC-HMI-007 that their criteria name; VC-HMI-009 is the inspection of the realization "
         "that phase 8 records, which REQ-HMI-009 asks for, and reads no run. The five choices of this slice are the "
         "owner decision of 2026-11-26, as INC-DRIVING-002 took them: one case per requirement; an outcome vocabulary "
-        "and a verdict map of the increment's own, with the six literals of INC-DRIVING-002; the claims, their "
-        "arguments and the counter-claims now, the counter-claims from the non-claims of the framing; one evidence "
+        "and a verdict map specific to the display, with the six literals of INC-DRIVING-002; the claims, their "
+        "arguments and the counter-claims now, the counter-claims from the non-claims of the system; one evidence "
         "record per run, read by every case of that run; and the test environment as a gap that continues the gaps of "
         "phase 8 until the readiness probes fix its host and its topology. No case has started. No evidence record "
         "exists, and each requirement keeps the verification status NotStarted. The doc of each case usage states the "
-        "scenarios that the case reads. The System 2 test environment is the framing's "
-        "hmiDisplayVerificationEnvironment; the readiness questions that phase 8 leaves open continue as GAP-HMI-005 "
+        "scenarios that the case reads. The System 2 test environment is the verification package's hmiDisplayVerificationEnvironment; the readiness questions that phase 8 leaves open continue as GAP-HMI-005 "
         "until the probes fix its host and its topology. The validation of the needs stays planned in phase 4 "
         "(SC-HMI-008 to SC-HMI-013). This slice adds no validation case. Where the requirements leave a reading to "
         "the cases, the cases read them so. A run that is missing, or whose record is partial, gives "
@@ -783,16 +798,54 @@ DOC_TEXTS = [
         "criterion of REQ-HMI-010 names records its display identity outside a run, so that no criterion over each "
         "run reads it. The scene that the cases read is the one that the context stand-in of phase 8 publishes, since "
         "the candidate gives no scene at its boundary (gapHmiSceneOutput). The outcome vocabulary and the verdict map "
-        "are this increment's own, with the six literals that INC-DRIVING-002 uses. The evidence record is one record "
+        "are specific to the display, with the six literals that INC-DRIVING-002 uses. The evidence record is one record "
         "per run, read by every case of that run: it binds HMI-CONFIG-001 and the receipt digest, the model revision, "
         "the run and its scenario, the display identity record of REQ-HMI-010 and the engineer who hashes the named "
         "files again, the candidate identity record of the driver-assistance increment, the two clock spans, and the "
         "observations that phase 5 asks of System 2. The inspection of REQ-HMI-009 keeps a record of its own. The "
-        "claims of the increment are stated now, one for each phase 1 concern whose question the cases answer, eight "
+        "claims are stated before evidence, one for each phase 1 concern whose question the cases answer, eight "
         "in all, each with an argument that cites the planned cases that answer it. The counter-claims restate the "
-        "non-claims of the framing and of the open gaps, each tied to the record that keeps it open. A claim stated "
+        "non-claims of the system and of the open gaps, each tied to the record that keeps it open. A claim stated "
         "before its evidence is a claim to be proven, not a result. This slice makes no result, evidence, acceptance, "
         "safety, compliance or certification claim."),
+    (
+        'part hmiDisplayVerificationEnvironment : System2EngineeringAndAssuranceSystem',
+        "CARLA renders the camera image and moves the vehicle and the targets, as on the bench of the "
+        "driver-assistance increment. The following System 2 elements enable engineering and verification: - Cloud "
+        "hosts and the scenario runner. - The means that make Android in the IVI VM hang, end and restart. - The "
+        "record of what the candidate gives, the capture of the display and of the sound, the evaluators, and the "
+        "recordings. They are not vehicle features and not contents of the System 1 boundary. The capture observes "
+        "the AAOS SDV and is no part of it."),
+    (
+        'item asmHmiRendererWithoutGraphicsCard : IncrementAssumption',
+        "A readiness probe on the target host must confirm this assumption before architecture or verification relies on it. "
+        "The high availability renderer must draw without a graphics card while the SDV Core, IVI and "
+        "SDV Media VMs run together. Probe D6 does not establish this for the target bench. If the assumption "
+        "does not hold, the owner decides how to proceed."),
+    (
+        'item asmHmiSimulationStandsIn : IncrementAssumption',
+        "The simulated road, vehicle and targets, and the vehicle speed that the simulator gives, stand in for the "
+        "road, the vehicle and its speed signal. A verdict holds for that simulated configuration only."),
+    (
+        'comment in package: comment phase8RendererReadinessOpen about asmHmiRendererWithoutGraphicsCard',
+        "Bounded host-processor readiness probe D6 (2026-11-28) ran unmodified HAR at the pinned revision "
+        "(951af0fd) in the SDV Media VM beside the SDV Core and IVI VMs on cloud host processors (g2-standard-16, "
+        "gfxstream_guest_angle_host_swiftshader, SELinux enforcing): in W1 harry kept one PID with zero restarts "
+        "over 719 s and 2,105 page flips across a 600-sample speed ramp (593 processed in window, 7 superseded "
+        "samples each reaching a successor within 260.2 ms, presentation latency median 25.43 ms, p99 52.81 ms, "
+        "max 53.82 ms, zero over 100 ms, non-black share 0.9822); in W2 20 of 20 samples on vehicle-speed (4 of 4 "
+        "visual reads matching the sent digits under mph, GAP-HMI-006) and 10 of 10 on w2b were processed with the "
+        "negative control holding, while vehicle-speed-ext from the SDV Core VM stays untested for lack of a "
+        "publisher; in W3 5 of 5 IVI heartbeat cycles switched the center area within about 2 s between black "
+        "(heartbeat on) and an opaque dark-grey bordered panel (heartbeat off, about 53 percent frame share, no "
+        "placeholder tiles or dashes) and back on restart while keeping vehicle speed 123 on screen throughout; in "
+        "W4 20 of 20 latency tuples gave receive-to-frame t3 - t1 median 73.35 ms and max 94.11 ms (within 100 ms) "
+        "and send-to-frame t3 - t0 median 127.0 ms and max 163.41 ms; and W6 found no assets/common/adas folder, "
+        "zero AdasVizRenderer or ego-car strings in harry, and empty external_scenes. Scope boundary: observed on "
+        "cloud host processors with unmodified HAR only, not on bench hardware without a graphics card, not with "
+        "two-plane composition or a producer in the SDV Core VM, and not with DE4SDV's collision warning, "
+        "scene-time heartbeat or km/h changes (GAP-HMI-001, GAP-HMI-005, GAP-HMI-006); this probe is not "
+        "verification evidence for any VC-HMI case."),
     (
         "enum def HmiDisplayScenarioIdentity",
         "The scenario of a run, by its phase 2 identity, as the evidence record names it: - warningScenarios is "
@@ -843,8 +896,7 @@ DOC_TEXTS = [
         "part def HmiDisplayVerificationBench",
         "The bench of the verification cases of INC-HMI-001. System 1 is the configured product HMI-CONFIG-001, which "
         "the bench refers to and does not own. displayRealization is its realization of the HMI display, the system "
-        "of interest: the subject that each verified requirement binds. The System 2 test environment is the "
-        "framing's hmiDisplayVerificationEnvironment, whose readiness stays open as GAP-HMI-005. The bench is not a "
+        "of interest: the subject that each verified requirement binds. The System 2 test environment is the verification package's hmiDisplayVerificationEnvironment, whose readiness stays open as GAP-HMI-005. The bench is not a "
         "product selection."),
     (
         "item <'GAP-HMI-005'> gapHmiVerificationEnvironmentOpen : IncrementGap",
@@ -865,9 +917,9 @@ DOC_TEXTS = [
         "scene's way out of the candidate (gapHmiSceneOutput). - HAR code and design changes for collision warning, "
         "scene currency, and km/h speed display (GAP-HMI-006). The records, the faults and the lengths of the runs "
         "that the criteria ask of System 2 are those that phase 5 states (hmiTestbedObligationsOfPhase5). Readiness "
-        "probe D6 is not verification evidence for any case, and further bench probes run only on the owner's word. "
+        "probe D6 is not verification evidence for any case, and the target bench remains unverified. "
         "No verification case has started and no evidence record exists. The test environment remains open until the "
-        "bench can run the cases."),
+        "bench can run the cases. Each further bench probe requires separate authorization from the owner."),
     (
         "comment in package",
         "Each case collects the evidence record of its runs, or of its inspection (collectData). processData compares "
@@ -1076,8 +1128,7 @@ DOC_TEXTS = [
         "criterion of its requirement names; the next slice plans them. Test environment: open (GAP-HMI-005)."),
     (
         "part hmiDisplayVerificationSystem",
-        "The verification system performs the cases: the System 2 performer, the framing's "
-        "hmiDisplayVerificationEnvironment, whose readiness GAP-HMI-005 leaves open."),
+        "The verification system performs the cases: the System 2 performer, the verification package's hmiDisplayVerificationEnvironment, whose readiness GAP-HMI-005 leaves open."),
     (
         "item hmiDisplayInputsClaim : HmiDisplayClaim",
         "Answers hmiDisplayInputsConcern. For HMI-CONFIG-001 in the simulated configuration, this covers the "
@@ -1099,8 +1150,8 @@ DOC_TEXTS = [
     (
         "comment in item hmiContentVarianceClaim : HmiDisplayClaim",
         "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
-        "receipt; it excludes the scenes of the other driving applications of the product line, and which content "
-        "becomes common to the member products, which is for the lifecycle decision."),
+        "receipt; it excludes scenes from other driving applications and does not decide which content is common. "
+        "That question belongs to product-line classification under the change control of ADR 0014."),
     (
         "item hmiWarningSequenceClaim : HmiDisplayClaim",
         "Answers hmiWarningSequenceConcern. This holds for HMI-CONFIG-001 in the simulated configuration, in the runs "
@@ -1124,7 +1175,7 @@ DOC_TEXTS = [
     (
         "comment in item hmiContentCurrencyClaim : HmiDisplayClaim",
         "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
-        "receipt; it excludes the visual design of an outdated element (hmiHumanFactorsOutOfScope)."),
+        "receipt; it excludes the visual design of an outdated element (HmiDisplaySystem)."),
     (
         "item hmiAndroidOutageClaim : HmiDisplayClaim",
         "Answers hmiAndroidOutageConcern. This holds for HMI-CONFIG-001 in the simulated configuration, throughout "
@@ -1159,9 +1210,12 @@ DOC_TEXTS = [
         "item hmiDisplayVerdictClaim : HmiDisplayClaim",
         "Answers hmiDisplayVerdictConcern. For HMI-CONFIG-001 in the simulated configuration, the HMI display meets "
         "REQ-HMI-001 to REQ-HMI-008 and REQ-HMI-010 in their named SC-HMI-001 to SC-HMI-007 runs. The phase 8 "
-        "realization meets the success criteria of REQ-HMI-009. Each verdict is a pass or a fail for its requirement "
-        "and scenarios, bound to candidate revision, display identity, and HMI-CONFIG-001 with its receipt. Each "
-        "verdict holds what the display shows against what its sources give and when. While the candidate gives no "
+        "realization meets the success criteria of REQ-HMI-009. The aim is a pass or a fail for each applicable "
+        "requirement and scenario. An inconclusive or error verdict leaves the argument open. Run verdicts bind "
+        "the candidate revision, display identity and HMI-CONFIG-001 with its receipt. Presentation checks compare "
+        "what the display shows with what its sources give and when. VC-HMI-010 checks the identity record before "
+        "the first frame, independent hashes of the named files and a different identity after one part changes. "
+        "While the candidate gives no "
         "scene, the scene source is the phase 8 context stand-in (gapHmiSceneOutput). A fail stays a recorded result. "
         "A claim to be proven: no case has started."),
     (
@@ -1212,8 +1266,10 @@ DOC_TEXTS = [
         "with any fail. An inconclusive or error verdict leaves it open."),
     (
         "item hmiCounterClaimRecordingIsNoVerdict : HmiDisplayCounterClaim",
-        "A recording of a display that looks right is no verdict. A verdict holds what the display shows against what "
-        "the candidate gives and when, from retained run records (hmiDisplayQuestion)."),
+        "A recording of a display that looks right is no verdict. For run-based checks of display behavior, compare "
+        "the picture, the sound and their timing with the applicable inputs in the retained run records. "
+        "The records do not replace the inspection in VC-HMI-009 or the check with a changed display part "
+        "in VC-HMI-010 (hmiDisplayVerdictConcern)."),
     (
         "item hmiCounterClaimSimulatedConfigurationOnly : HmiDisplayCounterClaim",
         "The simulated road, vehicle and targets, and the simulator's vehicle speed stand in for the road, the "
@@ -1233,11 +1289,11 @@ DOC_TEXTS = [
         "item hmiCounterClaimPerceptionNotJudged : HmiDisplayCounterClaim",
         "The display shows what the candidate gives, right or wrong. No case judges how well the candidate perceives. "
         "A pass says nothing of how far its positions and its distances are from the simulator's "
-        "(hmiPerceptionQualityOutOfScope)."),
+        "(hmiDisplayInputsConcern)."),
     (
         "item hmiCounterClaimNoComplianceOrApproval : HmiDisplayCounterClaim",
         "No on-road, production-readiness, safety-approval, compliance, type-approval or certification claim, for the "
-        "display or for the renderer's monitor (hmiOnRoadOperationOutOfScope)."),
+        "display or for the renderer's monitor (hmiDisplayVerdictConcern)."),
     (
         "item hmiCounterClaimNoMemberProduct : HmiDisplayCounterClaim",
         "HMI-CONFIG-001 is no member product. A case with a pass verdict makes no member product and changes no scope "
@@ -1257,7 +1313,7 @@ DOC_TEXTS = [
         "is a claim to be proven (GAP-HMI-005)."),
     (
         "view hmiDisplayAssuranceView",
-        "The assurance structure of the increment before any run: - The eight claims, their supporting arguments, and "
+        "The display assurance structure before any run: - The eight claims, their supporting arguments, and "
         "the ten cited cases. - The run evidence record, the inspection record, the bench, and the environment gap. - "
         "The ten counter-claims with the records keeping them open exposed beside them. It frames the phase 1 concern "
         "hmiDisplayVerdictConcern, so that it is answered in its domain."),
@@ -1269,7 +1325,7 @@ GUIDE_SECTION_BLOCKS = [
     "states how each requirement will be judged before any run, so that each verdict is read against a case written "
     "first. This first slice is model only: no case has started, no evidence record exists, and every requirement "
     "keeps `NotStarted`. The five choices of the slice follow the owner decision of 2026-11-26, as INC-DRIVING-002 "
-    "took them. First, one case per requirement, an outcome vocabulary of the increment's own, and the claims now. "
+    "took them. First, one case per requirement, an outcome vocabulary specific to the display, and the claims now. "
     "Second, one evidence record per run and the test environment as a gap.",
     "- **One case per requirement.** VC-HMI-001 to VC-HMI-010 verify REQ-HMI-001 to REQ-HMI-010. Each binds the "
     "subject of its requirement to the realization of the HMI display in HMI-CONFIG-001 on the bench. Each checks the "
@@ -1291,7 +1347,7 @@ GUIDE_SECTION_BLOCKS = [
     "inspection |",
     "| VC-HMI-010 | REQ-HMI-010, the display identity | the runs of SC-HMI-001 to SC-HMI-007, and outside them a "
     "display with one changed part | test |",
-    "- **Outcome and verdict.** The increment's own `HmiDisplayEvidenceOutcome` has the six literals of the "
+    "- **Outcome and verdict.** The display's `HmiDisplayEvidenceOutcome` has the six literals of the "
     "driver-assistance increment. `MapHmiDisplayEvidenceOutcomeToVerdict` maps the two pass outcomes to pass, "
     "`failObservedBehavior` to fail, `errorEvidence` to error and the rest to inconclusive. A run that is missing, or "
     "whose record is partial, is inconclusive, never pass. While the tolerance of a drawn position is not set "
@@ -1308,7 +1364,7 @@ GUIDE_SECTION_BLOCKS = [
     "`hmiContentCurrencyConcern`, `hmiAndroidOutageConcern`, `hmiRendererAllocationConcern`, `hmiRendererPathConcern` "
     "and `hmiDisplayVerdictConcern`. Each has an argument that cites the cases whose requirements name its concern; "
     "the argument for `hmiDisplayVerdictConcern` cites all ten. Ten counter-claims restate the non-claims of the "
-    "framing and of the open gaps, each tied to its record. First: a recording of a display that looks right is no "
+    "system and of the open gaps, each tied to its record. First: a recording of a display that looks right is no "
     "verdict, and the simulated configuration only. Next: no evidence from the results of the driver-assistance "
     "bench, the scene from a stand-in, and no judgment of the candidate's perception. Last: no compliance or "
     "approval, no member product, no upstream endorsement, the drawing tolerance not set, and the open test "
@@ -1320,13 +1376,13 @@ GUIDE_SECTION_BLOCKS = [
     "in the SDV Core VM (`vehicle-speed-ext`), and the composition of the two planes. It also leaves open the IVI "
     "image with scene-time heartbeats, the capture of the sound, and the feed of the simulator's speed (GAP-HMI-002). "
     "It further leaves open what stands in for the source of the scene, and HAR changes for collision warning, scene "
-    "currency and km/h (GAP-HMI-006). Further bench probes run only on the owner's word.",
+    "currency and km/h (GAP-HMI-006). The target bench remains unverified.",
     "- **No validation case.** The validation of the needs stays planned in Phase 4 (SC-HMI-008 to SC-HMI-013).",
     "Three amendments of earlier phases come with this slice. The identity-term amendment of Phase 10 makes the "
     "display identity name the elements that Phase 8 places inside the display, and so retires GAP-HMI-004. The "
     "scene-form amendment of Phase 10 types `DisplaySceneMessage` in a form of the display's own, under the owner "
     "direction of 2026-11-26. Under that direction, each driving application gives its scene in that form through a "
-    "translation of its own. `HmiDisplaySoftwareRealization` specializes the framing's `HmiDisplaySystem`, so the "
+    "translation of its own. `HmiDisplaySoftwareRealization` specializes the system's `HmiDisplaySystem`, so the "
     "realization in HMI-CONFIG-001 can be the subject that the cases bind. Phase 8 also takes two corrections in "
     "place. COVESA VSS types the distance to the object that the system acts on in the scene message, and GAP-HMI-003 "
     "is carried open.",
@@ -1489,6 +1545,8 @@ def _doc_texts(raw: str) -> list[tuple[str, str]]:
                 owner = " / ".join(stack[1:]) or "package"
                 if statement.split()[-1:] != ["doc"]:
                     owner = f"comment in {owner}"
+                    if statement.strip().startswith("comment "):
+                        owner += ": " + " ".join(statement.split())
             found.append((owner, _flat(raw[i + 2:end])))
             statement, i = "", end + 2
             continue
@@ -1557,7 +1615,7 @@ def test_the_case_ids_open_the_series_and_are_unique_in_the_model() -> None:
     assert len(set(ids)) == len(ids), "a verification-case id is declared once in the model"
     own = re.findall(r"<'(VC-HMI-\d{3})'>", SLICE.read_text(encoding="utf-8"))
     assert own == [f"VC-HMI-{n:03d}" for n in NUMBERS]
-    increment_files = charter_package_files(FRAMING, "hmiDisplayCharter")
+    increment_files = hmi_sources()
     assert SLICE in increment_files
     elsewhere = [i for path in increment_files if path != SLICE
                  for i in re.findall(r"<'(VC-HMI-\d{3})'>", path.read_text(encoding="utf-8"))]
@@ -1654,7 +1712,7 @@ def test_every_case_is_performed_by_the_verification_system_once() -> None:
             "hmiDisplayVerificationEnvironment;") in code
     assert f"dependency hmiEnvironmentGapOnVerificationSystem from {GAP_NAME} to hmiDisplayVerificationSystem;" in code
     assert re.search(r"\bpart hmiDisplayVerificationEnvironment : System2EngineeringAndAssuranceSystem \{",
-                     _code(FRAMING))
+                     _code(SLICE))
 
 
 def test_no_validation_case_is_added_and_the_phase_4_reviews_stay_planned() -> None:
@@ -1695,7 +1753,7 @@ def test_the_slice_header_states_the_readings_the_cases_make() -> None:
                    "the context stand-in of phase 8 publishes, since the candidate gives no scene at its boundary "
                    "(gapHmiSceneOutput).",
                    "A claim stated before its evidence is a claim to be proven, not a result.",
-                   "The claims of the increment are stated now, one for each phase 1 concern whose question the cases "
+                   "The claims are stated before evidence, one for each phase 1 concern whose question the cases "
                    "answer, eight in all, each with an argument that cites the planned cases that answer it.",
                    OWNER_CHOICES):
         assert phrase in header, phrase
@@ -1744,7 +1802,7 @@ def test_the_bench_refers_to_the_realization_in_hmi_config_001() -> None:
     bench = _body(code, rf"\bpart def {BENCH_DEF} \{{")
     assert ("ref part system1ConfiguredProduct :> DE4SDV_HmiDisplayVariabilityConfiguration::configuredProduct;"
             in bench)
-    assert ("ref part displayRealization :> DE4SDV_HmiDisplayFraming::hmiDisplaySystem = "
+    assert ("ref part displayRealization :> DE4SDV_HmiDisplaySystem::hmiDisplaySystem = "
             "system1ConfiguredProduct.displayRealization;") in bench
     assert len(re.findall(r"\bpart \w+ :", bench)) == 2 and not re.search(r"(?<!ref )\bpart \w+ :", bench), \
         "the bench owns no System 1 part"
@@ -1753,7 +1811,7 @@ def test_the_bench_refers_to_the_realization_in_hmi_config_001() -> None:
     variability = _code(VARIABILITY)
     assert re.search(r"\bpart <'HMI-CONFIG-001'> configuredProduct : ", variability)
     assert "part displayRealization : HmiDisplaySoftwareRealization;" in variability
-    assert re.search(r"\bpart def HmiDisplaySoftwareRealization :> DE4SDV_HmiDisplayFraming::HmiDisplaySystem \{",
+    assert re.search(r"\bpart def HmiDisplaySoftwareRealization :> DE4SDV_HmiDisplaySystem::HmiDisplaySystem \{",
                      _code(PHYSICAL)), "the realization conforms to the subject of the requirements"
     assert "The bench is not a product selection." in _docs(SLICE)
 
@@ -1770,8 +1828,7 @@ def test_the_environment_gap_continues_the_readiness_questions_of_phase_8() -> N
                    "Readiness probe D6 (2026-11-28)",
                    "(asmHmiRendererWithoutGraphicsCard)", "(gapHmiRendererIntegration)", "(GAP-HMI-002)",
                    "(gapHmiSceneOutput)", "(GAP-HMI-006)", "(hmiTestbedObligationsOfPhase5)",
-                   "Readiness probe D6 is not verification evidence for any case, and further bench probes run only "
-                   "on the owner's word.",
+                   "Readiness probe D6 is not verification evidence for any case, and the target bench remains unverified.",
                    "No verification case has started and no evidence record exists. The test environment remains "
                    "open until the bench can run the cases."):
         assert phrase in doc, phrase
@@ -1780,8 +1837,10 @@ def test_the_environment_gap_continues_the_readiness_questions_of_phase_8() -> N
         assert f"dependency {name} from {GAP_NAME} to {target};" in code, name
         assert re.search(rf"\b(?:part|item|comment) (?:<'[A-Z0-9-]+'> )?{target}\b", _code(home)), target
     physical = _docs(PHYSICAL)
-    assert "which transport carries the renderer's topics from a producer in the SDV Core VM" in physical
-    assert "Bounded host-processor readiness probe D6 (2026-11-28)" in physical
+    assert "Bounded host-processor readiness probe D6 (2026-11-28)" in _docs(SLICE)
+    assert "Readiness probe D6 (2026-11-28) ran unmodified HAR at 951af0fd" in physical
+    assert "vehicle-speed-ext untested" in physical
+    assert "comment phase8RendererReadinessOpen" not in _code(PHYSICAL)
     ids = sorted({gap for path in (*HMI.glob("*.sysml"), *DESIGN.glob("*.sysml"), SLICE)
                   for gap in re.findall(r"GAP-HMI-\d{3}", path.read_text(encoding="utf-8"))})
     assert GAP in ids and max(ids) == "GAP-HMI-006" and raw.count(f"<'{GAP}'>") == 1, \
@@ -1861,19 +1920,36 @@ def test_each_counter_claim_restates_a_non_claim_of_the_framing_and_is_tied_to_i
         doc = _flat(_body(raw, rf"\bitem hmiCounterClaim{stem} : HmiDisplayCounterClaim \{{"))
         ties = re.findall(rf"dependency (hmiCounterClaim{stem}BoundTo)\s+from hmiCounterClaim{stem} to (\w+);", code)
         assert ties == [(f"hmiCounterClaim{stem}BoundTo", target)], stem
-        assert re.search(rf"\b(?:part|item) (?:<'[A-Z0-9-]+'> )?{target} : \w+ \{{", _code(home)), (stem, target)
-        named = {SLICE: GAP, PHYSICAL: "GAP-HMI-003"}.get(home, target)
+        assert re.search(rf"\b(?:part|item|concern) (?:<'[A-Z0-9-]+'> )?{target} : \w+ \{{", _code(home)), (stem, target)
+        named = {GAP_NAME: GAP, "gapHmiDrawingToleranceUnset": "GAP-HMI-003"}.get(target, target)
         assert doc.split(" / ref part :>> claimSubject : ", 1)[0].endswith(f"({named})."), (stem, named)
         if home is FRAMING:
-            assert f"private import DE4SDV_HmiDisplayFraming::{target};" in code, target
+            assert f"private import DE4SDV_HmiDisplaySystem::{target};" in code, target
     assert re.findall(r"\bitem hmiCounterClaim(\w+) : HmiDisplayCounterClaim \{", code) == list(COUNTER_CLAIMS)
-    framing = _docs(FRAMING)
-    for source in ("A recording of a display that looks right does not.",
-                   "Their results for that increment are not evidence for this one.",
-                   "The display shows what the candidate gives, right or wrong.",
-                   "No upstream contact, endorsement or rights clearance is asserted.",
-                   "A verdict holds for that simulated configuration only."):
-        assert source in framing, source
+
+
+def test_standing_limits_are_in_the_supplier_docs_not_only_the_counter_claims() -> None:
+    limits = {
+        "RecordingIsNoVerdict": ("A recording of a display that looks right is no verdict.",),
+        "DrivingBenchResultsNoEvidence": ("Driving results are not display evidence.",),
+        "PerceptionNotJudged": (
+            "It takes neither the simulator's own record of the scene nor an estimate of its own.",
+            "The display shows what the candidate gives, right or wrong.",
+            "Display verification does not judge the accuracy of the candidate's perception.",
+        ),
+        "NoComplianceOrApproval": (
+            "No verdict establishes road use, production readiness, safety approval, compliance, type approval "
+            "or certification for the display or the renderer's monitor.",
+        ),
+        "NoUpstreamEndorsement": ("No upstream contact, endorsement or rights clearance is asserted.",),
+        "SimulatedConfigurationOnly": ("A verdict holds for that simulated configuration only.",),
+    }
+    for stem, statements in limits.items():
+        target, home = COUNTER_CLAIMS[stem]
+        docs = _doc_texts(home.read_text(encoding="utf-8"))
+        [supplier] = [text for owner, text in docs if re.fullmatch(rf"(?:item|concern) {target} : \w+", owner)]
+        for statement in statements:
+            assert statement in supplier, (target, statement)
 
 
 def test_the_slice_makes_no_result_or_approval_claim() -> None:
@@ -1896,11 +1972,16 @@ def test_the_assurance_view_frames_the_phase_1_assurance_concern_and_links_every
     expected = ([f"hmi{s}Claim" for s in CLAIMS] + [f"hmi{s}Argument" for s in CLAIMS]
                 + [f"hmiCounterClaim{s}" for s in COUNTER_CLAIMS] + usages
                 + [RUN_RECORD, INSPECTION_RECORD, BENCH_DEF, GAP_NAME]
-                + [target for target, home in COUNTER_CLAIMS.values() if home is not SLICE]
+                + ['hmiDisplayVerdictConcern', 'hmiDisplayVerificationEnvironment', 'asmHmiRendererWithoutGraphicsCard', 'asmHmiSimulationStandsIn']
+                + ['asmHmiDrivingBenchReuse', 'gapHmiSceneOutput', 'gapHmiSceneContent', 'hmiDisplayInputsConcern']
+                + ['gapHmiRendererCollisionWarning']
+                + ['gapHmiRendererIntegration', 'gapHmiWarningPresentation', 'gapHmiWarningAvailability']
+                + ['gapHmiMemberGuestLayout', 'gapHmiStandaloneLinuxDisplay', 'gapHmiAAOSIntegratedGuestDisplay']
+                + ['gapHmiDisplayInProductLine', 'gapHmiUpstreamContact', 'gapHmiDrawingToleranceUnset']
                 + [f"claimSupportedByHmi{s}Argument" for s in CLAIMS] + [f"hmi{s}ArgumentCitesCases" for s in CLAIMS]
                 + [f"hmiCounterClaim{s}BoundTo" for s in COUNTER_CLAIMS])
     assert exposed == expected, "every claim, argument and tie is exposed"
-    assert len(exposed) == 75, "the count of exposed elements"
+    assert len(exposed) == len(set(exposed)) == 84, "each assurance element is exposed once"
     assert not re.search(r"\b(?:filter|depth)\b", view), "no filter or depth changes the tree"
     assert "render asTreeDiagram;" in view and "attribute maxCompartmentEntries = 0;" in view
     assert len(re.findall(r"\bview \w+", code)) == 1, "one view in the phase"
@@ -1960,7 +2041,7 @@ def test_the_scene_form_amendment_types_the_scene_message_in_a_form_of_the_displ
     assert "open until phase 10" not in raw and "before phase 10" not in raw
     assert "translation of its own" in _docs(PHYSICAL) and SCENE_FORM in _docs(PHYSICAL)
     framing = _docs(FRAMING)
-    assert SCENE_FORM in framing and "stays open until phase 10" not in framing
+    assert "the scene-form amendment types its message" in framing and "stays open until phase 10" not in framing
 
 
 def test_gap_hmi_003_stays_open_until_the_drawing_sets_it() -> None:
@@ -1975,8 +2056,8 @@ def test_gap_hmi_003_stays_open_until_the_drawing_sets_it() -> None:
 # -- the charter and the guide --------------------------------------------------------------------
 
 
-def test_the_charter_finds_the_shared_cases_and_their_published_view() -> None:
-    files = charter_package_files(FRAMING, "hmiDisplayCharter")
+def test_living_sources_find_the_shared_cases_and_their_published_view() -> None:
+    files = hmi_sources()
     assert SLICE in files and len(files) == 9
     assert not (HMI / "hmi_display_verification_evidence.sysml").exists()
     diagram = Path("diagrams/diagram-hmiDisplayAssuranceView.svg")
@@ -1986,10 +2067,8 @@ def test_the_charter_finds_the_shared_cases_and_their_published_view() -> None:
         assert index.count(f"![hmiDisplayAssuranceView]({diagram.as_posix()})") == (folder == SLICE.parent)
 
 
-def test_the_charter_names_the_phase_10_package_last() -> None:
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", FRAMING.read_text(encoding="utf-8"), re.S)
-    assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[-2:] == [
-        "DE4SDV_HmiDisplayVariabilityConfiguration", PACKAGE]
+def test_living_package_discovery():
+    assert SLICE in hmi_sources()
     assert re.findall(r"(?m)^package\s+(\w+)\s*\{", _code(SLICE)) == [PACKAGE], "one global package per file"
 
 
@@ -1997,7 +2076,7 @@ def test_the_guide_describes_the_first_phase_10_slice() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     order = [guide.index(heading) for heading in ("## Variability and configuration (Phase 9)",
                                                   "## Verification and evidence (Phase 10)",
-                                                  "## What the framing already records as open")]
+                                                  "## Open display questions")]
     assert order == sorted(order)
     raw_section = guide.split("## Verification and evidence (Phase 10)", 1)[1].split("\n## ", 1)[0]
     section = " ".join(raw_section.split())
@@ -2018,7 +2097,7 @@ def test_the_guide_describes_the_first_phase_10_slice() -> None:
         assert method == ("inspection" if number == INSPECTED else "test"), number
         assert _scenarios_named(reads) == CASE_SCENARIOS[number], number
     assert not PAST_BEHAVIOR.search(section) and not APPROVAL.search(section) and "instrument" not in section
-    check = " ".join(guide.split("## Check the framing change", 1)[1].split())
+    check = " ".join(guide.split("## Check the display model", 1)[1].split())
     assert "tests/test_hmi_display_verification_evidence.py" in check
     flat = " ".join(guide.split())
     assert NEXT_OBLIGATION in flat and flat.count("The next model obligation is") == 1

@@ -20,7 +20,7 @@
  * with the vehicle application, and VisionPilot is a feature of the feature
  * model (visionPilot) that corresponds to the deferred driving-stack
  * variability of the governed scope (drivingStackVariability). The display
- * of this increment belongs to the VisionPilot configuration, which is not
+ * here belongs to the VisionPilot configuration, which is not
  * a member product. The vehicle speed on the display gets none: no member
  * differs by it, and neither the feature model nor the governed scope holds
  * a display of the speed. Its source is the vehicle, and its carrier goes to
@@ -42,7 +42,7 @@
  * renderer of this configuration needs the AAOS SDV guest, which follows the
  * integration mode. The third VM of the guest gets none: the VM layout of a
  * guest is realization content (ADR 0026, after ADR 0025), and the gap leaves
- * it to a decision outside this increment (gapHmiMemberGuestLayout). The
+ * it to a decision at member level (gapHmiMemberGuestLayout). The
  * outages of Android in the IVI VM get none: they are events inside the black
  * box of the operational context, whose detection phases 6 to 8 decide
  * (guestAcrossBoundaryComment). The verdicts and the verification environment
@@ -50,32 +50,27 @@
  * variability (excludedSystem2ConcernSet). The candidate application and the
  * Eclipse S-CORE path, outside the boundary, get none: VisionPilot and
  * Eclipse S-CORE are features of the feature model (visionPilot,
- * eclipseSCORE), and this increment changes no feature. Adaptive cruise
+ * eclipseSCORE), and the display adds no feature. Adaptive cruise
  * control and lane-keep assist of the candidate get none: the feature model
  * holds them as adaptiveCruiseControl and laneKeepAssist, which the governed
- * scope does not hold, and this increment does not judge them. The Linux-side
+ * scope does not hold, and the display does not judge them. The Linux-side
  * display of the standalone member gets none: its place derives from the
- * standalone integration mode, this increment leaves it out of its scope
- * (hmiStandaloneDisplayOutOfScope), and its design is open
- * (gapHmiStandaloneLinuxDisplay). The display in the headless guest of the
- * AAOS-integrated member gets none: which VM of the guest holds it is
- * realization content (gapHmiAAOSIntegratedGuestDisplay). The owner decided
- * on 2026-11-21 that this increment records these two gaps. The items that
- * the framing puts out of scope get none: they are out-of-scope items of the
- * framing.
+ * standalone integration mode, outside this realization, and its design is
+ * open (gapHmiStandaloneLinuxDisplay). The display in the headless guest of
+ * the AAOS-integrated member gets none: which VM of the guest holds it is
+ * realization content (gapHmiAAOSIntegratedGuestDisplay). Other excluded
+ * content creates no product choice.
  */
 
 package DE4SDV_HmiDisplayCapabilityClassification {
-  comment hmiDisplayContentScopeDecisions about DE4SDV_HmiDisplayFraming::gapHmiDisplayInProductLine
+  comment hmiDisplayContentScopeDecisions about DE4SDV_HmiDisplaySystem::gapHmiDisplayInProductLine
   /*
-   * Phase 3 classifies the content of the HMI display against the governed
-   * scope as it stands and names the scope decisions that the lifecycle
-   * decision of this increment needs. This increment admits nothing; a scope
+   * This classification identifies the HMI display content within the
+   * governed scope and the open scope decisions. It adds no member. A scope
    * change follows the change control of ADR 0014.
    * - The scene: whether the scene of a member's driving application becomes
    *   common content of the display, each member showing the scene of its own
-   *   application, or tells the members apart, as a feature candidate of a
-   *   later increment, is open.
+   *   application, or tells the members apart, as a possible feature, is open.
    * - The vehicle speed: whether the speed becomes common content of the
    *   display is open.
    * - The collision warning: whether the warning and the indication that it

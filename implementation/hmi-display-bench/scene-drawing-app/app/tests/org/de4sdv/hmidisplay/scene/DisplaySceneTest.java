@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // The scene as the drawing core holds it: DisplaySceneMessage and DisplaySceneInput field for field
-// (hmi_display_physical_software_realization.sysml:167-205, hmi_display_functional_architecture.sysml:466-477).
+// (hmi_display_physical_software_realization.sysml, DisplaySceneMessage;
+//  hmi_display_functional_architecture.sysml, DisplaySceneInput).
 package org.de4sdv.hmidisplay.scene;
 
 import static org.junit.Assert.assertEquals;
@@ -84,7 +85,7 @@ public class DisplaySceneTest {
     @Test
     public void anActedOnDistanceOf150MetresOrMoreIsRefused() {
         // The object that the system acts on lies at a distance below 150 m; 150 m itself has none
-        // (hmi_display_needs_requirements.sysml:353-356).
+        // (hmi_display_needs_requirements.sysml, termsHmiDisplayRequirements).
         assertRefused("150.0 m", 150.0, -2.6);
         assertRefused("151 m", 151.0, -2.6);
         assertTrue(scene(149.9, -2.6).hasActedOnObject());

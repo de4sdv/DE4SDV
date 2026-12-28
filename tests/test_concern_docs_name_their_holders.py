@@ -13,8 +13,8 @@ A concern without a doc shows no text that could name the wrong party, so it is
 not checked; the count of documented concerns is pinned so that deleting a doc
 cannot make the check pass.
 
-Only the HMI packages still rely on a charter. Discover the ODD monitor,
-driving candidates and shared visualization bench directly from their sources.
+Read the HMI display, ODD monitor, driving candidates and shared visualization
+bench directly from their sources.
 """
 
 from __future__ import annotations
@@ -25,16 +25,12 @@ from pathlib import Path
 import pytest
 
 from driving_sources import assistance_sources, closed_loop_sources
+from hmi_sources import sources as hmi_sources
 from odd_sources import odd_sources
+from sysml_shapes import top_level_package_files
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ROOT / "textual-notation-of-model" / "packages"
-
-#: increment -> (file declaring the charter, charter name, test-id prefix, documented concerns at least)
-CHARTERS = {
-    "INC-HMI-001": ("features/hmi/hmi_display_framing.sysml",
-                    "hmiDisplayCharter", "HMI001", 12),
-}
 
 #: kernel stakeholder role -> the words a doc uses for it (singular; plurals contain it)
 ROLE_WORDS = {
@@ -71,33 +67,13 @@ def _body(text: str, open_brace: int) -> str:
     return text[open_brace + 1:index - 1]
 
 
-def _package_files() -> dict[str, Path]:
-    files: dict[str, list[Path]] = {}
-    for path in PACKAGES.rglob("*.sysml"):
-        for name in re.findall(r"^\s*(?:public\s+|private\s+)?package\s+(\w+)\s*\{", path.read_text(encoding="utf-8"),
-                               re.MULTILINE):
-            files.setdefault(name, []).append(path)
-    return {name: paths[0] for name, paths in files.items() if len(paths) == 1}
-
-
-def _expected_artifacts(charter_file: str, charter: str) -> list[str]:
-    text = (PACKAGES / charter_file).read_text(encoding="utf-8")
-    declaration = re.search(rf"\b{charter}\b[^;{{]*\{{", text)
-    assert declaration, f"charter {charter} not found in {charter_file}"
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", _body(text, declaration.end() - 1), re.DOTALL)
-    assert artifacts, f"charter {charter} lists no expectedArtifacts"
-    return re.findall(r'"(\w+)"', artifacts.group(1))
-
-
 def _doc_text(raw: str) -> str:
     return " ".join(line.strip().lstrip("*").strip() for line in raw.splitlines()).strip()
 
 
 def _sources():
-    package_files = _package_files()
-    for increment, (charter_file, charter, _prefix, _least) in CHARTERS.items():
-        for package in _expected_artifacts(charter_file, charter):
-            yield increment, package_files[package]
+    for path in hmi_sources():
+        yield "HmiDisplay", path
     for path in odd_sources():
         yield "ODD", path
     for path in closed_loop_sources():
@@ -125,23 +101,30 @@ CONCERNS = _concerns()
 DOCUMENTED = [concern for concern in CONCERNS if concern[4]]
 
 
-def test_every_charter_package_resolves_to_one_file():
-    package_files = _package_files()
-    for increment, (charter_file, charter, _prefix, _least) in CHARTERS.items():
-        artifacts = _expected_artifacts(charter_file, charter)
-        assert artifacts, increment
-        missing = [package for package in artifacts if package not in package_files]
-        assert not missing, f"{increment}: packages declared in no single file: {missing}"
+def test_every_hmi_package_has_one_owner():
+    design = PACKAGES / "shared-assets/hmi"
+    owners = {"DE4SDV_HmiDisplay" + suffix: design for suffix in (
+        "System", "OperationalContext", "CapabilityClassification", "NeedsRequirements",
+        "FunctionalArchitecture", "LogicalArchitecture", "PhysicalSoftwareRealization",
+    )}
+    owners["DE4SDV_HmiDisplayVerificationEvidence"] = PACKAGES / "shared-assets/verification"
+    owners["DE4SDV_HmiDisplayVariabilityConfiguration"] = PACKAGES / "features/hmi"
+    declared = top_level_package_files({folder: set(owners) for folder in set(owners.values())})
+    for name, folder in owners.items():
+        paths = declared.get(name, [])
+        assert len(paths) == 1 and paths[0].parent == folder, (name, paths)
+    assert sorted(paths[0] for paths in declared.values()) == sorted(hmi_sources())
 
 
-PREFIXES = {key: entry[2] for key, entry in CHARTERS.items()} | {
+PREFIXES = {
     "AEBSVisualization": "AEBS010", "ClosedLoop": "DRIVING001", "Assistance": "DRIVING002", "ODD": "ODD001",
+    "HmiDisplay": "HMI001",
 }
 
 
 def test_every_scope_keeps_its_documented_concerns():
-    minimum = {key: entry[3] for key, entry in CHARTERS.items()} | {
-        "AEBSVisualization": 7, "ClosedLoop": 12, "Assistance": 7, "ODD": 21,
+    minimum = {
+        "AEBSVisualization": 7, "ClosedLoop": 12, "Assistance": 7, "ODD": 21, "HmiDisplay": 22,
     }
     for scope, least in minimum.items():
         names = [name for key, name, *_rest in DOCUMENTED if key == scope]

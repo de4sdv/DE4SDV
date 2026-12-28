@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // The look of the scene, a start setting of the app (sceneLook = plan, road, strip or chase). The look is out of
-// the model's scope (hmi_display_framing.sysml:228-233); no model element names these four.
+// the model's scope (hmi_display_system.sysml, HmiDisplaySystem); no model element names these four.
 package org.de4sdv.hmidisplay.scene;
 
 public enum SceneLook {

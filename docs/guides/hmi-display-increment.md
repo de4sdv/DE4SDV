@@ -1,4 +1,4 @@
-# HMI display increment
+# HMI display
 
 By the owner's decision of 2026-11-13
 ([ADR 0026](../architecture-decisions/0026-hmi-display-in-every-member-product.md)),
@@ -8,17 +8,13 @@ can see on such a display what the application perceives. The same display
 gives the speed and the collision warning. AAOS SDV has a renderer for elements
 that have to be present quickly after a cold boot and while Android is
 unavailable. On 2026-11-17, the owner decided to use that renderer for the
-speed and the warning. This increment asks whether the HMI display of the
+speed and the warning. The question is whether the HMI display of the
 VisionPilot configuration can do both, and holds what it shows against what the
 application gives.
 
-**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2
-operational context, Phase 3 capability classification, Phase 4 stakeholder
-needs, and Phase 5 requirements. It also covers Phase 6 functional
-architecture, Phase 7 logical architecture, Phase 8 physical and software
-realization, and Phase 9 variability and configuration. It includes the first
-slice of Phase 10 verification and evidence. No implementation, run, result,
-product-line admission or compliance is claimed.
+**Status: proposal.** The shared display has ten planned cases and no case
+results. The scene and renderer implementation work does not establish a case
+verdict, product admission or compliance.
 
 The model defers five gaps. Three concern scene currency (`GAP-HMI-001`),
 the bench speed feed (`GAP-HMI-002`) and drawing tolerance (`GAP-HMI-003`).
@@ -33,9 +29,8 @@ the display paths before it can replace this configuration.
 
 ## Authoritative frame
 
-- [SysML framing model](../../textual-notation-of-model/packages/features/hmi/hmi_display_framing.sysml):
-  `INC-HMI-001`, its engineering question, charter, scope, assumptions,
-  open gaps and Phase 1 concerns.
+- [Shared display system](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml):
+  the boundary, stakeholder concerns, reuse assumption and eleven open gaps.
 - [SysML operational context](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_operational_context.sysml):
   the Phase 2 context of the HMI display and its story of seven scenarios.
 - [SysML capability classification](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_capability_classification.sysml):
@@ -56,20 +51,20 @@ the display paths before it can replace this configuration.
 - [SysML verification and evidence](../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml):
   the Phase 10 cases, the evidence record of a run and the claim, none
   started.
-- [Syside framing review view](../../textual-notation-of-model/packages/features/hmi/VIEWS.md):
-  the generated model review artifact, not a runtime architecture claim.
-- [Syside design views](../../textual-notation-of-model/packages/shared-assets/hmi/VIEWS.md):
-  the views for Phases 2 through 8. The charter and Phase 9 configuration
-  stay with the framing. Moving the design does not implement a member display.
+- [Configuration views](../../textual-notation-of-model/packages/features/hmi/VIEWS.md):
+  the reference stack and assembly, not a member selection.
+- [Design views](../../textual-notation-of-model/packages/shared-assets/hmi/VIEWS.md):
+  the context, requirements, behavior and realization.
 - [Upstream provenance](../../textual-notation-of-model/packages/features/hmi/upstream.md)
   of the high availability renderer and of the scene of VisionPilot, and the
   [questions for the maintainers](../../textual-notation-of-model/packages/features/hmi/upstream.md#questions-requiring-upstream-engagement).
 
-Orkun Yilmaz owns the increment. One identity covers phases 0 to 11.
-Closed-loop verification belongs to Phase 10 of this increment. A readiness
-probe comes before the architecture rests on what it tests.
+The [historical snapshot](../../configuration-management/baselines/pre-mbple-aebs-and-hmi-snapshot.md)
+retains `INC-HMI-001` at `baseline/pre-mbple-consolidation-2026-12`.
+It is not a baseline decision. Phase numbers below locate the original design
+steps. The current model has no work charter or increment exit gate.
 
-The increment builds on the
+The display builds on the
 [driver-assistance increment](driver-assistance-increment.md): its bench, its
 scenarios, its candidate application and its warning request. It takes the
 warning request as that increment defines it and changes none of its criteria
@@ -83,29 +78,28 @@ or verdicts.
 > collision warning, and sounds the warning. This question asks what the HMI
 > display shows the driver, including while Android in the IVI VM hangs, boots
 > or restarts. Can the display show that scene, and keep the speed and the
-> warning, or the fact that the warning is unavailable, apparent and correct? A
-> verdict for each requirement and scenario answers this, holding what the
-> display shows against what the candidate gives and when. A recording of a
-> display that looks right does not.
+> warning, or the fact that the warning is unavailable, apparent and correct?
+> Each case checks its own requirement against the applicable runs or
+> inspection. A recording that looks right cannot answer that question.
 
-The increment supports one decision. It asks which content of the display
-becomes common to member products and which derives from a member's driving
-application. Where a member has an AAOS SDV guest, the decision also covers who
+Two product questions remain open. Which content of the display becomes
+common to member products and which derives from a member's driving
+application? Where a member has an AAOS SDV guest, the choice also covers who
 draws that common content. The choices are the high availability renderer or an
 app in the IVI VM. A fail is a result to record. It is no reason to change a
 scenario or a criterion until the display passes.
 
-## What the increment judges
+## Display boundary
 
 | In scope | Out of scope |
 |---|---|
 | The scene as the candidate builds it from its own perception. It includes the candidate's lane, the path it fits to that lane, and the objects it detects. It also includes the closest object in its path with the distance that its fusion gives. | Objects that the candidate does not give: the simulator's own record of the scene, and any estimate of objects that the display would make itself. |
 | The vehicle speed that the candidate is given. | How well the candidate perceives: whether it finds an object, and how far its positions and its distances are from the simulator's. The display shows what the candidate gives, right or wrong. |
-| The collision warning on the display and as a sound when the candidate's warning request asks for it. It applies within the time that the driver-assistance increment allots from the request to each mode. | The scenes of other driving applications, those of the Autoware-based members and of the closed-loop driving increment among them. Adapters that would bring those scenes to the display are also out of scope. |
+| The visual and acoustic warning while the newest request event received by the display is current and asks for it. Each mode follows the start and end of the request within the display's presentation time. | The scenes of other driving applications, those of the Autoware-based members and of the closed-loop driving increment among them. Adapters that would bring those scenes to the display are also out of scope. |
 | Which elements the high availability renderer in an SDV Media VM draws and which an app in the IVI VM draws. It also covers the paths that bring their inputs from the SDV Core VM. | Driver interaction: engagement, override, driving modes and controls on the display. |
 | What the display shows while the app that draws the scene hangs or ends. It also covers what the display shows while Android in the IVI VM hangs, boots or restarts. In each case, that is the speed and the warning, or the fact that the warning is unavailable. | Gear, set speed, speed limit and the other telltales, unless a need of Phase 4 asks for one; media, navigation, maps, telephony and camera views. |
 | What the display shows when an input is late or missing, so that no element is shown as current when it is not. | How a driver perceives and reads the display, with glance time, comprehension and distraction, and the display's visual design. |
-| A pass or a fail for each requirement and scenario, bound to the candidate revision, the display build and the configuration that ran. | Changing what the candidate perceives, plans, requests or commands, its camera geometry included, and the criteria and the verdicts of the driver-assistance increment. |
+| A verdict for each applicable requirement and scenario, with each run bound to the candidate revision, display build and configuration. VC-HMI-009 uses a separate inspection. | Changing what the candidate perceives, plans, requests or commands, its camera geometry included, and the criteria and the verdicts of the driver-assistance increment. |
 | | The display of a member product without an AAOS SDV guest, the Linux-side display of the standalone member among them. |
 | | On-road operation, production readiness, a safety approval of the display or of the renderer's monitor, compliance, type approval or certification. |
 
@@ -117,16 +111,9 @@ on the collision warning and on the indication of the AEBS status.
 
 ## Concerns (Phase 1)
 
-A verdict is only useful if it answers the questions of the people who rely on
-it. Phase 1 names those questions: one concern per question of the in-scope
-items, held by the parties whose interest it states. The driver, a vehicle
-occupant, holds the operational concern beside the engineering roles. Each
-concern is typed by the SAF concern that asks its question, except the
-product-line question, which uses the method's classification concern. Each
-concern's text names the view of a later phase that answers it, except the
-product-line question. Phase 3 records no characteristic and has no view. The
-framing viewpoint frames all nine, and a view of a later phase that answers a
-concern frames it as well.
+The shared system records nine stakeholder questions. The design and
+assurance views frame eight directly. Classification records the remaining
+question in `hmiDisplayContentScopeDecisions` without a separate view.
 
 - **What the driver sees:** `hmiDriverSupervisionConcern`. What the driving
   application perceives beside the speed: its lane, the path it fits to that
@@ -148,10 +135,8 @@ concern frames it as well.
   the display is common to the member products and which derives from a
   member's driving application. The scenes of the other driving applications
   are out of scope. Product-line capability classification; product-line
-  engineers. The framing view frames it. Phase 3 gives each content item its
-  reason in its classification and records no characteristic. The increment
-  adds no characteristic that tells the member products apart, so Phase 3 has
-  no view. Which content becomes common is for the lifecycle decision.
+  engineers. Phase 3 classifies content without adding a distinguishing
+  characteristic. The common content is still an open question.
 - **The warning's sequence:** `hmiWarningSequenceConcern`. The sequence from
   the warning request to the warning on the display and to its sound,
   independent of the elements that realize it. It includes the time of each
@@ -185,19 +170,17 @@ concern frames it as well.
   and the app in the IVI VM. It also covers how that app tells the renderer
   that Android is alive. Physical internal exchange; system architects and
   systems engineers. Answered by the view of the claimed path in Phase 8.
-- **Verdicts:** `hmiDisplayVerdictConcern`. A pass or a fail for each
-  requirement and scenario, bound to the candidate revision, the display build
-  and the configuration that ran. A recording of a display that looks right is
+- **Verdicts:** `hmiDisplayVerdictConcern`. The aim is a pass or a fail for
+  each applicable requirement and scenario. Missing or partial evidence is
+  inconclusive. Unreadable evidence gives an error. VC-HMI-009 inspects the
+  realization without a run. VC-HMI-010 also checks a change to one part of
+  the display outside the runs. A recording of a display that looks right is
   no verdict. Argumentation assurance; product-line engineers and verification
   engineers. Answered by the argumentation assurance view of Phase 10.
 
-The Phase 1 gates check that each concern has native stakeholders and a frame,
-and that one concern is not the boundary concern. They do not judge whether
-the stakeholder, risk and viewpoint coverage is adequate; review does.
-
 ## Operational context and story (Phase 2)
 
-Phase 2 draws the boundary that Phase 0 states and does not move it. One
+The context keeps the shared display boundary. One
 operational context holds the HMI display as a black box. That black box covers
 what the display shows and where, plus the app in the IVI VM that draws the
 scene. It also covers the high availability renderer in an SDV Media VM and the
@@ -261,7 +244,7 @@ which the story answers.
 
 ## Capability classification (Phase 3)
 
-The increment adds no characteristic that distinguishes member products. Its
+The design adds no characteristic that distinguishes member products. Its
 [capability classification](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_capability_classification.sysml)
 records no feature candidate and no deferred scope. Core elements are common
 by default and get no record.
@@ -275,7 +258,7 @@ by default and get no record.
   The guest is the feature candidate `hmiGuestExecutionDomain` of the Eclipse
   S-CORE middleware increment.
 - **The scene:** VisionPilot's own, so it comes with the vehicle application,
-  a feature of the feature model. The display of this increment belongs to the
+  a feature of the feature model. The display here belongs to the
   VisionPilot configuration, which is not a member product.
 - **The speed, the warning and its sound:** no member differs by them. The
   collision warning and the indication that it is unavailable rest on
@@ -286,14 +269,14 @@ by default and get no record.
   of the guest, and the displays of the members are realization. The verdicts
   are System 2. None of them is a feature.
 - **Scope decisions** (`gapHmiDisplayInProductLine`): four product-line scope
-  questions stay open for the lifecycle decision. First, whether the scene of
+  questions remain open. First, whether the scene of
   each member's driving application and the speed become common content of the
   display. Second, whether the warning and the indication that it is
   unavailable become content of every member's display. That question belongs
   to the AEBS requirements and architecture. Third, whether the acoustic
   warning becomes common content of the driver warning. Fourth, where a member
   has an AAOS SDV guest, whether the high availability renderer or an app in
-  the IVI VM draws the common content. This increment admits nothing.
+  the IVI VM draws the common content. This design adds no member.
 
 The one blocking check of Phase 3 evaluates the characteristics recorded.
 Because this phase records none, the Method Check reports Phase 3 as having
@@ -451,7 +434,7 @@ that it shapes:
    periods of 0.1 s. Late and missing values count alike.
 9. The warning is unavailable while the warning request is outdated and
    available again once it is current. A renderer that cannot give the warning
-   is left for a later increment.
+   remains outside the design.
 10. The speed and the warning hold throughout each outage in the IVI VM. While
     the app that draws the scene gives no frame, the display shows the scene as
     outdated. That happens within the limits of the term current and the
@@ -698,8 +681,7 @@ VM to the high availability renderer and the app that draws the scene. On
   takes it in as vehicle data. A DE4SDV publisher in the SDV Core VM gives it
   to the renderer's vehicle data. On the bench the simulator stands in for the
   ECU and the network.
-- No readiness session runs with this phase. One follows it, at its cost and
-  with the owner's go each time.
+- The readiness questions remain open.
 
 Four software elements carry the three logical elements:
 
@@ -768,14 +750,14 @@ identity-term amendment of Phase 10 makes the term name the builds of the
 vehicle data publisher, the identity recording service, and the composition.
 That amendment also adds the image of the SDV Core VM. The scene-form
 amendment of Phase 10 types `DisplaySceneMessage` in a form of the display's
-own. `HmiDisplaySoftwareRealization` specializes the framing's
+own. `HmiDisplaySoftwareRealization` specializes the system's
 `HmiDisplaySystem`, so the realization is the subject of the requirements
 that the cases verify.
-Comments on the framing's gaps record bounded host-processor readiness probe
+Verification records the bounded host-processor readiness probe
 D6 (2026-11-28) with unmodified HAR on cloud host processors (W1 to W4 and
-W6). They also state what remains unobserved on the bench: SDV Core transport
-(`vehicle-speed-ext`), two-plane composition, and sound capture. They also
-leave unobserved the IVI image running the app with scene-time heartbeats and
+W6). It also states what remains unobserved on the bench: SDV Core transport
+(`vehicle-speed-ext`), two-plane composition, and sound capture. It also
+leaves unobserved the IVI image running the app with scene-time heartbeats and
 GPU-less bench hardware. The changes to the projects of the renderer and of
 the candidate stay gaps, and nothing is written to their maintainers.
 
@@ -803,7 +785,7 @@ selections. Phase 3 recorded no feature-model delta and placed the display in
 the VisionPilot configuration. Therefore, Phase 9 adds no feature, constraint,
 shared asset, configuration, receipt or projection.
 
-- **The configuration.** The framing names the display of the
+- **The configuration.** The system names the display of the
   driver-assistance increment's VisionPilot configuration (owner decision of
   2026-11-17), so the configured product reuses
   `driverAssistanceVisionPilotSCOREReference`. That configuration selects
@@ -839,7 +821,7 @@ shared asset, configuration, receipt or projection.
 - **The links of rule 5.** Until the configuration evaluator reads links of
   increment elements and the existing links have moved, rule 5 takes its
   dependency form (ADR 0027 decision 8). The links are declared with their
-  clients, in the framing. No check reads them:
+  clients, in the system. No check reads them:
   `tests/test_hmi_display_variability_configuration.py` pins each link, and
   that no feature-model or configuration document names an element of the
   increment.
@@ -878,7 +860,7 @@ is read against a case written first. This first slice is model only: no case
 has started, no evidence record exists, and every requirement keeps
 `NotStarted`. The five choices of the slice follow the owner decision of
 2026-11-26, as INC-DRIVING-002 took them. First, one case per requirement, an
-outcome vocabulary of the increment's own, and the claims now. Second, one
+outcome vocabulary specific to the display, and the claims now. Second, one
 evidence record per run and the test environment as a gap.
 
 - **One case per requirement.** VC-HMI-001 to VC-HMI-010 verify REQ-HMI-001 to
@@ -900,7 +882,7 @@ evidence record per run and the test environment as a gap.
 | VC-HMI-009 | REQ-HMI-009, the split of the renderers and the input paths | no run: the Phase 8 realization | inspection |
 | VC-HMI-010 | REQ-HMI-010, the display identity | the runs of SC-HMI-001 to SC-HMI-007, and outside them a display with one changed part | test |
 
-- **Outcome and verdict.** The increment's own `HmiDisplayEvidenceOutcome` has
+- **Outcome and verdict.** The display's `HmiDisplayEvidenceOutcome` has
   the six literals of the driver-assistance increment.
   `MapHmiDisplayEvidenceOutcomeToVerdict` maps the two pass outcomes to pass,
   `failObservedBehavior` to fail, `errorEvidence` to error and the rest to
@@ -924,7 +906,7 @@ evidence record per run and the test environment as a gap.
   `hmiRendererAllocationConcern`, `hmiRendererPathConcern` and
   `hmiDisplayVerdictConcern`. Each has an argument that cites the cases whose
   requirements name its concern; the argument for `hmiDisplayVerdictConcern`
-  cites all ten. Ten counter-claims restate the non-claims of the framing and
+  cites all ten. Ten counter-claims restate the non-claims of the system and
   of the open gaps, each tied to its record. First: a recording of a display
   that looks right is no verdict, and the simulated configuration only. Next:
   no evidence from the results of the driver-assistance bench, the scene from
@@ -942,8 +924,7 @@ evidence record per run and the test environment as a gap.
   scene-time heartbeats, the capture of the sound, and the feed of the
   simulator's speed (GAP-HMI-002). It further leaves open what stands in for
   the source of the scene, and HAR changes for collision warning, scene
-  currency and km/h (GAP-HMI-006). Further bench probes run only on the owner's
-  word.
+  currency and km/h (GAP-HMI-006). The target bench remains unverified.
 - **No validation case.** The validation of the needs stays planned in Phase 4
   (SC-HMI-008 to SC-HMI-013).
 
@@ -953,7 +934,7 @@ places inside the display, and so retires GAP-HMI-004. The scene-form amendment
 of Phase 10 types `DisplaySceneMessage` in a form of the display's own, under
 the owner direction of 2026-11-26. Under that direction, each driving
 application gives its scene in that form through a translation of its own.
-`HmiDisplaySoftwareRealization` specializes the framing's `HmiDisplaySystem`,
+`HmiDisplaySoftwareRealization` specializes the system's `HmiDisplaySystem`,
 so the realization in HMI-CONFIG-001 can be the subject that the cases bind.
 Phase 8 also takes two corrections in place. COVESA VSS types the distance to
 the object that the system acts on in the scene message, and GAP-HMI-003 is
@@ -967,9 +948,11 @@ Its diagram comes from the licensed Syside run;
 [`VIEWS.md`](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md#hmidisplayassuranceview)
 lists the view.
 
-## What the framing already records as open
+## Open display questions
 
-Each point is a gap of the model, in the model's own words.
+These eleven gaps have no recorded disposition. They are separate from the
+five numbered gaps. The design can choose an approach while the evidence
+or member decision is still missing.
 
 - **No scene output** (`gapHmiSceneOutput`). At the inspected revision, the
   candidate builds a top-down scene of its lane, its path and its detections
@@ -986,22 +969,31 @@ Each point is a gap of the model, in the model's own words.
 - **No collision warning in the renderer** (`gapHmiRendererCollisionWarning`).
   The vehicle data of the high availability renderer holds the vehicle speed
   but no collision warning.
-- **The renderer on the bench** (`gapHmiRendererIntegration`). No high
-  availability renderer has run on the DE4SDV bench.
+- **The renderer on the bench** (`gapHmiRendererIntegration`). Probe D6
+  does not establish the target VM path, composition, heartbeat or audio.
 - **Two presentations of the warning** (`gapHmiWarningPresentation`). The
   driver-assistance increment realizes the collision warning with an app in the
   IVI VM, a build item of its bench. It allots 0.2 s from the warning request
   to each mode. Of that 0.2 s, 0.1 s goes to the path to that app and 0.1 s
   goes to the app. Its realization records the high availability renderer for
   that warning as an alternative that the owner did not select for it on
-  2026-11-17 (ALT-DRIVING-HARWARNING-001). Whether a build of this display
-  replaces that app in the VisionPilot configuration is open. How the 0.2 s
-  divides on a path to the SDV Media VM is also open.
+  2026-11-17 (ALT-DRIVING-HARWARNING-001). The HMI design uses that renderer.
+  REQ-HMI-005 limits the whole display path. Timing starts when the request
+  start reaches the display at the SDV Core VM. The first warning frame and the
+  sound must each start less than 0.1 s of wall-clock time later.
+  The display allocates 0.05 s
+  to internal transport to the renderer and 0.05 s to drawing and starting the
+  sound. Neither share has been measured. The full path still needs timing
+  evidence. The driving results do not transfer to the display.
 - **No indication that the warning is unavailable**
   (`gapHmiWarningAvailability`). At the inspected revision, the candidate gives
   no indication that its warning is unavailable. The driver-assistance
   increment leaves the failure and unavailability signals of the warning out of
-  its scope.
+  its scope. A current negative request means no warning is due. An outdated
+  request ends the warning and makes the display indicate unavailability, even
+  if the candidate continues to request a warning upstream. The display uses
+  request age, not an independent indication of renderer or sound output
+  health.
 - **The guest layout of the members** (`gapHmiMemberGuestLayout`). ADR 0025
   gives the S-CORE-integrated member of ADR 0023 a guest partition of two VMs.
   Those VMs are an SDV Core VM and an IVI VM that runs the HMI application. The
@@ -1025,11 +1017,12 @@ Each point is a gap of the model, in the model's own words.
   member configuration selects the feature hmiDisplay, which corresponds to
   that common content. Where the display runs follows the integration mode. It
   runs in the AAOS SDV guest of the two integrated members, and on the Linux
-  side of the standalone member. No shared asset implements the display yet,
-  and what it shows in each member is open. The owner decided on 2026-11-21
-  that this increment records the two gaps that the scope revision leaves in
-  the members (gapHmiStandaloneLinuxDisplay,
-  gapHmiAAOSIntegratedGuestDisplay).
+  side of the standalone member. Neither common selection nor the VisionPilot
+  configuration establishes that a member implements this display.
+  Product-line classification keeps the common content and renderer questions
+  open under ADR 0014. The direction of 2026-11-26 calls for each application
+  to translate its inputs into a common form. It does not settle those
+  questions or select a member realization.
 - **No upstream contact** (`gapHmiUpstreamContact`). The maintainers of the
   display safety of AAOS SDV and of the candidate application are not yet
   involved.
@@ -1060,37 +1053,31 @@ SDV and is no part of it.
 The renderer's drawing of the speed and the warning is examined as behavior on
 the bench. It is no safety claim: the documentation calls the renderer a
 quality management process. The reference safety monitor of AAOS SDV carries no
-ASIL certification, and this increment certifies nothing.
+ASIL certification, and this design certifies nothing.
 
 ## Next obligation and execution limits
 
-Use the Method Check of the reviewed pull request to select the next
-obligation, not the phase number alone. Phase 3, the capability classification,
-records no feature-model delta, and review judges it. Its one blocking check
-has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a
-prompt for review. The next model obligation is **Phase 10**: verification and
-evidence, its second slice. That second slice follows the readiness probes and
-adds the bench, the runs, the retained records, and the statuses. The first
-slice holds the cases that `verificationCaseVerifiesRequirement` and
-`requirementVerifiedByVerificationCase` read;
-`verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist.
-With those two checks met, the first open blocking check of the Method Check is
-Phase 11's `incrementHasBaselineDecision`. Do not jump from the cases to
-implementation before the probes, and claim no runtime gate. On 2026-11-21 the
-owner decided that the increment goes on without waiting for Phase 10 of the
-driver-assistance increment. Phase 3 and later phases waited for the revision
-of the governed scope, which the model now holds, so they go on. On 2026-11-17
-the owner decided that the readiness probe of the high availability renderer
-runs with its cost put to him first.
+Phase 3 records no feature-model delta. Review the classification separately.
+
+The next model obligation is to establish the bench and retain run and
+inspection records. Eleven open gaps still need a disposition decision.
+A recording alone is not a verdict. Missing or partial run evidence remains
+inconclusive. A fail stays a result.
+
+Before each further bench probe, present its cost and obtain separate
+authorization from the owner. This applies even without a paid cloud run. The
+readiness decision of 2026-11-25 still applies. Test the target host before
+relying on this setup for architecture or verification. Demonstrate that the
+renderer draws without a graphics card while the SDV Core, IVI and SDV Media
+VMs run together. D6 did not demonstrate this on the target bench.
 
 Involve the upstream maintainers before deep adoption, and show them a result
 about their project before it is published. Before a paid cloud run, refresh
 the regional price, the capacity and the available credit, and obtain the
 owner's authorization for the campaign. Before that run, also verify a bounded
-shutdown with the evidence exported first. Starting this increment launches no
-compute and authorizes no spend.
+shutdown with the evidence exported first. This guide authorizes no spend.
 
-## Check the framing change
+## Check the display model
 
 Run `sysand sync`, `python scripts/check_repo.py`,
 `python scripts/smoke_test.py` and
@@ -1103,5 +1090,6 @@ tests/test_hmi_display_verification_evidence.py -q`. These are
 repository and lexical checks, not SysML semantic validation and not runtime
 verification. Use `python scripts/validate_sysml.py` where a licensed validator
 is available, or request the maintainer-run **Privileged Syside Validation** on
-the reviewed head. The framing view and its published diagram come from that
-Syside run.
+the reviewed head. Also run `python -m pytest -q tests/test_hmi_display*.py`
+for the live ownership, context, classification and requirements checks.
+Regenerate the indexes and check the published views against licensed renders.

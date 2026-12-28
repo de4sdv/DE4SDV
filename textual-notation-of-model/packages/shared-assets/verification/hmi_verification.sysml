@@ -13,17 +13,18 @@
  *
  * The five choices of this slice are the owner decision of 2026-11-26, as
  * INC-DRIVING-002 took them: one case per requirement; an outcome vocabulary
- * and a verdict map of the increment's own, with the six literals of
+ * and a verdict map specific to the display, with the six literals of
  * INC-DRIVING-002; the claims, their arguments and the counter-claims now, the
- * counter-claims from the non-claims of the framing; one evidence record per
+ * counter-claims from the non-claims of the system; one evidence record per
  * run, read by every case of that run; and the test environment as a gap that
  * continues the gaps of phase 8 until the readiness probes fix its host and its
  * topology.
  *
  * No case has started. No evidence record exists, and each requirement keeps
  * the verification status NotStarted. The doc of each case usage states the
- * scenarios that the case reads. The System 2 test environment is the framing's
- * hmiDisplayVerificationEnvironment; the readiness questions that phase 8
+ * scenarios that the case reads. The System 2 test environment is the
+ * verification package's hmiDisplayVerificationEnvironment; the readiness
+ * questions that phase 8
  * leaves open continue as GAP-HMI-005 until the probes fix its host and its
  * topology. The validation of the needs stays planned in phase 4 (SC-HMI-008 to
  * SC-HMI-013). This slice adds no validation case.
@@ -40,17 +41,18 @@
  * stand-in of phase 8 publishes, since the candidate gives no scene at its
  * boundary (gapHmiSceneOutput).
  *
- * The outcome vocabulary and the verdict map are this increment's own, with the
+ * The outcome vocabulary and the verdict map are specific to the display, with the
  * six literals that INC-DRIVING-002 uses. The evidence record is one record per
  * run, read by every case of that run: it binds HMI-CONFIG-001 and the receipt
  * digest, the model revision, the run and its scenario, the display identity
  * record of REQ-HMI-010 and the engineer who hashes the named files again, the
  * candidate identity record of the driver-assistance increment, the two clock
  * spans, and the observations that phase 5 asks of System 2. The inspection of
- * REQ-HMI-009 keeps a record of its own. The claims of the increment are stated
- * now, one for each phase 1 concern whose question the cases answer, eight in
+ * REQ-HMI-009 keeps a record of its own. The claims are stated before
+ * evidence, one for each phase 1 concern whose question the cases answer,
+ * eight in
  * all, each with an argument that cites the planned cases that answer it. The
- * counter-claims restate the non-claims of the framing and of the open gaps,
+ * counter-claims restate the non-claims of the system and of the open gaps,
  * each tied to the record that keeps it open. A claim stated before its
  * evidence is a claim to be proven, not a result. This slice makes no result,
  * evidence, acceptance, safety, compliance or certification claim.
@@ -59,24 +61,89 @@ package DE4SDV_HmiDisplayVerificationEvidence {
   private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_AssuranceVocabulary::*;
   private import DE4SDV_HmiDisplayNeedsRequirements::*;
-  private import DE4SDV_HmiDisplayFraming::asmHmiDrivingBenchReuse;
-  private import DE4SDV_HmiDisplayFraming::asmHmiRendererWithoutGraphicsCard;
-  private import DE4SDV_HmiDisplayFraming::asmHmiSimulationStandsIn;
-  private import DE4SDV_HmiDisplayFraming::gapHmiDisplayInProductLine;
-  private import DE4SDV_HmiDisplayFraming::gapHmiRendererIntegration;
-  private import DE4SDV_HmiDisplayFraming::gapHmiSceneOutput;
-  private import DE4SDV_HmiDisplayFraming::gapHmiUpstreamContact;
-  private import DE4SDV_HmiDisplayFraming::hmiDisplayQuestion;
-  private import DE4SDV_HmiDisplayFraming::hmiDisplayVerdictConcern;
-  private import DE4SDV_HmiDisplayFraming::hmiDisplayVerificationEnvironment;
-  private import DE4SDV_HmiDisplayFraming::hmiOnRoadOperationOutOfScope;
-  private import DE4SDV_HmiDisplayFraming::hmiPerceptionQualityOutOfScope;
+  private import DE4SDV_HmiDisplaySystem::asmHmiDrivingBenchReuse;
+  private import DE4SDV_HmiDisplaySystem::gapHmiSceneOutput;
+  private import DE4SDV_HmiDisplaySystem::gapHmiSceneContent;
+  private import DE4SDV_HmiDisplaySystem::hmiDisplayInputsConcern;
+  private import DE4SDV_HmiDisplaySystem::gapHmiRendererCollisionWarning;
+  private import DE4SDV_HmiDisplaySystem::gapHmiRendererIntegration;
+  private import DE4SDV_HmiDisplaySystem::gapHmiWarningPresentation;
+  private import DE4SDV_HmiDisplaySystem::gapHmiWarningAvailability;
+  private import DE4SDV_HmiDisplaySystem::gapHmiMemberGuestLayout;
+  private import DE4SDV_HmiDisplaySystem::gapHmiStandaloneLinuxDisplay;
+  private import DE4SDV_HmiDisplaySystem::gapHmiAAOSIntegratedGuestDisplay;
+  private import DE4SDV_HmiDisplaySystem::gapHmiDisplayInProductLine;
+  private import DE4SDV_HmiDisplaySystem::gapHmiUpstreamContact;
+  private import DE4SDV_HmiDisplaySystem::hmiDisplayVerdictConcern;
   private import DE4SDV_HmiDisplayPhysicalSoftwareRealization::gapHmiBenchSpeedFeed;
   private import DE4SDV_HmiDisplayPhysicalSoftwareRealization::gapHmiDrawingToleranceUnset;
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
   private import SAF_Viewpoints::*;
   private import Views::*;
+
+  part hmiDisplayVerificationEnvironment : System2EngineeringAndAssuranceSystem {
+    doc /*
+     * CARLA renders the camera image and moves the vehicle and the targets, as
+     * on the bench of the driver-assistance increment. The following System 2
+     * elements enable engineering and verification:
+     * - Cloud hosts and the scenario runner.
+     * - The means that make Android in the IVI VM hang, end and restart.
+     * - The record of what the candidate gives, the capture of the display and
+     *   of the sound, the evaluators, and the recordings.
+     *
+     * They are not vehicle features and not contents of the System 1 boundary.
+     * The capture observes the AAOS SDV and is no part of it.
+     */
+  }
+
+  item asmHmiRendererWithoutGraphicsCard : IncrementAssumption {
+    doc /*
+     * A readiness probe on the target host must confirm this assumption
+     * before architecture or verification relies on it. The high availability
+     * renderer must draw without a graphics card while the SDV Core, IVI and
+     * SDV Media VMs run together. Probe D6 does not establish this
+     * for the target bench. If the assumption does not hold, the owner
+     * decides how to proceed.
+     */
+  }
+  item asmHmiSimulationStandsIn : IncrementAssumption {
+    doc /*
+     * The simulated road, vehicle and targets, and the vehicle speed that the
+     * simulator gives, stand in for the road, the vehicle and its speed
+     * signal. A verdict holds for that simulated configuration only.
+     */
+  }
+
+  comment phase8RendererReadinessOpen about asmHmiRendererWithoutGraphicsCard
+    /*
+     * Bounded host-processor readiness probe D6 (2026-11-28) ran unmodified
+     * HAR at the pinned revision (951af0fd) in the SDV Media VM beside the SDV
+     * Core and IVI VMs on cloud host processors (g2-standard-16,
+     * gfxstream_guest_angle_host_swiftshader, SELinux enforcing): in W1 harry
+     * kept one PID with zero restarts over 719 s and 2,105 page flips across a
+     * 600-sample speed ramp (593 processed in window, 7 superseded samples
+     * each reaching a successor within 260.2 ms, presentation latency median
+     * 25.43 ms, p99 52.81 ms, max 53.82 ms, zero over 100 ms, non-black share
+     * 0.9822); in W2 20 of 20 samples on vehicle-speed (4 of 4 visual reads
+     * matching the sent digits under mph, GAP-HMI-006) and 10 of 10 on w2b
+     * were processed with the negative control holding, while
+     * vehicle-speed-ext from the SDV Core VM stays untested for lack of a
+     * publisher; in W3 5 of 5 IVI heartbeat cycles switched the center area
+     * within about 2 s between black (heartbeat on) and an opaque dark-grey
+     * bordered panel (heartbeat off, about 53 percent frame share, no
+     * placeholder tiles or dashes) and back on restart while keeping vehicle
+     * speed 123 on screen throughout; in W4 20 of 20 latency tuples gave
+     * receive-to-frame t3 - t1 median 73.35 ms and max 94.11 ms (within 100
+     * ms) and send-to-frame t3 - t0 median 127.0 ms and max 163.41 ms; and W6
+     * found no assets/common/adas folder, zero AdasVizRenderer or ego-car
+     * strings in harry, and empty external_scenes. Scope boundary: observed on
+     * cloud host processors with unmodified HAR only, not on bench hardware
+     * without a graphics card, not with two-plane composition or a producer in
+     * the SDV Core VM, and not with DE4SDV's collision warning, scene-time
+     * heartbeat or km/h changes (GAP-HMI-001, GAP-HMI-005, GAP-HMI-006); this
+     * probe is not verification evidence for any VC-HMI case.
+     */
 
   enum def HmiDisplayScenarioIdentity {
     doc /*
@@ -211,12 +278,13 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * configured product HMI-CONFIG-001, which the bench refers to and does not
      * own. displayRealization is its realization of the HMI display, the system
      * of interest: the subject that each verified requirement binds. The System
-     * 2 test environment is the framing's hmiDisplayVerificationEnvironment,
+     * 2 test environment is the verification package's
+     * hmiDisplayVerificationEnvironment,
      * whose readiness stays open as GAP-HMI-005. The bench is not a product
      * selection.
      */
     ref part system1ConfiguredProduct :> DE4SDV_HmiDisplayVariabilityConfiguration::configuredProduct;
-    ref part displayRealization :> DE4SDV_HmiDisplayFraming::hmiDisplaySystem
+    ref part displayRealization :> DE4SDV_HmiDisplaySystem::hmiDisplaySystem
       = system1ConfiguredProduct.displayRealization;
   }
 
@@ -260,9 +328,11 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * The records, the faults and the lengths of the runs that the criteria
      * ask of System 2 are those that phase 5 states
      * (hmiTestbedObligationsOfPhase5). Readiness probe D6 is not verification
-     * evidence for any case, and further bench probes run only on the owner's
-     * word. No verification case has started and no evidence record exists.
+     * evidence for any case, and the target bench remains unverified. No
+     * verification case has started and no evidence record exists.
      * The test environment remains open until the bench can run the cases.
+     * Each further bench probe requires separate authorization from the
+     * owner.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
@@ -878,8 +948,9 @@ package DE4SDV_HmiDisplayVerificationEvidence {
 
   part hmiDisplayVerificationSystem {
     doc /*
-     * The verification system performs the cases: the System 2 performer, the
-     * framing's hmiDisplayVerificationEnvironment, whose readiness GAP-HMI-005
+     * The verification system performs the cases: the System 2 performer,
+     * the verification package's hmiDisplayVerificationEnvironment, whose
+     * readiness GAP-HMI-005
      * leaves open.
      */
     perform showTheSceneAsGivenVerification;
@@ -942,10 +1013,10 @@ package DE4SDV_HmiDisplayVerificationEvidence {
     ref part :>> claimSubject : HmiDisplayVerificationBench;
     comment /*
        * The claim requires the retained records of the runs that its argument
-       * cites, bound to HMI-CONFIG-001 and its receipt; it excludes the scenes
-       * of the other driving applications of the product line, and which
-       * content becomes common to the member products, which is for the
-       * lifecycle decision.
+       * cites, bound to HMI-CONFIG-001 and its receipt; it excludes scenes
+       * from other driving applications and does not decide which content is
+       * common. That question belongs to product-line classification under
+       * the change control of ADR 0014.
        */
   }
 
@@ -984,7 +1055,7 @@ package DE4SDV_HmiDisplayVerificationEvidence {
     comment /*
        * The claim requires the retained records of the runs that its argument
        * cites, bound to HMI-CONFIG-001 and its receipt; it excludes the visual
-       * design of an outdated element (hmiHumanFactorsOutOfScope).
+       * design of an outdated element (HmiDisplaySystem).
        */
   }
 
@@ -1046,12 +1117,16 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * Answers hmiDisplayVerdictConcern. For HMI-CONFIG-001 in the simulated
      * configuration, the HMI display meets REQ-HMI-001 to REQ-HMI-008 and
      * REQ-HMI-010 in their named SC-HMI-001 to SC-HMI-007 runs. The phase 8
-     * realization meets the success criteria of REQ-HMI-009. Each verdict is a
-     * pass or a fail for its requirement and scenarios, bound to candidate
-     * revision, display identity, and HMI-CONFIG-001 with its receipt. Each
-     * verdict holds what the display shows against what its sources give and
-     * when. While the candidate gives no scene, the scene source is the phase
-     * 8 context stand-in (gapHmiSceneOutput). A fail stays a recorded result.
+     * realization meets the success criteria of REQ-HMI-009. The aim is a
+     * pass or a fail for each applicable requirement and scenario. An
+     * inconclusive or error verdict leaves the argument open. Run verdicts
+     * bind the candidate revision, display identity and HMI-CONFIG-001 with
+     * its receipt. Presentation checks compare what the display shows with
+     * what its sources give and when. VC-HMI-010 checks the identity record
+     * before the first frame, independent hashes of the named files and a
+     * different identity after one part changes. While the candidate gives no
+     * scene, the scene source is the phase 8 context stand-in
+     * (gapHmiSceneOutput). A fail stays a recorded result.
      * A claim to be proven: no case has started.
      */
     ref part :>> claimSubject : HmiDisplayVerificationBench;
@@ -1147,9 +1222,11 @@ package DE4SDV_HmiDisplayVerificationEvidence {
 
   item hmiCounterClaimRecordingIsNoVerdict : HmiDisplayCounterClaim {
     doc /*
-     * A recording of a display that looks right is no verdict. A verdict holds
-     * what the display shows against what the candidate gives and when, from
-     * retained run records (hmiDisplayQuestion).
+     * A recording of a display that looks right is no verdict. For run-based
+     * checks of display behavior, compare the picture, the sound and their
+     * timing with the applicable inputs in the retained run records.
+     * The records do not replace the inspection in VC-HMI-009 or the check
+     * with a changed display part in VC-HMI-010 (hmiDisplayVerdictConcern).
      */
     ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
@@ -1188,7 +1265,7 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * The display shows what the candidate gives, right or wrong. No case
      * judges how well the candidate perceives. A pass says nothing of how far
      * its positions and its distances are from the simulator's
-     * (hmiPerceptionQualityOutOfScope).
+     * (hmiDisplayInputsConcern).
      */
     ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
@@ -1197,7 +1274,7 @@ package DE4SDV_HmiDisplayVerificationEvidence {
     doc /*
      * No on-road, production-readiness, safety-approval, compliance,
      * type-approval or certification claim, for the display or for the
-     * renderer's monitor (hmiOnRoadOperationOutOfScope).
+     * renderer's monitor (hmiDisplayVerdictConcern).
      */
     ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
@@ -1290,7 +1367,7 @@ package DE4SDV_HmiDisplayVerificationEvidence {
       rendererSplitAndInputPathsVerification,
       recordDisplayIdentityVerification;
   dependency hmiCounterClaimRecordingIsNoVerdictBoundTo
-    from hmiCounterClaimRecordingIsNoVerdict to hmiDisplayQuestion;
+    from hmiCounterClaimRecordingIsNoVerdict to hmiDisplayVerdictConcern;
   dependency hmiCounterClaimSimulatedConfigurationOnlyBoundTo
     from hmiCounterClaimSimulatedConfigurationOnly to asmHmiSimulationStandsIn;
   dependency hmiCounterClaimDrivingBenchResultsNoEvidenceBoundTo
@@ -1298,9 +1375,9 @@ package DE4SDV_HmiDisplayVerificationEvidence {
   dependency hmiCounterClaimSceneFromAStandInBoundTo
     from hmiCounterClaimSceneFromAStandIn to gapHmiSceneOutput;
   dependency hmiCounterClaimPerceptionNotJudgedBoundTo
-    from hmiCounterClaimPerceptionNotJudged to hmiPerceptionQualityOutOfScope;
+    from hmiCounterClaimPerceptionNotJudged to hmiDisplayInputsConcern;
   dependency hmiCounterClaimNoComplianceOrApprovalBoundTo
-    from hmiCounterClaimNoComplianceOrApproval to hmiOnRoadOperationOutOfScope;
+    from hmiCounterClaimNoComplianceOrApproval to hmiDisplayVerdictConcern;
   dependency hmiCounterClaimNoMemberProductBoundTo
     from hmiCounterClaimNoMemberProduct to gapHmiDisplayInProductLine;
   dependency hmiCounterClaimNoUpstreamEndorsementBoundTo
@@ -1315,7 +1392,7 @@ package DE4SDV_HmiDisplayVerificationEvidence {
       frame hmiDisplayVerdictConcern;
     }
     doc /*
-     * The assurance structure of the increment before any run:
+     * The display assurance structure before any run:
      * - The eight claims, their supporting arguments, and the ten cited cases.
      * - The run evidence record, the inspection record, the bench, and the
      *   environment gap.
@@ -1365,12 +1442,21 @@ package DE4SDV_HmiDisplayVerificationEvidence {
     expose RetainedHmiDisplayRealizationInspection;
     expose HmiDisplayVerificationBench;
     expose gapHmiVerificationEnvironmentOpen;
-    expose hmiDisplayQuestion;
+    expose hmiDisplayVerdictConcern;
+    expose hmiDisplayVerificationEnvironment;
+    expose asmHmiRendererWithoutGraphicsCard;
     expose asmHmiSimulationStandsIn;
     expose asmHmiDrivingBenchReuse;
     expose gapHmiSceneOutput;
-    expose hmiPerceptionQualityOutOfScope;
-    expose hmiOnRoadOperationOutOfScope;
+    expose gapHmiSceneContent;
+    expose hmiDisplayInputsConcern;
+    expose gapHmiRendererCollisionWarning;
+    expose gapHmiRendererIntegration;
+    expose gapHmiWarningPresentation;
+    expose gapHmiWarningAvailability;
+    expose gapHmiMemberGuestLayout;
+    expose gapHmiStandaloneLinuxDisplay;
+    expose gapHmiAAOSIntegratedGuestDisplay;
     expose gapHmiDisplayInProductLine;
     expose gapHmiUpstreamContact;
     expose gapHmiDrawingToleranceUnset;

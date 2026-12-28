@@ -34,7 +34,7 @@ BOXES = "/images/cropped/auto_speed_detections"
 RAW = "/images/raw"
 SCALARS = "Scalars:scalars"
 #: An object that the system acts on lies below 150 m; 150 m itself has none
-#: (hmi_display_needs_requirements.sysml:353-356).
+#: (hmi_display_needs_requirements.sysml, termsHmiDisplayRequirements).
 ACTED_ON_LIMIT_M = 150.0
 #: The pipeline's first result pass has frame id 2 (inference.cpp:152-159 and :197 at 014e0e7a).
 FIRST_RESULT_FRAME = 2

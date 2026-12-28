@@ -43,11 +43,11 @@
 
 package DE4SDV_HmiDisplayFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_HmiDisplayFraming::hmiDisplayInputsConcern;
-  private import DE4SDV_HmiDisplayFraming::hmiWarningSequenceConcern;
-  private import DE4SDV_HmiDisplayFraming::hmiContentCurrencyConcern;
-  private import DE4SDV_HmiDisplayFraming::hmiAndroidOutageConcern;
-  private import DE4SDV_HmiDisplayFraming::HmiDisplaySystem;
+  private import DE4SDV_HmiDisplaySystem::hmiDisplayInputsConcern;
+  private import DE4SDV_HmiDisplaySystem::hmiWarningSequenceConcern;
+  private import DE4SDV_HmiDisplaySystem::hmiContentCurrencyConcern;
+  private import DE4SDV_HmiDisplaySystem::hmiAndroidOutageConcern;
+  private import DE4SDV_HmiDisplaySystem::HmiDisplaySystem;
   private import DE4SDV_HmiDisplayOperationalContext::PerceivedScene;
   private import DE4SDV_HmiDisplayOperationalContext::HmiDisplayContent;
   private import DE4SDV_HmiDisplayOperationalContext::hmiDisplayOperationalContext;

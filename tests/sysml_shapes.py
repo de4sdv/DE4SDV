@@ -120,7 +120,7 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     list and not every file of the folder. During consolidation, look for
     verification packages in shared verification and the driving contexts,
     classifications, needs, requirements, functions, logical architectures
-    and physical software realizations in ADAS/AD. The historical ODD and remaining
+    and physical software realizations in ADAS/AD. The historical ODD and
     HMI layouts span three folders with one permitted owner per layer. Require
     exactly one top-level declaration across the permitted folders for each name.
     Return the files sorted. Reject values other than plain package names.
