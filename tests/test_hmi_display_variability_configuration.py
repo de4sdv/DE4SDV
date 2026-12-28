@@ -28,7 +28,8 @@ import re
 from itertools import zip_longest
 from pathlib import Path
 
-from sysml_shapes import charter_package_files, strip_comments
+from hmi_sources import SYSTEM as HMI_SYSTEM, sources as hmi_sources
+from sysml_shapes import strip_comments
 from test_hmi_display_framing import APPROVAL, PAST_BEHAVIOR
 from test_hmi_display_functional_architecture import EXCLUDED_WORD_SHA256
 from test_hmi_display_physical_software_realization import BANNED_WORD_SHA256, LAUNCH_PHRASE
@@ -38,7 +39,7 @@ HMI = ROOT / "textual-notation-of-model" / "packages" / "features" / "hmi"
 DESIGN = HMI.parents[1] / "shared-assets/hmi"
 SLICE = HMI / "hmi_display_variability_configuration.sysml"
 PHYSICAL = DESIGN / "hmi_display_physical_software_realization.sysml"
-FRAMING = HMI / "hmi_display_framing.sysml"
+FRAMING = HMI_SYSTEM
 NEEDS = DESIGN / "hmi_display_needs_requirements.sysml"
 VIEWS_INDEX = HMI / "VIEWS.md"
 GUIDE = ROOT / "docs" / "guides" / "hmi-display-increment.md"
@@ -58,7 +59,7 @@ PRODUCT_DEF = "HmiDisplayVisionPilotSCOREConfiguredProduct"
 IDENTITY = "HMI-CONFIG-001"
 CONFIGURATION_NAME = "driverAssistanceVisionPilotSCOREReference"
 PROJECTION = "DriverAssistanceVisionPilotSCOREReference"
-DIGEST = "a1864a3d7e42bc47fc0cf9bebbe90f7971f796160eb4b51abaa4f454fc096c8d"
+DIGEST = "2763e976d108a2726f355048aba7b546e6c31f5e1644b92f103a021630cc31c6"
 FEATURE = "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::"
 
 #: projection selection -> (variation, variant, the definition the variant is typed by)
@@ -125,17 +126,9 @@ ASSEMBLY_EXPOSES = [PRODUCT_DEF, f"{PRODUCT_DEF}::platformStack", f"{PRODUCT_DEF
 
 GUIDE_HEADING = "## Variability and configuration (Phase 9)"
 GUIDE_STATUS = (
-    "**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, "
-    "Phase 3 capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers "
-    "Phase 6 functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, "
-    "and Phase 9 variability and configuration. It includes the first slice of Phase 10 verification and evidence.")
+    "**Status: proposal.** The shared display has ten planned cases and no case results.")
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 10**: verification and evidence, its second slice. That second slice "
-    "follows the readiness probes and adds the bench, the runs, the retained records, and the statuses. The first "
-    "slice holds the cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` "
-    "read; `verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, "
-    "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
-    "from the cases to implementation before the probes, and claim no runtime gate.")
+    "The next model obligation is to establish the bench and retain run and inspection records. All sixteen deferred gaps remain open.")
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/hmi/hmi_display_variability_configuration.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML variability and configuration]({GUIDE_LINK}): the Phase 9 configured product of the "
                     "HMI display.")
@@ -373,7 +366,7 @@ def test_the_links_are_declared_with_their_clients() -> None:
     assert not {f for _c, f in REQUIREMENT_LINKS.values()} & {f for _c, f in SUBJECT_LINKS.values()}, \
         "a requirement link that repeats its subject's does not earn its place"
     assert _feature_links(FRAMING) == SUBJECT_LINKS
-    subject = re.compile(r"(?<![\w:])(?:DE4SDV_HmiDisplayFraming::)?'?hmiDisplaySystem'?(?![\w'])")
+    subject = re.compile(r"(?<![\w:])(?:DE4SDV_HmiDisplaySystem::)?'?hmiDisplaySystem'?(?![\w'])")
     for path in sorted(p for root in MODEL_ROOTS for p in root.rglob("*.sysml")):
         if path == FRAMING:
             continue
@@ -394,7 +387,7 @@ def test_no_link_sits_in_a_feature_model_document_or_another_hmi_package() -> No
             assert name not in text, (path.name, name)
         assert not re.search(r"\bREQ-HMI-0\d\d\b", text), path.name
     files = set(HMI.glob("hmi_display_*.sysml")) | set(DESIGN.glob("hmi_display_*.sysml"))
-    for path in sorted(files | set(charter_package_files(FRAMING, "hmiDisplayCharter"))):
+    for path in sorted(files | set(hmi_sources())):
         if path not in (NEEDS, FRAMING):
             assert "DE4SDV_SDVProductLineFeatureModel" not in _code(path), path.name
 
@@ -407,11 +400,11 @@ def test_the_system_of_interest_depends_on_visionpilot_and_on_guest_android_sdv(
         "hmiDisplaySystemOnVisionPilotFeature": ("hmiDisplaySystem", "visionPilot"),
         "hmiDisplaySystemOnGuestAndroidSDVFeature": ("hmiDisplaySystem", "guestAndroidSDV")}
     code = " ".join(_code(FRAMING).split())
-    assert "ref part :>> systemOfInterest = hmiDisplaySystem;" in code
+    assert "IncrementCharter" not in code
     usage = "part hmiDisplaySystem : HmiDisplaySystem;"
     assert code.count(usage) == 1
     assert REQUIREMENT_LINKS == {}
-    assert ("In the framing, phase 9 makes the system of interest depend on the features visionPilot and "
+    assert ("The shared model makes the system of interest depend on the features visionPilot and "
             "guestAndroidSDV. Every requirement follows it, and none carries a link of its own.") in _docs(NEEDS)
 
 
@@ -435,7 +428,7 @@ def test_no_requirement_of_the_increment_depends_on_a_feature() -> None:
 
 
 def test_the_owner_direction_is_one_comment_about_the_product_line_gap() -> None:
-    """The direction on what the display of every member is to show is the one comment of the framing, about the gap
+    """The direction on what the display of every member is to show is the one comment of the system, about the gap
     that phase 3 hangs its scope decisions on, and changes no member."""
     code = " ".join(_code(FRAMING).split())
     assert len(re.findall(r"\bcomment\b", code)) == 1
@@ -443,7 +436,7 @@ def test_the_owner_direction_is_one_comment_about_the_product_line_gap() -> None
     raw = FRAMING.read_text(encoding="utf-8")
     match = re.search(r"\bcomment\s+about\s+gapHmiDisplayInProductLine\s*/\*(.*?)\*/", raw, re.S)
     assert match and " ".join(re.sub(r"^\s*\*\s?", "", match.group(1), flags=re.M).split()) == OWNER_DIRECTION
-    files = set(HMI.glob("*.sysml")) | set(DESIGN.glob("*.sysml")) | set(charter_package_files(FRAMING, "hmiDisplayCharter"))
+    files = set(HMI.glob("*.sysml")) | set(DESIGN.glob("*.sysml")) | set(hmi_sources())
     assert sum(_doc_texts(path).count(OWNER_DIRECTION) for path in files) == 1
 # ---- end of the unit --------------------------------------------------------------------------------------------
 
@@ -489,10 +482,8 @@ def test_the_views_index_lists_the_two_phase_9_views() -> None:
     assert re.findall(r"^### `(\w+)`", section, re.M) == [view for view, _viewpoint, _concern in VIEWS]
 
 
-def test_the_charter_names_the_phase_9_package_before_the_phase_10_package() -> None:
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", FRAMING.read_text(encoding="utf-8"), re.S)
-    assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[-3:] == [
-        PHYSICAL_PACKAGE, PACKAGE, "DE4SDV_HmiDisplayVerificationEvidence"]
+def test_living_package_discovery():
+    assert SLICE in hmi_sources()
     assert re.findall(r"(?m)^package\s+(\w+)\s*\{", _code(SLICE)) == [PACKAGE], "one global package per file"
 
 
@@ -506,7 +497,7 @@ def test_the_naming_conventions_name_hmi_config_001_once() -> None:
 def test_the_guide_describes_phase_9_and_names_phase_10_next() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     order = [guide.index(heading) for heading in ("## Physical and software realization (Phase 8)", GUIDE_HEADING,
-                                                  "## What the framing already records as open")]
+                                                  "## Open display questions")]
     assert order == sorted(order) and guide.count(GUIDE_HEADING + "\n") == 1
     raw_section = _guide_section()
     assert all(len(line) <= 79 or "](" in line for line in raw_section.splitlines()), "the guide wraps at 79"
@@ -524,7 +515,7 @@ def test_the_guide_describes_phase_9_and_names_phase_10_next() -> None:
     nxt = " ".join(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0].split())
     assert nxt.count(GUIDE_NEXT) == 1 and flat.count("The next model obligation is") == 1
     assert "The next model obligation is **Phase 9**" not in flat
-    check = " ".join(guide.split("## Check the framing change", 1)[1].split())
+    check = " ".join(guide.split("## Check the display model", 1)[1].split())
     assert GUIDE_CHECK in check
 
 
@@ -536,7 +527,7 @@ GUIDE_BLOCKS: list[str] = [
      "which selections. Phase 3 recorded no feature-model delta and placed the display in the VisionPilot "
      "configuration. Therefore, Phase 9 adds no feature, constraint, shared asset, configuration, receipt or "
      "projection."),
-    ("- **The configuration.** The framing names the display of the driver-assistance increment's VisionPilot "
+    ("- **The configuration.** The system names the display of the driver-assistance increment's VisionPilot "
      "configuration (owner decision of 2026-11-17), so the configured product reuses "
      "`driverAssistanceVisionPilotSCOREReference`. That configuration selects VisionPilot, Eclipse S-CORE, Linux "
      "and KVM on the main side, and Android with the AAOS SDV middleware in the guest. It also selects the camera "
@@ -563,7 +554,7 @@ GUIDE_BLOCKS: list[str] = [
 # ---- unit: the links of the system of interest ------------------------------------------------------------------
     ("- **The links of rule 5.** Until the configuration evaluator reads links of increment elements and the "
      "existing links have moved, rule 5 takes its dependency form (ADR 0027 decision 8). The links are declared with"
-     " their clients, in the framing. No check reads them: `tests/test_hmi_display_variability_configuration.py` "
+     " their clients, in the system. No check reads them: `tests/test_hmi_display_variability_configuration.py` "
      "pins each link, and that no feature-model or configuration document names an element of the increment."),
     ("- **The system of interest.** `hmiDisplaySystemOnVisionPilotFeature` and "
      "`hmiDisplaySystemOnGuestAndroidSDVFeature` make it depend on `visionPilot` and `guestAndroidSDV`. By ADR "
@@ -723,7 +714,7 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
   part <'HMI-CONFIG-001'> configuredProduct : HmiDisplayVisionPilotSCOREConfiguredProduct {
     doc /*…*/
     attribute receiptSha256 : ScalarValues::String =\
- "a1864a3d7e42bc47fc0cf9bebbe90f7971f796160eb4b51abaa4f454fc096c8d";
+ "2763e976d108a2726f355048aba7b546e6c31f5e1644b92f103a021630cc31c6";
   dependency configuredDisplayRealizationTrace from configuredProduct::displayRealization to\
  DE4SDV_HmiDisplayPhysicalSoftwareRealization::hmiDisplayPhysicalSystem;
   dependency configuredProductSceneCurrencyGap from configuredProduct to\
@@ -887,17 +878,7 @@ def test_the_slice_declares_no_exchange_and_no_relation_beyond_its_bindings_and_
 LINK_COMMENTS: dict[str, str] = {}
 # ---- unit: the links of the system of interest ------------------------------------------------------------------
 LINK_COMMENTS[FRAMING.name] = (
-    "Rule 5 of the increment workflow, in its dependency form, declared with the system of interest (phase 9). The "
-    "display of this increment is the display of the VisionPilot configuration (owner decision of 2026-11-17), "
-    "inside the AAOS SDV guest: the app in the IVI VM, the high availability renderer in an SDV Media VM, and the "
-    "paths from the SDV Core VM to both. So it enters a member product only with the features visionPilot and "
-    "guestAndroidSDV, and two dependencies name both. By the owner decision of 2026-11-26, its requirements follow "
-    "it, and none links a feature of its own (rule 11). The warning request that REQ-HMI-004, REQ-HMI-005 and "
-    "REQ-HMI-007 name comes with both: the requirements of the driver-assistance increment that name it follow a "
-    "system of interest that brings visionPilot and apply only where the AAOS SDV guest middleware is selected. By "
-    "ADR 0026 every member product is to have an HMI display, and what it shows in each is open "
-    "(hmiDisplayContentScopeDecisions). The binding form gives an element one link and derives no variant for this "
-    "pair, so the move of the links takes this combination to the owner (rule 5).")
+    "Rule 5 of the increment workflow, in its dependency form. The display of the VisionPilot configuration (decision of 2026-11-17) requires visionPilot and guestAndroidSDV. The requirements follow the subject without separate links (rule 11, decision of 2026-11-26). The warning request in REQ-HMI-004, REQ-HMI-005 and REQ-HMI-007 needs both features. ADR 0026 makes a display common, not this realization. One binding cannot express the pair.")
 #: The owner's direction on the display of every member: a comment about the product-line gap.
 OWNER_DIRECTION = (
     "Owner direction of 2026-11-26: the display of every member is to show the vehicle speed, the collision warning, "
@@ -906,7 +887,7 @@ OWNER_DIRECTION = (
     "feeds it is to give its inputs in that form through a translation of its own. The vehicle speed has such a form, "
     "as COVESA VSS types it, and the warning request has the form that the driver-assistance increment gives it. The "
     "scene has the form of the scene of the panel of VisionPilot (termsHmiDisplayRequirements), and the scene-form "
-    "amendment of phase 10 types its message in a form of the display's own (DisplaySceneMessage). In this increment "
+    "amendment types its message in a form of the display's own (DisplaySceneMessage). Here "
     "VisionPilot is the source of the scene, which it does not give at its boundary yet (gapHmiSceneOutput), and of "
     "the warning request. It is a direction for the scope decisions that hmiDisplayContentScopeDecisions lists, for "
     "the AEBS requirements on the warning and for the message type of the scene; it changes no member here.")

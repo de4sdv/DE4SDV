@@ -39,9 +39,7 @@
  *   ECU and the network and feeds the SDV Core VM. The vehicle-network
  *   increment names that path and keeps it out of its scope
  *   (eeSensorDataOutOfScope).
- * - No readiness session runs with this phase. One follows it, at its cost and
- *   with the owner's go each time, so this phase states its readiness
- *   questions as gaps.
+ * - The readiness questions remain open.
  *
  * What follows from the phase 7 elements and the defaults of this phase:
  *
@@ -78,7 +76,7 @@
  * - Looks of an outdated element (REQ-HMI-006): the renderer's placeholder
  *   covers the scene area, the speed shows no number, and the warning shows
  *   one fixed symbol while it is unavailable. The visual design stays out of
- *   scope (hmiHumanFactorsOutOfScope).
+ *   scope (HmiDisplaySystem).
  * - The changes to the projects of the renderer and of the candidate stay
  *   gaps; nothing is written to their maintainers.
  *
@@ -97,7 +95,7 @@
  *   the identity recording service and of the composition, and the image of
  *   the SDV Core VM, so a change to one of them records another display
  *   identity.
- * - HmiDisplaySoftwareRealization specializes the framing's HmiDisplaySystem, the
+ * - HmiDisplaySoftwareRealization specializes the system's HmiDisplaySystem, the
  *   system of interest, so that the realization in HMI-CONFIG-001 is the
  *   subject of the requirements that the cases of phase 10 verify.
  *   HmiDisplaySystem declares no feature.
@@ -148,14 +146,13 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::WarningRequestEventPayload;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::WarningRequestEventIn;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::WarningRequestEventOut;
-  private import DE4SDV_HmiDisplayFraming::gapHmiSceneOutput;
-  private import DE4SDV_HmiDisplayFraming::gapHmiRendererCollisionWarning;
-  private import DE4SDV_HmiDisplayFraming::gapHmiRendererIntegration;
-  private import DE4SDV_HmiDisplayFraming::gapHmiWarningPresentation;
-  private import DE4SDV_HmiDisplayFraming::gapHmiMemberGuestLayout;
-  private import DE4SDV_HmiDisplayFraming::asmHmiRendererWithoutGraphicsCard;
-  private import DE4SDV_HmiDisplayFraming::hmiRendererAllocationConcern;
-  private import DE4SDV_HmiDisplayFraming::hmiRendererPathConcern;
+  private import DE4SDV_HmiDisplaySystem::gapHmiSceneOutput;
+  private import DE4SDV_HmiDisplaySystem::gapHmiRendererCollisionWarning;
+  private import DE4SDV_HmiDisplaySystem::gapHmiRendererIntegration;
+  private import DE4SDV_HmiDisplaySystem::gapHmiWarningPresentation;
+  private import DE4SDV_HmiDisplaySystem::gapHmiMemberGuestLayout;
+  private import DE4SDV_HmiDisplaySystem::hmiRendererAllocationConcern;
+  private import DE4SDV_HmiDisplaySystem::hmiRendererPathConcern;
   private import DE4SDV_HmiDisplayFunctionalArchitecture::DisplaySceneInput;
   private import DE4SDV_DriverAssistanceOperationalContext::VehicleSpeed;
   private import DE4SDV_HmiDisplayFunctionalArchitecture::DisplayContentOutput;
@@ -374,7 +371,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      * scene to its first frame on the display, unmeasured. How a drawn
      * position is read against the scene is not set yet
      * (gapHmiDrawingToleranceUnset). The look of the scene stays out of scope
-     * (hmiHumanFactorsOutOfScope).
+     * (HmiDisplaySystem).
      */
     port sceneMessageIn : DisplaySceneMessageIn;
     port heartbeatOut : DrawnSceneHeartbeatOut;
@@ -597,7 +594,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     bind displayFrameOut = planeComposition.displayFrameOut;
   }
 
-  #PhysicalSoftwareRealization part def HmiDisplaySoftwareRealization :> DE4SDV_HmiDisplayFraming::HmiDisplaySystem {
+  #PhysicalSoftwareRealization part def HmiDisplaySoftwareRealization :> DE4SDV_HmiDisplaySystem::HmiDisplaySystem {
     doc /*
      * The physical realization of the HMI display in the vehicle: the central
      * computer and its three VMs.
@@ -624,7 +621,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      * The two planes go to the composition on the central computer, the
      * renderer's over the IVI plane. Nothing crosses back to the SDV Core VM
      * or to the IVI VM. It carries REQ-HMI-009 by the elements that it places
-     * on those paths. It specializes the framing's HmiDisplaySystem, the
+     * on those paths. It specializes the system's HmiDisplaySystem, the
      * system of interest.
      */
     part centralComputer : HmiDisplayCentralComputer;
@@ -741,7 +738,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "settle the scene's way out of the candidate and the translation of its scene into DisplaySceneMessage, then bring the verification cases of REQ-HMI-001 and REQ-HMI-002 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapHmiSceneOutput";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; system gap gapHmiSceneOutput";
     }
   }
 
@@ -764,7 +761,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "settle the heartbeat's interface with the renderer, then bring the verification cases of REQ-HMI-006 and REQ-HMI-008 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapHmiRendererIntegration and gap gapHmiRendererJudgesSceneCurrency";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; system gap gapHmiRendererIntegration and gap gapHmiRendererJudgesSceneCurrency";
     }
   }
 
@@ -787,7 +784,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "show that the bench composes the two planes, then bring the verification cases of REQ-HMI-001 and REQ-HMI-006 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapHmiRendererIntegration (the drawing over the display of the IVI VM)";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; system gap gapHmiRendererIntegration (the drawing over the display of the IVI VM)";
     }
   }
 
@@ -811,7 +808,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "update the renderer from hardcoded Imperial mph to km/h, build the feed of the speed into the SDV Core VM on the bench and the vehicle data publisher, then bring the verification cases of REQ-HMI-003 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapHmiBenchSpeedFeed and gapHmiRendererSpeedUnitImperial (GAP-HMI-006) and framing gap gapHmiRendererIntegration (the path from the SDV Core VM to the SDV Media VM)";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapHmiBenchSpeedFeed and gapHmiRendererSpeedUnitImperial (GAP-HMI-006) and system gap gapHmiRendererIntegration (the path from the SDV Core VM to the SDV Media VM)";
     }
   }
 
@@ -835,7 +832,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "add the warning request, its symbols and the chime to the renderer, then bring the verification cases of REQ-HMI-004, REQ-HMI-005 and REQ-HMI-007 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapHmiRendererCollisionWarning";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; system gap gapHmiRendererCollisionWarning";
     }
   }
 
@@ -881,7 +878,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "design and review the chime, then bring the verification cases of REQ-HMI-004 and REQ-HMI-005 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gaps gapHmiRendererCollisionWarning and gapHmiRendererIntegration (the sound output and its capture)";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; system gaps gapHmiRendererCollisionWarning and gapHmiRendererIntegration (the sound output and its capture)";
     }
   }
 
@@ -904,11 +901,11 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "show that the bench composes the two planes and captures the display, then bring the verification cases of REQ-HMI-001, REQ-HMI-003, REQ-HMI-006 and REQ-HMI-007 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapHmiRendererIntegration";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; system gap gapHmiRendererIntegration";
     }
   }
 
-  /* ───────────── What phase 8 settled on the framing's records ───────────── */
+  /* ───────────── What phase 8 settled on the system's records ───────────── */
 
   comment phase8RendererIntegrationPlaced about gapHmiRendererIntegration
     /*
@@ -926,8 +923,9 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      * bench: which transport carries the renderer's topics from a producer in
      * the SDV Core VM (vehicle-speed-ext untested), whether the bench composes
      * the two planes, which IVI image runs the app with scene-time heartbeats,
-     * and how the sound is captured. Further readiness sessions run at their
-     * cost and with the owner's go (owner decision of 2026-11-25).
+     * and how the sound is captured. Each further readiness probe requires
+     * separate authorization from the owner after a cost review (decision of
+     * 2026-11-25).
      */
 
   comment phase8RendererCollisionWarningPlaced about gapHmiRendererCollisionWarning
@@ -956,7 +954,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
   comment phase8SceneOutputHeld about gapHmiSceneOutput
     /*
      * Held open: this realization changes nothing in the candidate
-     * (hmiCandidateChangeOutOfScope). A context stand-in publishes the scene as
+     * (HmiDisplaySystem). A context stand-in publishes the scene as
      * a Data Tunnel topic in the SDV Core VM, where the scene reaches the
      * display; what stands in, and how, is decided with the scene's way out of
      * the candidate.
@@ -966,37 +964,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     /*
      * Not settled here: the central computer of this realization runs three
      * VMs, which says nothing of the guest partition of a member product. That
-     * layout is settled outside this increment.
-     */
-
-  comment phase8RendererReadinessOpen about asmHmiRendererWithoutGraphicsCard
-    /*
-     * Bounded host-processor readiness probe D6 (2026-11-28) ran unmodified
-     * HAR at the pinned revision (951af0fd) in the SDV Media VM beside the SDV
-     * Core and IVI VMs on cloud host processors (g2-standard-16,
-     * gfxstream_guest_angle_host_swiftshader, SELinux enforcing): in W1 harry
-     * kept one PID with zero restarts over 719 s and 2,105 page flips across a
-     * 600-sample speed ramp (593 processed in window, 7 superseded samples
-     * each reaching a successor within 260.2 ms, presentation latency median
-     * 25.43 ms, p99 52.81 ms, max 53.82 ms, zero over 100 ms, non-black share
-     * 0.9822); in W2 20 of 20 samples on vehicle-speed (4 of 4 visual reads
-     * matching the sent digits under mph, GAP-HMI-006) and 10 of 10 on w2b
-     * were processed with the negative control holding, while
-     * vehicle-speed-ext from the SDV Core VM stays untested for lack of a
-     * publisher; in W3 5 of 5 IVI heartbeat cycles switched the center area
-     * within about 2 s between black (heartbeat on) and an opaque dark-grey
-     * bordered panel (heartbeat off, about 53 percent frame share, no
-     * placeholder tiles or dashes) and back on restart while keeping vehicle
-     * speed 123 on screen throughout; in W4 20 of 20 latency tuples gave
-     * receive-to-frame t3 - t1 median 73.35 ms and max 94.11 ms (within 100
-     * ms) and send-to-frame t3 - t0 median 127.0 ms and max 163.41 ms; and W6
-     * found no assets/common/adas folder, zero AdasVizRenderer or ego-car
-     * strings in harry, and empty external_scenes. Scope boundary: observed on
-     * cloud host processors with unmodified HAR only, not on bench hardware
-     * without a graphics card, not with two-plane composition or a producer in
-     * the SDV Core VM, and not with DE4SDV's collision warning, scene-time
-     * heartbeat or km/h changes (GAP-HMI-001, GAP-HMI-005, GAP-HMI-006); this
-     * probe is not verification evidence for any VC-HMI case.
+     * layout is settled at member level.
      */
 
   /* ───────────── The gaps of the realization ───────────── */

@@ -494,7 +494,7 @@ def test_refuses_a_speed_without_a_distance() -> None:
     _refused(document, SCENE_ID, "actedOnObjectDistance")
 
 
-# REQ-HMI terms (hmi_display_needs_requirements.sysml:353-356): an object that the system acts on is valid at a
+# REQ-HMI terms (hmi_display_needs_requirements.sysml, termsHmiDisplayRequirements): an object that the system acts on is valid at a
 # distance below 150 m; a scene whose closest object lies at 150 m or more, 150 m included, has none.
 @pytest.mark.parametrize("distance", [150, 150.0, 150.00000000000003, 200.0, 1e9])
 def test_refuses_a_distance_at_or_beyond_150_m(distance: float) -> None:

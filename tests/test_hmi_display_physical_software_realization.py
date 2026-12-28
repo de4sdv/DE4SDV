@@ -27,6 +27,8 @@ import re
 
 import pytest
 
+from hmi_sources import VERIFICATION
+from hmi_sources import SYSTEM as HMI_SYSTEM, sources as hmi_sources
 from sysml_shapes import braced_body, strip_comments
 from test_hmi_display_framing import APPROVAL, PAST_BEHAVIOR
 from test_hmi_display_functional_architecture import EXCLUDED_WORD_SHA256
@@ -37,7 +39,7 @@ DESIGN = HMI.parents[1] / "shared-assets/hmi"
 MODEL = DESIGN / "hmi_display_physical_software_realization.sysml"
 LOGICAL = DESIGN / "hmi_display_logical_architecture.sysml"
 NEEDS = DESIGN / "hmi_display_needs_requirements.sysml"
-FRAMING = HMI / "hmi_display_framing.sysml"
+FRAMING = HMI_SYSTEM
 ASSIST_P = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad" / \
     "driver_assistance_physical_software_realization.sysml"
 GUIDE = ROOT / "docs/guides/hmi-display-increment.md"
@@ -211,7 +213,7 @@ MAPPINGS = [
 RECORD_ATTRIBUTES = ("semanticSource", "softwareContractArtifact", "softwareContractMessage", "softwareContractField",
                      "dataTypeAndUnit", "timingQualityAndState", "transformationRule", "disposition", "owner",
                      "nextAction", "evidenceOrGap")
-#: The comments on the framing's records: name -> the record it is about.
+#: The comments on the system's records: name -> the record it is about.
 COMMENTS = {
     "phase8RendererIntegrationPlaced": "gapHmiRendererIntegration",
     "phase8RendererCollisionWarningPlaced": "gapHmiRendererCollisionWarning",
@@ -335,14 +337,13 @@ IMPORTS = [
     "DE4SDV_DriverAssistancePhysicalSoftwareRealization::WarningRequestEventPayload",
     "DE4SDV_DriverAssistancePhysicalSoftwareRealization::WarningRequestEventIn",
     "DE4SDV_DriverAssistancePhysicalSoftwareRealization::WarningRequestEventOut",
-    "DE4SDV_HmiDisplayFraming::gapHmiSceneOutput",
-    "DE4SDV_HmiDisplayFraming::gapHmiRendererCollisionWarning",
-    "DE4SDV_HmiDisplayFraming::gapHmiRendererIntegration",
-    "DE4SDV_HmiDisplayFraming::gapHmiWarningPresentation",
-    "DE4SDV_HmiDisplayFraming::gapHmiMemberGuestLayout",
-    "DE4SDV_HmiDisplayFraming::asmHmiRendererWithoutGraphicsCard",
-    "DE4SDV_HmiDisplayFraming::hmiRendererAllocationConcern",
-    "DE4SDV_HmiDisplayFraming::hmiRendererPathConcern",
+    "DE4SDV_HmiDisplaySystem::gapHmiSceneOutput",
+    "DE4SDV_HmiDisplaySystem::gapHmiRendererCollisionWarning",
+    "DE4SDV_HmiDisplaySystem::gapHmiRendererIntegration",
+    "DE4SDV_HmiDisplaySystem::gapHmiWarningPresentation",
+    "DE4SDV_HmiDisplaySystem::gapHmiMemberGuestLayout",
+    "DE4SDV_HmiDisplaySystem::hmiRendererAllocationConcern",
+    "DE4SDV_HmiDisplaySystem::hmiRendererPathConcern",
     "DE4SDV_HmiDisplayFunctionalArchitecture::DisplaySceneInput",
     "DE4SDV_DriverAssistanceOperationalContext::VehicleSpeed",
     "DE4SDV_HmiDisplayFunctionalArchitecture::DisplayContentOutput",
@@ -383,8 +384,7 @@ HEADER_PARAGRAPHS = [
     "in as vehicle data. A DE4SDV publisher in the SDV Core VM gives it, over the platform's messaging, to the "
     "vehicle data of the renderer, which has a speed message. On the bench the simulator stands in for the ECU and "
     "the network and feeds the SDV Core VM. The vehicle-network increment names that path and keeps it out of its "
-    "scope (eeSensorDataOutOfScope). - No readiness session runs with this phase. One follows it, at its cost and "
-    "with the owner's go each time, so this phase states its readiness questions as gaps.",
+    "scope (eeSensorDataOutOfScope). - The readiness questions remain open.",
     "What follows from the phase 7 elements and the defaults of this phase:",
     "- Topology: four software elements carry the three logical elements. The identity recording service and the "
     "composition of the display are on the central computer, the scene drawing app is in the IVI VM, and the high "
@@ -407,7 +407,7 @@ HEADER_PARAGRAPHS = [
     "the display and the chime are no vehicle signal, and their records say so. No VSS extension is added. - Looks "
     "of an outdated element (REQ-HMI-006): the "
     "renderer's placeholder covers the scene area, the speed shows no number, and the warning shows one fixed symbol "
-    "while it is unavailable. The visual design stays out of scope (hmiHumanFactorsOutOfScope). - The changes to the "
+    "while it is unavailable. The visual design stays out of scope (HmiDisplaySystem). - The changes to the "
     "projects of the renderer and of the candidate stay gaps; nothing is written to their maintainers.",
     "Phase 10 amends this realization:",
     "- The scene-form amendment of phase 10 types DisplaySceneMessage in a form of the display's own, under the owner "
@@ -417,7 +417,7 @@ HEADER_PARAGRAPHS = [
     "VisionPilot is open with the scene's way out of the candidate (gapHmiSceneOutput). - GAP-HMI-004 is retired. The "
     "identity-term amendment of phase 10 makes the term display identity name the builds of the vehicle data "
     "publisher, of the identity recording service and of the composition, and the image of the SDV Core VM, so a "
-    "change to one of them records another display identity. - HmiDisplaySoftwareRealization specializes the framing's "
+    "change to one of them records another display identity. - HmiDisplaySoftwareRealization specializes the system's "
     "HmiDisplaySystem, the system of interest, so that the realization in HMI-CONFIG-001 is the subject of the "
     "requirements that the cases of phase 10 verify. HmiDisplaySystem declares no feature. - Readiness probe D6 "
     "(2026-11-28) ran unmodified HAR at the pinned revision (951af0fd) with the three VMs on cloud host processors; "
@@ -531,7 +531,7 @@ DOCS = {
         "and gives no sound (REQ-HMI-009). While it, or Android in the IVI VM, is out, no heartbeat comes, and the "
         "renderer covers the scene area. Of the display's 0.1 s it has 0.05 s, from the arrival of a scene to its "
         "first frame on the display, unmeasured. How a drawn position is read against the scene is not set yet "
-        "(gapHmiDrawingToleranceUnset). The look of the scene stays out of scope (hmiHumanFactorsOutOfScope).",
+        "(gapHmiDrawingToleranceUnset). The look of the scene stays out of scope (HmiDisplaySystem).",
     "part def HighAvailabilityRenderer":
         "Carries the presenter of phase 7 together with the composition of the display. It is the high availability "
         "renderer of Android SDV's display safety with its app, running in the SDV Media VM. It starts from the "
@@ -616,7 +616,7 @@ DOCS = {
         "the platform's messaging. - The heartbeats go from the IVI VM to the SDV Media VM. The two planes go to the "
         "composition on the central computer, the renderer's over the IVI plane. Nothing crosses back to the SDV "
         "Core VM or to the IVI VM. It carries REQ-HMI-009 by the elements that it places on those paths. It "
-        "specializes the framing's HmiDisplaySystem, the system of interest.",
+        "specializes the system's HmiDisplaySystem, the system of interest.",
     "connection sceneTopicToIVIOverDataTunnel":
         "The scene as the Data Tunnel topic from the SDV Core VM to the SDV Gateway on the IVI VM, as "
         "DisplaySceneMessage.",
@@ -744,7 +744,7 @@ RECORD_VALUES = {
             "settle the scene's way out of the candidate and the translation of its scene into DisplaySceneMessage, "
             "then bring the verification cases of REQ-HMI-001 and REQ-HMI-002 to evidence of record; none is started",
         "evidenceOrGap":
-            "no runtime evidence of record; framing gap gapHmiSceneOutput",
+            "no runtime evidence of record; system gap gapHmiSceneOutput",
     },
     "drawnSceneHeartbeatMappingRecord": {
         "semanticSource":
@@ -772,7 +772,7 @@ RECORD_VALUES = {
             "settle the heartbeat's interface with the renderer, then bring the verification cases of REQ-HMI-006 "
             "and REQ-HMI-008 to evidence of record; none is started",
         "evidenceOrGap":
-            "no runtime evidence of record; framing gap gapHmiRendererIntegration and gap "
+            "no runtime evidence of record; system gap gapHmiRendererIntegration and gap "
             "gapHmiRendererJudgesSceneCurrency",
     },
     "iviPlaneMappingRecord": {
@@ -801,7 +801,7 @@ RECORD_VALUES = {
             "show that the bench composes the two planes, then bring the verification cases of REQ-HMI-001 and "
             "REQ-HMI-006 to evidence of record; none is started",
         "evidenceOrGap":
-            "no runtime evidence of record; framing gap gapHmiRendererIntegration (the drawing over the display of "
+            "no runtime evidence of record; system gap gapHmiRendererIntegration (the drawing over the display of "
             "the IVI VM)",
     },
     "displaySpeedMappingRecord": {
@@ -835,7 +835,7 @@ RECORD_VALUES = {
             "evidence of record; none is started",
         "evidenceOrGap":
             "no runtime evidence of record; gaps gapHmiBenchSpeedFeed and gapHmiRendererSpeedUnitImperial "
-            "(GAP-HMI-006) and framing gap gapHmiRendererIntegration (the path from the SDV Core VM to the SDV "
+            "(GAP-HMI-006) and system gap gapHmiRendererIntegration (the path from the SDV Core VM to the SDV "
             "Media VM)",
     },
     "rendererWarningRequestMappingRecord": {
@@ -871,7 +871,7 @@ RECORD_VALUES = {
             "add the warning request, its symbols and the chime to the renderer, then bring the verification cases "
             "of REQ-HMI-004, REQ-HMI-005 and REQ-HMI-007 to evidence of record; none is started",
         "evidenceOrGap":
-            "no runtime evidence of record; framing gap gapHmiRendererCollisionWarning",
+            "no runtime evidence of record; system gap gapHmiRendererCollisionWarning",
     },
     "sceneTimeMappingRecord": {
         "semanticSource":
@@ -927,7 +927,7 @@ RECORD_VALUES = {
             "design and review the chime, then bring the verification cases of REQ-HMI-004 and REQ-HMI-005 to "
             "evidence of record; none is started",
         "evidenceOrGap":
-            "no runtime evidence of record; framing gaps gapHmiRendererCollisionWarning and "
+            "no runtime evidence of record; system gaps gapHmiRendererCollisionWarning and "
             "gapHmiRendererIntegration (the sound output and its capture)",
     },
     "shownContentMappingRecord": {
@@ -960,7 +960,7 @@ RECORD_VALUES = {
             "show that the bench composes the two planes and captures the display, then bring the verification cases "
             "of REQ-HMI-001, REQ-HMI-003, REQ-HMI-006 and REQ-HMI-007 to evidence of record; none is started",
         "evidenceOrGap":
-            "no runtime evidence of record; framing gap gapHmiRendererIntegration",
+            "no runtime evidence of record; system gap gapHmiRendererIntegration",
     },
 }
 
@@ -976,8 +976,8 @@ COMMENT_TEXTS = {
         "toggling of the opaque center cover while keeping speed (W3) and absence of built-in ADAS assets in "
         "harry-prebuilt (W6). Still unobserved on the bench: which transport carries the renderer's topics from a "
         "producer in the SDV Core VM (vehicle-speed-ext untested), whether the bench composes the two planes, which "
-        "IVI image runs the app with scene-time heartbeats, and how the sound is captured. Further readiness "
-        "sessions run at their cost and with the owner's go (owner decision of 2026-11-25).",
+        "IVI image runs the app with scene-time heartbeats, and how the sound is captured. Each further readiness "
+        "probe requires separate authorization from the owner after a cost review (decision of 2026-11-25).",
     "phase8RendererCollisionWarningPlaced":
         "Placed, not closed: the vehicle data publisher gives the renderer each event of the warning request, a "
         "message that the renderer's vehicle data does not hold yet. The renderer learns that the warning is "
@@ -992,12 +992,12 @@ COMMENT_TEXTS = {
         "Both shares are unmeasured and revisited when a readiness probe measures them "
         "(warningPresentationFixedInPhase5).",
     "phase8SceneOutputHeld":
-        "Held open: this realization changes nothing in the candidate (hmiCandidateChangeOutOfScope). A context "
+        "Held open: this realization changes nothing in the candidate (HmiDisplaySystem). A context "
         "stand-in publishes the scene as a Data Tunnel topic in the SDV Core VM, where the scene reaches the "
         "display; what stands in, and how, is decided with the scene's way out of the candidate.",
     "phase8MemberGuestLayoutUntouched":
         "Not settled here: the central computer of this realization runs three VMs, which says nothing of the guest "
-        "partition of a member product. That layout is settled outside this increment.",
+        "partition of a member product. That layout is settled at member level.",
     "phase8RendererReadinessOpen":
         "Bounded host-processor readiness probe D6 (2026-11-28) ran unmodified HAR at the pinned revision (951af0fd) "
         "in the SDV Media VM beside the SDV Core and IVI VMs on cloud host processors (g2-standard-16, "
@@ -1050,17 +1050,9 @@ GAP_DOCS = {
 #: The guide: its Status line, its line in the frame, the next obligation and the check command, as phase 9 moves
 #: them.
 GUIDE_STATUS = (
-    "**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
-    "capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers Phase 6 "
-    "functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, and Phase 9 "
-    "variability and configuration. It includes the first slice of Phase 10 verification and evidence.")
+    "**Status: proposal.** The shared display has ten planned cases and no case results.")
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 10**: verification and evidence, its second slice. That second slice "
-    "follows the readiness probes and adds the bench, the runs, the retained records, and the statuses. The first "
-    "slice holds the cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` "
-    "read; `verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, "
-    "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
-    "from the cases to implementation before the probes, and claim no runtime gate.")
+    "The next model obligation is to establish the bench and retain run and inspection records. All sixteen deferred gaps remain open.")
 GUIDE_HEADING = "## Physical and software realization (Phase 8)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML physical and software realization]({GUIDE_LINK}): the Phase 8 physical and software "
@@ -1089,8 +1081,7 @@ GUIDE_BLOCKS = [
     "they are. - The vehicle speed follows the vehicle's own path: an ECU measures it, and the vehicle network "
     "carries it to the central computer. The SDV Core VM then takes it in as vehicle data. A DE4SDV publisher in "
     "the SDV Core VM gives it to the renderer's vehicle data. On the bench the simulator stands in for the ECU and "
-    "the network. - No readiness session runs with this phase. One follows it, at its cost and with the owner's go "
-    "each time.",
+    "the network. - The readiness questions remain open.",
     "Four software elements carry the three logical elements:",
     "- **Identity recording service** (DE4SDV, on the central computer) carries the identity recorder. It has no "
     "port: it sends nothing to another element. - **Scene drawing app** (DE4SDV, in the IVI VM) carries the scene "
@@ -1134,11 +1125,11 @@ GUIDE_BLOCKS = [
     "GAP-HMI-004, on the display identity, is retired. The identity-term amendment of Phase 10 makes the term name "
     "the builds of the vehicle data publisher, the identity recording service, and the composition. That amendment "
     "also adds the image of the SDV Core VM. The scene-form amendment of Phase 10 types `DisplaySceneMessage` in a "
-    "form of the display's own. `HmiDisplaySoftwareRealization` specializes the framing's `HmiDisplaySystem`, so the "
-    "realization is the subject of the requirements that the cases verify. Comments on the framing's gaps record "
+    "form of the display's own. `HmiDisplaySoftwareRealization` specializes the system's `HmiDisplaySystem`, so the "
+    "realization is the subject of the requirements that the cases verify. Verification records the "
     "bounded host-processor readiness probe D6 (2026-11-28) with unmodified HAR on cloud host processors (W1 to W4 "
-    "and W6). They also state what remains unobserved on the bench: SDV Core transport (`vehicle-speed-ext`), "
-    "two-plane composition, and sound capture. They also leave unobserved the IVI image running the app with "
+    "and W6). It also states what remains unobserved on the bench: SDV Core transport (`vehicle-speed-ext`), "
+    "two-plane composition, and sound capture. It also leaves unobserved the IVI image running the app with "
     "scene-time heartbeats and GPU-less bench hardware. The changes to the projects of the renderer and of the "
     "candidate stay gaps, and nothing is written to their maintainers.",
     "Three alternatives were not selected: the recorder inside the SDV Core VM, and the app streaming its drawn "
@@ -1175,7 +1166,8 @@ def _doc(declaration: str) -> str:
 
 
 def _comment(name: str) -> str:
-    match = re.search(rf"\bcomment\s+{name}\s+about\s+\w+\s*/\*(.*?)\*/", _raw(), re.S)
+    raw = VERIFICATION.read_text(encoding="utf-8") if name == "phase8RendererReadinessOpen" else _raw()
+    match = re.search(rf"\bcomment\s+{name}\s+about\s+\w+\s*/\*(.*?)\*/", raw, re.S)
     assert match, name
     return _flat(match.group(1))
 
@@ -1265,16 +1257,8 @@ def _guide_section(guide: str) -> str:
 # -- the package and its elements ----------------------------------------------------------------------------------
 
 
-def test_the_charter_names_the_package_after_the_logical_architecture():
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "item hmiDisplayCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
-    assert artifacts
-    names = re.findall(r'"([^"]+)"', artifacts.group(1))
-    # phase 9 and the first slice of phase 10 follow phase 8 in the charter
-    assert names.index(PACKAGE) == names.index(LOGICAL_PACKAGE) + 1 == len(names) - 3
-    assert names[-2:] == ["DE4SDV_HmiDisplayVariabilityConfiguration", "DE4SDV_HmiDisplayVerificationEvidence"]
-    assert names.count(PACKAGE) == 1
+def test_living_package_discovery():
+    assert MODEL in hmi_sources()
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
 
 
@@ -1290,7 +1274,7 @@ def test_the_header_records_the_placement_decision_with_its_five_bullets_in_orde
     assert [bullet.split(":")[0].split(",")[0][:40] for bullet in bullets] == [
         "The identity recorder is a DE4SDV servic", "The drawn scene reaches the screen by co",
         "In the display's runs the IVI VM runs no", "The vehicle speed follows the vehicle's ",
-        "No readiness session runs with this phas"]
+        "The readiness questions remain open."]
     assert "(eeSensorDataOutOfScope)" in bullets[3]
     assert " ".join(paragraphs).count("owner decision of 2026-11-25") == 1
 
@@ -1309,8 +1293,8 @@ def test_the_four_software_elements_are_the_physical_elements_and_nothing_else_i
     assert re.findall(r"\bpart\s+def\s+(\w+)", code) == ELEMENT_DEFINITIONS + NOT_ELEMENTS
     for name in ELEMENT_DEFINITIONS + NOT_ELEMENTS:
         if name == SYSTEM:
-            # since phase 10 the realization specializes the system of interest of the framing, and nothing else
-            assert re.search(rf"#PhysicalSoftwareRealization\s+part\s+def\s+{name}\s*:>\s*DE4SDV_HmiDisplayFraming::HmiDisplaySystem\s*\{{",
+            # since phase 10 the realization specializes the system of interest of the system, and nothing else
+            assert re.search(rf"#PhysicalSoftwareRealization\s+part\s+def\s+{name}\s*:>\s*DE4SDV_HmiDisplaySystem::HmiDisplaySystem\s*\{{",
                              code), f"{name} specializes the system of interest"
             continue
         assert re.search(rf"\bpart\s+def\s+{name}\s*\{{", code), f"{name} specializes nothing"
@@ -1645,11 +1629,13 @@ def test_the_path_requirement_is_carried_by_a_dependency_from_the_physical_syste
 def test_the_comments_record_what_phase_8_placed_on_the_framing_records():
     code = _code()
     declared = dict(re.findall(r"\bcomment\s+(\w+)\s+about\s+(\w+)\s*$", code, re.M))
-    assert declared == COMMENTS
+    probe = "phase8RendererReadinessOpen"
+    assert declared == {k: v for k, v in COMMENTS.items() if k != probe}
+    assert f"comment {probe} about {COMMENTS[probe]}" in strip_comments(VERIFICATION.read_text(encoding="utf-8"))
     for name in COMMENTS:
         assert _comment(name) == COMMENT_TEXTS[name], name
-    for record in COMMENTS.values():
-        assert f"private import DE4SDV_HmiDisplayFraming::{record};" in code, record
+    for record in declared.values():
+        assert f"private import DE4SDV_HmiDisplaySystem::{record};" in code, record
 
 
 def test_the_four_open_realization_gaps_each_defer_resolution():
@@ -1847,7 +1833,7 @@ def test_the_phase_1_physical_concerns_are_framed_here_in_their_domain_and_need_
     code = _code()
     for concern, catalogue in FRAMING_CONCERNS.items():
         assert re.search(rf"\bconcern\s+{concern}\s*:\s*{catalogue}\b", framing), concern
-        assert f"private import DE4SDV_HmiDisplayFraming::{concern};" in code, concern
+        assert f"private import DE4SDV_HmiDisplaySystem::{concern};" in code, concern
         assert not re.search(rf"\bconcern\s+{concern}\b", code), "framed, never redeclared"
     import test_views_per_phase as views
 
@@ -1873,7 +1859,7 @@ def test_the_guide_has_a_phase_8_section_and_names_the_next_obligation():
     guide = _guide()
     assert guide.count(GUIDE_HEADING + "\n") == 1
     assert guide.index("## Logical architecture (Phase 7)") < guide.index(GUIDE_HEADING) \
-        < guide.index("## What the framing already records as open")
+        < guide.index("## Open display questions")
     raw_section = _guide_section(guide)
     assert f"]({GUIDE_LINK})" in raw_section
     blocks = [" ".join(block.split()) for block in re.split(r"\n\s*\n", raw_section.strip())]
@@ -1888,5 +1874,5 @@ def test_the_guide_has_a_phase_8_section_and_names_the_next_obligation():
     assert nxt.count(GUIDE_NEXT) == 1
     assert "The next model obligation is **Phase 8**" not in flat
     assert flat.count("The next model obligation is") == 1
-    check = " ".join(guide.split("## Check the framing change", 1)[1].split())
+    check = " ".join(guide.split("## Check the display model", 1)[1].split())
     assert GUIDE_CHECK in check

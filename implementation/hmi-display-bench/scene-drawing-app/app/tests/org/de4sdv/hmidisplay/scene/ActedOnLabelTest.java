@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // The rounding of the label of the object that the system acts on. The numbers are those of REQ-HMI-002
-// (hmi_display_needs_requirements.sysml:442-450): the distance of the scene rounded to the whole metre, and the
+// (hmi_display_needs_requirements.sysml, REQ-HMI-002 successCriteria): the distance of the scene rounded to the whole metre, and the
 // speed of the closest object of the scene x 3.6, rounded to the whole km/h, with its sign. Halves round away from
 // zero; a speed that rounds to zero reads "0 km/h", never "-0"; the signs are ASCII.
 package org.de4sdv.hmidisplay.scene;

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="2022" height="7414" viewBox="0 0 2022 7414" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="2022" height="7394" viewBox="0 0 2022 7394" role="img" aria-labelledby="title description">
   <title id="title">table-hmiDisplayRequirementsView</title>
   <desc id="description">table-hmiDisplayRequirementsView. Generated from SysIDE grid CSV.</desc>
   <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
@@ -53,8 +53,8 @@
   <rect x="832" y="94" width="360" height="920" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="844" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="844" dy="0">NEED-HMI-001; hmiDisplayInputsConcern;</tspan>
-    <tspan x="844" dy="20">hmiContentVarianceConcern; scope item</tspan>
-    <tspan x="844" dy="20">hmiSceneInScope; gaps gapHmiSceneOutput</tspan>
+    <tspan x="844" dy="20">hmiContentVarianceConcern; system</tspan>
+    <tspan x="844" dy="20">hmiDisplaySystem; gaps gapHmiSceneOutput</tspan>
     <tspan x="844" dy="20">and gapHmiSceneContent; scenarios SC-</tspan>
     <tspan x="844" dy="20">HMI-001 to SC-HMI-007</tspan>
   </text>
@@ -104,7 +104,7 @@
     <tspan x="1204" dy="20">requirement holds again. A display that</tspan>
     <tspan x="1204" dy="20">shows the simulator's record of the scene</tspan>
     <tspan x="1204" dy="20">or an estimate of its own shows another</tspan>
-    <tspan x="1204" dy="20">scene (hmiSimulatorTruthOutOfScope).</tspan>
+    <tspan x="1204" dy="20">scene (hmiDisplayInputsConcern).</tspan>
   </text>
   <rect x="1552" y="94" width="110" height="920" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1564" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -152,9 +152,9 @@
   </text>
   <rect x="832" y="1014" width="360" height="940" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="844" y="1038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="844" dy="0">NEED-HMI-001; scope item hmiSceneInScope;</tspan>
-    <tspan x="844" dy="20">gap gapHmiSceneContent; scenarios SC-</tspan>
-    <tspan x="844" dy="20">HMI-001 and SC-HMI-002</tspan>
+    <tspan x="844" dy="0">NEED-HMI-001; system hmiDisplaySystem; gap</tspan>
+    <tspan x="844" dy="20">gapHmiSceneContent; scenarios SC-HMI-001</tspan>
+    <tspan x="844" dy="20">and SC-HMI-002</tspan>
   </text>
   <rect x="1192" y="1014" width="360" height="940" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1204" y="1038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -245,7 +245,7 @@
   </text>
   <rect x="832" y="1954" width="360" height="580" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="844" y="1978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="844" dy="0">NEED-HMI-002; scope item hmiSpeedInScope;</tspan>
+    <tspan x="844" dy="0">NEED-HMI-002; system hmiDisplaySystem;</tspan>
     <tspan x="844" dy="20">scenarios SC-HMI-001, SC-HMI-002 and SC-</tspan>
     <tspan x="844" dy="20">HMI-007</tspan>
   </text>
@@ -321,8 +321,8 @@
   <rect x="832" y="2534" width="360" height="760" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="844" y="2558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="844" dy="0">NEED-HMI-003; REQ-AEBS-002;</tspan>
-    <tspan x="844" dy="20">hmiWarningSequenceConcern; scope item</tspan>
-    <tspan x="844" dy="20">hmiCollisionWarningInScope; gap</tspan>
+    <tspan x="844" dy="20">hmiWarningSequenceConcern; system</tspan>
+    <tspan x="844" dy="20">hmiDisplaySystem; gap</tspan>
     <tspan x="844" dy="20">gapHmiRendererCollisionWarning; scenarios</tspan>
     <tspan x="844" dy="20">SC-HMI-001, SC-HMI-002 and SC-HMI-007</tspan>
   </text>
@@ -483,8 +483,8 @@
   <rect x="832" y="4074" width="360" height="1040" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="844" y="4098" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="844" dy="0">NEED-HMI-005; hmiContentCurrencyConcern;</tspan>
-    <tspan x="844" dy="20">scope item hmiStaleContentInScope;</tspan>
-    <tspan x="844" dy="20">scenarios SC-HMI-001 to SC-HMI-007</tspan>
+    <tspan x="844" dy="20">system hmiDisplaySystem; scenarios SC-</tspan>
+    <tspan x="844" dy="20">HMI-001 to SC-HMI-007</tspan>
   </text>
   <rect x="1192" y="4074" width="360" height="1040" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1204" y="4098" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -530,10 +530,10 @@
     <tspan x="1204" dy="20">give one state, outdated, and phase 8</tspan>
     <tspan x="1204" dy="20">states how an outdated element looks; the</tspan>
     <tspan x="1204" dy="20">visual design stays out of scope</tspan>
-    <tspan x="1204" dy="20">(hmiHumanFactorsOutOfScope). An element is</tspan>
-    <tspan x="1204" dy="20">shown as current again once it is current,</tspan>
-    <tspan x="1204" dy="20">which is the validity rule of the display;</tspan>
-    <tspan x="1204" dy="20">the converse, current while it is current,</tspan>
+    <tspan x="1204" dy="20">(HmiDisplaySystem). An element is shown as</tspan>
+    <tspan x="1204" dy="20">current again once it is current, which is</tspan>
+    <tspan x="1204" dy="20">the validity rule of the display; the</tspan>
+    <tspan x="1204" dy="20">converse, current while it is current,</tspan>
     <tspan x="1204" dy="20">keeps a display from showing everything as</tspan>
     <tspan x="1204" dy="20">outdated. The state of each element counts</tspan>
     <tspan x="1204" dy="20">on its own, so a late scene leaves the</tspan>
@@ -562,16 +562,16 @@
     <tspan x="1674" dy="20">the run until a first current value of its</tspan>
     <tspan x="1674" dy="20">input reaches the HMI display.</tspan>
   </text>
-  <rect x="0" y="5114" width="112" height="660" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="0" y="5114" width="112" height="640" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">REQ-HMI-007</tspan>
   </text>
-  <rect x="112" y="5114" width="360" height="660" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="112" y="5114" width="360" height="640" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="124" dy="0">reqShowWarningUnavailableWhileRequest</tspan>
     <tspan x="124" dy="20">Outdated</tspan>
   </text>
-  <rect x="472" y="5114" width="360" height="660" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="472" y="5114" width="360" height="640" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="484" dy="0">The HMI display shall show that the</tspan>
     <tspan x="484" dy="20">collision warning is unavailable while,</tspan>
@@ -580,14 +580,14 @@
     <tspan x="484" dy="20">state of the warning request within the</tspan>
     <tspan x="484" dy="20">presentation time.</tspan>
   </text>
-  <rect x="832" y="5114" width="360" height="660" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="832" y="5114" width="360" height="640" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="844" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="844" dy="0">NEED-HMI-005; REQ-AEBS-013;</tspan>
     <tspan x="844" dy="20">hmiContentCurrencyConcern; gap</tspan>
     <tspan x="844" dy="20">gapHmiWarningAvailability; scenarios SC-</tspan>
     <tspan x="844" dy="20">HMI-001 to SC-HMI-007</tspan>
   </text>
-  <rect x="1192" y="5114" width="360" height="660" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1192" y="5114" width="360" height="640" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1204" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1204" dy="0">The display shows when the warning is</tspan>
     <tspan x="1204" dy="20">unavailable, so that the driver can tell a</tspan>
@@ -606,8 +606,7 @@
     <tspan x="1204" dy="20">come: the warning is unavailable while the</tspan>
     <tspan x="1204" dy="20">warning request is outdated. A signal of</tspan>
     <tspan x="1204" dy="20">its own would need a change of the driver-</tspan>
-    <tspan x="1204" dy="20">assistance system</tspan>
-    <tspan x="1204" dy="20">(hmiCandidateChangeOutOfScope). The</tspan>
+    <tspan x="1204" dy="20">assistance system (HmiDisplaySystem). The</tspan>
     <tspan x="1204" dy="20">warning shows as available again once the</tspan>
     <tspan x="1204" dy="20">warning request is current, which is the</tspan>
     <tspan x="1204" dy="20">validity rule; the converse keeps a</tspan>
@@ -618,15 +617,15 @@
     <tspan x="1204" dy="20">as unavailable while the driver still sees</tspan>
     <tspan x="1204" dy="20">the vehicle speed. A renderer that cannot</tspan>
     <tspan x="1204" dy="20">give the warning, such as a sound output</tspan>
-    <tspan x="1204" dy="20">that is out, is left for a later increment</tspan>
+    <tspan x="1204" dy="20">that is out, remains outside the design</tspan>
     <tspan x="1204" dy="20">(warningAvailabilityFixedInPhase5). No</tspan>
     <tspan x="1204" dy="20">safety claim is made.</tspan>
   </text>
-  <rect x="1552" y="5114" width="110" height="660" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1552" y="5114" width="110" height="640" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1564" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1564" dy="0">test</tspan>
   </text>
-  <rect x="1662" y="5114" width="360" height="660" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1662" y="5114" width="360" height="640" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1674" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1674" dy="0">Met when each of SC-HMI-001 to SC-HMI-007</tspan>
     <tspan x="1674" dy="20">has at least one run, each run of SC-</tspan>
@@ -643,16 +642,16 @@
     <tspan x="1674" dy="20">an event of the warning request is</tspan>
     <tspan x="1674" dy="20">current.</tspan>
   </text>
-  <rect x="0" y="5774" width="112" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="5798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="5754" width="112" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="5778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">REQ-HMI-008</tspan>
   </text>
-  <rect x="112" y="5774" width="360" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="124" y="5798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="112" y="5754" width="360" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="5778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="124" dy="0">reqSpeedAndWarningThroughOutages</tspan>
   </text>
-  <rect x="472" y="5774" width="360" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="484" y="5798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="472" y="5754" width="360" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="5778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="484" dy="0">Throughout each outage in the IVI VM, the</tspan>
     <tspan x="484" dy="20">HMI display shall show the vehicle speed,</tspan>
     <tspan x="484" dy="20">give the collision warning while the</tspan>
@@ -660,15 +659,15 @@
     <tspan x="484" dy="20">the warning is unavailable while the</tspan>
     <tspan x="484" dy="20">warning request is outdated.</tspan>
   </text>
-  <rect x="832" y="5774" width="360" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="844" y="5798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="832" y="5754" width="360" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="5778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="844" dy="0">NEED-HMI-004; REQ-AEBS-013;</tspan>
-    <tspan x="844" dy="20">hmiAndroidOutageConcern; scope item</tspan>
-    <tspan x="844" dy="20">hmiAndroidOutageInScope; scenarios SC-</tspan>
-    <tspan x="844" dy="20">HMI-003 to SC-HMI-006</tspan>
+    <tspan x="844" dy="20">hmiAndroidOutageConcern; system</tspan>
+    <tspan x="844" dy="20">hmiDisplaySystem; scenarios SC-HMI-003 to</tspan>
+    <tspan x="844" dy="20">SC-HMI-006</tspan>
   </text>
-  <rect x="1192" y="5774" width="360" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1204" y="5798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1192" y="5754" width="360" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="5778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1204" dy="0">While the drawing of the scene or Android</tspan>
     <tspan x="1204" dy="20">in the IVI VM is out, the driver-</tspan>
     <tspan x="1204" dy="20">assistance system goes on driving the</tspan>
@@ -703,12 +702,12 @@
     <tspan x="1204" dy="20">the owner until a probe measures them. No</tspan>
     <tspan x="1204" dy="20">safety claim is made.</tspan>
   </text>
-  <rect x="1552" y="5774" width="110" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1564" y="5798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1552" y="5754" width="110" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="5778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1564" dy="0">test</tspan>
   </text>
-  <rect x="1662" y="5774" width="360" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1674" y="5798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1662" y="5754" width="360" height="680" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="5778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1674" dy="0">Met when each of SC-HMI-003 to SC-HMI-006</tspan>
     <tspan x="1674" dy="20">has at least one run, each run has its</tspan>
     <tspan x="1674" dy="20">outage in the IVI VM with at least one</tspan>
@@ -720,16 +719,16 @@
     <tspan x="1674" dy="20">HMI-003, REQ-HMI-004, REQ-HMI-005 and REQ-</tspan>
     <tspan x="1674" dy="20">HMI-007 ask of them.</tspan>
   </text>
-  <rect x="0" y="6454" width="112" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="6478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="6434" width="112" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="6458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">REQ-HMI-009</tspan>
   </text>
-  <rect x="112" y="6454" width="360" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="124" y="6478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="112" y="6434" width="360" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="6458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="124" dy="0">reqRendererSplitAndInputPaths</tspan>
   </text>
-  <rect x="472" y="6454" width="360" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="484" y="6478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="472" y="6434" width="360" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="6458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="484" dy="0">The HMI display shall draw the vehicle</tspan>
     <tspan x="484" dy="20">speed and the collision warning and give</tspan>
     <tspan x="484" dy="20">its sound by the high availability</tspan>
@@ -738,17 +737,17 @@
     <tspan x="484" dy="20">its inputs from the SDV Core VM over paths</tspan>
     <tspan x="484" dy="20">inside the boundary of the HMI display.</tspan>
   </text>
-  <rect x="832" y="6454" width="360" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="844" y="6478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="832" y="6434" width="360" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="6458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="844" dy="0">NEED-HMI-004;</tspan>
     <tspan x="844" dy="20">hmiRendererAllocationConcern;</tspan>
-    <tspan x="844" dy="20">hmiRendererPathConcern; scope item</tspan>
-    <tspan x="844" dy="20">hmiRendererSplitInScope; gaps</tspan>
+    <tspan x="844" dy="20">hmiRendererPathConcern; system</tspan>
+    <tspan x="844" dy="20">hmiDisplaySystem; gaps</tspan>
     <tspan x="844" dy="20">gapHmiRendererIntegration and</tspan>
     <tspan x="844" dy="20">gapHmiMemberGuestLayout</tspan>
   </text>
-  <rect x="1192" y="6454" width="360" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1204" y="6478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1192" y="6434" width="360" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="6458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1204" dy="0">This is a design constraint on the</tspan>
     <tspan x="1204" dy="20">realization of the HMI display, from the</tspan>
     <tspan x="1204" dy="20">owner's decision of 2026-11-17: the high</tspan>
@@ -757,7 +756,7 @@
     <tspan x="1204" dy="20">and gives its sound, and an app in the IVI</tspan>
     <tspan x="1204" dy="20">VM draws the scene, so that the speed and</tspan>
     <tspan x="1204" dy="20">the warning do not depend on Android in</tspan>
-    <tspan x="1204" dy="20">the IVI VM (hmiRendererSplitInScope). The</tspan>
+    <tspan x="1204" dy="20">the IVI VM (HmiDisplaySystem). The</tspan>
     <tspan x="1204" dy="20">boundary puts the paths from the SDV Core</tspan>
     <tspan x="1204" dy="20">VM inside the display and the Eclipse</tspan>
     <tspan x="1204" dy="20">S-CORE path outside it. How a collision</tspan>
@@ -772,12 +771,12 @@
     <tspan x="1204" dy="20">stay inside the boundary. It names the</tspan>
     <tspan x="1204" dy="20">AAOS SDV guest, and phase 9 links it.</tspan>
   </text>
-  <rect x="1552" y="6454" width="110" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1564" y="6478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1552" y="6434" width="110" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="6458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1564" dy="0">inspect</tspan>
   </text>
-  <rect x="1662" y="6454" width="360" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1674" y="6478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1662" y="6434" width="360" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="6458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1674" dy="0">Met when the inspection of the realization</tspan>
     <tspan x="1674" dy="20">that phase 8 records shows the vehicle</tspan>
     <tspan x="1674" dy="20">speed, the collision warning on the</tspan>
@@ -790,29 +789,29 @@
     <tspan x="1674" dy="20">display, with no other element drawing the</tspan>
     <tspan x="1674" dy="20">vehicle speed or the collision warning.</tspan>
   </text>
-  <rect x="0" y="6914" width="112" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="6938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="6894" width="112" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="6918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">REQ-HMI-010</tspan>
   </text>
-  <rect x="112" y="6914" width="360" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="124" y="6938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="112" y="6894" width="360" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="6918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="124" dy="0">reqRecordDisplayIdentity</tspan>
   </text>
-  <rect x="472" y="6914" width="360" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="484" y="6938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="472" y="6894" width="360" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="6918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="484" dy="0">The HMI display shall record its display</tspan>
     <tspan x="484" dy="20">identity before its first frame on the</tspan>
     <tspan x="484" dy="20">display in each run.</tspan>
   </text>
-  <rect x="832" y="6914" width="360" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="844" y="6938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="832" y="6894" width="360" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="6918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="844" dy="0">NEED-HMI-006; hmiDisplayVerdictConcern;</tspan>
-    <tspan x="844" dy="20">scope item hmiVerdictEvidenceInScope;</tspan>
-    <tspan x="844" dy="20">assumption asmHmiSimulationStandsIn;</tspan>
-    <tspan x="844" dy="20">scenarios SC-HMI-001 to SC-HMI-007</tspan>
+    <tspan x="844" dy="20">system hmiDisplaySystem; assumption</tspan>
+    <tspan x="844" dy="20">asmHmiSimulationStandsIn; scenarios SC-</tspan>
+    <tspan x="844" dy="20">HMI-001 to SC-HMI-007</tspan>
   </text>
-  <rect x="1192" y="6914" width="360" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1204" y="6938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1192" y="6894" width="360" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="6918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1204" dy="0">A verdict holds only for the display that</tspan>
     <tspan x="1204" dy="20">ran, and the configuration of the display</tspan>
     <tspan x="1204" dy="20">is every setting that it reads at its</tspan>
@@ -838,12 +837,12 @@
     <tspan x="1204" dy="20">for the simulated configuration only</tspan>
     <tspan x="1204" dy="20">(asmHmiSimulationStandsIn).</tspan>
   </text>
-  <rect x="1552" y="6914" width="110" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1564" y="6938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1552" y="6894" width="110" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="6918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1564" dy="0">test</tspan>
   </text>
-  <rect x="1662" y="6914" width="360" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1674" y="6938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1662" y="6894" width="360" height="500" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="6918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1674" dy="0">Met when every run of SC-HMI-001 to SC-</tspan>
     <tspan x="1674" dy="20">HMI-007 has the record of its display</tspan>
     <tspan x="1674" dy="20">identity before its first frame on the</tspan>

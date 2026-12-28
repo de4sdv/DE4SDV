@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 
+from hmi_sources import SYSTEM as HMI_SYSTEM, sources as hmi_sources
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,12 +11,12 @@ GUIDE = ROOT / "docs/guides/hmi-display-increment.md"
 FEATURES = ROOT / "textual-notation-of-model/packages/features"
 HMI = FEATURES / "hmi"
 DESIGN = HMI.parents[1] / "shared-assets/hmi"
-FRAMING = HMI / "hmi_display_framing.sysml"
+FRAMING = HMI_SYSTEM
 MODEL = DESIGN / "hmi_display_operational_context.sysml"
 DA_CONTEXT = FEATURES.parent / "shared-assets/adas-ad/driver_assistance_operational_context.sysml"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 PACKAGE = "DE4SDV_HmiDisplayOperationalContext"
-FRAMING_PACKAGE = "DE4SDV_HmiDisplayFraming"
+FRAMING_PACKAGE = "DE4SDV_HmiDisplaySystem"
 DA_PACKAGE = "DE4SDV_DriverAssistanceOperationalContext"
 DA_FRAMING_PACKAGE = "DE4SDV_DriverAssistanceSystem"
 DA_USE_CASE_DEF = "AssistDriverForVehicleTargetAhead"
@@ -99,12 +100,12 @@ ITEM_DOCS = {
         "also holds the closest object in its path, with the distance and the speed that the candidate's fusion "
         "gives. The scene carries its time, as the vehicle speed and the warning request carry theirs (the "
         "scene-time decision of 2026-11-22). It holds nothing that the candidate does not give: neither the "
-        "simulator's record of the scene nor an estimate of the display's own (hmiSimulatorTruthOutOfScope). At the "
+        "simulator's record of the scene nor an estimate of the display's own (hmiDisplayInputsConcern). At the "
         "inspected revision the candidate gives no such output (gapHmiSceneOutput)."),
     "HmiDisplayContent": (
         "This item is what the HMI display shows the driver beside the collision warning. It includes the scene as "
         "the candidate gives it, the vehicle speed, and the fact that the warning is unavailable when it is. The "
-        "display shows no element as current when it is not (hmiStaleContentInScope). The collision warning itself, "
+        "display shows no element as current when it is not (hmiContentCurrencyConcern). The collision warning itself, "
         "on the display and as a sound, is the collision warning of the driver-assistance increment."),
 }
 #: The use case definition's doc, its motivation, its trigger and its result, whole: a sentence that adds the
@@ -140,7 +141,7 @@ STORY_OBJECTIVE = (
     "Operate the HMI display without selecting the realization of an element or of a path, and without any "
     "human-factors, safety, on-road, compliance or production-readiness claim.")
 #: Each scenario's objective, whole. In every outage the driver sees the speed and the warning, or the fact that the
-#: warning is unavailable (hmiAndroidOutageInScope and the story's result), and a last frame is never shown as current.
+#: warning is unavailable (hmiDisplaySystem and the story's result), and a last frame is never shown as current.
 SCENARIO_DOCS = {
     "showWarningInTheWarningScenarios": (
         "SC-HMI-001 covers the warning scenarios of the driver-assistance increment on the display. In SC-DRIVING-012 "
@@ -148,19 +149,19 @@ SCENARIO_DOCS = {
         "the objects it detects. In those scenarios, it shows the closest object in its path among them, with the "
         "distance its fusion gives, beside the vehicle speed. When the candidate's warning request arrives, the "
         "driver gets the collision warning on the display and as a sound. The display shows the vehicle target as "
-        "the candidate perceives it, right or wrong, never as the simulator places it (hmiSimulatorTruthOutOfScope, "
-        "hmiPerceptionQualityOutOfScope). No human-factors or safety claim is made."),
+        "the candidate perceives it, right or wrong, never as the simulator places it (hmiDisplayInputsConcern). "
+        "No human-factors or safety claim is made."),
     "showNoWarningInTheNoReactionScenarios": (
         "SC-HMI-002 covers the no-reaction scenarios of the driver-assistance increment on the display. In "
         "SC-DRIVING-014 and SC-DRIVING-015, the display shows the scene as the candidate gives it, beside the vehicle "
         "speed. That scene includes the objects that the candidate detects outside its path. In those scenarios, no "
         "warning request arrives, so the driver gets no collision warning. The display gives a warning only on the "
         "candidate's request; whether one is due is the candidate's decision, which the driver-assistance increment "
-        "judges (hmiCandidateChangeOutOfScope). No human-factors or safety claim is made."),
+        "judges (HmiDisplaySystem). No human-factors or safety claim is made."),
     "keepSpeedAndWarningWhenTheSceneAppIsOut": (
         "SC-HMI-003 covers the case where the app that draws the scene is out. During a scenario of the "
         "driver-assistance increment, that app ends, or hangs with its last frame on the display. In that case, the "
-        "display shows that the scene is not current, never the last frame as current (hmiStaleContentInScope). The "
+        "display shows that the scene is not current, never the last frame as current (hmiContentCurrencyConcern). The "
         "driver still sees the vehicle speed. When the candidate requests the collision warning, the driver still "
         "gets it on the display and as a sound. If the warning is unavailable, the driver sees the fact that the "
         "warning is unavailable. No human-factors or safety claim is made."),
@@ -169,12 +170,12 @@ SCENARIO_DOCS = {
         "increment, before Android gives its first frame and before the scene appears, the driver sees the vehicle "
         "speed. During that time, the driver sees the collision warning when the candidate requests it, or sees the "
         "fact that the warning is unavailable. The scene appears once the app that draws it gives its first frame. "
-        "Whether the display learns that the warning is unavailable from the age of its inputs or from a signal of "
-        "its own is open (gapHmiWarningAvailability). No human-factors or safety claim is made."),
+        "The scenario left the detection rule open. REQ-HMI-007 now uses the age of the warning request. A separate "
+        "signal for output faults remains open (gapHmiWarningAvailability). No human-factors or safety claim is made."),
     "keepSpeedAndWarningWhileAndroidHangs": (
         "SC-HMI-005 covers the case where Android in the IVI VM hangs. During a scenario of the driver-assistance "
         "increment, Android in the IVI VM hangs and its last frame stays on the display. In that case, the display "
-        "shows that the scene is not current, never the last frame as current (hmiStaleContentInScope). In that "
+        "shows that the scene is not current, never the last frame as current (hmiContentCurrencyConcern). In that "
         "case, the driver sees the vehicle speed. The driver also sees the collision warning when the candidate "
         "requests it, or sees the fact that the warning is unavailable. No human-factors or safety claim is made."),
     "keepSpeedAndWarningThroughAndroidRestart": (
@@ -187,10 +188,10 @@ SCENARIO_DOCS = {
         "SC-HMI-007 covers the case where the warning request stops reaching the display (the missing-request "
         "decision of 2026-11-22). SC-DRIVING-012 is played once more with the Eclipse S-CORE path stopped, so the "
         "warning request stops reaching the display. In that case, the display shows that the warning is unavailable "
-        "and shows no element as current when it is not (hmiStaleContentInScope). In that case, the driver still "
-        "sees the vehicle speed. Whether the display learns that the warning is unavailable from the age of its "
-        "inputs or from a signal of its own is open (gapHmiWarningAvailability). No human-factors or safety claim "
-        "is made."),
+        "and shows no element as current when it is not (hmiContentCurrencyConcern). In that case, the driver still "
+        "sees the vehicle speed. The scenario left the detection rule open. REQ-HMI-007 now uses the age of the "
+        "warning request. A separate signal for output faults remains open (gapHmiWarningAvailability). No "
+        "human-factors or safety claim is made."),
 }
 #: The header's sentence that names the further run of SC-DRIVING-012 and the decision that sets it apart, by
 #: reference: the use case itself names neither a run nor the decision.
@@ -210,8 +211,8 @@ ALLOTTED_WARNING_TIME = re.compile(
     r"(?i)\bthe driver-assistance increment allots from the (?:warning )?request to each mode\b")
 #: The two content rules over all of the model's prose (its docs, comments and strings). The simulator or the
 #: simulation, CARLA and the truth of the scene appear only in sentences that keep them off the display
-#: (hmiSimulatorTruthOutOfScope); "current", "live", "stale", "frozen" or "freezes", "up to date" and a last frame
-#: only in sentences that never show stale content as current (hmiStaleContentInScope). A claim that uses none of
+#: (hmiDisplayInputsConcern); "current", "live", "stale", "frozen" or "freezes", "up to date" and a last frame
+#: only in sentences that never show stale content as current (hmiContentCurrencyConcern). A claim that uses none of
 #: these words is not caught here. The pinned texts give most of these sentences; RULE_SENTENCES are those of the
 #: file's header, which is pinned paragraph by paragraph, and of the context's doc and the display's doc.
 RULE_TERMS = re.compile(r"(?i)\b(?:simulat\w*|carla|ground[- ]truth|truth|current\w*|live\w*|last frames?|stale\w*"
@@ -247,7 +248,7 @@ HEADER_SCOPE = (
     "driver-assistance increment gives its scene and its warning request, the Eclipse S-CORE path carries the request, "
     "the vehicle gives its speed, and the display shows the driver the scene and the speed and gives the collision "
     "warning on the display and as a sound. The candidate and the S-CORE path are System 1 parts outside the display, "
-    "as phase 0 draws the boundary. The story is the driver-assistance increment's scenarios as the driver sees them "
+    "as the shared model specifies. The story is the driver-assistance increment's scenarios as the driver sees them "
     "on the display, with the outages in the IVI VM and a warning request that stops reaching the display added to "
     "them; it names those scenarios and restates none of them. The last is the further run of SC-DRIVING-012 in which "
     "the Eclipse S-CORE path is stopped, which the stop-run decision of 2026-11-18 of the driver-assistance increment "
@@ -265,7 +266,7 @@ PHASE_TWO_CORRECTIONS = (
 )
 #: The guide's Phase 2 section, whole, sentence by sentence.
 GUIDE_PHASE_TWO = (
-    "Phase 2 draws the boundary that Phase 0 states and does not move it.",
+    "The context keeps the shared display boundary.",
     "One operational context holds the HMI display as a black box.",
     "That black box covers what the display shows and where, plus the app in the IVI VM that draws the scene.",
     "It also covers the high availability renderer in an SDV Media VM and the paths from the SDV Core VM to both.",
@@ -319,9 +320,7 @@ GUIDE_PHASE_TWO = (
 )
 #: The one sentence of the next-obligation paragraph that may name the classification of Phase 3: it records no
 #: feature-model delta, so the next obligation after Phase 2 is Phase 4.
-NEXT_OBLIGATION_PHASE_THREE = (
-    "Phase 3, the capability classification, records no feature-model delta, and review judges it. Its one blocking "
-    "check has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for review.")
+NEXT_OBLIGATION_PHASE_THREE = "Phase 3 records no feature-model delta. Review the classification separately."
 #: A Phase 3 classification or record, claimed outside that sentence.
 PHASE_THREE_CLAIM = re.compile(r"(?i)\bcommon\b|\bderives? from a member|feature candidate|classif|\bvariant|variab")
 
@@ -404,25 +403,20 @@ def _guide_section() -> str:
     return _flat(section.group(1))
 
 
-def test_the_increment_has_exactly_one_operational_context_named_in_the_charter():
+def test_the_shared_system_has_exactly_one_operational_context():
     code = _code()
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
     assert re.findall(r"(?m)^package\s+(\w+)\s*\{", code) == [PACKAGE], "one global package per file"
     contexts = re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", code)
     contexts += re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", framing)
     assert contexts == [CONTEXT]
-    charter = braced_body(framing, "item hmiDisplayCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
-    # the framing test pins the whole list; later phases append their packages after this one
-    assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[:2] == [FRAMING_PACKAGE, PACKAGE]
+    assert MODEL in hmi_sources()
 
 
-def test_the_system_of_interest_is_the_charter_display_as_a_black_box():
+def test_the_system_of_interest_is_the_shared_display_as_a_black_box():
     code = _code()
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "item hmiDisplayCharter : IncrementCharter")
-    soi_usage = re.search(r"systemOfInterest\s*=\s*(\w+)\s*;", charter).group(1)
-    assert re.search(rf"\bpart\s+{soi_usage}\s*:\s*{SOI_TYPE}\s*;", framing), "the charter's system is the display"
+    assert f"part hmiDisplaySystem : {SOI_TYPE};" in framing
     context = braced_body(code, f"part {CONTEXT} : SystemContext")
     assert re.search(rf"\bpart\s+{SOI}\s*:\s*{SOI_TYPE}\s*:>>\s*systemOfInterest\s*;", context)
     assert not re.search(rf"\bpart\s+{SOI}\s*:[^;{{]*\{{", context), "the system of interest declares no parts here"
@@ -433,7 +427,7 @@ def test_the_system_of_interest_is_the_charter_display_as_a_black_box():
             f"{name} owns no nested part"
 
 
-def test_the_boundary_drawn_in_phase_zero_holds():
+def test_the_boundary_drawn_in_shared_system_holds():
     raw = _raw()
     code = _code()
     context = braced_body(code, f"part {CONTEXT} : SystemContext")
@@ -445,7 +439,7 @@ def test_the_boundary_drawn_in_phase_zero_holds():
         assert not re.search(r"(?i)target|road|carla|simulat|truth", f"{name} {type_name}"), \
             f"{name}: the display takes the world only as the candidate perceives it"
     doc = _doc(raw, f"part {CONTEXT} : SystemContext")
-    for phrase in ("Inside the system of interest, as phase 0 draws it, are what the display shows and where. It "
+    for phrase in ("Inside the system of interest are what the display shows and where. It "
                    "also includes the app in the IVI VM that draws the scene. It includes the high availability "
                    "renderer in an SDV Media VM.",
                    "The candidate and the S-CORE path are System 1 parts outside the display and no enabling "
@@ -475,7 +469,7 @@ def test_the_scene_is_perception_only_and_nothing_flows_back_to_the_candidate():
     for name, expected in ITEM_DOCS.items():
         assert _doc(raw, f"item def {name}") == expected, name
     candidate = _doc(raw, "part candidate : DriverAssistanceSystem")
-    assert "the display sends it nothing (hmiCandidateChangeOutOfScope)." in candidate
+    assert "the display sends it nothing (HmiDisplaySystem)." in candidate
     assert "the speed that the candidate is given" in _doc(raw, "part vehicle : SubjectVehicle")
     assert "carries the candidate's warning request to the SDV Core VM" in \
         _doc(raw, "part scorePath : SCORECommandAndWarningPath")
@@ -576,7 +570,7 @@ def test_the_driving_scenarios_are_reused_by_reference_never_restated():
     # increment's own framing already says (the warning "on the display and as a sound") is its own wording.
     # The driving story's own texts are scanned too: the definition's doc, its slots and objective, and the
     # story's objective.
-    # The comparison ignores case, both for a copy and for the framing's own wording.
+    # The comparison ignores case, both for a copy and for the system's own wording.
     own = _prose(FRAMING.read_text(encoding="utf-8")).lower()
     prose = _prose(raw).lower()
     da_def = f"use case def {DA_USE_CASE_DEF} :> SYSMODSystemUseCaseBase"
@@ -639,8 +633,7 @@ def test_operational_views_frame_operational_concerns_and_expose_phase_two():
     assert re.findall(r"\bview\s+(\w+)", _package()) == list(expected)
     assert re.search(r"\bconcern\s+hmiDriverSupervisionConcern\s*:\s*OperationalCapabilityConcern\b",
                      strip_comments(framing)), "the story view's second frame is phase 1's operational concern"
-    assert "Answered by the operational story of phase 2." in " ".join(re.sub(r"(?m)^\s*\*\s?", "", braced_body(
-        framing, "concern hmiDriverSupervisionConcern : OperationalCapabilityConcern")).split())
+    assert f"private import {FRAMING_PACKAGE}::hmiDriverSupervisionConcern;" in code
     for view_name, (viewpoint, frames, concern_type, exposed, depth) in expected.items():
         view = braced_body(code, f"view {view_name}")
         assert re.search(rf"\bviewpoint\s+\w+\s*:\s*{viewpoint}\s*\{{", view), view_name
@@ -679,14 +672,14 @@ def test_operational_views_frame_operational_concerns_and_expose_phase_two():
         "reaching the display.")
 
 
-def test_dependencies_trace_the_story_and_the_context_to_phase_zero():
+def test_dependencies_trace_the_story_and_the_context_to_shared_system():
     raw = _raw()
     code = _code()
     deps = re.findall(r"\bdependency\s+(\w+)\s+from\s+([\w:]+)\s+to\s+([\w:]+)\s*;", code)
-    phase_zero = {(name, client, supplier) for name, client, supplier in deps
+    shared_system = {(name, client, supplier) for name, client, supplier in deps
                   if supplier.startswith(FRAMING_PACKAGE + "::")}
-    assert phase_zero == {
-        ("hmiDisplayStoryAnswersProblem", STORY, f"{FRAMING_PACKAGE}::hmiDisplayProblem"),
+    assert shared_system == {
+        ("hmiDisplayStoryUsesDisplay", STORY, f"{FRAMING_PACKAGE}::hmiDisplaySystem"),
         ("candidateOnDrivingBenchReuse", f"{CONTEXT}::candidate", f"{FRAMING_PACKAGE}::asmHmiDrivingBenchReuse"),
         ("scorePathOnDrivingBenchReuse", f"{CONTEXT}::scorePath", f"{FRAMING_PACKAGE}::asmHmiDrivingBenchReuse"),
         ("perceivedSceneOnSceneOutputGap", "PerceivedScene", f"{FRAMING_PACKAGE}::gapHmiSceneOutput"),
@@ -697,19 +690,17 @@ def test_dependencies_trace_the_story_and_the_context_to_phase_zero():
          f"{FRAMING_PACKAGE}::gapHmiWarningAvailability"),
     }
     driving = [d for d in deps if d[2].startswith(DA_PACKAGE + "::")]
-    assert len(deps) == len(phase_zero) + len(driving) == 7 + 6, "seven phase 0 traces and six scenario references"
+    assert len(deps) == len(shared_system) + len(driving) == 7 + 6, "seven system traces and six scenario references"
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    for _, _, supplier in phase_zero:
+    for _, _, supplier in shared_system:
         name = supplier.split("::")[-1]
-        assert re.search(rf"\b(?:requirement|part|item)\s+{name}\s*:", framing), f"{name} is a phase 0 record"
+        assert re.search(rf"\b(?:requirement|part|item)\s+{name}\s*:", framing), f"{name} is a system record"
     abouts = re.findall(r"\bcomment\s+(\w+)\s+about\s+([\w:]+)", raw)
-    assert abouts == [("vehicleSpeedSourceComment", f"{FRAMING_PACKAGE}::hmiSpeedInScope"),
+    assert abouts == [("vehicleSpeedSourceComment", f"{FRAMING_PACKAGE}::hmiDisplaySystem"),
                       ("sceneOutputComment", f"{FRAMING_PACKAGE}::gapHmiSceneOutput"),
                       ("guestAcrossBoundaryComment", f"{FRAMING_PACKAGE}::gapHmiMemberGuestLayout")]
     speed = _comment(raw, "vehicleSpeedSourceComment")
-    for phrase in ("Phase 2 places the source of the vehicle speed: the vehicle gives the display the speed that "
-                   "it gives the candidate; phase 3 places no element, so the carrier, a platform element of System 1 "
-                   "that brings the speed to the SDV Core VM, goes to the architecture phases.",
+    for phrase in ("The vehicle gives the display the speed that it gives the candidate.",
                    "this context draws no path for the speed."):
         assert phrase in speed, phrase
     scene = _comment(raw, "sceneOutputComment")
@@ -756,14 +747,10 @@ def test_phase_two_makes_no_timing_safety_or_approval_claim_and_names_no_number(
 
 def test_the_guide_has_a_phase_two_section():
     guide = GUIDE.read_text(encoding="utf-8")
-    assert ("**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
-            "capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers Phase 6 "
-            "functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, and "
-            "Phase 9 variability and configuration. It includes the first slice of Phase 10 verification and "
-            "evidence.") in _flat(guide)
+    assert "**Status: proposal.** The shared display has ten planned cases and no case results." in _flat(guide)
     assert "](../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_operational_context.sysml)" in guide
     assert guide.index("## Concerns (Phase 1)") < guide.index("## Operational context and story (Phase 2)") \
-        < guide.index("## What the framing already records as open")
+        < guide.index("## Open display questions")
     flat = _guide_section()
     # the section whole: a Phase 3 claim or a ground-truth claim added between pinned phrases fails here
     assert flat == " ".join(GUIDE_PHASE_TWO)
@@ -809,16 +796,8 @@ def test_the_guide_names_the_next_obligation_after_phase_two():
     rest = flat.replace(NEXT_OBLIGATION_PHASE_THREE, "")
     assert not PHASE_THREE_CLAIM.search(rest), PHASE_THREE_CLAIM.search(rest)
     assert "simulator" not in rest
-    for phrase in ("The next model obligation is **Phase 10**: verification and evidence, its second slice. That "
-                   "second slice follows the readiness probes and adds the bench, the runs, the retained records, and "
-                   "the statuses. The first slice holds the cases that `verificationCaseVerifiesRequirement` and "
-                   "`requirementVerifiedByVerificationCase` read; `verificationCaseHasEvidenceRecordOrStatus` stays "
-                   "advisory until runs exist. With those two checks met, the first open blocking check of the Method "
-                   "Check is Phase 11's `incrementHasBaselineDecision`. Do not jump from the cases to implementation "
-                   "before the probes, and claim no runtime gate.",
-                   "Phase 3 and later phases waited for the revision of the governed scope, which the model now "
-                   "holds"):
-        assert phrase in flat, phrase
+    assert "All sixteen deferred gaps remain open." in flat
+    assert "incrementHasBaselineDecision" not in flat
     assert "The next model obligation is **Phase 2**" not in flat
     assert "The next model obligation is **Phase 3**" not in flat
     assert "The next model obligation is **Phase 4**" not in flat

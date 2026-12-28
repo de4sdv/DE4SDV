@@ -18,19 +18,20 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from sysml_shapes import braced_body, charter_package_files, strip_comments
+from hmi_sources import SYSTEM as HMI_SYSTEM, sources as hmi_sources
+from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 HMI = ROOT / "textual-notation-of-model/packages/features/hmi"
 DESIGN = HMI.parents[1] / "shared-assets/hmi"
-FRAMING = HMI / "hmi_display_framing.sysml"
+FRAMING = HMI_SYSTEM
 CONTEXT = DESIGN / "hmi_display_operational_context.sysml"
 MODEL = DESIGN / "hmi_display_needs_requirements.sysml"
 GUIDE = ROOT / "docs/guides/hmi-display-increment.md"
 MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
 PACKAGE = "DE4SDV_HmiDisplayNeedsRequirements"
 CONTEXT_PACKAGE = "DE4SDV_HmiDisplayOperationalContext"
-SYSTEM_OF_INTEREST = "DE4SDV_HmiDisplayFraming::hmiDisplaySystem"
+SYSTEM_OF_INTEREST = "DE4SDV_HmiDisplaySystem::hmiDisplaySystem"
 INCREMENT = "INC-HMI-001"
 
 
@@ -153,7 +154,7 @@ REVIEWERS = {
 #: the parties who hold the operational needs never check them
 NOT_CHECKERS = {"vehicle occupants", "road users"}
 
-#: the phase 1 concerns this phase reads: every non-boundary concern of the framing
+#: the phase 1 concerns this phase reads: every non-boundary concern of the system
 PHASE1_CONCERNS = {
     "hmiDriverSupervisionConcern", "hmiDisplayInputsConcern", "hmiContentVarianceConcern", "hmiWarningSequenceConcern",
     "hmiContentCurrencyConcern", "hmiAndroidOutageConcern", "hmiRendererAllocationConcern", "hmiRendererPathConcern",
@@ -181,13 +182,13 @@ TIMING_CLAIM = re.compile(r"(?i)(?<!no )\b(?:timing|latency|jitter|in time|real[
 #: a drawing: the needs hold whichever drawing phase 8 picks, so no need text and no review names one
 DRAWING = re.compile(r"(?i)\b(?:camera\w*|pictures?|images?|video\w*|backdrops?|reality|bird\w*|top-down|"
                      r"colou?rs?|icons?|symbols?|chimes?)\b")
-#: content that hmiFurtherContentOutOfScope leaves out unless a need asks for it: no need asks for it
+#: content that HmiDisplaySystem leaves out unless a need asks for it: no need asks for it
 FURTHER_CONTENT = re.compile(r"(?i)\b(?:gears?|set speed|speed limits?|telltales?)\b")
 #: a renderer in a statement: which renderer draws what is phase 8's
 RENDERER = re.compile(r"(?i)high availability renderer|\bHAR\b|SDV Media")
-#: the simulator, its record and the truth of the scene (hmiSimulatorTruthOutOfScope)
+#: the simulator, its record and the truth of the scene (hmiDisplayInputsConcern)
 TRUTH_TERMS = re.compile(r"(?i)\b(?:simulat\w*|carla|ground[- ]truth|truth)\b")
-#: stale content and its synonyms, outdated content among them (hmiStaleContentInScope)
+#: stale content and its synonyms, outdated content among them (hmiContentCurrencyConcern)
 CURRENCY_TERMS = re.compile(r"(?i)\b(?:current\w*|live\w*|last frames?|stale\w*|froz\w*|freez\w*|up[- ]to[- ]date|"
                             r"outdat\w*)\b")
 
@@ -266,7 +267,7 @@ CURRENCY_REVIEW = (
 PHASE_FIVE_TRUTH_SENTENCES = (
     (
         "A display that shows the simulator's record of the scene or an estimate of its own shows another scene "
-        "(hmiSimulatorTruthOutOfScope)."),
+        "(hmiDisplayInputsConcern)."),
     (
         "Met when each of SC-HMI-001 to SC-HMI-007 has at least one run, each run of SC-HMI-004 and SC-HMI-006 has "
         "the end of its outage in the IVI VM before its own end, and in each run every scene that reaches the HMI "
@@ -376,7 +377,7 @@ PHASE_FIVE_CURRENCY_SENTENCES = (
         "(warningPresentationFixedInPhase5)."),
     (
         "Late and missing values give one state, outdated, and phase 8 states how an outdated element looks; the "
-        "visual design stays out of scope (hmiHumanFactorsOutOfScope)."),
+        "visual design stays out of scope (HmiDisplaySystem)."),
     (
         "An element is shown as current again once it is current, which is the validity rule of the display; the "
         "converse, current while it is current, keeps a display from showing everything as outdated."),
@@ -481,22 +482,22 @@ STATEMENTS = {
 #: need -> its source
 SOURCES = {
     "needPerceivedSceneOnTheDisplay": (
-        "INC-HMI-001 hmiDriverSupervisionConcern, hmiDisplayInputsConcern, hmiContentVarianceConcern, scope item "
-        "hmiSceneInScope, gaps gapHmiSceneOutput and gapHmiSceneContent, scenarios SC-HMI-001 and SC-HMI-002"),
+        "hmiDriverSupervisionConcern, hmiDisplayInputsConcern, hmiContentVarianceConcern, system "
+        "hmiDisplaySystem, gaps gapHmiSceneOutput and gapHmiSceneContent, scenarios SC-HMI-001 and SC-HMI-002"),
     "needVehicleSpeedOnTheDisplay": (
-        "INC-HMI-001 hmiDriverSupervisionConcern, scope item hmiSpeedInScope, scenarios SC-HMI-001 and SC-HMI-002"),
+        "hmiDriverSupervisionConcern, system hmiDisplaySystem, scenarios SC-HMI-001 and SC-HMI-002"),
     "needCollisionWarningOnRequest": (
-        "INC-HMI-001 hmiDriverSupervisionConcern, hmiWarningSequenceConcern, scope item hmiCollisionWarningInScope, "
+        "hmiDriverSupervisionConcern, hmiWarningSequenceConcern, system hmiDisplaySystem, "
         "gaps gapHmiRendererCollisionWarning and gapHmiWarningPresentation, scenarios SC-HMI-001 and SC-HMI-002"),
     "needSpeedAndWarningThroughOutages": (
-        "INC-HMI-001 hmiDriverSupervisionConcern, hmiAndroidOutageConcern, hmiRendererAllocationConcern, "
-        "hmiRendererPathConcern, scope items hmiAndroidOutageInScope and hmiRendererSplitInScope, gaps "
+        "hmiDriverSupervisionConcern, hmiAndroidOutageConcern, hmiRendererAllocationConcern, "
+        "hmiRendererPathConcern, system hmiDisplaySystem, gaps "
         "gapHmiRendererIntegration and gapHmiMemberGuestLayout, scenarios SC-HMI-003 to SC-HMI-006"),
     "needNoElementShownAsCurrentWhenItIsNot": (
-        "INC-HMI-001 hmiDriverSupervisionConcern, hmiContentCurrencyConcern, scope item hmiStaleContentInScope, gap "
+        "hmiDriverSupervisionConcern, hmiContentCurrencyConcern, system hmiDisplaySystem, gap "
         "gapHmiWarningAvailability, scenarios SC-HMI-003 to SC-HMI-007"),
     "needRunsIdentifyTheDisplay": (
-        "INC-HMI-001 hmiDisplayVerdictConcern, scope item hmiVerdictEvidenceInScope, assumption "
+        "hmiDisplayVerdictConcern, system hmiDisplaySystem, assumption "
         "asmHmiSimulationStandsIn, scenarios SC-HMI-001 to SC-HMI-007"),
 }
 
@@ -540,16 +541,18 @@ RATIONALES = {
          "asks their questions."))),
     "needNoElementShownAsCurrentWhenItIsNot": " ".join((
         CURRENCY_PURPOSE,
-        ("From which age an element counts as late is for Phase 5 to state, and whether the display learns that the "
-         "warning is unavailable from the age of its inputs or from a signal of its own is open "
+        ("The need left the detection rule open. REQ-HMI-006 defines when an element is late. REQ-HMI-007 uses "
+         "the age of the warning request. A separate signal for output faults remains open "
          "(gapHmiWarningAvailability). The second part rests on N-AEBS-008 and REQ-AEBS-013. NEED-HMI-004 states what "
          "the display keeps through the outages in the IVI VM; this need holds for every element at any time, also "
          "when an input of the display is late or missing. The need carries no safety claim. Phase 5 derives its "
          "requirements and their limits."),
         CURRENCY_STATES)),
     "needRunsIdentifyTheDisplay": " ".join((
-        ("The lifecycle decision rests on a pass or a fail for each requirement and scenario, and a verdict holds "
-         "only for the display that ran. The configuration of the display is every setting that it reads at its "
+        ("The aim is a pass or a fail for each applicable requirement and scenario when the evidence supports it. "
+         "Missing or partial evidence is inconclusive. Unreadable evidence gives an error. REQ-HMI-009 calls for "
+         "inspection rather than a run. REQ-HMI-010 also checks a change to one part outside the runs. A run "
+         "verdict holds only for the display that ran. The configuration of the display is every setting that it reads at its "
          "start. The candidate revision is bound by the run of the driver-assistance system (NEED-DRIVING-011 of the "
          "driver-assistance increment), and the record of what that system gives, the captures and the evaluators "
          "belong to System 2 and are bound there, so this need covers only what the display itself runs."),
@@ -612,16 +615,16 @@ HEADER_TITLE = (
 
 #: the header's first paragraph, pinned whole: who holds the needs and who carries out the reviews
 HEADER_INTRO = " ".join((
-    "INC-HMI-001, phase 4: the stakeholder needs of the HMI display, the system of interest the charter "
+    "INC-HMI-001, phase 4: the stakeholder needs of the HMI display, the system of interest the shared model "
     "declares. Each need is held by the parties the display serves and leads its source with the phase 1 concern "
     "it derives from. Each has one planned stakeholder review on the scenarios of phase 2 it covers, carried out "
     "by the roles that check the answer.", HEADER_COUNT))
 
 #: the header paragraph that gives the reason of each reviewer question, pinned whole
 HEADER_REASONS = (
-    "Each of these seven concerns asks to see an answer that the model gives elsewhere, the view of a later phase "
-    "or, for the common content, the classification of phase 3 and the lifecycle decision, and the HMI display "
-    "gives its roles nothing that they use in their own work: hmiDisplayInputsConcern, held by systems engineers and "
+    "These seven concerns ask for answers in later views or, for common content, in the product-line "
+    "classification of phase 3. Changes to that scope follow ADR 0014. The display gives the reviewers "
+    "no separate output for their work: hmiDisplayInputsConcern, held by systems engineers and "
     "safety experts, and hmiContentVarianceConcern, held by product-line engineers, ask about the items that cross "
     "into the display and about its common content, and NEED-HMI-001 names them; hmiWarningSequenceConcern, held by "
     "safety experts and systems engineers, asks about the sequence of the warning, and NEED-HMI-003 names it; "
@@ -635,8 +638,8 @@ HEADER_REASONS = (
 #: the header paragraph on the drawing and on the content that no need asks for
 HEADER_DRAWING = (
     "The needs name no drawing: how the app in the IVI VM draws the scene is a choice of phase 8, and the visual "
-    "design stays out of scope (hmiHumanFactorsOutOfScope). No need asks for gear, set speed, speed limit or another "
-    "telltale (hmiFurtherContentOutOfScope).")
+    "design stays out of scope (HmiDisplaySystem). No need asks for gear, set speed, speed limit or another "
+    "telltale (HmiDisplaySystem).")
 
 #: the name of the display rule of 2026-11-22, one wording wherever the rule is named
 DISPLAY_RULE = "the display-rule decision of 2026-11-22"
@@ -652,8 +655,7 @@ HEADER_PHASE_FIVE = "Phase 5 adds to this package the requirements derived from 
 #: the two header paragraphs of phase 5, pinned whole: the requirement set and its values, and their variability
 HEADER_PHASE_FIVE_SET = (
     "Phase 5: the requirements derived from these needs, each with one subject, the HMI display, one verification "
-    "method and its success criteria. They derive from the needs and rest on REQ-AEBS-002 and REQ-AEBS-013, and the "
-    "scope of the increment caps them at ten. From the driver-assistance increment the terms take the form of the "
+    "method and its success criteria. They derive from the needs and rest on REQ-AEBS-002 and REQ-AEBS-013, and cover ten obligations. From the driver-assistance increment the terms take the form of the "
     "warning request and the start of each mode; from the files of VisionPilot at 014e0e7a they take the levels, the "
     "fixed distance of 150 m and the sign that the fusion declares for the speed of the closest object. The "
     "rationales name those files by their file names, and upstream.md gives each with its path. Set here, each with "
@@ -671,7 +673,7 @@ HEADER_PHASE_FIVE_VARIABILITY = (
     "own. Phase 3 classes the HMI display as content of every member of the governed scope and leaves open which of "
     "its content is common, so phase 9 claims no member."
     # the links of the system of interest
-    " In the framing, phase 9 makes the system of interest depend on the features visionPilot and guestAndroidSDV. "
+    " The shared model makes the system of interest depend on the features visionPilot and guestAndroidSDV. "
     "Every requirement follows it, and none carries a link of its own. REQ-HMI-003 to REQ-HMI-007 name no variant "
     "beyond their subject.")
 
@@ -759,19 +761,11 @@ GUIDE_HOLDERS = {
 }
 #: the guide's status line
 STATUS = (
-    "**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
-    "capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers Phase 6 "
-    "functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, and Phase 9 "
-    "variability and configuration. It includes the first slice of Phase 10 verification and evidence.")
+    "**Status: proposal.** The shared display has ten planned cases and no case results.")
 
 #: the guide's next obligation
 NEXT_OBLIGATION = (
-    "The next model obligation is **Phase 10**: verification and evidence, its second slice. That second slice "
-    "follows the readiness probes and adds the bench, the runs, the retained records, and the statuses. The first "
-    "slice holds the cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` "
-    "read; `verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, "
-    "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
-    "from the cases to implementation before the probes, and claim no runtime gate.")
+    "The next model obligation is to establish the bench and retain run and inspection records. All sixteen deferred gaps remain open.")
 
 
 
@@ -863,7 +857,7 @@ def test_the_package_declares_exactly_the_needs_of_phase_4_with_unique_short_nam
     assert re.findall(r"(?m)^package\s+(\w+)\s*\{", code) == [PACKAGE], "one global package per file"
     declared = re.findall(r"\brequirement\s+<'([^']+)'>\s+(\w+)\s*:\s*StakeholderNeedCandidate\b", code)
     assert declared == [(short, name) for name, (short, _roles, _concern) in NEEDS.items()]
-    others = [path.name for path in charter_package_files(FRAMING, "hmiDisplayCharter") if path != MODEL
+    others = [path.name for path in hmi_sources() if path != MODEL
               and re.search(r"<'NEED-HMI-\d{3}'>", path.read_text(encoding="utf-8"))]
     assert not others, f"the needs of the increment are declared only here: {others}"
     assert not re.search(r"\b(?:part|item|action|requirement|concern|viewpoint|view|use case|attribute|enum|port"
@@ -878,7 +872,7 @@ def test_each_need_has_a_statement_its_holders_a_source_and_a_rationale():
         body = _need(name)
         assert set(re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", strip_comments(body))) == roles, name
         source = _attribute(body, "source")
-        assert source.startswith(f"{INCREMENT} {concern},"), (name, source)
+        assert source.startswith(f"{concern},"), (name, source)
         assert _statement(body) == STATEMENTS[name], (name, "statement")
         assert source == SOURCES[name], (name, "source")
         assert _attribute(body, "rationale") == RATIONALES[name], (name, "rationale")
@@ -896,7 +890,7 @@ def _declared_holders(name: str) -> set[str]:
 
 
 def test_each_need_is_held_by_holders_of_its_first_source_concern():
-    # The rule reads the model: each declared holder holds the need's first source concern in the framing.
+    # The rule reads the model: each declared holder holds the need's first source concern in the system.
     for name, (_short, roles, concern) in NEEDS.items():
         first = re.findall(r"\b(\w+Concern)\b", _attribute(_need(name), "source"))[0]
         assert first == concern, (name, first)
@@ -1077,8 +1071,9 @@ def test_two_tables_frame_the_needs_concern_and_show_needs_and_planned_reviews()
     exposed = {}
     for view in views:
         body = braced_body(code, f"view {view} : TVD::TableView")
+        extra = r"frame\s+hmiContentVarianceConcern\s*;\s*" if view == "hmiDisplayNeedsView" else ""
         assert re.search(rf"\bviewpoint\s+\w+\s*:\s*StakeholderRequirementDefinitionViewpoint\s*\{{\s*frame\s+"
-                         rf"{concerns[0]}\s*;\s*\}}", body), view
+                         rf"{concerns[0]}\s*;\s*{extra}\}}", body), view
         assert "attribute :>> includeReferenceElements = true;" in body, view
         exposed[view] = re.findall(r"\bexpose\s+([^;]+);", body)
     plan_names = list(_plans().values())
@@ -1096,21 +1091,14 @@ def test_two_tables_frame_the_needs_concern_and_show_needs_and_planned_reviews()
     assert "CT::documentation;" in plans_body and "CT::reqId" not in plans_body
 
 
-def test_the_charter_lists_the_needs_package_after_the_classification():
-    framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "item hmiDisplayCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
-    assert artifacts
-    names = re.findall(r'"([^"]+)"', artifacts.group(1))
-    # the framing test owns the exact list; later phases append their packages after this one
-    assert names.index(PACKAGE) == names.index("DE4SDV_HmiDisplayCapabilityClassification") + 1
-    assert MODEL in charter_package_files(FRAMING, "hmiDisplayCharter")
+def test_living_package_discovery():
+    assert MODEL in hmi_sources()
 
 
 def test_the_guide_has_a_phase_4_section_and_names_the_next_obligation():
     guide = GUIDE.read_text(encoding="utf-8")
     assert guide.index("## Capability classification (Phase 3)") < guide.index("## Stakeholder needs (Phase 4)") \
-        < guide.index("## What the framing already records as open")
+        < guide.index("## Open display questions")
     assert guide.count("## Stakeholder needs (Phase 4)") == 1
     raw_section = _guide_section()
     section = " ".join(raw_section.split())

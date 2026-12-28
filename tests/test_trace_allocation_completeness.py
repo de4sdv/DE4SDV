@@ -957,13 +957,15 @@ def test_relationship_and_trace_redesign_elements_stay_in_place():
     workflow = (KERNEL / "de4sdv_increment_workflow.sysml").read_text(encoding="utf-8")
     assert re.search(r"\bitem\s+def\s+IncrementTraceObligations\b", workflow)
     assert re.search(r"\bitem\s+def\s+IncrementCharter\s*:>\s*IncrementTraceObligations\b", workflow)
-    # Only the transitional increments still have charters. A living
-    # instrument traces directly to the decision without a parallel charter.
-    for usage, framing in (
-        ("hmiDisplayCharter", "hmi/hmi_display_framing.sysml"),
-    ):
-        assert re.search(rf"\bitem\s+{usage}\s*:\s*(?:IncrementTraceObligations|IncrementCharter)\b",
-                         code_of(FEATURES / framing))
+    # None of the configured subjects needs a parallel work charter.
+    for folder in ("driving", "odd", "hmi"):
+        files = sorted((FEATURES / folder).rglob("*.sysml"))
+        assert files, folder
+        for path in files:
+            assert not re.search(r"\b(?:IncrementCharter|IncrementTraceObligations)\b", code_of(path)), path
+    display = code_of(SHARED_ASSETS / "hmi/hmi_display_system.sysml")
+    assert "part hmiDisplaySystem : HmiDisplaySystem;" in display
+    assert "IncrementCharter" not in display and "IncrementTraceObligations" not in display
     for stem, subject in (("closed_loop_driving", "candidateDrivingSystem"),
                           ("driver_assistance", "candidateDriverAssistanceSystem"),
                           ("odd_monitoring", "oddComplianceMonitorSystem")):

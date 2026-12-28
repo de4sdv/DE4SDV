@@ -39,6 +39,7 @@ import re
 
 import pytest
 
+from hmi_sources import SYSTEM as HMI_SYSTEM, sources as hmi_sources
 from sysml_shapes import braced_body, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,7 +47,7 @@ HMI = ROOT / "textual-notation-of-model/packages/features/hmi"
 DESIGN = HMI.parents[1] / "shared-assets/hmi"
 MODEL = DESIGN / "hmi_display_functional_architecture.sysml"
 NEEDS_REQUIREMENTS = DESIGN / "hmi_display_needs_requirements.sysml"
-FRAMING = HMI / "hmi_display_framing.sysml"
+FRAMING = HMI_SYSTEM
 OPERATIONAL_CONTEXT = DESIGN / "hmi_display_operational_context.sysml"
 DRIVING_FUNCTIONS = ROOT / "textual-notation-of-model/packages/shared-assets/adas-ad" / \
     "driver_assistance_functional_architecture.sysml"
@@ -554,20 +555,12 @@ CONCERN_DOCS = {
 
 #: The guide: its Status line and the next obligation, as phase 8 moved them.
 GUIDE_STATUS = (
-    "**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
-    "capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers Phase 6 "
-    "functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, and Phase 9 "
-    "variability and configuration. It includes the first slice of Phase 10 verification and evidence.")
+    "**Status: proposal.** The shared display has ten planned cases and no case results.")
 GUIDE_STATUS_PHASE_5 = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification, "
     "Phase 4 stakeholder needs and Phase 5 requirements, proposal.**")
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 10**: verification and evidence, its second slice. That second slice "
-    "follows the readiness probes and adds the bench, the runs, the retained records, and the statuses. The first "
-    "slice holds the cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` "
-    "read; `verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, "
-    "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
-    "from the cases to implementation before the probes, and claim no runtime gate.")
+    "The next model obligation is to establish the bench and retain run and inspection records. All sixteen deferred gaps remain open.")
 GUIDE_HEADING = "## Functional architecture (Phase 6)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_functional_architecture.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML functional architecture]({GUIDE_LINK}): the Phase 6 functional architecture of the HMI "
@@ -816,14 +809,8 @@ def _attributes(body: str) -> dict[str, str]:
     return declared
 
 
-def test_the_charter_names_the_package_after_the_needs_and_requirements():
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "item hmiDisplayCharter : IncrementCharter")
-    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
-    assert artifacts
-    names = re.findall(r'"([^"]+)"', artifacts.group(1))
-    assert names.index(PACKAGE) == names.index("DE4SDV_HmiDisplayNeedsRequirements") + 1
-    assert names.count(PACKAGE) == 1
+def test_living_package_discovery():
+    assert MODEL in hmi_sources()
     assert re.search(rf"(?m)^package\s+{PACKAGE}\s*\{{", _code())
     assert len(re.findall(r"(?m)^package\s+\w+", _code())) == 1
 
@@ -1188,10 +1175,8 @@ def test_the_process_states_the_sequence_and_the_times_of_the_warning():
             "collision warning within 0.1 s of wall-clock time.") in terms
     code = _code()
     for concern in [*PHASE_1_PROCESS_CONCERNS, PHASE_1_STATE_CONCERN]:
-        assert f"private import DE4SDV_HmiDisplayFraming::{concern};" in code, concern
-    framing = _flat(FRAMING.read_text(encoding="utf-8"))
-    assert framing.count("Answered by the system process of phase 6.") == 3
-    assert framing.count("Answered by the system state of phase 6.") == 1
+        assert f"private import DE4SDV_HmiDisplaySystem::{concern};" in code, concern
+        assert f"concern {concern} :" in strip_comments(FRAMING.read_text(encoding="utf-8"))
 
 
 def test_the_states_name_the_functions_that_depend_on_them():
@@ -1230,7 +1215,7 @@ def test_the_display_boundary_carries_typed_functional_ports():
         assert f"private import DE4SDV_OperationalContext::{typed};" in code, typed
     assert "private import DE4SDV_DriverAssistanceOperationalContext::SCORECommandAndWarningPath;" in code
     assert "private import DE4SDV_DriverAssistanceSystem::DriverAssistanceSystem;" in code
-    assert "private import DE4SDV_HmiDisplayFraming::HmiDisplaySystem;" in code
+    assert "private import DE4SDV_HmiDisplaySystem::HmiDisplaySystem;" in code
 
 
 def test_the_package_imports_one_by_one():
@@ -1352,7 +1337,7 @@ def test_the_guide_has_a_phase_6_section_and_names_the_next_obligation():
     guide = _guide()
     assert guide.count(GUIDE_HEADING + "\n") == 1
     assert guide.index("## Requirements (Phase 5)") < guide.index(GUIDE_HEADING) \
-        < guide.index("## What the framing already records as open")
+        < guide.index("## Open display questions")
     raw_section = _guide_section(guide)
     section = " ".join(raw_section.split())
     assert f"]({GUIDE_LINK})" in raw_section
@@ -1398,5 +1383,5 @@ def test_the_guide_has_a_phase_6_section_and_names_the_next_obligation():
     assert "The next model obligation is **Phase 6**" not in flat
     assert "The next model obligation is **Phase 7**" not in flat
     assert "The next model obligation is **Phase 8**" not in flat
-    check = " ".join(guide.split("## Check the framing change", 1)[1].split())
+    check = " ".join(guide.split("## Check the display model", 1)[1].split())
     assert "tests/test_hmi_display_functional_architecture.py" in check

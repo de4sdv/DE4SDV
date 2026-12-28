@@ -21,7 +21,7 @@ look renders this view on a test host; this folder makes no image.
 ## Model elements it realizes
 
 The [HMI design](../../../textual-notation-of-model/packages/shared-assets/hmi/)
-is separate from the [framing](../../../textual-notation-of-model/packages/features/hmi/hmi_display_framing.sysml)
+uses the [shared display boundary](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml)
 and the [verification cases](../../../textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml).
 
 - [`SceneDrawingApplication`](../../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml),
@@ -43,11 +43,11 @@ and the [verification cases](../../../textual-notation-of-model/packages/shared-
 - The rules below serve the drawing clauses of REQ-HMI-001 and REQ-HMI-002
   (`successCriteria` in `hmi_display_needs_requirements.sysml`).
   Their cases VC-HMI-001 and VC-HMI-002
-  (`hmi_verification.sysml:731-760`) have not started;
+  (`hmi_verification.sysml, VC-HMI-001 and VC-HMI-002`) have not started;
   nothing here runs them.
 
 The look of the scene is out of the model's scope
-(`hmiHumanFactorsOutOfScope` in the framing). The four looks and the chase look's
+(`HmiDisplaySystem` in the shared display model). The four looks and the chase look's
 two palettes are start settings of the app. Each is one of "the settings
 of its start, verbatim" that the display identity records
 ("Display identity" in `termsHmiDisplayRequirements`). The model adds no
@@ -351,11 +351,13 @@ on-guest Cuttlefish execution are not yet performed.
 
 It verifies nothing. It meets no requirement and runs no verification
 case. No evidence record exists, and every claim of the slice is a claim
-to be proven (`hmi_verification.sysml:1232-1237`). The
+to be proven (`hmi_verification.sysml, hmiCounterClaimEnvironmentOpenNoVerdict`). The
 first-look scenes come from a context stand-in. Any verdict read on them
-holds for that stand-in, not for a candidate output (lines 1176-1182).
+holds for that stand-in, not for a candidate output
+(`hmi_verification.sysml, hmiCounterClaimSceneFromAStandIn`).
 While the drawing tolerance is not set, VC-HMI-001 gives no pass,
-whatever a frame shows (lines 1224-1228).
+whatever a frame shows
+(`hmi_verification.sysml, hmiCounterClaimDrawingToleranceUnset`).
 
 ## Tests
 

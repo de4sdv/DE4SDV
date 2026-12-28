@@ -133,7 +133,7 @@ def test_stand_in_closest_at_the_limit_holds_one_level_1_object_at_150_m_and_no_
     objects = _objects(message)
     assert len(objects) == 1, f"one object expected, got {objects}"
     ahead, left, level = objects[0]
-    # hmi_display_needs_requirements.sysml:353-356: a scene whose closest object lies at 150 m or more, the fixed
+    # hmi_display_needs_requirements.sysml, termsHmiDisplayRequirements: a scene whose closest object lies at 150 m or more, the fixed
     # distance of 150 m included, has no object that the system acts on.
     assert ahead >= 150.0, f"the closest object lies at {ahead} m, below 150 m: the system would act on it"
     assert (ahead, left, level) == (150.0, 0.0, 1)
@@ -147,7 +147,7 @@ def test_stand_in_cut_in_acted_on_distance_is_its_level_2_object_nearer_than_its
     message = _scenes()["cut-in-adjacent-lane"]
     level_1, level_2 = _aheads(message, 1), _aheads(message, 2)
     assert len(level_1) == 1 and len(level_2) == 1, f"one object of each level expected: {_objects(message)}"
-    # hmi_display_needs_requirements.sysml:446: the nearest detection of the first level, or of the second when
+    # hmi_display_needs_requirements.sysml, REQ-HMI-002 rationale: the nearest detection of the first level, or of the second when
     # that one is nearer, a cut-in.
     assert level_2[0] < level_1[0], f"the level-2 object at {level_2[0]} m is not nearer than {level_1[0]} m"
     assert message.get("actedOnObjectDistance") == level_2[0]
