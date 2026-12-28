@@ -205,7 +205,8 @@ def test_live_guide_covers_the_framed_questions_without_deciding_content_or_verd
     assert "`hmiDisplayNeedsView`" in variance and "common content is still an open question" in variance
     verdict = by_name["hmiDisplayVerdictConcern"]
     assert "`hmiDisplayRequirementsView`" in verdict and "`hmiDisplayAssuranceView`" in verdict
-    assert "no verdict" in verdict
+    assert "A recording of a display that looks right is no verdict." in verdict
+    assert verdict.endswith("Neither view establishes a verdict.")
 
 
 def test_needs_and_requirements_target_the_living_usage_independently_of_case_coverage():
