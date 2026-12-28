@@ -101,6 +101,26 @@ CONCERNS = _concerns()
 DOCUMENTED = [concern for concern in CONCERNS if concern[4]]
 
 
+def _unique_package_paths(root: Path, owners: dict[str, Path]) -> list[Path]:
+    folders = {path.parent for path in root.rglob("*.sysml")}
+    declared = top_level_package_files({folder: set(owners) for folder in folders})
+    for name, folder in owners.items():
+        paths = declared.get(name, [])
+        assert len(paths) == 1 and paths[0].parent == folder, (name, paths)
+    return sorted(paths[0] for paths in declared.values())
+
+
+def test_duplicate_outside_the_owner_folder_is_not_hidden(tmp_path):
+    owner = tmp_path / "design"
+    other = tmp_path / "other" / "nested"
+    owner.mkdir()
+    other.mkdir(parents=True)
+    for folder in (owner, other):
+        (folder / "example.sysml").write_text("package ExampleDisplay {}\n", encoding="utf-8")
+    with pytest.raises(AssertionError, match="ExampleDisplay"):
+        _unique_package_paths(tmp_path, {"ExampleDisplay": owner})
+
+
 def test_every_hmi_package_has_one_owner():
     design = PACKAGES / "shared-assets/hmi"
     owners = {"DE4SDV_HmiDisplay" + suffix: design for suffix in (
@@ -109,11 +129,7 @@ def test_every_hmi_package_has_one_owner():
     )}
     owners["DE4SDV_HmiDisplayVerificationEvidence"] = PACKAGES / "shared-assets/verification"
     owners["DE4SDV_HmiDisplayVariabilityConfiguration"] = PACKAGES / "features/hmi"
-    declared = top_level_package_files({folder: set(owners) for folder in set(owners.values())})
-    for name, folder in owners.items():
-        paths = declared.get(name, [])
-        assert len(paths) == 1 and paths[0].parent == folder, (name, paths)
-    assert sorted(paths[0] for paths in declared.values()) == sorted(hmi_sources())
+    assert _unique_package_paths(PACKAGES, owners) == sorted(hmi_sources())
 
 
 PREFIXES = {

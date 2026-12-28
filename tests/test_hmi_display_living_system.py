@@ -1,6 +1,7 @@
 """Living HMI ownership and configured paths. Lexical checks, not SysML validation."""
 
 from collections import Counter
+import hashlib
 import re
 
 from hmi_sources import CONFIGURED, DESIGN, ROOT, SYSTEM, VERIFICATION, original_framing, sources
@@ -212,13 +213,38 @@ def test_configured_case_path_keeps_the_same_realization_and_stack_bindings():
     assert f"part def HmiDisplaySoftwareRealization :> {PACKAGE}::HmiDisplaySystem" in code(
         DESIGN / "hmi_display_physical_software_realization.sysml")
 
+
 def test_live_guide_points_to_the_system_and_all_open_questions():
     guide = GUIDE.read_text(encoding="utf-8")
     assert f"](../../{SYSTEM.relative_to(ROOT).as_posix()})" in guide
     assert "hmi_display_framing.sysml" not in guide and "incrementHasBaselineDecision" not in guide
     assert "baseline/pre-mbple-consolidation-2026-12" in guide
-    questions = guide.split("## Open display questions", 1)[1].split("\n## ", 1)[0]
-    assert set(re.findall(r"`(gapHmi\w+)`", questions)) == GAPS
+    questions = guide_section("Open display questions")
+    entries = re.findall(r"(?ms)^- \*\*[^\n]+?\*\*\s+\(`(gapHmi\w+)`\)\.\s+(.*?)(?=^- |\n\n|\Z)", questions)
+    assert len(entries) == len(re.findall(r"(?m)^- ", questions)) == len(GAPS)
+    assert Counter(re.findall(r"`(gapHmi\w+)`", questions)) == Counter(GAPS)
+    # Match the explanation to its own gap, not just the list of identifiers.
+    anchors = {
+        "gapHmiSceneOutput": "only inside its own visualization",
+        "gapHmiSceneContent": "not a type of object",
+        "gapHmiRendererCollisionWarning": "speed but no collision warning",
+        "gapHmiRendererIntegration": "target VM path, composition, heartbeat or audio",
+        "gapHmiWarningPresentation": "Neither share has been measured",
+        "gapHmiWarningAvailability": "no indication that its warning is unavailable",
+        "gapHmiMemberGuestLayout": "adds a third VM",
+        "gapHmiStandaloneLinuxDisplay": "no AAOS SDV guest",
+        "gapHmiAAOSIntegratedGuestDisplay": "headless SDV Core boundary",
+        "gapHmiDisplayInProductLine": "common content of every planned member",
+        "gapHmiUpstreamContact": "not yet involved",
+    }
+    assert anchors.keys() == GAPS
+    for name, body in entries:
+        assert anchors[name] in " ".join(body.split()), name
+        model = system_doc(f"item {name} : IncrementGap")
+        if name == "gapHmiRendererIntegration":
+            assert "not observed together on the target bench" in model and "sound output" in model
+        else:
+            assert anchors[name] in model, name
     assert "No case has started." in guide
 
 
@@ -226,7 +252,12 @@ def test_configuration_criteria_and_case_bodies_stay_bound_to_the_same_control()
     from hmi_sources import before_move
 
     config = CONFIGURED / "hmi_display_variability_configuration.sysml"
-    assert config.read_text(encoding="utf-8") == before_move(config)
+    # A new serialization changes the receipt, not the configured display.
+    receipt = ROOT / "model-based-product-line-engineering/feature-models/receipts/sdv_product_line.receipt.json"
+    digest = hashlib.sha256(receipt.read_bytes()).hexdigest()
+    expected, count = re.subn(r'(?<=attribute receiptSha256 : ScalarValues::String = ")[0-9a-f]{64}(?=";)',
+                              digest, before_move(config))
+    assert count == 1 and config.read_text(encoding="utf-8") == expected
     terms = DESIGN / "hmi_display_needs_requirements.sysml"
     criteria = re.compile(r'attribute :>> successCriteria = "[^"\n]*";')
     original = criteria.findall(before_move(terms))

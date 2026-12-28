@@ -30,7 +30,7 @@ def original_guide() -> str:
 
 
 # Migration control, not a decision or a runtime record.
-MIGRATION_CONTROL = "b249dc27c5b95a6bde02b29cde715e4d1bc6ef88"
+MIGRATION_CONTROL = "c8cebbf822be4bb34c64b3260a76613eaf7ecb6b"
 
 
 def before_move(path: Path) -> str:
