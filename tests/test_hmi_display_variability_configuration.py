@@ -128,7 +128,7 @@ GUIDE_HEADING = "## Variability and configuration (Phase 9)"
 GUIDE_STATUS = (
     "**Status: proposal.** The shared display has ten planned cases and no case results.")
 GUIDE_NEXT = (
-    "The next model obligation is to establish the bench and retain run and inspection records. Eleven open gaps still need a disposition decision.")
+    "The next model obligation is to establish the bench and retain run and inspection records. All sixteen deferred gaps remain open.")
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/hmi/hmi_display_variability_configuration.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML variability and configuration]({GUIDE_LINK}): the Phase 9 configured product of the "
                     "HMI display.")

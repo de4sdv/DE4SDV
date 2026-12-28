@@ -80,6 +80,8 @@
  */
 
 package DE4SDV_HmiDisplayNeedsRequirements {
+  private import DE4SDV_HmiDisplaySystem::hmiContentVarianceConcern;
+  private import DE4SDV_HmiDisplaySystem::hmiDisplayVerdictConcern;
   private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
@@ -646,6 +648,7 @@ package DE4SDV_HmiDisplayNeedsRequirements {
   view hmiDisplayNeedsView : TVD::TableView {
     viewpoint selectedNeedsViewpoint : StakeholderRequirementDefinitionViewpoint {
       frame hmiDisplayNeedsConcern;
+      frame hmiContentVarianceConcern;
     }
 
     expose needPerceivedSceneOnTheDisplay;
@@ -705,9 +708,9 @@ package DE4SDV_HmiDisplayNeedsRequirements {
      * of the HMI display traced to the need it derives from. They also need
      * each requirement's source, rationale, verification method, and success
      * criteria to judge whether the requirements answer the needs and can be
-     * verified. No system concern names this table:
-     * hmiDisplayVerdictConcern asks for a verdict for each applicable
-     * requirement and scenario, and the table gives those requirements.
+     * verified. The criteria support the verdict for each applicable
+     * requirement and scenario. The assurance view shows how to judge the
+     * evidence.
      */
     subject;
     stakeholder verificationEngineer : VerificationEngineer;
@@ -717,6 +720,7 @@ package DE4SDV_HmiDisplayNeedsRequirements {
   view hmiDisplayRequirementsView : TVD::TableView {
     viewpoint selectedHmiRequirementDefinitionViewpoint : SystemRequirementDefinitionViewpoint {
       frame hmiDisplayRequirementTraceConcern;
+      frame hmiDisplayVerdictConcern;
     }
 
     expose reqShowTheSceneAsGiven;

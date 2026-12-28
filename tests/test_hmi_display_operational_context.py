@@ -796,7 +796,7 @@ def test_the_guide_names_the_next_obligation_after_phase_two():
     rest = flat.replace(NEXT_OBLIGATION_PHASE_THREE, "")
     assert not PHASE_THREE_CLAIM.search(rest), PHASE_THREE_CLAIM.search(rest)
     assert "simulator" not in rest
-    assert "Eleven open gaps still need a disposition decision." in flat
+    assert "All sixteen deferred gaps remain open." in flat
     assert "incrementHasBaselineDecision" not in flat
     assert "The next model obligation is **Phase 2**" not in flat
     assert "The next model obligation is **Phase 3**" not in flat

@@ -604,9 +604,8 @@ CONCERN = "hmiDisplayRequirementTraceConcern"
 CONCERN_DOC = (
     "Verification engineers and open-source reviewers need each requirement of the HMI display traced to the need it "
     "derives from. They also need each requirement's source, rationale, verification method, and success criteria to "
-    "judge whether the requirements answer the needs and can be verified. No system concern names this table: "
-    "hmiDisplayVerdictConcern asks for a verdict for each applicable requirement and scenario, and the table gives those "
-    "requirements.")
+    "judge whether the requirements answer the needs and can be verified. The criteria support the verdict for each "
+    "applicable requirement and scenario. The assurance view shows how to judge the evidence.")
 CONCERN_HOLDERS = [("reviewer", "OpenSourceReviewer"), ("verificationEngineer", "VerificationEngineer")]
 #: Owner decision of 2026-11-04 (the workflow's views per phase): phase 5 has one table, typed by
 #: SystemRequirementDefinitionViewpoint.
@@ -644,7 +643,7 @@ GUIDE_PHASE_FOUR_NEW = (
     "warning request asks for and carries.")
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 5**, the requirements."
 GUIDE_NEXT_NEW = (
-    "The next model obligation is to establish the bench and retain run and inspection records. Eleven open gaps still need a disposition decision.")
+    "The next model obligation is to establish the bench and retain run and inspection records. All sixteen deferred gaps remain open.")
 GUIDE_HEADING = "## Requirements (Phase 5)"
 #: the blocks of the guide's Phase 5 section, in order; BULLETS and DECISIONS stand for the two lists
 GUIDE_BLOCKS = (
@@ -668,7 +667,8 @@ GUIDE_BLOCKS = (
         "Comments about `gapHmiWarningPresentation` and `gapHmiWarningAvailability` record what Phase 5 fixes of "
         "those gaps and what stays open. A renderer that cannot give the warning stays open among them. A comment "
         "about `gapHmiRendererIntegration` records what the criteria ask of System 2. The table of the requirements "
-        "frames `hmiDisplayRequirementTraceConcern`. `tests/test_hmi_display_requirements.py` pins the requirements, "
+        "frames `hmiDisplayRequirementTraceConcern` and `hmiDisplayVerdictConcern`. "
+        "`tests/test_hmi_display_requirements.py` pins the requirements, "
         "their derivations, the terms, the comments and the table. The Phase 5 gates check that each requirement has "
         "a statement, one subject, a derivation from a need and one verification method. Review judges whether the "
         "requirements are the right ones."),
@@ -1221,7 +1221,8 @@ def test_one_table_defines_each_requirement_with_its_verification_and_frames_the
             framing.append((view, kind))
     assert framing == [(VIEW, "TVD::TableView")], "one table for phase 5, not two forms of the same requirements"
     body = braced_body(code, f"view {VIEW} : TVD::TableView")
-    assert re.search(rf"\bviewpoint\s+{VIEWPOINT_USAGE}\s*:\s*{VIEWPOINT}\s*\{{\s*frame\s+{CONCERN}\s*;\s*\}}", body)
+    assert re.search(rf"\bviewpoint\s+{VIEWPOINT_USAGE}\s*:\s*{VIEWPOINT}\s*\{{\s*frame\s+{CONCERN}\s*;"
+                     r"\s*frame\s+hmiDisplayVerdictConcern\s*;\s*\}", body)
     assert re.findall(r"\bexpose\s+([^;]+);", body) == list(REQUIREMENTS)
     assert re.findall(r"\bfilter\b[^;]*;", body) == ["filter @ SysML::RequirementUsage;"]
     assert "attribute :>> includeReferenceElements = true;" in body

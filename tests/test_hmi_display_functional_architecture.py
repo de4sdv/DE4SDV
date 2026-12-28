@@ -560,7 +560,7 @@ GUIDE_STATUS_PHASE_5 = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification, "
     "Phase 4 stakeholder needs and Phase 5 requirements, proposal.**")
 GUIDE_NEXT = (
-    "The next model obligation is to establish the bench and retain run and inspection records. Eleven open gaps still need a disposition decision.")
+    "The next model obligation is to establish the bench and retain run and inspection records. All sixteen deferred gaps remain open.")
 GUIDE_HEADING = "## Functional architecture (Phase 6)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_functional_architecture.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML functional architecture]({GUIDE_LINK}): the Phase 6 functional architecture of the HMI "

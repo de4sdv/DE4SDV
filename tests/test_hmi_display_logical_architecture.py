@@ -266,7 +266,7 @@ GRID = (
 GUIDE_STATUS = (
     "**Status: proposal.** The shared display has ten planned cases and no case results.")
 GUIDE_NEXT = (
-    "The next model obligation is to establish the bench and retain run and inspection records. Eleven open gaps still need a disposition decision.")
+    "The next model obligation is to establish the bench and retain run and inspection records. All sixteen deferred gaps remain open.")
 GUIDE_HEADING = "## Logical architecture (Phase 7)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_logical_architecture.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML logical architecture]({GUIDE_LINK}): the Phase 7 logical architecture of the HMI "

@@ -349,7 +349,7 @@ def test_the_guide_names_the_next_obligation_after_the_classification():
     flat = " ".join(GUIDE.read_text(encoding="utf-8").split("## Next obligation and execution limits", 1)[1]
                     .split("\n## ", 1)[0].split())
     assert "Phase 3 records no feature-model delta. Review the classification separately." in flat
-    assert "Eleven open gaps still need a disposition decision." in flat
+    assert "All sixteen deferred gaps remain open." in flat
     assert "The next model obligation is **Phase 3**" not in flat
     assert "The next model obligation is **Phase 4**" not in flat
     assert "The next model obligation is **Phase 5**" not in flat

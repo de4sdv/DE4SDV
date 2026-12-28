@@ -96,6 +96,7 @@ package DE4SDV_HmiDisplaySystem {
      * output differs from the build that the driver-assistance increment
      * judges.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item gapHmiSceneContent : IncrementGap {
     doc /*
@@ -116,6 +117,7 @@ package DE4SDV_HmiDisplaySystem {
      * outputs. The scene content and camera geometry limit what REQ-HMI-001
      * and REQ-HMI-002 can ask the display to show.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item gapHmiRendererCollisionWarning : IncrementGap {
     doc /*
@@ -128,6 +130,7 @@ package DE4SDV_HmiDisplaySystem {
      * renderer is open. How their symbols and their sound are designed and
      * reviewed is also open.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item gapHmiRendererIntegration : IncrementGap {
     doc /*
@@ -139,6 +142,7 @@ package DE4SDV_HmiDisplaySystem {
      * - Its sound output and the capture of that sound.
      * - The IVI image that this takes.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item gapHmiWarningPresentation : IncrementGap {
     doc /*
@@ -159,6 +163,7 @@ package DE4SDV_HmiDisplaySystem {
      * evidence. This does not change the driver-assistance realization or its
      * verdicts.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item gapHmiWarningAvailability : IncrementGap {
     doc /*
@@ -171,6 +176,7 @@ package DE4SDV_HmiDisplaySystem {
      * speaker can escape that rule. A separate availability signal remains
      * open.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item gapHmiMemberGuestLayout : IncrementGap {
     doc /*
@@ -182,6 +188,7 @@ package DE4SDV_HmiDisplaySystem {
      * third VM to the guest. The effect on that layout and on ASM-MW-024
      * remains open.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item gapHmiStandaloneLinuxDisplay : IncrementGap {
     doc /*
@@ -193,6 +200,7 @@ package DE4SDV_HmiDisplaySystem {
      * evidence about the display. A Linux-side design remains open outside
      * this guest realization.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item gapHmiAAOSIntegratedGuestDisplay : IncrementGap {
     doc /*
@@ -205,6 +213,7 @@ package DE4SDV_HmiDisplaySystem {
      * member, and it is open. The records of INC-MW-010 stay retained
      * against the earlier content and are not edited.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   item gapHmiDisplayInProductLine : IncrementGap {
     doc /*
@@ -227,6 +236,7 @@ package DE4SDV_HmiDisplaySystem {
      * member realization questions (recorded 2026-11-21). The VisionPilot
      * configuration settles neither scope nor member realization.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   comment about gapHmiDisplayInProductLine
   /*
@@ -256,6 +266,7 @@ package DE4SDV_HmiDisplaySystem {
      * show them a result about their project before it is published. No
      * upstream contact, endorsement or rights clearance is asserted.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   concern hmiDriverSupervisionConcern : OperationalCapabilityConcern {

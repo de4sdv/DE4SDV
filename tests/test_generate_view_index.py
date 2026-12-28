@@ -265,6 +265,8 @@ def test_hmi_story_keeps_the_driver_question_from_framing() -> None:
 @pytest.mark.parametrize("domain, view, concern", [
     ("hmi", "hmiDisplayStateTableView", "hmiContentCurrencyConcern"),
     ("hmi", "hmiDisplayRendererPathView", "hmiRendererPathConcern"),
+    ("hmi", "hmiDisplayNeedsView", "hmiContentVarianceConcern"),
+    ("hmi", "hmiDisplayRequirementsView", "hmiDisplayVerdictConcern"),
     ("verification", "hmiDisplayAssuranceView", "hmiDisplayVerdictConcern"),
 ])
 def test_shared_hmi_views_explain_their_framing_concern(domain, view, concern):
@@ -274,7 +276,10 @@ def test_shared_hmi_views_explain_their_framing_concern(domain, view, concern):
     explanation = " ".join(" ".join(line.strip().lstrip("*").strip() for line in doc.splitlines()).split())
     explanation = explanation.split(". ", 1)[0].rstrip(".") + "."
     markdown = render_markdown(packages / "shared-assets" / domain)
-    assert f"### `{view}`\n\n{explanation}\n" in markdown
+    if view in {"hmiDisplayNeedsView", "hmiDisplayRequirementsView"}:
+        assert f"- **Concern:** `{concern}` — {explanation}" in _concern_rows(markdown, view)
+    else:
+        assert f"### `{view}`\n\n{explanation}\n" in markdown
 
 
 def test_relative_folder_keeps_named_import_explanations(tmp_path: Path, monkeypatch) -> None:

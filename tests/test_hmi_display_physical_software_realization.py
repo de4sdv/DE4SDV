@@ -1052,7 +1052,7 @@ GAP_DOCS = {
 GUIDE_STATUS = (
     "**Status: proposal.** The shared display has ten planned cases and no case results.")
 GUIDE_NEXT = (
-    "The next model obligation is to establish the bench and retain run and inspection records. Eleven open gaps still need a disposition decision.")
+    "The next model obligation is to establish the bench and retain run and inspection records. All sixteen deferred gaps remain open.")
 GUIDE_HEADING = "## Physical and software realization (Phase 8)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML physical and software realization]({GUIDE_LINK}): the Phase 8 physical and software "

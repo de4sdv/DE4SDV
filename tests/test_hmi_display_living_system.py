@@ -151,7 +151,8 @@ def test_unresolved_gaps_and_assumptions_have_one_owner_and_are_visible():
         assert [p for p in sources() if re.search(rf"\bitem (?:<'[^']+'> )?{name}\b", code(p))] == [owner]
         kind = "IncrementGap" if name in GAPS else "IncrementAssumption"
         body = braced_body(code(owner), f"item {name} : {kind}")
-        assert body.split() == ["doc"], f"{name}: no disposition decision in the snapshot"
+        expected = "doc attribute :>> disposition = LifecycleDisposition::deferred;" if name in GAPS else "doc"
+        assert body.split() == expected.split(), name
         view = braced_body(code(VERIFICATION), "view hmiDisplayAssuranceView")
         assert len(re.findall(rf"\bexpose (?:{PACKAGE}::)?{name};", view)) == 1, name
     assert "part hmiDisplayVerificationEnvironment : System2EngineeringAndAssuranceSystem" in code(VERIFICATION)
@@ -175,9 +176,11 @@ def test_stakeholder_questions_keep_their_types_holders_and_answering_views():
         "StateTable": ("SystemState", ["hmiContentCurrencyConcern"]),
         "PhysicalLogicalMapping": ("PhysicalLogicalMapping", ["hmiRendererAllocationConcern"]),
         "RendererPath": ("PhysicalInternalExchange", ["hmiRendererPathConcern"]),
+        "Needs": ("StakeholderRequirementDefinition", ["hmiContentVarianceConcern"]),
+        "Requirements": ("SystemRequirementDefinition", ["hmiDisplayVerdictConcern"]),
         "Assurance": ("ArgumentationAssurance", ["hmiDisplayVerdictConcern"]),
     }
-    assert set(expected) - {n for _, names in frames.values() for n in names} == {"hmiContentVarianceConcern"}
+    assert set(expected) == {n for _, names in frames.values() for n in names}
     for suffix, (kind, names) in frames.items():
         name = f"view hmiDisplay{suffix}View"
         [owner] = [p for p in sources() if name in code(p)]
@@ -220,6 +223,7 @@ def test_live_guide_points_to_the_system_and_all_open_questions():
     assert "hmi_display_framing.sysml" not in guide and "incrementHasBaselineDecision" not in guide
     assert "baseline/pre-mbple-consolidation-2026-12" in guide
     questions = guide_section("Open display questions")
+    assert "The model defers these eleven gaps to follow-up work." in " ".join(questions.split())
     entries = re.findall(r"(?ms)^- \*\*[^\n]+?\*\*\s+\(`(gapHmi\w+)`\)\.\s+(.*?)(?=^- |\n\n|\Z)", questions)
     assert len(entries) == len(re.findall(r"(?m)^- ", questions)) == len(GAPS)
     assert Counter(re.findall(r"`(gapHmi\w+)`", questions)) == Counter(GAPS)

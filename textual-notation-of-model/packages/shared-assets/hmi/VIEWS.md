@@ -133,12 +133,11 @@ Systems engineers and software developers need the exchanges between the logical
 
 ### `hmiDisplayNeedsView`
 
-Systems engineers and product-line engineers need the stakeholder needs of the HMI display, with their statements and sources.
-
 - **Source:** `hmi_display_needs_requirements.sysml`
 - **Viewpoint:** `selectedNeedsViewpoint` (`StakeholderRequirementDefinitionViewpoint`)
 - **View type:** `TVD::TableView`
-- **Concern:** `hmiDisplayNeedsConcern`
+- **Concern:** `hmiDisplayNeedsConcern` — Systems engineers and product-line engineers need the stakeholder needs of the HMI display, with their statements and sources.
+- **Concern:** `hmiContentVarianceConcern` — Product-line engineers need to see which content of the HMI display is common to the member products and which derives from a member's driving application.
 - **Exposes:** `needPerceivedSceneOnTheDisplay`, `needVehicleSpeedOnTheDisplay`, `needCollisionWarningOnRequest`, `needSpeedAndWarningThroughOutages`, `needNoElementShownAsCurrentWhenItIsNot`, `needRunsIdentifyTheDisplay`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
@@ -161,12 +160,11 @@ Systems engineers and product-line engineers need the stakeholder needs of the H
 
 ### `hmiDisplayRequirementsView`
 
-Verification engineers and open-source reviewers need each requirement of the HMI display traced to the need it derives from.
-
 - **Source:** `hmi_display_needs_requirements.sysml`
 - **Viewpoint:** `selectedHmiRequirementDefinitionViewpoint` (`SystemRequirementDefinitionViewpoint`)
 - **View type:** `TVD::TableView`
-- **Concern:** `hmiDisplayRequirementTraceConcern`
+- **Concern:** `hmiDisplayRequirementTraceConcern` — Verification engineers and open-source reviewers need each requirement of the HMI display traced to the need it derives from.
+- **Concern:** `hmiDisplayVerdictConcern` — Product-line engineers and verification engineers seek a pass or a fail for each applicable requirement and scenario when the evidence supports it.
 - **Exposes:** `reqShowTheSceneAsGiven`, `reqMarkTheObjectTheSystemActsOn`, `reqShowTheVehicleSpeed`, `reqCollisionWarningWhileRequested`, `reqStartEachWarningModeWithinLimit`, `reqShowOutdatedElementsAsOutdated`, `reqShowWarningUnavailableWhileRequestOutdated`, `reqSpeedAndWarningThroughOutages`, `reqRendererSplitAndInputPaths`, `reqRecordDisplayIdentity`
 
 - **Diagram status:** Published from the committed SysIDE SVG.

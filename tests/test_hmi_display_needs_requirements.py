@@ -765,7 +765,7 @@ STATUS = (
 
 #: the guide's next obligation
 NEXT_OBLIGATION = (
-    "The next model obligation is to establish the bench and retain run and inspection records. Eleven open gaps still need a disposition decision.")
+    "The next model obligation is to establish the bench and retain run and inspection records. All sixteen deferred gaps remain open.")
 
 
 
@@ -1071,8 +1071,9 @@ def test_two_tables_frame_the_needs_concern_and_show_needs_and_planned_reviews()
     exposed = {}
     for view in views:
         body = braced_body(code, f"view {view} : TVD::TableView")
+        extra = r"frame\s+hmiContentVarianceConcern\s*;\s*" if view == "hmiDisplayNeedsView" else ""
         assert re.search(rf"\bviewpoint\s+\w+\s*:\s*StakeholderRequirementDefinitionViewpoint\s*\{{\s*frame\s+"
-                         rf"{concerns[0]}\s*;\s*\}}", body), view
+                         rf"{concerns[0]}\s*;\s*{extra}\}}", body), view
         assert "attribute :>> includeReferenceElements = true;" in body, view
         exposed[view] = re.findall(r"\bexpose\s+([^;]+);", body)
     plan_names = list(_plans().values())

@@ -16,10 +16,12 @@ application gives.
 results. The scene and renderer implementation work does not establish a case
 verdict, product admission or compliance.
 
-The model defers five gaps. Three concern scene currency (`GAP-HMI-001`),
-the bench speed feed (`GAP-HMI-002`) and drawing tolerance (`GAP-HMI-003`).
-The other two concern the verification environment (`GAP-HMI-005`) and metric
-speed display (`GAP-HMI-006`). All five remain open. No case has started.
+The model defers sixteen gaps. The five numbered gaps concern scene
+currency (`GAP-HMI-001`), the bench speed feed (`GAP-HMI-002`), drawing
+tolerance (`GAP-HMI-003`), the verification environment (`GAP-HMI-005`) and
+metric speed display (`GAP-HMI-006`). The
+[other eleven gaps](#open-display-questions) cover the display design and
+its use in member products. No case has started.
 
 `HMI-CONFIG-001` binds the display's operating system and hypervisor to the
 selected stack. It does not assign the display software to the
@@ -461,7 +463,8 @@ Comments about `gapHmiWarningPresentation` and `gapHmiWarningAvailability`
 record what Phase 5 fixes of those gaps and what stays open. A renderer that
 cannot give the warning stays open among them. A comment about
 `gapHmiRendererIntegration` records what the criteria ask of System 2. The
-table of the requirements frames `hmiDisplayRequirementTraceConcern`.
+table of the requirements frames `hmiDisplayRequirementTraceConcern` and
+`hmiDisplayVerdictConcern`.
 `tests/test_hmi_display_requirements.py` pins the requirements, their
 derivations, the terms, the comments and the table. The Phase 5 gates check
 that each requirement has a statement, one subject, a derivation from a need
@@ -950,9 +953,9 @@ lists the view.
 
 ## Open display questions
 
-These eleven gaps have no recorded disposition. They are separate from the
-five numbered gaps. The design can choose an approach while the evidence
-or member decision is still missing.
+The model defers these eleven gaps to follow-up work. They are separate
+from the five numbered gaps. A design choice does not supply missing
+evidence or decide which products will use the display.
 
 - **No scene output** (`gapHmiSceneOutput`). At the inspected revision, the
   candidate builds a top-down scene of its lane, its path and its detections
@@ -1060,7 +1063,7 @@ ASIL certification, and this design certifies nothing.
 Phase 3 records no feature-model delta. Review the classification separately.
 
 The next model obligation is to establish the bench and retain run and
-inspection records. Eleven open gaps still need a disposition decision.
+inspection records. All sixteen deferred gaps remain open.
 A recording alone is not a verdict. Missing or partial run evidence remains
 inconclusive. A fail stays a result.
 
