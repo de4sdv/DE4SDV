@@ -1,4 +1,4 @@
-# DE4SDV — Digital Engineering for Software-Defined Vehicle
+# DE4SDV - Digital Engineering for Software-Defined Vehicle
 
 An open-source project for **digitally engineered, configurable, continuously
 certifiable software-defined vehicle (SDV) product lines**. DE4SDV applies
