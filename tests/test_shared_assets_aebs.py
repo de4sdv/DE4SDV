@@ -190,7 +190,8 @@ def test_encounters_start_before_the_threshold_and_distinguish_report_histories(
     story = _encounter_doc("use case approachVehicleTarget : ApproachVehicleTarget")
     assert "monitors risk continuously while enabled" in story
     assert "does not wait for a driving application" in story
-    assert "never reports the car" in _encounter_doc("occurrence missedTarget : Scenario")
+    missed = _encounter_doc("occurrence missedTarget : Scenario")
+    assert "keeps sending commands but never reports the car" in missed
     assert "reports the lead car, then stops reporting it" in _encounter_doc("occurrence lostTargetReport : Scenario")
     assert "No new command arrives" in _encounter_doc("occurrence missingCycle : Scenario")
     assert "asks for too little braking" in _encounter_doc("occurrence weakBraking : Scenario")
@@ -198,6 +199,7 @@ def test_encounters_start_before_the_threshold_and_distinguish_report_histories(
 
 def test_encounters_do_not_count_ordinary_braking_as_an_emergency_intervention():
     meaning = _encounter_doc("occurrence def VehicleTargetEncounter :> Scenario")
+    assert "the driver receives a collision warning" in meaning
     assert "the vehicle brakes in response to an AEBS emergency request" in meaning
     assert "Ordinary braking by the driver or the driving application does not count" in meaning
     assert "A request alone establishes neither result" in meaning
