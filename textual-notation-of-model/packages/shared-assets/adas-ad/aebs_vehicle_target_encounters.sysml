@@ -14,9 +14,9 @@ package DE4SDV_AEBSVehicleTargetOperationalContext {
   private import Views::asTreeDiagram;
 
   concern missedIntervention : OperationalStoryConcern {
-    doc /* If the driving application does too little, can the driver still
-         * receive a warning in time? Can the vehicle still brake to protect
-         * its occupants and the people in the car ahead? */
+    doc /* If the driving application does too little, can the vehicle still
+         * warn the driver and brake in time? Consider both the occupants
+         * and the people in the car ahead. */
     subject vehicle : AEBSSubjectVehicle;
     stakeholder driver : RoadUser;
     stakeholder occupant : VehicleOccupant;
@@ -70,8 +70,10 @@ package DE4SDV_AEBSVehicleTargetOperationalContext {
   occurrence def VehicleTargetEncounter :> Scenario {
     doc /* Draft expectations over one approach, not measured outcomes or
          * activation rules. A warning means the driver receives a collision
-         * warning. Emergency braking means the vehicle applies the brakes
-         * for this threat. A request alone establishes neither result. */
+         * warning. Emergency braking means the vehicle brakes in response
+         * to an AEBS emergency request. Ordinary braking by the driver or
+         * the driving application does not count. A request alone establishes
+         * neither result. */
     attribute driverWarningExpected : Boolean;
     attribute emergencyBrakingExpected : Boolean;
   }
@@ -107,22 +109,23 @@ package DE4SDV_AEBSVehicleTargetOperationalContext {
     attribute :>> driverWarningExpected = false;
     attribute :>> emergencyBrakingExpected = false;
   }
-  // Review the bend and turn separately. The driving reference does not
-  // declare these conditions. The blocked turn is a contrast, not guidance.
+  // The reference driving candidate excludes the tight bend with guard
+  // pipes and the turn at a corner. The blocked turn is a contrast, not guidance.
   occurrence stationaryCarBeyondBend : VehicleTargetEncounter {
-    doc /* The road bends away. A car stands straight ahead beyond the outer
-         * barrier. The vehicle follows the bend and passes clear of both. */
+    doc /* A car stands straight ahead just outside the guard pipes on the
+         * outer edge of a tight bend. The vehicle follows the bend and
+         * passes clear of both the pipes and the car. */
     attribute :>> driverWarningExpected = false;
     attribute :>> emergencyBrakingExpected = false;
   }
   occurrence turningCarClearsPath : VehicleTargetEncounter {
-    doc /* The lead car slows and turns off. The vehicle continues straight.
-         * The car clears the path with room to spare. No threat develops. */
+    doc /* The lead car slows and turns off at a corner. The vehicle continues
+         * straight. The car clears the path with room to spare. No threat develops. */
     attribute :>> driverWarningExpected = false;
     attribute :>> emergencyBrakingExpected = false;
   }
   occurrence turningCarBlocksPath : VehicleTargetEncounter {
-    doc /* The same turn starts, but the car stops partly across the path.
+    doc /* The same turn at the corner starts, but the car stops partly across the path.
          * There is time to warn. Without emergency braking the vehicle
          * will strike the car. */
     attribute :>> driverWarningExpected = true;
@@ -144,9 +147,12 @@ package DE4SDV_AEBSVehicleTargetOperationalContext {
     to stationaryCarInPath, stationaryCarBesidePath;
 
   occurrence weakBraking : Scenario {
-    doc /* The application asks for too little braking. Compare the remaining
-         * risk with and without effective driver braking after the warning. */
+    doc /* The application asks for too little braking. Can the vehicle still
+         * warn and brake in time for the stationary car? For the slower car,
+         * compare the risk with and without effective driver braking after
+         * the warning. */
   }
+  dependency stationaryUnderbraking from weakBraking to stationaryCarInPath;
   dependency weakBrakingContrast from weakBraking
     to slowerCarWithConflict, driverSlowsAfterWarning;
 

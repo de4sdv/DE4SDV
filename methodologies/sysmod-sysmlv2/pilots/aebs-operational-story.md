@@ -29,8 +29,9 @@ assigns trace maintenance to the engineering team, not the vehicle.
 
 Read `approachVehicleTarget` in the [vehicle-target encounters](../../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_vehicle_target_encounters.sysml).
 It uses the same vehicle, driver, target and road. The original story covers
-the same-lane response. The new story also covers approaches where the
-vehicle should neither warn nor brake. These are draft expectations.
+the same-lane response. The new story also covers approaches that need
+neither a collision warning nor emergency braking. Ordinary braking may
+still be necessary. These are draft expectations.
 
 Ask the driver, occupants and other road users about both missed and
 unnecessary intervention. Follow each `Contrast` dependency to its two
@@ -45,10 +46,10 @@ as references for the following comparisons, not as evidence for AEBS:
 
 | Reference | Initial speeds in km/h | What changes the expected response? |
 | --- | --- | --- |
-| `SC-DRIVING-012` | 20, 42 or 60 towards a stopped car | Move the car from the lane to the roadside. |
+| `SC-DRIVING-012` | 20, 42 or 60 towards a stopped car | Check a missing report, a missing cycle and too little braking in the lane. Move the car to the roadside with the same missing report. |
 | `SC-DRIVING-013` | 30 or 60 behind a car at 20 | Compare early slowing, a driver response to a warning and too little braking. |
-| `SC-DRIVING-014` | 30 towards a bend | Follow the curved path past the car outside the barrier. |
-| `SC-DRIVING-015` | 40 behind a turning car | Compare a clear path with a turn that leaves the car in the way. |
+| `SC-DRIVING-014` | 30 towards a tight bend | Follow the curved path past the car just outside the guard pipes. |
+| `SC-DRIVING-015` | 40 behind a car turning at a corner | Compare a clear path with a turn that leaves the car in the way. |
 
 Report the bend and turn separately. These guidance situations lie outside
 the driving candidate's declared conditions. The speeds are comparison

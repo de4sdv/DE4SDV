@@ -219,7 +219,7 @@ Reviewers need available and partial mappings separated from blocked and missing
 
 - **Source:** `aebs_vehicle_target_encounters.sysml`
 - **Viewpoint:** `encounterStory` (`OperationalStoryViewpoint`)
-- **Concern:** `missedIntervention` — If the driving application does too little, can the driver still receive a warning in time?
+- **Concern:** `missedIntervention` — If the driving application does too little, can the vehicle still warn the driver and brake in time?
 - **Concern:** `unnecessaryIntervention` — Can the vehicle avoid a false collision warning and sudden braking that could startle the driver, injure an occupant or put following traffic at risk?
 - **Exposes:** `DE4SDV_AEBSVehicleTargetOperationalContext::approachVehicleTarget`, `DE4SDV_AEBSVehicleTargetOperationalContext::stationaryCarInPath`, `DE4SDV_AEBSVehicleTargetOperationalContext::stationaryCarBesidePath`, `DE4SDV_AEBSVehicleTargetOperationalContext::slowerCarWithConflict`, `DE4SDV_AEBSVehicleTargetOperationalContext::driverSlowsAfterWarning`, `DE4SDV_AEBSVehicleTargetOperationalContext::slowerCarWithoutConflict`, `DE4SDV_AEBSVehicleTargetOperationalContext::stationaryCarBeyondBend`, `DE4SDV_AEBSVehicleTargetOperationalContext::turningCarClearsPath`, `DE4SDV_AEBSVehicleTargetOperationalContext::turningCarBlocksPath`, `DE4SDV_AEBSVehicleTargetOperationalContext::missedTarget`, `DE4SDV_AEBSVehicleTargetOperationalContext::weakBraking`, `DE4SDV_AEBSVehicleTargetOperationalContext::missingCycle`, `DE4SDV_AEBSVehicleTargetOperationalContext::lostTargetReport`
 - **Depth:** `1`

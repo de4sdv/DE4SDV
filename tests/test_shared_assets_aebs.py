@@ -56,10 +56,14 @@ def test_vehicle_story_keeps_the_scope_of_the_original_encounter():
     assert "Explain action or non-action against the selected assumptions" in scope
 
 
-def _encounters() -> str:
+def _encounter_source() -> str:
     source = ADAS / "aebs_vehicle_target_encounters.sysml"
     assert source.is_file(), "missing vehicle-target alternatives to the same-lane story"
-    code = code_with_offsets(source.read_text(encoding="utf-8"))
+    return source.read_text(encoding="utf-8")
+
+
+def _encounters() -> str:
+    code = code_with_offsets(_encounter_source())
     code = " ".join(re.sub(r"\bdoc\b", "", code).split())
     package = "package DE4SDV_AEBSVehicleTargetOperationalContext"
     assert code.startswith(package + " {")
@@ -76,8 +80,10 @@ def _direct_members(body: str) -> str:
 
 
 def _member_body(scope: str, declaration: str) -> str:
-    assert declaration + " ;" in _direct_members(scope), declaration
-    return _body(scope, declaration)
+    [header] = re.finditer(re.escape(declaration) + r" \{", scope)
+    prefix = scope[:header.start()]
+    assert prefix.count("{") == prefix.count("}"), declaration
+    return braced_body(scope[header.start():], declaration).strip()
 
 
 def test_encounters_separate_warning_and_braking_for_each_road_outcome():
@@ -97,7 +103,7 @@ def test_encounters_separate_warning_and_braking_for_each_road_outcome():
     [targets] = re.findall(r"\bdependency roadAlternatives from approachVehicleTarget to ([^;]+);", members)
     assert Counter(targets.split(", ")) == Counter(expected.keys())
     for name, (warning, braking) in expected.items():
-        body = _body(code, f"occurrence {name} : VehicleTargetEncounter")
+        body = _member_body(code, f"occurrence {name} : VehicleTargetEncounter")
         assert _statements(body) == Counter([
             f"attribute :>> driverWarningExpected = {warning}",
             f"attribute :>> emergencyBrakingExpected = {braking}",
@@ -149,12 +155,52 @@ def test_encounters_challenge_the_same_application_history_on_different_roads():
     expected = {
         "mitigationReference": ("approachVehicleTarget", "DE4SDV_AEBSOperationalContext::vehicleTargetForwardCollisionStory"),
         "missedTargetContrast": ("missedTarget", "stationaryCarInPath, stationaryCarBesidePath"),
+        "stationaryUnderbraking": ("weakBraking", "stationaryCarInPath"),
         "weakBrakingContrast": ("weakBraking", "slowerCarWithConflict, driverSlowsAfterWarning"),
         "missingCycleContrast": ("missingCycle", "stationaryCarInPath, stationaryCarBeyondBend"),
         "lostReportContrast": ("lostTargetReport", "turningCarBlocksPath, turningCarClearsPath"),
     }
     links = re.findall(r"\bdependency (?!roadAlternatives )([\w]+) from (\w+) to ([^;]+);", code)
     assert Counter(links) == Counter((name, *ends) for name, ends in expected.items())
+
+
+def _encounter_text(declaration: str) -> str:
+    """Use masked offsets to read only the named declaration's own text."""
+    raw = _encounter_source()
+    code = code_with_offsets(raw)
+    [header] = re.finditer(re.escape(declaration) + r"\s*\{", code)
+    start = header.end()
+    end = start + len(braced_body(code[header.start():], declaration))
+    return raw[start:end]
+
+
+def _encounter_doc(declaration: str) -> str:
+    doc = re.match(r"\s*doc\s*/\*(.*?)\*/", _encounter_text(declaration), re.DOTALL)
+    assert doc, declaration
+    return " ".join(doc[1].replace("*", "").split())
+
+
+def test_encounters_start_before_the_threshold_and_distinguish_report_histories():
+    text = _encounter_text("use case def ApproachVehicleTarget :> SYSMODSystemUseCaseBase")
+    masked = code_with_offsets(text)
+    [trigger] = re.finditer(r"\battribute redefines ucTrigger\s*=", masked)
+    prefix = masked[:trigger.start()]
+    assert prefix.count("{") == prefix.count("}")
+    assert re.match(r'\s*"The vehicle approaches a car ahead or beside its path\."\s*;', text[trigger.end():])
+    story = _encounter_doc("use case approachVehicleTarget : ApproachVehicleTarget")
+    assert "monitors risk continuously while enabled" in story
+    assert "does not wait for a driving application" in story
+    assert "never reports the car" in _encounter_doc("occurrence missedTarget : Scenario")
+    assert "reports the lead car, then stops reporting it" in _encounter_doc("occurrence lostTargetReport : Scenario")
+    assert "No new command arrives" in _encounter_doc("occurrence missingCycle : Scenario")
+    assert "asks for too little braking" in _encounter_doc("occurrence weakBraking : Scenario")
+
+
+def test_encounters_do_not_count_ordinary_braking_as_an_emergency_intervention():
+    meaning = _encounter_doc("occurrence def VehicleTargetEncounter :> Scenario")
+    assert "the vehicle brakes in response to an AEBS emergency request" in meaning
+    assert "Ordinary braking by the driver or the driving application does not count" in meaning
+    assert "A request alone establishes neither result" in meaning
 
 
 def test_vehicle_story_binds_only_the_subject_and_its_operational_partners():
