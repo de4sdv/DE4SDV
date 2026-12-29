@@ -183,10 +183,18 @@ def _encounter_doc(declaration: str) -> str:
 def test_encounters_start_before_the_threshold_and_distinguish_report_histories():
     text = _encounter_text("use case def ApproachVehicleTarget :> SYSMODSystemUseCaseBase")
     masked = code_with_offsets(text)
-    [trigger] = re.finditer(r"\battribute redefines ucTrigger\s*=", masked)
-    prefix = masked[:trigger.start()]
-    assert prefix.count("{") == prefix.count("}")
-    assert re.match(r'\s*"The vehicle approaches a car ahead or beside its path\."\s*;', text[trigger.end():])
+    expected = {
+        "ucTrigger": "The vehicle approaches a car ahead or beside its path.",
+        "ucResult": (
+            "The vehicle warns the driver when needed and brakes if the remaining risk "
+            "warrants it and the driver does not override."
+        ),
+    }
+    for name, value in expected.items():
+        [assignment] = re.finditer(rf"\battribute redefines {name}\s*=", masked)
+        prefix = masked[:assignment.start()]
+        assert prefix.count("{") == prefix.count("}"), name
+        assert re.match(rf'\s*"{re.escape(value)}"\s*;', text[assignment.end():]), name
     story = _encounter_doc("use case approachVehicleTarget : ApproachVehicleTarget")
     assert "monitors risk continuously while enabled" in story
     assert "does not wait for a driving application" in story
