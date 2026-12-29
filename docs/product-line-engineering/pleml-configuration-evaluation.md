@@ -34,12 +34,22 @@ only (ADR 0011). For each feature tree it decides:
   owner owns bound variations, and no `#FeatureBinding` targets a derived
   variant. `#DerivedVariantBinding` links pair-specific shared-asset elements
   to one derived variant ([ADR 0027](../architecture-decisions/0027-bind-varying-elements-in-the-feature-models.md)).
+  A requirement can also depend on its subject. For example, the receipt
+  reports `derived-variant+subject` when both the derived variant and the
+  subject constrain the requirement. This is one link, not two. For both
+  `direct` and `derived-variant`, the report names the first applicable
+  condition in this order: subject, verified requirement, container.
+  The evaluator still checks all applicable conditions. A subject adds no
+  condition if it inherits only the condition of the requirement or case
+  that names it. This also applies through a typed part.
 - **derivation.** A `DerivedVariation` dependency names a shared-asset variation
   and its source groups, and each `DerivationRule` dependency names one variant
   and its premises. The agreement check is total over every source pair:
   exactly one rule or exactly one pair exclusion. A valid configuration derives
   exactly one variant per derived variation; no matching rule, or several,
-  rejects it.
+  rejects it. A rule result must reach the same shared root by the same
+  path as a directly bound choice at that location. A matching name on a
+  method definition does not establish that path.
 - **admission.** The governed scope of ADR 0014 stays the admission authority,
   so a valid configuration may still not be admitted. Admission requires
   validity: an invalid configuration is never admitted. Its admission record
@@ -75,6 +85,24 @@ Each operand sits in another branch. Both constraints apply when their owner is
 selected. Neither applies when the owner is deselected, omitted or under a
 deselected feature. An empty operand B is refused. Other cases check the
 binding time and the features-only rule below the root.
+
+## Parts inside optional assemblies
+
+A feature can select parts in more than one assembly. For named parts that
+the evaluator reaches from a declared projection root, an absent assembly
+cannot supply a part. This applies to parts inside the assembly usage and
+to parts that its definition supplies. For example, a winter option can
+still select a cab heater when the product has no sensor to heat. The option
+stays selected. The sensor heater, its requirement and the case that verifies
+it are inactive.
+
+If several projected usages share a definition, a requirement on an unbound
+part of that definition can still apply through another active usage. A
+selected variant can supply that part if its assembly is present. This does
+not create a second path for a redefinition in the generated product. A
+part can be active in the variant while its optional slot in an absent
+assembly resolves to `[0]`. The evaluator rejects a binding on a part with
+multiple projection paths.
 
 ## Admission
 
@@ -298,11 +326,51 @@ SDV feature model (`tests/test_ple_authority_model.py`). The writer reads its
 inputs from the evaluated configuration (`writer_inputs`): the projection name,
 the folded description, and the explicit optional states.
 
+The selected variant supplies members of its own type and of the variation's
+type. An independent requirement usage, a locally bound assembly or a
+separate `require` reference can keep a requirement active when another
+route is absent. An assumption cannot supply that route. A path that only
+another feature tree controls cannot add or remove a local obligation.
+A subject can constrain a requirement without supplying its enclosing part.
+For example, a requirement inside an optional assembly can refer to a
+signal that every product has. The signal does not select the assembly.
+If the assembly supplies the subject instead, that subject cannot give
+the requirement a second route around the assembly.
+For example, a spare can supply a signal without supplying the specific
+subset that the requirement owns. A check that needs that subset cannot
+activate the requirement by referring back to it. If a selected spare
+supplies the actual subject, the obligation can apply through that spare.
+It remains conditional unless an independent route needs no selection.
+Once the check has independent support, the requirement can refer to a
+part it owns. For example, an alert can use a reading from its own unit.
+A disabled backup of the same type does not remove that reading. A feature
+that disables the unit's type does. If a holder also uses `require` to refer
+to a component it owns, the reference does not replace the owned path.
+If one check requires a second check, the second still needs its own input.
+It cannot supply that input by requiring a peer that inherits the same
+signal. An independent supplier of that signal can enable the second check.
+The receipt attributes the enclosing choice to the container.
+It attributes a choice to the subject only if the subject adds a condition.
+
+A requirement with only a short name follows its container but does not
+add a path for the writer to redefine.
+
+Use `--format legacy` only for flat part models. One shared-assets document
+can still contain an optional part or a nested selection. The flat writer
+cannot express those decisions or preserve a root other than a part
+definition. It also omits the lists of active requirements and verification
+cases. The configurator rejects legacy output when the model needs these
+decisions or either list has entries. Leave the format on `auto` or select
+`--format pleml` for unified output.
+
 For unified output (`--format pleml` or automatic selection of that format),
 the configurator checks `OnlyRedefinedFeatures` before it writes the model.
 Each projected root may redefine only the paths in its receipt and their
 enclosing usages. A `[0]` usage excludes its descendants. The writer checks
-the keyword at each level of a path. If a path omits an enclosing keyword,
+the keyword at each level of a path. It writes `perform action` for a
+`PerformActionUsage` and `action` for an `ActionUsage`. These keywords
+are not interchangeable. The former keeps the performance referential.
+If a path omits an enclosing keyword,
 the writer uses the selection for that usage or the keyword from another
 path to it. It defaults to `part` only if neither supplies a keyword.
 It rejects conflicting keywords, new members, duplicate or missing paths,
@@ -312,6 +380,13 @@ formatting comments and emits only the member blocks that it checked.
 Syside still has to resolve the redefinitions against the
 shared assets. The check does not change admission or convert legacy
 projections.
+
+The evaluator and the writer require one shared definition for each
+projection root. They use the package and owner together. They reject a
+missing definition, two matching definitions, or a repeated root in the
+same feature model. A method definition cannot supply a product root.
+The writer checks the type of each root before it selects a format. It
+rejects a missing or unsupported type instead of assuming a part.
 
 Each reason of an evaluated configuration records where it applies as data
 beside its prose. `features` lists the tree features it names. For a

@@ -60,13 +60,14 @@ def test_nine_committed_projections_name_their_configuration() -> None:
 
 
 @pytest.mark.parametrize("document", sorted(PROJECTIONS), ids=lambda document: Path(document).stem)
-def test_each_committed_projection_regenerates_from_its_receipt(document: str, tmp_path: Path) -> None:
+@pytest.mark.parametrize("options", [(), ("--format", "legacy")], ids=["default", "legacy"])
+def test_each_committed_projection_regenerates_from_its_receipt(document: str, tmp_path: Path, options) -> None:
     receipt = _receipt_of(document)
     output = tmp_path / "projection.sysml"
-    result = _run("--receipt", str(receipt), "--configuration", document, "--output", str(output))
+    result = _run("--receipt", str(receipt), "--configuration", document, "--output", str(output), *options)
     assert result.returncode == 0, result.stderr
+    assert output.read_bytes() == PROJECTIONS[document].read_bytes()
     text = output.read_text(encoding="utf-8")
-    assert text == PROJECTIONS[document].read_text(encoding="utf-8")
     assert f" * Receipt: {receipt.relative_to(ROOT).as_posix()}\n" in text
     assert f" * Feature configuration: {document} (" in text
     assert "projection from PLEML configuration receipt." in text
@@ -90,6 +91,17 @@ def _unified_inputs() -> dict:
 
 def _unified_example() -> str:
     return configurator.render_pleml_product_model(**_unified_inputs())
+
+
+@pytest.mark.parametrize("kind", [None, "UnknownDefinition"])
+def test_unified_writer_never_guesses_a_root_keyword(kind):
+    inputs = _unified_inputs()
+    key = "Contracts::Needs"
+    assert inputs["root_kinds"].pop(key) == "RequirementDefinition"
+    if kind is not None:
+        inputs["root_kinds"][key] = kind
+    with pytest.raises(ValueError, match="projection root Contracts::Needs"):
+        configurator.render_pleml_product_model(**inputs)
 
 
 def test_unified_writer_rejects_repeated_projection_root():
@@ -137,6 +149,29 @@ def test_unified_writer_uses_supplied_ancestor_kind_across_siblings(typed_first)
     text = configurator.render_pleml_product_model(**inputs)
     assert text.count("requirement :>> group {") == 1
     assert "requirement :>> left[1];" in text and "requirement :>> right[1];" in text
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_unified_writer_preserves_the_performer_on_a_nested_path(monkeypatch, enabled):
+    inputs = _unified_inputs()
+    entries = inputs["optional_entries_by_owner"]["Assets::Vehicle"]
+    entries.extend([(("observe", "sample"), "item", 1, ("perform action",)),
+                    (("observe",), "perform action", int(enabled), ())])
+    text = configurator.render_pleml_product_model(**inputs)
+    if enabled:
+        assert "perform action :>> observe[1] {\n      item :>> sample[1];\n    }" in text
+    else:
+        assert "perform action :>> observe[0];" in text
+        assert "item :>> sample" not in text
+
+    original = configurator._render_redefinition_tree
+
+    def drop_perform(*args, **kwargs):
+        return [line.replace("perform action :>>", "action :>>") for line in original(*args, **kwargs)]
+
+    monkeypatch.setattr(configurator, "_render_redefinition_tree", drop_perform)
+    with pytest.raises(ValueError, match="OnlyRedefinedFeatures: Assets::Vehicle: unexpected redefinition"):
+        configurator.render_pleml_product_model(**inputs)
 
 
 def test_unified_writer_emits_the_members_it_checked(monkeypatch):

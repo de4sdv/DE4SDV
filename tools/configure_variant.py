@@ -197,7 +197,7 @@ SYSML_USAGE_KEYWORDS = {
     "PartUsage": "part",
     "RequirementUsage": "requirement",
     "ActionUsage": "action",
-    "PerformActionUsage": "action",
+    "PerformActionUsage": "perform action",
     "OccurrenceUsage": "occurrence",
     "PortUsage": "port",
     "ItemUsage": "item",
@@ -364,7 +364,7 @@ def _check_only_redefined_features(owner, expected, lines):
         if statement == "}" and prefix:
             prefix = prefix[:-1]
             continue
-        match = re.match(r"(\w+) :>> (\w+)", statement)
+        match = re.match(r"(perform action|\w+) :>> (\w+)", statement)
         if not match or match[1] not in SYSML_USAGE_KEYWORDS.values():
             raise ValueError(f"OnlyRedefinedFeatures: {owner}: unexpected member under {prefix!r}: {statement!r}")
         path = (*prefix, match[2])
@@ -374,6 +374,15 @@ def _check_only_redefined_features(owner, expected, lines):
             prefix = path
     if prefix or expected:
         raise ValueError(f"OnlyRedefinedFeatures: {owner}: unclosed path {prefix!r} or missing members {sorted(expected)}")
+
+
+def _validate_root_kinds(projections, root_kinds):
+    """Never infer a part from missing or unsupported definition metadata."""
+    for projection in projections:
+        key = f"{projection['package']}::{projection['owner']}"
+        kind = root_kinds.get(key) if root_kinds else None
+        if not isinstance(kind, str) or kind not in SYSML_DEF_KEYWORDS:
+            raise ValueError(f"projection root {key} has no supported definition type")
 
 
 def render_pleml_product_model(
@@ -418,6 +427,7 @@ def render_pleml_product_model(
     ]
     # Imports, owner checks and root emission must see the same projections.
     projections = tuple(projections)
+    _validate_root_kinds(projections, root_kinds)
     owner_name_counts = {}
     for proj in projections:
         owner_name_counts[proj["owner"]] = owner_name_counts.get(proj["owner"], 0) + 1
@@ -465,9 +475,9 @@ def render_pleml_product_model(
 
     for index, (_orig_idx, proj) in enumerate(ordered_projections):
         owner_key = f"{proj['package']}::{proj['owner']}"
-        root_kind = root_kinds.get(owner_key, "PartDefinition")
+        root_kind = root_kinds[owner_key]
         is_req_root = root_kind == "RequirementDefinition"
-        def_kw = SYSML_DEF_KEYWORDS.get(root_kind, "part def")
+        def_kw = SYSML_DEF_KEYWORDS[root_kind]
         owner_collides = owner_name_counts.get(proj["owner"], 0) > 1
         super_ref = owner_key if owner_collides else proj["owner"]
         disambig = f"{proj['package']}_{proj['owner']}" if owner_collides else proj["owner"]
@@ -661,33 +671,10 @@ def _resolve_binding_item(derived_item, by_pair, by_name):
 
 def _root_metatypes(model, payload):
     """Identify the serialized metatype (e.g. PartDefinition vs RequirementDefinition) of each projection root."""
+    from de4sdv.semantic import pleml_configuration, pleml_receipts
+
     projections = model.get("projections") or ([model["projection"]] if model.get("projection") else [])
-    wanted = {(proj["package"], proj["owner"]) for proj in projections if proj}
-    by_id = {elem["@id"]: elem for elem in payload.get("elements") or ()}
-    element_sources = payload.get("element_sources") or {}
-    model_sources = set(payload.get("model_sources") or ())
-    kinds = {}
-    for elem in by_id.values():
-        elem_type = elem.get("@type")
-        if elem_type not in SYSML_DEF_KEYWORDS:
-            continue
-        if element_sources.get(elem["@id"]) in model_sources:
-            continue
-        name = elem.get("declaredName") or elem.get("name")
-        if not name:
-            continue
-        rel_ref = elem.get("owningRelationship")
-        rel_id = rel_ref.get("@id") if isinstance(rel_ref, dict) else None
-        rel = by_id.get(rel_id) if rel_id else None
-        owner_ref = rel.get("owningRelatedElement") if isinstance(rel, dict) else None
-        owner_id = owner_ref.get("@id") if isinstance(owner_ref, dict) else None
-        owner = by_id.get(owner_id) if owner_id else None
-        if not isinstance(owner, dict) or owner.get("@type") not in {"Package", "LibraryPackage"}:
-            continue
-        pkg_name = owner.get("declaredName") or owner.get("name")
-        if (pkg_name, name) in wanted:
-            kinds[f"{pkg_name}::{name}"] = elem_type
-    return kinds
+    return pleml_configuration.projection_root_metatypes(projections, payload, scope_source=pleml_receipts.SCOPE_SOURCE)
 
 
 def _is_extended_product_model(model, configuration):
@@ -696,7 +683,8 @@ def _is_extended_product_model(model, configuration):
         return True
     if model.get("element_bindings") or model.get("derived_variant_bindings"):
         return True
-    if configuration.get("optional_resolutions") or configuration.get("active_requirements"):
+    if (configuration.get("optional_resolutions") or configuration.get("active_requirements")
+            or configuration.get("active_verification_cases")):
         return True
     for item in configuration.get("derived_variants") or ():
         if item.get("variation_kind") not in (None, "PartUsage"):
@@ -765,11 +753,9 @@ def receipt_projection(receipt_path, receipt, model, configuration, writer,
                        shared_assets, root=REPO_ROOT, output_format="auto"):
     """Render the product model of one valid configuration of a receipt that holds, with the writer.
 
-    When ``output_format == "legacy"`` (or ``"auto"`` on a legacy single-owner
-    receipt), emits the exact legacy flat projection for byte-for-byte
-    compatibility. When ``output_format == "pleml"`` (or ``"auto"`` on a
-    multi-layer / ADR 0027 receipt), emits a unified ``@PLEML::FCFGB`` SysML v2
-    product model.
+    Keep the flat projection byte-compatible for legacy part models. Reject
+    explicit legacy output when it would lose the root type, selections or case summary.
+    Automatic output uses the unified ``@PLEML::FCFGB`` form in those cases.
     """
     name = configuration["projection_name"]
     if not configuration["valid"]:
@@ -779,9 +765,18 @@ def receipt_projection(receipt_path, receipt, model, configuration, writer,
     if output_format not in {"auto", "legacy", "pleml"}:
         raise ValueError(f"unknown output format '{output_format}'")
 
-    use_pleml = output_format == "pleml" or (
-        output_format == "auto" and _is_extended_product_model(model, configuration)
+    projections = model.get("projections") or ([model["projection"]] if model.get("projection") else [])
+    if not projections:
+        raise ValueError(f"feature model {model['feature_model']} carries no projection metadata")
+    root_kinds = writer.get("root_kinds") or {}
+    _validate_root_kinds(projections, root_kinds)
+    requires_pleml = (
+        _is_extended_product_model(model, configuration)
+        or any(kind != "PartDefinition" for kind in root_kinds.values())
     )
+    if output_format == "legacy" and requires_pleml:
+        raise ValueError("legacy projection supports only flat part models; use --format pleml")
+    use_pleml = output_format == "pleml" or requires_pleml
     digests = {item["path"]: item["sha256"] for item in receipt["sources"]}
     receipt_path = Path(receipt_path)
     shared_docs = list(shared_assets) if isinstance(shared_assets, (list, tuple)) else [shared_assets]
@@ -816,9 +811,6 @@ def receipt_projection(receipt_path, receipt, model, configuration, writer,
             derived_ids_by_part, capability_annotations, provenance, RECEIPT_SOURCE,
         )
 
-    projections = model.get("projections") or ([model["projection"]] if model.get("projection") else [])
-    if not projections:
-        raise ValueError(f"feature model {model['feature_model']} carries no projection metadata")
     default_owner = f"{projections[0]['package']}::{projections[0]['owner']}"
 
     features = model["features"]
@@ -925,7 +917,7 @@ def receipt_projection(receipt_path, receipt, model, configuration, writer,
         feature_model_name=model.get("feature_model"),
         description=writer["description"],
         projections=projections,
-        root_kinds=writer.get("root_kinds") or {},
+        root_kinds=root_kinds,
         variant_entries_by_owner=variant_entries_by_owner,
         optional_entries_by_owner=optional_entries_by_owner,
         derived_ids_by_variation=derived_ids_by_variation,
@@ -1031,7 +1023,7 @@ def main():
     )
     parser.add_argument(
         "--format", choices=("auto", "legacy", "pleml"), default="auto",
-        help="Output format: auto (default), legacy flat projection, or unified @PLEML::FCFGB product model"
+        help="Output format: auto (default), legacy (flat part models only), or unified @PLEML::FCFGB product model"
     )
     main_receipt(parser.parse_args())
 
