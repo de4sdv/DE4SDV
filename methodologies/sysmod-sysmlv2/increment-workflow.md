@@ -756,6 +756,60 @@ A successful readiness probe establishes only that the enabling system passed
 the stated gate. It does not prove target-runtime interoperability, product
 acceptance, safety, certification, or production readiness.
 
+## Review a decision that uses trained models
+
+After a file change, a process can still use the previous model. A network
+can also run without contributing a measurement to a decision. Use the
+existing realization and evidence records to check both questions. This
+review adds no phase or automated Method Check.
+
+**Phase 8: What should the build use?** For each role, link the software
+realization to the candidate build and its configuration. Identify the
+intended trained model by a digest of its contents. Include any separate
+weights and the settings that affect inference. Name the runtime, execution
+target and input and output contracts. Show how the software combines or
+selects results, which component can issue a command and when state resets.
+
+Keep product choices in the feature model and feature configurations.
+A new revision of the weights alone is not a new feature. Two builds can
+select the same application and still use different weights.
+
+**Phase 10: What did the decision use?** For each claim that depends on a
+trained model, compare the run with the intended build:
+
+1. Match the contents the loader read to the intended digest for each role.
+   A path or an earlier file check cannot establish that match.
+2. Link each relevant call to the loaded model, its inputs and its output.
+   Distinguish sessions across reloads, even when the file name stays the same.
+3. Trace the decision back to the results the consumer accepted or rejected.
+   If the consumer retains state, include earlier updates since the last reset.
+4. Compare the observed runtime, target and settings with the build record.
+   Record any mismatch. If a link is missing, record a gap for that claim.
+   A matching output alone does not establish which model contributed to it.
+
+**After a change**, use both searches below. A digest search alone misses
+runs where no one recorded what the loader read.
+
+1. Find the affected digests in build records and run records. Include
+   builds that specify the model and sessions that loaded it, even if the
+   build specified a different model.
+2. List the roles and configurations that could use the changed model.
+   Check their builds and runs even when neither record names the digest.
+   If the evidence neither confirms nor rules out use, mark it as unknown.
+   For example, a file check before launch cannot rule out a replacement
+   at the same path.
+
+For each configuration, distinguish intended use, observed use and gaps.
+Follow possible effects through retained state until a confirmed reset.
+Trace the consumers to the requirements and verification cases. State which
+checks to repeat and why. If the records cannot establish the full set of
+consumers, report that limit. Keep each earlier verdict with its original
+configuration, build and run.
+
+For example, a path estimator can run but supply no usable path. Another
+network can still supply curvature. An unchanged warning request would hide
+that difference. See the [evidence examples](../../docs/evidence-management.md#trained-models-in-driving-applications).
+
 ## Increment sizes
 
 Use the smallest size that produces useful evidence:
