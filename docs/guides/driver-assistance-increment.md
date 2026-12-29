@@ -1279,6 +1279,24 @@ authorization for the campaign. Before running, also verify a bounded shutdown
 with the evidence exported first. Starting this increment launches no compute
 and authorizes no spend.
 
+## Which network results reached a decision?
+
+The candidate record identifies the files before launch. A file can change
+while a running session still uses the previous model. A network can also
+run without contributing a measurement to a particular filter update.
+
+Use the [CPU experiment](../../implementation/driver-assistance-bench/identity-recorder/README.md#trace-a-decision-on-the-host)
+to distinguish these cases. It traces synthetic inputs through the three
+networks, both fusion functions and the warning request calculation.
+It does not run the vehicle or change the S1 evidence.
+
+For a change to AutoSteer, review more than steering. The fitted path can
+affect curvature, the speed limit, acceleration and the warning request.
+Check candidate identity first. Then review braking demand, impact speed,
+unwarranted requests or braking, and warning timing in the case table above.
+Check the display separately if the request or its timing can change. The experiment gives
+none of these cases a verdict.
+
 ## Check the framing change
 
 Run `sysand sync`, `python scripts/check_repo.py`, and

@@ -133,6 +133,70 @@ VISIONPILOT_CLONE=<clone holding 014e0e7a> python -m pytest -q implementation/dr
 
 The suite is registered in `tools/run_bench_unit_tests.py`.
 
+## Trace a decision on the host
+
+Which network results did the filters use? The startup record cannot answer this question.
+The optional [probe](tests/inference_witness.py) runs outside the driving build.
+It uses synthetic images, a synthetic projection, a speed of 15 m/s and a limit of 20 m/s.
+It reads local Git objects through a temporary repository with no remotes.
+If a required object is missing, the probe stops instead of fetching it.
+
+Use a Linux x86-64 host with Python 3.11, Git 2.31 or later, g++ with C++17, pkg-config and OpenCV 4.6.0.
+Install the OpenCV libraries on the system search paths for the linker and the runtime loader.
+Use the clone and ONNX Runtime SDK from the [bench pins](../score-build/pins.sh).
+The clone must contain the source files and weights. The SDK needs `include/` and `lib/` with the usual library links.
+The probe links and runs against private copies of the checked ONNX Runtime library.
+From the repository root, set `VISIONPILOT_CLONE` and `VISIONPILOT_ORT` to those directories.
+
+```bash
+probe=implementation/driver-assistance-bench/identity-recorder/tests/inference_witness.py
+python "$probe" capture run.json --clone "$VISIONPILOT_CLONE" --ort "$VISIONPILOT_ORT"
+```
+
+Keep the printed SHA-256 separately. Set `RUN_SHA256` to that value before review.
+Use a new file for each run on a file system that supports hard links.
+The review needs neither the weights nor the SDK.
+
+```bash
+python "$probe" review run.json --sha256 "$RUN_SHA256"
+```
+
+For an application comparison, use the repository Python environment and run `sysand sync` first.
+Add `--product-line` to the review command. It takes a temporary snapshot of the current SDV product-line receipt
+and its elements, replays that snapshot and excludes fixtures. The report identifies the receipt bytes by SHA-256.
+The report separates valid configurations from admitted members. A matching application does not establish a matching build.
+An empty case list does not establish that no checks apply. The probe transfers no verdict.
+
+The CPU probe hashes the buffers it gives to ONNX Runtime instead of loading by path.
+It uses one thread per session for computation. The three calls can overlap.
+Each call records its role, session generation, frame, float32 tensor names, shapes and digests.
+Times use a local steady clock in nanoseconds. `observation_ns` measures the work around each call, including tensor hashing.
+Do not add those durations or treat them as vehicle latency.
+
+| Frame | Intervention before inference |
+|---|---|
+| 1 | Fill the two-frame buffer. No decision. |
+| 2 | Run the three FP32 networks. |
+| 3 | Replace the AutoSteer file but keep the session open. |
+| 4 | Reopen AutoSteer without resetting either filter. |
+| 5 | Restore the file but keep the replacement session open. |
+| 6 | Reopen the original model with the previous filter state. |
+| 7 | Reset the pipeline and refill the buffer. No decision. |
+| 8 | Run with the same sessions after the reset. |
+
+The INT8 file in the FP32 slot is a deliberate mismatch, not a supported option or a precision comparison.
+The tensor names also differ. Only the test copy has a reopen operation.
+The review rejects missing or late results instead of matching nearby timestamps.
+`previous` identifies the preceding update since reset. It is not a copy of the filter state.
+`curvature_inputs` lists the current measurements the pinned code selects, not their numerical influence.
+The report also shows which networks confirmed a target and whether the planner used a lead vehicle.
+
+The probe runs the native inference pipeline, fusion code and longitudinal planner.
+It compiles the forward warning branch from the pinned planner and calls the bench request predicate.
+It does not run the steering solver, publish a warning, send a command or measure a vehicle response.
+The filter uses randomness. Do not expect identical decisions across captures.
+The checksum detects changes to a retained capture. It does not authenticate the producer.
+
 ## What only the S-CORE host shows (p10-1)
 
 - that the Bazel build compiles and links both binaries against Communication v0.6.0 and Lifecycle v0.10.0;
