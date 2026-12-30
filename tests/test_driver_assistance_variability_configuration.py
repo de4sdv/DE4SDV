@@ -14,6 +14,7 @@ import re
 from pathlib import Path
 
 from driving_sources import ASSISTANCE_FRAMING as FRAMING, assistance_sources, original_assistance_framing
+from projection_sources import assert_driving_stack, without_requirement_inventory
 from sysml_shapes import without_bindings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -301,6 +302,7 @@ def test_only_the_six_reviewed_driver_bindings_name_shared_elements_in_the_produ
     assert len(documents) >= 30, "the population of the check must not be vacuous"
     for path in documents:
         text = without_bindings(path, DRIVER_BINDINGS) if path == FEATURE_MODEL else path.read_text(encoding="utf-8")
+        text = without_requirement_inventory(path, text)
         for name in ("DE4SDV_DriverAssistanceNeedsRequirements", "DE4SDV_DriverAssistanceSystem",
                      "candidateDriverAssistanceSystem", "DE4SDV_DriverAssistanceVariabilityConfiguration"):
             assert name not in text, (path.name, name)
@@ -481,11 +483,7 @@ def test_the_receipt_records_what_the_configured_product_states() -> None:
     record = _receipt_record()
     assert record["projection_name"] == PROJECTION
     assert record["valid"] is True and record["admission"]["admitted"] is False
-    assert {d["variation"]: d["variant"] for d in record["derived_variants"]} == {
-        selection: variant for selection, (_variation, variant, _definition) in LAYERS.items()}
-    (rule,) = [d for d in record["derived_variants"] if "rule" in d]
-    assert (rule["variation"], rule["variant"], rule["rule"]) == (
-        "applicationMiddlewareAdapter", "visionPilotToSCORE", "visionPilotEclipseSCORERule")
+    assert_driving_stack(record, LAYERS)
     selected = set(record["selected"])
     assert {"platformStack.visionPilot", "platformStack.eclipseSCORE", "platformStack.linux", "platformStack.kvm",
             "platformStack.guestAndroid", "platformStack.guestAndroidSDV", "sensingBoundary.camera",

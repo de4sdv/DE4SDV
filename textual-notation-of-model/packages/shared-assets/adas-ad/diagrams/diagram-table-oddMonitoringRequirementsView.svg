@@ -541,17 +541,17 @@
     <tspan x="1204" dy="20">Software-Defined Vehicle (SDV) guest</tspan>
     <tspan x="1204" dy="20">(asmODDBuildsOnDrivingBaseline, Eclipse</tspan>
     <tspan x="1204" dy="20">S-CORE monitoring path concern of NEED-</tspan>
-    <tspan x="1204" dy="20">ODD-003). Isolating Eclipse S-CORE and</tspan>
-    <tspan x="1204" dy="20">AAOS SDV into REQ-ODD-009 follows Rule 5</tspan>
-    <tspan x="1204" dy="20">so only REQ-ODD-009 links directly to the</tspan>
-    <tspan x="1204" dy="20">features eclipseSCORE and guestAndroidSDV</tspan>
-    <tspan x="1204" dy="20">while the remaining twelve requirements</tspan>
-    <tspan x="1204" dy="20">stay platform-neutral. The AAOS SDV</tspan>
-    <tspan x="1204" dy="20">presentation role keeps monitor status</tspan>
-    <tspan x="1204" dy="20">distinct from collision warnings. This</tspan>
-    <tspan x="1204" dy="20">requirement covers transport, not display</tspan>
-    <tspan x="1204" dy="20">rendering. Makes no hardware sensor claim</tspan>
-    <tspan x="1204" dy="20">and no safety claim.</tspan>
+    <tspan x="1204" dy="20">ODD-003). Only REQ-ODD-009 adds the</tspan>
+    <tspan x="1204" dy="20">delivery condition to the monitor. Its</tspan>
+    <tspan x="1204" dy="20">binding to scoreToAAOS requires both</tspan>
+    <tspan x="1204" dy="20">Eclipse S-CORE and the AAOS SDV guest</tspan>
+    <tspan x="1204" dy="20">middleware. The remaining twelve</tspan>
+    <tspan x="1204" dy="20">requirements stay platform-neutral. The</tspan>
+    <tspan x="1204" dy="20">AAOS SDV presentation role keeps monitor</tspan>
+    <tspan x="1204" dy="20">status distinct from collision warnings.</tspan>
+    <tspan x="1204" dy="20">This requirement covers transport, not</tspan>
+    <tspan x="1204" dy="20">display rendering. Makes no hardware</tspan>
+    <tspan x="1204" dy="20">sensor claim and no safety claim.</tspan>
   </text>
   <rect x="1552" y="2694" width="110" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1564" y="2718" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">

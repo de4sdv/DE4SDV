@@ -34,6 +34,7 @@ if str(ROOT) not in sys.path:
 
 from scripts import check_naming, check_prose_clarity  # noqa: E402
 from odd_sources import SYSTEM, odd_sources, original_framing  # noqa: E402
+from projection_sources import assert_driving_stack, without_requirement_inventory  # noqa: E402
 from sysml_shapes import braced_body, strip_comments, without_bindings  # noqa: E402
 from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: E402
 from test_odd_monitoring_physical_software_realization import (  # noqa: E402
@@ -69,7 +70,7 @@ PRODUCT_DEF = "ODDMonitoringVisionPilotSCOREConfiguredProduct"
 IDENTITY = "ODD-CONFIG-001"
 CONFIGURATION_NAME = "driverAssistanceVisionPilotSCOREReference"
 PROJECTION = "DriverAssistanceVisionPilotSCOREReference"
-DIGEST = "88121d4e3f8eeaa3764add1baeee7e1695d6bf2781e6d3afaed4c4844f052f4c"
+DIGEST = "9fb53c996b6dd5963197ac48dbf6c12a7cb29f0d88ff2e7e103324e2e7b00a9d"
 FEATURE_MODEL = PLE / "feature-models" / "sdv_product_line.sysml"
 
 LAYERS = {
@@ -299,9 +300,7 @@ def test_odd_config_001_binds_the_exact_committed_receipt_and_sources() -> None:
     record = _receipt_record()
     assert record["projection_name"] == PROJECTION
     assert record["valid"] is True and record["admission"]["admitted"] is False
-    assert {d["variation"]: d["variant"] for d in record["derived_variants"]} == {
-        sel: var for sel, (_v, var, _d) in LAYERS.items()
-    }
+    assert_driving_stack(record, LAYERS)
     assert {
         "capabilities.hmiDisplay",
         "capabilities.adaptiveCruiseControl",
@@ -362,6 +361,7 @@ def test_rule_5_links_bind_subject_to_visionpilot_and_only_req_odd_009_to_score_
     assert len(documents) >= 30
     for path in documents:
         text = without_bindings(path, MONITOR_BINDINGS) if path == FEATURE_MODEL else _raw(path)
+        text = without_requirement_inventory(path, text)
         for token in (
             "DE4SDV_ODDMonitoring",
             "oddComplianceMonitorSystem",

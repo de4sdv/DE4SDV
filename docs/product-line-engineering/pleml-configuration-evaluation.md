@@ -375,13 +375,17 @@ It attributes a choice to the subject only if the subject adds a condition.
 A requirement with only a short name follows its container but does not
 add a path for the writer to redefine.
 
+Use `--format pleml` to regenerate the committed product models. The
+`@FCFGB` annotation identifies the configuration and feature model.
+Admission is a separate decision in the receipt.
+
 Use `--format legacy` only for flat part models. One shared-assets document
 can still contain an optional part or a nested selection. The flat writer
 cannot express those decisions or preserve a root other than a part
 definition. It also omits the lists of active requirements and verification
 cases. The configurator rejects legacy output when the model needs these
-decisions or either list has entries. Leave the format on `auto` or select
-`--format pleml` for unified output.
+decisions or either list has entries. The default (`auto`) selects the
+unified format when needed. It can still emit a flat projection.
 
 For unified output (`--format pleml` or automatic selection of that format),
 the configurator checks `OnlyRedefinedFeatures` before it writes the model.

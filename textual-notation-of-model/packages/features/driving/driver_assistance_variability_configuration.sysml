@@ -40,6 +40,7 @@
  */
 
 package DE4SDV_DriverAssistanceVariabilityConfiguration {
+  private import DE4SDV_DriverAssistanceVisionPilotSCOREReferenceProductModel::DriverAssistanceVisionPilotSCOREReference;
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DriverAssistanceSoftwareRealization;
@@ -144,7 +145,7 @@ package DE4SDV_DriverAssistanceVariabilityConfiguration {
      * Configuration evidence only. This usage proves no candidate, adapter,
      * gateway or presentation behavior and no requirement satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "88121d4e3f8eeaa3764add1baeee7e1695d6bf2781e6d3afaed4c4844f052f4c";
+    attribute receiptSha256 : ScalarValues::String = "9fb53c996b6dd5963197ac48dbf6c12a7cb29f0d88ff2e7e103324e2e7b00a9d";
   }
 
   dependency configuredAssistanceSoftwareTrace

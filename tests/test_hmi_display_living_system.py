@@ -284,6 +284,12 @@ def test_configuration_criteria_and_case_bodies_stay_bound_to_the_same_control()
         assert replaced == 2
         return body
 
+    # The generated projection moved into its product package. Only this
+    # exact import may join the historical configuration body.
+    package = "package DE4SDV_HmiDisplayVariabilityConfiguration {"
+    projection = "DriverAssistanceVisionPilotSCOREReference"
+    assert expected.count(package) == 1
+    expected = expected.replace(package, f"{package}\n  private import DE4SDV_{projection}ProductModel::{projection};")
     assert count == 1 and migration_body(config.read_text(encoding="utf-8")) == migration_body(expected)
     terms = DESIGN / "hmi_display_needs_requirements.sysml"
     criteria = re.compile(r'attribute :>> successCriteria = "[^"\n]*";')

@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from driving_sources import FRAMING
+from projection_sources import assert_driving_stack
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
@@ -193,11 +194,7 @@ def test_the_receipt_records_what_the_configured_product_states() -> None:
     assert record["projection_name"] == PROJECTION
     assert record["valid"] is True
     assert record["admission"]["admitted"] is False
-    derived = {d["variation"]: d["variant"] for d in record["derived_variants"]}
-    assert derived == {selection: variant for selection, (_, variant, _) in SELECTIONS.items()}
-    (rule,) = [d for d in record["derived_variants"] if "rule" in d]
-    assert (rule["variation"], rule["variant"], rule["rule"]) == ("applicationMiddlewareAdapter", "autoE2EToSCORE",
-                                                                 "autoE2EEclipseSCORERule")
+    assert_driving_stack(record, SELECTIONS)
     selected = set(record["selected"])
     assert {"platformStack.autoE2E", "platformStack.eclipseSCORE", "platformStack.linux", "platformStack.kvm",
             "platformStack.guestAndroid", "platformStack.guestAndroidSDV", "sensingBoundary.camera",

@@ -9,7 +9,7 @@ package DE4SDV_AEBSExecutionEnvironment {
 
   private import DE4SDV_AEBSSimulationDeployment::*;
   private import DE4SDV_ExecutionEnvironments::*;
-  private import INCAEBS009AJetsonExecutionEnvironment;
+  private import DE4SDV_INCAEBS009AJetsonExecutionEnvironmentProductModel::INCAEBS009AJetsonExecutionEnvironment;
 
   part def AEBMaintainedJetsonEnvironmentContext
     :> AEBTwoSystemSimulationDeployment {

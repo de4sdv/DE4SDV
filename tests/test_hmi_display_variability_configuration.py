@@ -26,6 +26,7 @@ from itertools import zip_longest
 from pathlib import Path
 
 from hmi_sources import SYSTEM as HMI_SYSTEM, sources as hmi_sources
+from projection_sources import assert_driving_stack, without_requirement_inventory
 from sysml_shapes import dependency_ends, member_references, without_bindings
 from test_hmi_display_framing import APPROVAL, PAST_BEHAVIOR
 from test_hmi_display_functional_architecture import EXCLUDED_WORD_SHA256
@@ -56,7 +57,7 @@ PRODUCT_DEF = "HmiDisplayVisionPilotSCOREConfiguredProduct"
 IDENTITY = "HMI-CONFIG-001"
 CONFIGURATION_NAME = "driverAssistanceVisionPilotSCOREReference"
 PROJECTION = "DriverAssistanceVisionPilotSCOREReference"
-DIGEST = "88121d4e3f8eeaa3764add1baeee7e1695d6bf2781e6d3afaed4c4844f052f4c"
+DIGEST = "9fb53c996b6dd5963197ac48dbf6c12a7cb29f0d88ff2e7e103324e2e7b00a9d"
 FEATURE_MODEL = PLE / "feature-models" / "sdv_product_line.sysml"
 
 #: projection selection -> (variation, variant, the definition the variant is typed by)
@@ -184,8 +185,15 @@ def _guide_section() -> str:
 
 
 def _projections() -> set[str]:
-    return {name for path in (PLE / "product-models").glob("*.sysml")
-            for name in re.findall(r"(?m)^part def (\w+) :> SDVPlatformStack\b", _code(path))}
+    found = set()
+    for path in (PLE / "product-models").glob("*.sysml"):
+        code = _code(path)
+        for name in re.findall(r"\bpart\s+def\s+(\w+)\s*:>\s*SDVPlatformStack\b", code):
+            package = _body(code, rf"\bpackage\s+DE4SDV_{name}ProductModel\s*\{{")
+            assert re.search(rf"\bpart\s+def\s+{name}\s*:>\s*SDVPlatformStack\b", _own(package)), path
+            assert name not in found, path
+            found.add(name)
+    return found
 
 
 # -- the configured product ---------------------------------------------------------------------------------------
@@ -320,8 +328,7 @@ def test_the_receipt_records_what_the_slice_states() -> None:
     record = _receipt_record()
     assert record["projection_name"] == PROJECTION
     assert record["valid"] is True and record["admission"]["admitted"] is False
-    assert {d["variation"]: d["variant"] for d in record["derived_variants"]} == {
-        selection: variant for selection, (_variation, variant, _definition) in LAYERS.items()}
+    assert_driving_stack(record, LAYERS)
     assert {"capabilities.hmiDisplay", "capabilities.adaptiveCruiseControl", "capabilities.laneKeepAssist",
             "platformStack.linux", "platformStack.kvm", "platformStack.guestAndroid",
             "platformStack.guestAndroidSDV"} <= set(record["selected"])
@@ -354,6 +361,7 @@ def test_no_other_product_line_or_hmi_document_declares_a_display_binding() -> N
     assert len(documents) >= 30, "the population of the check must not be vacuous"
     for path in documents:
         text = without_bindings(path, DISPLAY_BINDING) if path == FEATURE_MODEL else path.read_text(encoding="utf-8")
+        text = without_requirement_inventory(path, text)
         for name in ("DE4SDV_HmiDisplay", "hmiDisplaySystem", "HmiDisplaySoftwareRealization", IDENTITY):
             assert name not in text, (path.name, name)
         assert not re.search(r"\bREQ-HMI-0\d\d\b", text), path.name
@@ -656,6 +664,7 @@ TEXTS_OF_RECORD: list[str] = [
 SKELETON = """\
 /*…*/
 package DE4SDV_HmiDisplayVariabilityConfiguration {
+  private import DE4SDV_DriverAssistanceVisionPilotSCOREReferenceProductModel::DriverAssistanceVisionPilotSCOREReference;
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_HmiDisplayPhysicalSoftwareRealization::HmiDisplaySoftwareRealization;
@@ -672,7 +681,7 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
   part <'HMI-CONFIG-001'> configuredProduct : HmiDisplayVisionPilotSCOREConfiguredProduct {
     doc /*…*/
     attribute receiptSha256 : ScalarValues::String =\
- "88121d4e3f8eeaa3764add1baeee7e1695d6bf2781e6d3afaed4c4844f052f4c";
+ "9fb53c996b6dd5963197ac48dbf6c12a7cb29f0d88ff2e7e103324e2e7b00a9d";
   dependency configuredDisplayRealizationTrace from configuredProduct::displayRealization to\
  DE4SDV_HmiDisplayPhysicalSoftwareRealization::hmiDisplayPhysicalSystem;
   dependency configuredProductSceneCurrencyGap from configuredProduct to\
@@ -733,8 +742,8 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
 """
 
 #: Exchange and relation keywords -> how often the stripped file holds each: the two bindings, the four dependencies
-#: and the five imports, and none of any other form.
-KEYWORD_COUNTS = {"bind": 2, "binding": 2, "dependency": 4, "import": 5, "flow": 0, "interface": 0, "message": 0,
+#: and the six imports, and none of any other form.
+KEYWORD_COUNTS = {"bind": 2, "binding": 2, "dependency": 4, "import": 6, "flow": 0, "interface": 0, "message": 0,
                   "succession": 0, "first": 0, "then": 0, "connection": 0, "connect": 0, "end": 0, "allocation": 0,
                   "allocate": 0, "satisfy": 0, "verify": 0, "perform": 0, "exhibit": 0, "include": 0, "ref": 0,
                   "redefines": 0, "subsets": 0, "references": 0, "specializes": 0, "variant": 0, "variation": 0}

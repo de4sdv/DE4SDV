@@ -4,6 +4,7 @@
 // replace legacy composites. No deployment, interoperability, or compliance claim.
 
 package DE4SDV_MiddlewareAutowareAAOSSDVConfiguredMember {
+  private import DE4SDV_MiddlewareAutowareAAOSSDVReferenceProductModel::MiddlewareAutowareAAOSSDVReference;
   private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_SDVPlatformStack::*;

@@ -273,8 +273,11 @@ and the licensed validation run on them. The PLEML library is a pinned
 dependency of the API baseline ([provisioning](pleml-provisioning.md)).
 
 No production selector reads `feature-configurations/fixtures/`.
-Only the feature models, their configurations and the fixtures import PLEML.
-The PLE authority job validates and serializes all of them.
+The PLE authority job validates and serializes the feature models, their
+configurations and the fixtures. These inputs import the PLEML library.
+The nine generated product models import only `PLEML::FCFGB` from that
+library. They use this metadata to identify the source configuration and
+feature model. They do not define the selections.
 
 ## Central and zonal compute probe
 
@@ -412,7 +415,7 @@ validation is the validator, and the evaluator owns the semantics.
 ## The configurator
 
 The configurator writes the projections from the receipts. Running
-`python tools/configure_variant.py --receipt <receipt> --configuration <name>`
+`python tools/configure_variant.py --receipt <receipt> --configuration <name> --format pleml`
 replays the receipt and generates the projection for one valid configuration of
 the served model. It labels each selection outside the projection by its PLEML
 feature path, and the members of a group by their feature names. It refuses to

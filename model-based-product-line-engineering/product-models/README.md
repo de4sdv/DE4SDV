@@ -23,12 +23,13 @@ Review the composites through the normal pull request and privileged validation 
 
 Each generated file records the digests of its receipt, of the receipt's
 elements, of its configuration, of its feature model and of its shared asset.
-Regeneration from the receipt must reproduce committed bytes:
+Use `--format pleml` to reproduce the committed bytes. The default can
+still produce a flat projection for a model with only flat part choices.
 
 ```bash
 python tools/configure_variant.py \
   --receipt model-based-product-line-engineering/feature-models/receipts/<feature model>.receipt.json \
-  --configuration <configuration> \
+  --configuration <configuration> --format pleml \
   --output model-based-product-line-engineering/product-models/<file>.sysml
 ```
 
@@ -46,9 +47,13 @@ A product model has two stages in DE4SDV.
 A **derived product model** (a projection) is generated. The configurator
 writes it from a feature configuration and the receipt of that
 configuration. It specializes the shared asset of its feature model, for
-example `SDVPlatformStack`. It only selects one variant for each variation
-(`part :>> x = x::variant;`). The generated
-files in this directory are derived product models. Do not edit them by
+example `SDVPlatformStack`. The generated package imports `PLEML::FCFGB`.
+The `@FCFGB` metadata on the package names the configuration and feature
+model. Each variant
+selection redefines a usage of the shared asset (`part :>> x = x::variant;`).
+A consumer imports the definition from its product package, for example
+`private import DE4SDV_AEBSAutowareLinuxLidarCameraProductModel::AEBSAutowareLinuxLidarCamera;`.
+The generated files in this directory are derived product models. Do not edit them by
 hand. Generation goes in one direction only: an edit here does not reach
 the feature configuration or the shared asset. To change a derived product
 model, change its feature configuration or the shared asset, and generate
@@ -93,28 +98,34 @@ They cover only these two roles for this member. The shared
 [platform consolidation gap](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml#L48)
 remains open for the rest of the product line.
 
-`MW-CONFIG-002`, `DRIVING-CONFIG-001` and `DRIVING-CONFIG-002` bind the
-SHA-256 of the receipt as `receiptSha256`. A receipt re-cut keeps their
-identities and rebinds that digest, and the pull request that rebinds it
-states whether each configuration's own receipt record changed. By the
-decision of 2026-11-17, a record has not changed when both conditions hold:
+Five configured products bind the SDV receipt digest as `receiptSha256`.
+`MW-CONFIG-002`, `DRIVING-CONFIG-001` and `DRIVING-CONFIG-002` use the
+Autoware S-CORE, AutoE2E and VisionPilot records, respectively.
+`HMI-CONFIG-001` and `ODD-CONFIG-001` share the VisionPilot record with
+`DRIVING-CONFIG-002`.
+
+When you replace the receipt, keep these identities and update all five
+bindings. Keep the original digests in historical run records. In the pull
+request, state whether each configuration's own receipt record changed.
+By the decision of 2026-11-17, a record has not changed when both conditions hold:
 
 - its only difference is added states omitted for features that it does not
   select; and
 - every other entry is the same.
 
-Those unchanged entries are validity, reasons, derived variants with their
-variant ids, admission, the selected features, projection name, source,
-description, and element id. An omitted mandatory feature counts as selected
+Compare validity, reasons, derived variants and their IDs, admission,
+selected features, projection name, source, description and element ID.
+Also compare active and inactive elements, active requirements and active
+verification cases. An omitted mandatory feature counts as selected
 ([configuration evaluation](../../docs/product-line-engineering/pleml-configuration-evaluation.md#what-it-decides)),
 so a new mandatory feature changes the record.
 
-Only content that varies across member products belongs in the shared
-assets. Under
+The shared assets hold common content and the choices that vary across
+products. Under
 [ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md),
-separate Phase 9 configured-product wrappers in `packages/features/` retire
-once migration finishes. Each `#featureConfiguration` then generates one unified
-`@PLEML::FCFGB` product model via `tools/configure_variant.py --format pleml`.
+the configured-product wrappers in `packages/features/` remain until the
+product models preserve their configured subjects and verification paths.
+Generating a package does not retire a wrapper or admit a configuration.
 
 ## Validation boundary
 

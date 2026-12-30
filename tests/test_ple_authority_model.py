@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import importlib.util
 import itertools
+import os
 import re
 import subprocess
 from collections import Counter
@@ -43,8 +44,9 @@ import pytest
 import yaml
 
 from de4sdv.sysml_api.baseline import PINNED_DEPENDENCIES, REVIEWED_ROOTS, BaselineManifest
+from projection_sources import committed_projections
 from scripts import check_naming, check_repo, run_ple_authority as runner, validate_sysml
-from sysml_shapes import strip_comments
+from sysml_shapes import code_with_offsets, strip_comments
 from tools.sysml_html_viewer.generate import DEFAULT_ROOTS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -554,16 +556,45 @@ def test_the_runner_lists_every_pleml_file_and_only_those() -> None:
     assert not any("/fixtures/" in path for path in runner.AUTHORITY_SOURCES)
 
 
-def _tracked_sysml() -> list[str]:
-    return [path for path in subprocess.run(
-        ["git", "ls-files", "-z", "--", "*.sysml"], cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout.split("\0") if path]
+def _tracked_models(root: Path = ROOT) -> list[str]:
+    entries = subprocess.check_output(
+        ["git", "ls-files", "--stage", "-z", "--", "*.sysml", "*.kerml"], cwd=root
+    )
+    paths = []
+    for entry in filter(None, entries.split(b"\0")):
+        metadata, raw_path = entry.split(b"\t", 1)
+        mode, _, stage = metadata.split()
+        path = os.fsdecode(raw_path)
+        assert mode in {b"100644", b"100755"} and stage == b"0", f"expected regular Git file: {path}"
+        paths.append(path)
+    return paths
+
+
+def test_import_inventory_includes_tracked_sysml_and_kerml(tmp_path: Path, monkeypatch) -> None:
+    for key in list(os.environ):
+        if key.startswith("GIT_"):
+            monkeypatch.delenv(key)
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    products = tmp_path / PLE / "product-models"
+    products.mkdir(parents=True)
+    models = ["product.sysml", "extra.kerml"]
+    if os.name == "posix":
+        models.extend(["probe\r.kerml", "probe\n.kerml"])
+    for name in (*models, "notes.md", "untracked.sysml"):
+        (products / name).write_text("private import PLEML::FCFGB;", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "--", *models, "notes.md"], cwd=products, check=True)
+    assert set(_tracked_models(tmp_path)) == {
+        (PLE / "product-models" / name).as_posix() for name in models
+    }
 
 
 def test_every_pleml_file_declares_one_unique_package() -> None:
     declaration = re.compile(r"^\s*(?:library\s+)?package\s+(\w+)\b", re.MULTILINE)
     owners: dict[str, list[str]] = {}
-    for path in {*_tracked_sysml(), *PLEML_FILES}:
+    for path in {*_tracked_models(), *PLEML_FILES}:
         for name in declaration.findall(strip_comments(_raw(path))):
             owners.setdefault(name, []).append(path)
     for path in PLEML_FILES:
@@ -572,10 +603,28 @@ def test_every_pleml_file_declares_one_unique_package() -> None:
         assert owners[names[0]] == [path], names[0]
 
 
-def test_only_the_pleml_files_import_the_pleml_library() -> None:
-    importing = {path for path in {*_tracked_sysml(), *PLEML_FILES}
-                 if re.search(r"\bimport\s+PLEML::", strip_comments(_raw(path)))}
-    assert importing == set(PLEML_FILES)
+def test_only_authority_documents_and_generated_projections_import_pleml() -> None:
+    """Authority documents import the library. Each unified projection imports only FCFGB."""
+    products = committed_projections()
+    assert products and sorted(products) == sorted(runner.CONFIGURATIONS)
+    projected = {p.relative_to(ROOT).as_posix(): document for document, p in products.items()}
+    tracked = set(_tracked_models())
+    assert set(projected) <= tracked and set(projected).isdisjoint(PLEML_FILES)
+    assert set(PLEML_FILES) <= tracked
+    for path in sorted(tracked):
+        code = code_with_offsets(_raw(path), keep_identifiers=True)
+        imports = re.findall(r"\bimport\b\s*(?:all\b\s*)?(?:\bPLEML\b|'PLEML')", code)
+        if path in PLEML_FILES:
+            assert len(imports) == 1 and re.search(r"\bprivate\s+import\s+PLEML::\*;", code), path
+        elif path in projected:
+            # A header alone cannot grant an import to a wrapper or another configuration.
+            [name] = _owned_metadata(_configuration_body(projected[path]), "ProductModelProjectionName")
+            package = f"DE4SDV_{name['partDefinitionName']}ProductModel"
+            assert len(imports) == 1 and re.match(
+                rf"\s*package\s+{re.escape(package)}\s*\{{\s*private\s+import\s+PLEML::FCFGB;", code
+            ), path
+        else:
+            assert not imports, path
 
 
 def test_the_pleml_files_are_the_model_files_of_the_import_roots() -> None:
