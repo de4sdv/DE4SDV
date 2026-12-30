@@ -90,10 +90,9 @@ package DE4SDV_SDVProductLineFeatureModel {
     }
 
     /*
-     * Feature bindings: one per shared-asset variant, the variant as client
-     * and the feature as supplier. Every variant of a bound variation is bound
-     * exactly once. The adapter variation has no binding: its variant is
-     * derived by the DE4SDV derivation rules and is never a feature.
+     * Each directly selectable variant binds to one feature. The adapter
+     * and both guest endpoints derive from pairs of features instead.
+     * Bindings for subjects and requirements follow the derivation rules.
      */
     #FeatureBinding dependency vehicleApplicationAutowareBinding
         from DE4SDV_SDVPlatformStack::SDVPlatformStack::vehicleApplication::autoware
@@ -162,7 +161,7 @@ package DE4SDV_SDVProductLineFeatureModel {
         to SDVProductLineFeatureTree::platformStack::noGuestMiddleware;
 
     /*
-     * The derived variation: the application-middleware adapter. No
+     * The application-middleware adapter is a derived variation. No
      * configuration selects its variant: exactly one rule must match a valid
      * configuration, and a configuration that matches none or several is
      * rejected. Each rule's premises are one alternative of each source
@@ -215,6 +214,125 @@ package DE4SDV_SDVProductLineFeatureModel {
         from DE4SDV_SDVPlatformStack::SDVPlatformStack::applicationMiddlewareAdapter::none
         to SDVProductLineFeatureTree::platformStack::apollo,
            SDVProductLineFeatureTree::platformStack::noMiddleware;
+
+    // The cockpit is specific to VisionPilot on AAOS SDV. A general display
+    // selection or an Android guest OS alone does not supply this endpoint.
+    #DerivedVariation dependency <'D-ASSET-COCKPIT-DISPLAY-ENDPOINT'> cockpitDisplayEndpointDerivation
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint
+        to SDVProductLineFeatureTree::platformStack::vehicleApplication,
+           SDVProductLineFeatureTree::platformStack::guestMiddleware;
+    #DerivationRule dependency autowareGuestAndroidSDVRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::autoware,
+           SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
+    #DerivationRule dependency autowareNoGuestMiddlewareRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::autoware,
+           SDVProductLineFeatureTree::platformStack::noGuestMiddleware;
+    #DerivationRule dependency openpilotGuestAndroidSDVRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::openpilot,
+           SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
+    #DerivationRule dependency openpilotNoGuestMiddlewareRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::openpilot,
+           SDVProductLineFeatureTree::platformStack::noGuestMiddleware;
+    #DerivationRule dependency apolloGuestAndroidSDVRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::apollo,
+           SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
+    #DerivationRule dependency apolloNoGuestMiddlewareRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::apollo,
+           SDVProductLineFeatureTree::platformStack::noGuestMiddleware;
+    #DerivationRule dependency autoE2EGuestAndroidSDVRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::autoE2E,
+           SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
+    #DerivationRule dependency autoE2ENoGuestMiddlewareRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::autoE2E,
+           SDVProductLineFeatureTree::platformStack::noGuestMiddleware;
+    #DerivationRule dependency visionPilotGuestAndroidSDVRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint::visionPilotAAOS
+        to SDVProductLineFeatureTree::platformStack::visionPilot,
+           SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
+    #DerivationRule dependency visionPilotNoGuestMiddlewareRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::visionPilot,
+           SDVProductLineFeatureTree::platformStack::noGuestMiddleware;
+
+    // Delivery to the guest needs S-CORE and AAOS SDV. The subject of a
+    // requirement determines which application owes that delivery.
+    #DerivedVariation dependency <'D-ASSET-GUEST-DELIVERY-ENDPOINT'> guestDeliveryEndpointDerivation
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint
+        to SDVProductLineFeatureTree::platformStack::middleware,
+           SDVProductLineFeatureTree::platformStack::guestMiddleware;
+    #DerivationRule dependency eclipseSCOREGuestAndroidSDVRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::scoreToAAOS
+        to SDVProductLineFeatureTree::platformStack::eclipseSCORE,
+           SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
+    #DerivationRule dependency eclipseSCORENoGuestMiddlewareRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::eclipseSCORE,
+           SDVProductLineFeatureTree::platformStack::noGuestMiddleware;
+    #DerivationRule dependency androidSDVGuestAndroidSDVRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::androidSDV,
+           SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
+    #DerivationRule dependency androidSDVNoGuestMiddlewareRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::androidSDV,
+           SDVProductLineFeatureTree::platformStack::noGuestMiddleware;
+    #DerivationRule dependency autosarAdaptiveGuestAndroidSDVRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::autosarAdaptive,
+           SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
+    #DerivationRule dependency autosarAdaptiveNoGuestMiddlewareRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::autosarAdaptive,
+           SDVProductLineFeatureTree::platformStack::noGuestMiddleware;
+    #DerivationRule dependency noMiddlewareGuestAndroidSDVRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::noMiddleware,
+           SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
+    #DerivationRule dependency noMiddlewareNoGuestMiddlewareRule
+        from DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::none
+        to SDVProductLineFeatureTree::platformStack::noMiddleware,
+           SDVProductLineFeatureTree::platformStack::noGuestMiddleware;
+
+    // A requirement inherits its subject's selection. An extra link adds
+    // only the transport or guest that the subject does not supply.
+    #FeatureBinding dependency driverAssistanceSubjectBinding
+        from DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem
+        to SDVProductLineFeatureTree::platformStack::visionPilot;
+    #FeatureBinding dependency oddMonitoringSubjectBinding
+        from DE4SDV_ODDMonitoringSystem::oddComplianceMonitorSystem
+        to SDVProductLineFeatureTree::platformStack::visionPilot;
+    /* The VisionPilot display uses the AAOS SDV guest middleware. Its ten
+     * requirements follow the display. The general HMI capability remains
+     * common. */
+    #DerivedVariantBinding dependency cockpitDisplaySubjectBinding
+        from DE4SDV_HmiDisplaySystem::hmiDisplaySystem
+        to DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint::visionPilotAAOS;
+    #FeatureBinding dependency drivingCommandTransportBinding
+        from DE4SDV_DriverAssistanceNeedsRequirements::reqDrivingCommandOverSCORE
+        to SDVProductLineFeatureTree::platformStack::eclipseSCORE;
+    #FeatureBinding dependency drivingCommandDetectionBinding
+        from DE4SDV_DriverAssistanceNeedsRequirements::reqDetectableDrivingCommand
+        to SDVProductLineFeatureTree::platformStack::eclipseSCORE;
+    #DerivedVariantBinding dependency warningDeadlineBinding
+        from DE4SDV_DriverAssistanceNeedsRequirements::reqWarningRequestBeforeEmergencyBraking
+        to DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::scoreToAAOS;
+    #DerivedVariantBinding dependency warningTransportBinding
+        from DE4SDV_DriverAssistanceNeedsRequirements::reqWarningRequestOverSCORE
+        to DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::scoreToAAOS;
+    #FeatureBinding dependency warningRequestBinding
+        from DE4SDV_DriverAssistanceNeedsRequirements::reqWithholdWarningRequest
+        to SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
+    #DerivedVariantBinding dependency oddTransportBinding
+        from DE4SDV_ODDMonitoringNeedsRequirements::reqExchangeODDMonitorOutputsOverEclipseSCORE
+        to DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::scoreToAAOS;
 
     /*
      * Correspondences to the governed product-line scope, the admission
@@ -384,10 +502,9 @@ package DE4SDV_SDVProductLineFeatureModel {
          * Its place derives from the integration mode: the AAOS SDV guest of
          * an integrated member, and a Linux-side display on the standalone
          * member, which does not exist yet.
-         * No shared asset implements the display yet, so no feature binding
-         * resolves it: like the sensing and the other capability selections,
-         * each projection lists it among the selections that SysML does not
-         * resolve.
+         * The VisionPilot display does not resolve the common selection.
+         * Its binding depends on the application and guest middleware.
+         * A standalone member still needs its own display realization.
          * Removed rule C010: the display required the AAOS SDV guest
          * (guestAndroidSDV). ADR 0026 removed it (decision 3), because the
          * standalone member has its display on the Linux side and no guest;

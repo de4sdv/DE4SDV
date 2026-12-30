@@ -431,7 +431,7 @@ at the `100 ms` bench tick cadence:
 - `REQ-ODD-009` (`test`, design constraint, from `NEED-ODD-003` and
   `NEED-ODD-006`): carry gates, disengagement triggers and status publications
   over Eclipse S-CORE toward the candidate and AAOS SDV guest. Under Rule 5,
-  only `REQ-ODD-009` carries platform variant links in Phase 9.
+  only `REQ-ODD-009` adds a platform binding in Phase 9.
 - `REQ-ODD-010` (`test`, functional, from `NEED-ODD-007`): restore `inODD` or
   `boundaryWarning` eligibility after continuous fresh valid in-ODD
   observations for `3.0 s` to `3.5 s` of simulation time.
@@ -644,8 +644,9 @@ isolation, three views, prose clarity and guide parity.
 [`odd_monitoring_variability_configuration.sysml`](../../textual-notation-of-model/packages/features/odd/odd_monitoring_variability_configuration.sysml)
 places `ODDMonitoringPhysicalSystem` into one configured product
 (`ODD-CONFIG-001`) under `DE4SDV_ODDMonitoringVariabilityConfiguration`.
-Phase 3 recorded no feature-model delta, so Phase 9 adds no feature,
-constraint, shared asset, configuration, receipt or projection.
+The monitor adds no selection. Its requirements follow VisionPilot.
+The delivery endpoint controls all of `REQ-ODD-009`, including the exchange
+with the driving candidate.
 
 - **Reused configuration.** `ODD-CONFIG-001` reuses the existing VisionPilot
   S-CORE reference configuration (`driverAssistanceVisionPilotSCOREReference`)
@@ -670,14 +671,12 @@ constraint, shared asset, configuration, receipt or projection.
   `AndroidSDVMiddleware`) remain owned beside `oddPlatformStack` and stay
   type-guarded. `ODD-CONFIG-001` binds the exact receipt SHA-256 and traces
   `GAP-ODD-001`, `GAP-ODD-002` and `gapODDProductLineAdmissionOpen`.
-- **Feature dependencies.** In the monitor package,
-  `oddComplianceMonitorSystemOnVisionPilotFeature` links
-  `oddComplianceMonitorSystem` to `visionPilot`. This trace does not select
-  a monitor in a derived product. In the needs and requirements package,
-  `reqExchangeODDMonitorOutputsOverEclipseSCOREOnEclipseSCORE` and
-  `reqExchangeODDMonitorOutputsOverEclipseSCOREOnGuestAndroidSDV` link only
-  `REQ-ODD-009` to `eclipseSCORE` and `guestAndroidSDV`. The remaining twelve
-  requirements carry zero feature links of their own.
+- **Rule 5 links.** The SDV feature model binds the monitor to `visionPilot`
+  through `oddMonitoringSubjectBinding`. Only `REQ-ODD-009`
+  adds a binding. `oddTransportBinding` links it to
+  `scoreToAAOS`, which requires `eclipseSCORE` and `guestAndroidSDV`. The
+  twelve other requirements follow the monitor. A product without VisionPilot
+  does not inherit these requirements. This changes no admission decision.
 - **Views and checks.** Two tree views publish Phase 9:
   `oddProductLineConfigurationView` (seven projected layer selections) and
   `oddProductModelAssemblyView` (definition, parts, bindings and the

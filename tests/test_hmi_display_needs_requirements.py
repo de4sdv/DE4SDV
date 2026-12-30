@@ -672,8 +672,7 @@ HEADER_PHASE_FIVE_VARIABILITY = (
     "Rule 5 of the increment workflow makes a requirement core when its subject has no link and it has none of its "
     "own. Phase 3 classes the HMI display as content of every member of the governed scope and leaves open which of "
     "its content is common, so phase 9 claims no member."
-    # the links of the system of interest
-    " The shared model makes the system of interest depend on the features visionPilot and guestAndroidSDV. "
+    " The SDV feature model binds the display to the endpoint it derives from visionPilot and guestAndroidSDV. "
     "Every requirement follows it, and none carries a link of its own. REQ-HMI-003 to REQ-HMI-007 name no variant "
     "beyond their subject.")
 

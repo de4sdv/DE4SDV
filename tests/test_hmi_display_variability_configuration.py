@@ -4,20 +4,17 @@ Lexical pins on the phase 9 package and on what it reuses, not semantic validati
 
 - reuse, as the framing records the owner decision of 2026-11-17 on the display of the VisionPilot configuration:
   the configured product types its platform stack by the projection of driverAssistanceVisionPilotSCOREReference,
-  the configuration of the driver-assistance increment; no feature, configuration, shared asset, receipt or
-  projection changes, and no member type is specialized;
+  the configuration of the driver-assistance increment. It specializes no member type;
 - the composition: the phase 8 realization as one part, two bindings of the central computer's referenced layers
   to the stack's, the SDV Media VM's operating system unbound, and the guests' owned layers typed by the definitions
   of the variants that the projection selects;
 - HMI-CONFIG-001 bound to the exact receipt, and its dependencies on the realization and on the three gaps of phase 8
   that the product inherits;
-- the links of rule 5 in its dependency form, declared with their clients and opened by a comment of record, none
-  that repeats its subject's link, none in a feature-model or configuration document;
+- the single display binding in the SDV feature model, with no second link on any requirement;
 - two trees framed by the two DE4SDV concerns, no expose of an inherited feature by qualified name;
 - the charter, the guide, and the words the increment keeps out of its texts.
 
-The licensed Syside run validates the model; the receipt-bound pins read the committed receipt, which this phase
-does not change.
+The licensed Syside run validates the model. The receipt-bound pins check the committed receipt against the sources.
 """
 
 from __future__ import annotations
@@ -29,7 +26,7 @@ from itertools import zip_longest
 from pathlib import Path
 
 from hmi_sources import SYSTEM as HMI_SYSTEM, sources as hmi_sources
-from sysml_shapes import strip_comments
+from sysml_shapes import dependency_ends, member_references, without_bindings
 from test_hmi_display_framing import APPROVAL, PAST_BEHAVIOR
 from test_hmi_display_functional_architecture import EXCLUDED_WORD_SHA256
 from test_hmi_display_physical_software_realization import BANNED_WORD_SHA256, LAUNCH_PHRASE
@@ -60,7 +57,7 @@ IDENTITY = "HMI-CONFIG-001"
 CONFIGURATION_NAME = "driverAssistanceVisionPilotSCOREReference"
 PROJECTION = "DriverAssistanceVisionPilotSCOREReference"
 DIGEST = "88121d4e3f8eeaa3764add1baeee7e1695d6bf2781e6d3afaed4c4844f052f4c"
-FEATURE = "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::"
+FEATURE_MODEL = PLE / "feature-models" / "sdv_product_line.sysml"
 
 #: projection selection -> (variation, variant, the definition the variant is typed by)
 LAYERS = {
@@ -104,16 +101,11 @@ PRODUCT_GAPS = {"GAP-HMI-001": "gapHmiRendererJudgesSceneCurrency", "GAP-HMI-003
                 "GAP-HMI-006": "gapHmiRendererSpeedUnitImperial"}
 BENCH_GAP = ("GAP-HMI-002", "gapHmiBenchSpeedFeed")
 
-#: Rule 5, dependency form, owned with their clients (link name -> (client, feature)). A requirement links only what
-#: its subject does not bring.
-SUBJECT_LINKS: dict[str, tuple[str, str]] = {}
-# ---- unit: the links of the system of interest ------------------------------------------------------------------
-#: The system of interest brings VisionPilot and the AAOS SDV guest, so no requirement links a feature of its own.
-SUBJECT_LINKS["hmiDisplaySystemOnVisionPilotFeature"] = ("hmiDisplaySystem", "visionPilot")
-SUBJECT_LINKS["hmiDisplaySystemOnGuestAndroidSDVFeature"] = ("hmiDisplaySystem", "guestAndroidSDV")
-# ---- end of the unit --------------------------------------------------------------------------------------------
-REQUIREMENT_LINKS: dict[str, tuple[str, str]] = {}
-LINKS = REQUIREMENT_LINKS
+DISPLAY_BINDING = {
+    "cockpitDisplaySubjectBinding": (
+        "DerivedVariantBinding", "DE4SDV_HmiDisplaySystem::hmiDisplaySystem",
+        "DE4SDV_SDVPlatformStack::SDVPlatformStack::cockpitDisplayEndpoint::visionPilotAAOS"),
+}
 
 ALIASES = ["selectedVehicleApplication", "selectedMiddleware", "selectedOperatingSystem", "selectedHypervisor",
            "selectedGuestOperatingSystem", "selectedGuestMiddleware", "selectedApplicationMiddlewareAdapter"]
@@ -189,15 +181,6 @@ def _product_body() -> str:
 
 def _guide_section() -> str:
     return GUIDE.read_text(encoding="utf-8").split(GUIDE_HEADING, 1)[1].split("\n## ", 1)[0]
-
-
-def _feature_links(path: Path) -> dict[str, tuple[str, str]]:
-    code = _code(path)
-    links = {name: (client, feature) for name, client, feature in re.findall(
-        rf"\bdependency\s+(\w+)\s+from\s+(\w+)\s+to\s+{re.escape(FEATURE)}(\w+)\s*;", code)}
-    assert len(links) == code.count("DE4SDV_SDVProductLineFeatureModel"), \
-        f"a feature reference of another form in {path.name}"
-    return links
 
 
 def _projections() -> set[str]:
@@ -309,7 +292,7 @@ def _receipt_record() -> dict:
 
 
 def test_hmi_config_001_is_bound_to_the_exact_receipt_that_driving_config_002_binds() -> None:
-    """Reuse: the receipt is not re-cut, so the digest equals the committed receipt's and DRIVING-CONFIG-002's."""
+    """Both products bind the same committed receipt, including after a new serialization."""
     digest = hashlib.sha256(RECEIPT.read_bytes()).hexdigest()
     pattern = r'attribute receiptSha256 : ScalarValues::String = "([0-9a-f]{64})";'
     assert re.findall(pattern, SLICE.read_text(encoding="utf-8")) == [digest] == [DIGEST]
@@ -320,9 +303,8 @@ def test_hmi_config_001_is_bound_to_the_exact_receipt_that_driving_config_002_bi
             ) in _docs(SLICE)
 
 
-def test_the_reuse_changes_no_document_the_receipt_reads() -> None:
-    """No feature model, configuration, shared asset or projection changes: each source of the receipt still has
-    the SHA-256 the receipt records for it, and no configuration names the HMI display's increment."""
+def test_each_reused_source_matches_the_committed_receipt() -> None:
+    """The reused configuration and all other repository sources must match the receipt byte for byte."""
     receipt = json.loads(RECEIPT.read_text(encoding="utf-8"))
     sources = [source for source in receipt["sources"] if not source["path"].startswith(".sysand/")]
     assert len(sources) >= 30, "the population of the check must not be vacuous"
@@ -355,34 +337,23 @@ def test_the_receipt_records_what_the_slice_states() -> None:
 # -- the links of rule 5 -------------------------------------------------------------------------------------------
 
 
-def test_the_links_are_declared_with_their_clients() -> None:
-    """In rule 5's dependency form: a requirement links a feature of its own only for what its subject does not bring,
-    and none repeats its subject's link (rule 11); the system of interest's links are declared in the framing, and no
-    other model file declares a dependency of it."""
-    assert _feature_links(NEEDS) == REQUIREMENT_LINKS
-    raw = NEEDS.read_text(encoding="utf-8")
-    for client in {client for client, _feature in REQUIREMENT_LINKS.values()}:
-        assert re.search(rf"\brequirement <'REQ-HMI-0\d\d'> {client} :", raw), client
-    assert not {f for _c, f in REQUIREMENT_LINKS.values()} & {f for _c, f in SUBJECT_LINKS.values()}, \
-        "a requirement link that repeats its subject's does not earn its place"
-    assert _feature_links(FRAMING) == SUBJECT_LINKS
-    subject = re.compile(r"(?<![\w:])(?:DE4SDV_HmiDisplaySystem::)?'?hmiDisplaySystem'?(?![\w'])")
+def test_only_the_feature_model_declares_the_display_binding() -> None:
+    without_bindings(FEATURE_MODEL, DISPLAY_BINDING)
+    assert "DE4SDV_SDVProductLineFeatureModel" not in _code(FRAMING) + _code(NEEDS)
+    display = member_references("DE4SDV_HmiDisplaySystem", {"hmiDisplaySystem"})
     for path in sorted(p for root in MODEL_ROOTS for p in root.rglob("*.sysml")):
-        if path == FRAMING:
-            continue
-        for dependency in re.findall(r"\bdependency\b[^;{]*", strip_comments(path.read_text(encoding="utf-8"))):
-            clients_of = re.search(r"\bfrom\b(.*?)\bto\b", dependency, re.S)
-            assert not (clients_of and subject.search(clients_of.group(1))), (path.name, dependency)
+        text = without_bindings(path, DISPLAY_BINDING) if path == FEATURE_MODEL else path.read_text(encoding="utf-8")
+        for client, supplier in dependency_ends(text):
+            assert client not in display, (path, client, supplier)
 
 
-def test_no_link_sits_in_a_feature_model_document_or_another_hmi_package() -> None:
-    """The evaluator reads every dependency of a feature-model or configuration document; the links stay outside."""
+def test_no_other_product_line_or_hmi_document_declares_a_display_binding() -> None:
     documents = [*sorted((PLE / "feature-models").rglob("*.sysml")),
                  *sorted((PLE / "feature-configurations").rglob("*.sysml")),
                  *sorted((PLE / "product-models").glob("*.sysml")), PLATFORM_STACK]
     assert len(documents) >= 30, "the population of the check must not be vacuous"
     for path in documents:
-        text = path.read_text(encoding="utf-8")
+        text = without_bindings(path, DISPLAY_BINDING) if path == FEATURE_MODEL else path.read_text(encoding="utf-8")
         for name in ("DE4SDV_HmiDisplay", "hmiDisplaySystem", "HmiDisplaySoftwareRealization", IDENTITY):
             assert name not in text, (path.name, name)
         assert not re.search(r"\bREQ-HMI-0\d\d\b", text), path.name
@@ -394,17 +365,14 @@ def test_no_link_sits_in_a_feature_model_document_or_another_hmi_package() -> No
 
 # ---- unit: the links of the system of interest ------------------------------------------------------------------
 def test_the_system_of_interest_depends_on_visionpilot_and_on_guest_android_sdv() -> None:
-    """The display of this increment is the display of the VisionPilot configuration inside the AAOS SDV guest: two
-    dependencies of the system of interest in the framing name both features, and its requirements follow it."""
-    assert _feature_links(FRAMING) == SUBJECT_LINKS == {
-        "hmiDisplaySystemOnVisionPilotFeature": ("hmiDisplaySystem", "visionPilot"),
-        "hmiDisplaySystemOnGuestAndroidSDVFeature": ("hmiDisplaySystem", "guestAndroidSDV")}
+    """One derived endpoint supplies both conditions. No requirement repeats them."""
+    without_bindings(FEATURE_MODEL, DISPLAY_BINDING)
     code = " ".join(_code(FRAMING).split())
     assert "IncrementCharter" not in code
     usage = "part hmiDisplaySystem : HmiDisplaySystem;"
     assert code.count(usage) == 1
-    assert REQUIREMENT_LINKS == {}
-    assert ("The shared model makes the system of interest depend on the features visionPilot and "
+    assert "DE4SDV_SDVProductLineFeatureModel" not in code
+    assert ("The SDV feature model binds the display to the endpoint it derives from visionPilot and "
             "guestAndroidSDV. Every requirement follows it, and none carries a link of its own.") in _docs(NEEDS)
 
 
@@ -414,14 +382,10 @@ def test_no_requirement_of_the_increment_depends_on_a_feature() -> None:
     metadata, inside a body), and the requirements package names no feature and no platform-stack variant."""
     requirements = re.findall(r"\brequirement <'(REQ-HMI-0\d\d)'> (\w+) :", NEEDS.read_text(encoding="utf-8"))
     assert len(requirements) == 10, "the population of the check must not be vacuous"
-    names = "|".join(name for _short, name in requirements)
-    shorts = "|".join(short for short, _name in requirements)
-    client = re.compile(rf"(?<![\w:])(?:DE4SDV_HmiDisplayNeedsRequirements::)?(?:'?(?:{names})'?|'(?:{shorts})')"
-                        r"(?![\w'])")
+    clients = member_references("DE4SDV_HmiDisplayNeedsRequirements", {key for row in requirements for key in row})
     for path in sorted(p for root in MODEL_ROOTS for p in root.rglob("*.sysml")):
-        for dependency in re.findall(r"\bdependency\b[^;{]*", strip_comments(path.read_text(encoding="utf-8"))):
-            clients = re.search(r"\bfrom\b(.*?)\bto\b", dependency, re.S)
-            assert not (clients and client.search(clients.group(1))), (path.name, dependency)
+        for client, supplier in dependency_ends(path.read_text(encoding="utf-8")):
+            assert client not in clients, (path, client, supplier)
     code = _code(NEEDS)
     assert "DE4SDV_SDVProductLineFeatureModel" not in code and "DE4SDV_SDVPlatformStack" not in code
     assert "#FeatureBinding" not in code
@@ -525,8 +489,8 @@ GUIDE_BLOCKS: list[str] = [
     ("[`hmi_display_variability_configuration.sysml`](../../textual-notation-of-model/packages/features/hmi/hmi_disp"
      "lay_variability_configuration.sysml) answers which configured product the HMI display belongs to, and with "
      "which selections. Phase 3 recorded no feature-model delta and placed the display in the VisionPilot "
-     "configuration. Therefore, Phase 9 adds no feature, constraint, shared asset, configuration, receipt or "
-     "projection."),
+     "configuration. The display reuses that configuration and its projection. The SDV feature model derives "
+     "the display endpoint without another choice."),
     ("- **The configuration.** The system names the display of the driver-assistance increment's VisionPilot "
      "configuration (owner decision of 2026-11-17), so the configured product reuses "
      "`driverAssistanceVisionPilotSCOREReference`. That configuration selects VisionPilot, Eclipse S-CORE, Linux "
@@ -552,20 +516,14 @@ GUIDE_BLOCKS: list[str] = [
      "bench, the simulator stands in for the ECU that measures the vehicle speed, and the gap is the feed of that "
      "stand-in. The definition specializes no member-product type."),
 # ---- unit: the links of the system of interest ------------------------------------------------------------------
-    ("- **The links of rule 5.** Until the configuration evaluator reads links of increment elements and the "
-     "existing links have moved, rule 5 takes its dependency form (ADR 0027 decision 8). The links are declared with"
-     " their clients, in the system. No check reads them: `tests/test_hmi_display_variability_configuration.py` "
-     "pins each link, and that no feature-model or configuration document names an element of the increment."),
-    ("- **The system of interest.** `hmiDisplaySystemOnVisionPilotFeature` and "
-     "`hmiDisplaySystemOnGuestAndroidSDVFeature` make it depend on `visionPilot` and `guestAndroidSDV`. By ADR "
-     "0026, every member product is to have an HMI display, and what it shows in each is open. This system of "
-     "interest is the VisionPilot configuration's display inside the AAOS SDV guest. Therefore, it enters a member "
-     "product only with both features. The binding form gives an element one link and derives no variant for this "
-     "pair. Therefore, the move of the links takes this combination to the owner. By the owner decision of "
-     "2026-11-26 the requirements follow the system of interest. A comment about `gapHmiDisplayInProductLine` "
-     "records the owner direction of the same day. Every member's display is to show the vehicle speed, the "
-     "collision warning, the outdated marks, and the scene. It is also to stay independent of the driving "
-     "application that feeds it. It is a direction for the open scope decisions and changes no member."),
+    ("- **The links of rule 5.** The SDV feature model binds `hmiDisplaySystem` to "
+     "`cockpitDisplayEndpoint::visionPilotAAOS`. It derives this endpoint only for `visionPilot` with "
+     "`guestAndroidSDV`. Android alone does not supply the middleware."),
+    ("- **The system of interest.** This binding applies to the VisionPilot display inside the AAOS SDV "
+     "guest. It does not decide which content every member must show. By ADR 0026 every member has an HMI "
+     "display. The direction of 2026-11-26 on `gapHmiDisplayInProductLine` calls for the vehicle speed, the "
+     "collision warning, the outdated marks and the scene. The display is to stay independent of the driving "
+     "application that feeds it. The direction changes no member."),
     ("- **The requirements.** Every requirement follows the system of interest, and none carries a link of its own. "
      "`REQ-HMI-004`, `REQ-HMI-005` and `REQ-HMI-007` name the warning request, which the driver-assistance increment"
      " gives only with both features."),
@@ -626,14 +584,14 @@ TEXTS_OF_RECORD: list[str] = [
      "platform-stack projection that the configurator generates from the receipt of the feature configuration "
      "driver_assistance_visionpilot_score_reference.sysml. The second is the physical realization of the HMI display"
      " from phase 8, the system of interest of the increment. Phase 3 records that the display belongs to the "
-     "VisionPilot configuration, so this phase adds no feature configuration and changes no feature, no shared "
-     "asset, no receipt and no projection: the configured product types its platform stack by the projection of that"
+     "VisionPilot configuration. The display adds no selection. The configured product types its platform stack "
+     "by the projection of that"
      " configuration, DriverAssistanceVisionPilotSCOREReference. The same configuration configures the configured "
      "product of the driver-assistance increment, DRIVING-CONFIG-002; by the kernel, a configuration can configure "
      "more than one configured product. The feature configuration and the generated projection own the variant "
      "selections. No element of this package restates them. Its docs name some of them, and a guard test keeps those"
-     " names equal to the receipt. The links of rule 5 are declared with their clients, in the rule's dependency "
-     "form. This package holds none of them. The receipt records the configuration as valid, and the governed scope "
+     " names equal to the receipt. The SDV feature model owns the display binding. This package holds none of "
+     "the links of rule 5. The receipt records the configuration as valid, and the governed scope "
      "does not admit it; the phase 9 package of the driver-assistance increment states why. So the configured "
      "product specializes no member-product type. This slice is configuration evidence only: it proves no runtime "
      "behavior and satisfies no requirement."),
@@ -652,7 +610,7 @@ TEXTS_OF_RECORD: list[str] = [
      "The realization also owns the AAOS SDV middleware in the SDV Core VM. Those parts stay owned and unbound. As "
      "a result, the platform stack is not the only owner of the guest operating system and the guest middleware in "
      "this product. A test keeps them typed by the definitions of the variants that the projection selects: Android "
-     "and the AAOS SDV middleware. No shared asset implements the HMI display, so no feature binding resolves the "
+     "and the AAOS SDV middleware. The VisionPilot display does not resolve the common "
      "hmiDisplay selection. The projection lists it among the selections that SysML does not resolve. The "
      "configuration also selects adaptive cruise control and lane-keep assist, which this increment does not judge "
      "(phase 3). They come with the configuration, the projection lists them too, and this increment claims nothing "
@@ -872,13 +830,6 @@ def test_the_slice_declares_no_exchange_and_no_relation_beyond_its_bindings_and_
     assert len(re.findall(r"=", code)) == len(BINDINGS) + 1 + 2 + 2, "two bindings, one value, four view attributes"
 
 
-# -- the comments of the links ----------------------------------------------------------------------------------------
-
-#: The plain comment of record that opens the links of rule 5 in a file that declares some (file name -> text).
-LINK_COMMENTS: dict[str, str] = {}
-# ---- unit: the links of the system of interest ------------------------------------------------------------------
-LINK_COMMENTS[FRAMING.name] = (
-    "Rule 5 of the increment workflow, in its dependency form. The display of the VisionPilot configuration (decision of 2026-11-17) requires visionPilot and guestAndroidSDV. The requirements follow the subject without separate links (rule 11, decision of 2026-11-26). The warning request in REQ-HMI-004, REQ-HMI-005 and REQ-HMI-007 needs both features. ADR 0026 makes a display common, not this realization. One binding cannot express the pair.")
 #: The owner's direction on the display of every member: a comment about the product-line gap.
 OWNER_DIRECTION = (
     "Owner direction of 2026-11-26: the display of every member is to show the vehicle speed, the collision warning, "
@@ -891,37 +842,14 @@ OWNER_DIRECTION = (
     "VisionPilot is the source of the scene, which it does not give at its boundary yet (gapHmiSceneOutput), and of "
     "the warning request. It is a direction for the scope decisions that hmiDisplayContentScopeDecisions lists, for "
     "the AEBS requirements on the warning and for the message type of the scene; it changes no member here.")
-# ---- end of the unit --------------------------------------------------------------------------------------------
-#: The opening of a plain comment on the links of rule 5.
-LINK_COMMENT_OPENING = "Rule 5 of the increment workflow, in its dependency form"
-_LINK = re.compile(r"\s*dependency\s+(\w+)\s+from\s+(\w+)\s+to\s+([\w:]+)\s*;")
 
 
-def _links_after_the_comment(path: Path, text: str) -> dict[str, tuple[str, str]]:
-    """The dependencies right after the one plain comment of ``path`` whose words are ``text``, up to the first other
-    statement."""
-    raw = path.read_text(encoding="utf-8")
-    ends = [match.end() for match in re.finditer(r"/\*(.*?)\*/", raw, re.S)
-            if " ".join(re.sub(r"^\s*\*\s?", "", match.group(1), flags=re.M).split()) == text]
-    assert len(ends) == 1, f"{path.name} holds the comment of record {len(ends)} times"
-    found, at = {}, ends[0]
-    while match := _LINK.match(raw, at):
-        found[match.group(1)] = (match.group(2), match.group(3))
-        at = match.end()
-    return found
-
-
-def test_the_links_of_each_file_follow_their_comment_of_record() -> None:
-    """In a file that declares links of rule 5, one plain comment of record opens them, whole and once, and every link
-    of the file follows it, in any order. A file without links holds no plain comment that opens on rule 5's
-    dependency form."""
-    for path, links in ((NEEDS, REQUIREMENT_LINKS), (FRAMING, SUBJECT_LINKS)):
-        assert _feature_links(path) == links, path.name
-        opening = [text for text in _doc_texts(path) if text.startswith(LINK_COMMENT_OPENING)]
-        if not links:
-            assert path.name not in LINK_COMMENTS and opening == [], path.name
-            continue
-        assert opening == [LINK_COMMENTS[path.name]], path.name
-        assert _links_after_the_comment(path, LINK_COMMENTS[path.name]) == {
-            name: (client, FEATURE + feature) for name, (client, feature) in links.items()}, path.name
-    assert set(LINK_COMMENTS) <= {NEEDS.name, FRAMING.name}
+def test_the_comment_of_record_explains_the_display_binding_in_the_feature_model() -> None:
+    explanation = ("The VisionPilot display uses the AAOS SDV guest middleware. Its ten requirements follow the "
+                   "display. The general HMI capability remains common.")
+    assert _doc_texts(FEATURE_MODEL).count(explanation) == 1
+    code = " ".join(re.sub(r"^\s*\*\s?", "", FEATURE_MODEL.read_text(encoding="utf-8"), flags=re.M).split())
+    assert f"/* {explanation} */ #DerivedVariantBinding dependency cockpitDisplaySubjectBinding " in code
+    for path in (FRAMING, NEEDS):
+        assert not any(text.startswith("Rule 5 of the increment workflow, in its dependency form")
+                       for text in _doc_texts(path))

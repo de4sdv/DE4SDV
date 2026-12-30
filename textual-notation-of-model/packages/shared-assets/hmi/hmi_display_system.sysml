@@ -54,20 +54,6 @@ package DE4SDV_HmiDisplaySystem {
   }
   part hmiDisplaySystem : HmiDisplaySystem;
 
-  /* Rule 5 of the increment workflow, in its dependency form. The display
-   * of the VisionPilot configuration (decision of 2026-11-17) requires
-   * visionPilot and guestAndroidSDV. The requirements follow the subject
-   * without separate links (rule 11, decision of 2026-11-26). The warning
-   * request in REQ-HMI-004, REQ-HMI-005 and REQ-HMI-007 needs both
-   * features. ADR 0026 makes a display common, not this realization. One
-   * binding cannot express the pair. */
-  dependency hmiDisplaySystemOnVisionPilotFeature
-    from hmiDisplaySystem
-    to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::visionPilot;
-  dependency hmiDisplaySystemOnGuestAndroidSDVFeature
-    from hmiDisplaySystem
-    to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
-
   item asmHmiDrivingBenchReuse : IncrementAssumption {
     doc /*
      * We assume that the driver-assistance reference bench, its candidate

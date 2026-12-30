@@ -16,10 +16,10 @@ package DE4SDV_DriverAssistanceVisionPilotSCOREReferenceConfiguration {
     private import DE4SDV_ProductLineDerivation::ProductModelProjectionName;
 
     #featureConfiguration occurrence driverAssistanceVisionPilotSCOREReference : SDVProductLineFeatureTree :> featureConfigurations {
-        doc /* Driver-assistance reference configuration on one SoC:
-             * VisionPilot on Eclipse S-CORE on Linux on the main side, which
-             * is also the KVM host, and an AAOS SDV guest under KVM that
-             * gives the collision warning on a display. Camera only:
+        doc /* The driver-assistance reference configuration uses one SoC.
+             * VisionPilot uses Eclipse S-CORE on the main Linux system,
+             * which is also the KVM host. The AAOS SDV guest under KVM gives
+             * the collision warning on a display. Camera only:
              * VisionPilot reads one front-camera image, so LiDAR and radar
              * are absent (C014 requires the camera and leaves the others
              * selectable). Vehicle-target AEBS only (no pedestrian or

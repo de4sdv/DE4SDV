@@ -81,7 +81,7 @@ package DE4SDV_ClosedLoopDrivingVariabilityConfiguration {
      * the whole AutoE2E stack, and the agent is the program DE4SDV writes
      * around it.
      *
-     * No shared asset implements the HMI display, so no feature binding
+     * The VisionPilot display does not apply to AutoE2E. No feature binding
      * resolves the hmiDisplay selection. The projection lists it among the
      * selections that SysML does not resolve. The observer application of
      * the IVI guest is the display of this product, context content of

@@ -708,7 +708,7 @@ def test_the_package_declares_no_name_that_another_model_package_declares():
     # reads a folder by name sees one increment's element as the other's.
     kinds = r"(?:part def|part|item def|item|occurrence def|occurrence|requirement def|requirement|concern def|concern|view def|view|dependency)"
     declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", _code()))
-    expected = {"DriverAssistanceSystem", "candidateDriverAssistanceSystem", "assistanceSystemOnVisionPilotFeature",
+    expected = {"DriverAssistanceSystem", "candidateDriverAssistanceSystem",
                 "asmBenchReuse", *GAPS, *PHASE1_CONCERNS}
     assert declared == expected
     anywhere = re.compile(rf"(?m)^\s*{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")

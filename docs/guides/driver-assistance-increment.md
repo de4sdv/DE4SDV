@@ -18,7 +18,8 @@ compliance or type-approval claim follows; see
 ## Authoritative frame
 
 - [Shared driver-assistance boundary](../../textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml):
-  the candidate, its VisionPilot feature link, integration assumption, gaps and concerns.
+  the candidate, integration assumption, gaps and concerns. The SDV feature
+  model owns the VisionPilot binding.
   The simulation assumptions and probe results belong to the verification bench.
 - [Original framing](https://github.com/de4sdv/DE4SDV/blob/1ff71fdc0f48bb41aa18f00f38f8d5caf53c6735/textual-notation-of-model/packages/features/driving/driver_assistance_framing.sysml):
   `INC-DRIVING-002`, its engineering question, charter, scope and baseline
@@ -876,21 +877,16 @@ product line.
   10 evidence binds the identity. The definition specializes no member-product
   type: the member decision that amends ADR 0014 follows the runnable proof, as
   the system's admission gap asks.
-- **The links of rule 5.** Until the configuration evaluator reads links of
-  increment elements and the existing links have moved, rule 5 takes its
-  dependency form (ADR 0027 decision 8). The links are declared with their
-  clients: `assistanceSystemOnVisionPilotFeature` links the system of interest
-  to `visionPilot` in the shared system. In the requirements package, one dependency
-  each links REQ-DRIVING-038, REQ-DRIVING-039, REQ-DRIVING-042, and
-  REQ-DRIVING-043 to `eclipseSCORE`. REQ-DRIVING-040, REQ-DRIVING-042, and
-  REQ-DRIVING-043 also depend on `guestAndroidSDV`. Their term *warning
-  request* asks the AAOS SDV for the warning, and the guest-middleware group
-  has a none alternative. The requirements follow their subject to VisionPilot;
-  each link adds a middleware that the statement names, directly or through a
-  term. No check reads them:
-  `tests/test_driver_assistance_variability_configuration.py` pins each link,
-  and that no feature-model or configuration document names an element of the
-  increment.
+- **The links of rule 5.** The SDV feature model binds the system of interest
+  to `visionPilot` through `driverAssistanceSubjectBinding`. The nine
+  requirements follow that subject. REQ-DRIVING-038 and REQ-DRIVING-039 also
+  require `eclipseSCORE`. REQ-DRIVING-040 requires `guestAndroidSDV`.
+  REQ-DRIVING-042 and REQ-DRIVING-043 each add one binding to `scoreToAAOS`.
+  The model derives that endpoint only with `eclipseSCORE` and
+  `guestAndroidSDV`. Android can run without this middleware. The adapter
+  alone does not establish that the guest can receive the warning.
+  `tests/test_driver_assistance_variability_configuration.py` checks the
+  bindings and rejects a second link outside the feature model.
 
 Two tree views answer the phase's questions. The Product Line Configuration
 viewpoint shows the selections of the projection. The Product Model Assembly

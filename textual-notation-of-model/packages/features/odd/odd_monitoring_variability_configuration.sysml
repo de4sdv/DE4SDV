@@ -12,10 +12,10 @@
  * The feature configuration and generated projection own the selections.
  * This package names selected layers but does not select variants.
  *
- * The monitor depends on visionPilot in the shared ADAS/AD system model.
- * Only REQ-ODD-009 also depends on eclipseSCORE and guestAndroidSDV in the
- * needs and requirements package. The other twelve requirements have no
- * feature dependencies of their own. These traces do not derive a product.
+ * The SDV feature model binds the highway monitor to VisionPilot. Only
+ * REQ-ODD-009 also requires delivery over S-CORE to the AAOS SDV guest.
+ * The other twelve requirements follow the monitor. This package holds
+ * no rule-5 link.
  *
  * The receipt records the configuration as valid, and the governed scope does
  * not admit it. The configured product specializes ProductLineConfiguredProduct

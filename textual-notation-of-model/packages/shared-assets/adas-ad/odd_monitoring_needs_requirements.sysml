@@ -557,7 +557,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     subject oddComplianceMonitor :> DE4SDV_ODDMonitoringSystem::oddComplianceMonitorSystem;
     require constraint statement { language "English" /* The runtime ODD monitor shall exchange engagement permit gates, engagement inhibition gates, controlled disengagement triggers and monitor status publications over the Eclipse S-CORE path toward the driver-assistance candidate and AAOS SDV guest. */ }
     attribute :>> source = "NEED-ODD-003; NEED-ODD-006; ODDStatusPresentation; SC-ODD-001 to SC-ODD-006";
-    attribute :>> rationale = "This is a design constraint on the runtime integration boundary over Eclipse S-CORE toward the INC-DRIVING-002 driver-assistance candidate and the Android Automotive Operating System (AAOS) Software-Defined Vehicle (SDV) guest (asmODDBuildsOnDrivingBaseline, Eclipse S-CORE monitoring path concern of NEED-ODD-003). Isolating Eclipse S-CORE and AAOS SDV into REQ-ODD-009 follows Rule 5 so only REQ-ODD-009 links directly to the features eclipseSCORE and guestAndroidSDV while the remaining twelve requirements stay platform-neutral. The AAOS SDV presentation role keeps monitor status distinct from collision warnings. This requirement covers transport, not display rendering. Makes no hardware sensor claim and no safety claim.";
+    attribute :>> rationale = "This is a design constraint on the runtime integration boundary over Eclipse S-CORE toward the INC-DRIVING-002 driver-assistance candidate and the Android Automotive Operating System (AAOS) Software-Defined Vehicle (SDV) guest (asmODDBuildsOnDrivingBaseline, Eclipse S-CORE monitoring path concern of NEED-ODD-003). Only REQ-ODD-009 adds the delivery condition to the monitor. Its binding to scoreToAAOS requires both Eclipse S-CORE and the AAOS SDV guest middleware. The remaining twelve requirements stay platform-neutral. The AAOS SDV presentation role keeps monitor status distinct from collision warnings. This requirement covers transport, not display rendering. Makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each judged run of SC-ODD-001 to SC-ODD-006, inspection of the Phase 8 realization and runtime bus traces confirms that every engagement permit gate, engagement inhibition gate and controlled disengagement trigger traverses Eclipse S-CORE to the driver-assistance candidate and every monitor status publication traverses Eclipse S-CORE toward the AAOS SDV guest.";
     attribute :>> verificationStatus = VVStatus::Completed;
@@ -629,17 +629,6 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     connect needIndependentEmergencyBrakingUnaltered to reqIssueZeroCommandsToIndependentEmergencyBrakingPath;
   connection recordMonitorRunIdentityBeforeFirstSampleDerivation : DerivesFromNeed
     connect needMonitorIdentifiesProjectedODDAndConfigurationPerRun to reqRecordMonitorRunIdentityBeforeFirstSample;
-
-  /* Rule 5: oddComplianceMonitorSystem depends on visionPilot. Only
-   * REQ-ODD-009 names Eclipse S-CORE and the AAOS SDV guest, so only that
-   * requirement depends directly on eclipseSCORE and guestAndroidSDV.
-   * The two dependencies do not constitute a single ADR 0027 binding. */
-  dependency reqExchangeODDMonitorOutputsOverEclipseSCOREOnEclipseSCORE
-    from reqExchangeODDMonitorOutputsOverEclipseSCORE
-    to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::eclipseSCORE;
-  dependency reqExchangeODDMonitorOutputsOverEclipseSCOREOnGuestAndroidSDV
-    from reqExchangeODDMonitorOutputsOverEclipseSCORE
-    to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
 
   comment oddBoundsAndFallback about DE4SDV_ODDMonitoringOperationalContext::highwayCorridorODD
     /*

@@ -313,6 +313,7 @@ def test_no_driving_requirement_depends_on_the_hmi_display() -> None:
     naming = sorted(i for i, s in statements.items() if re.search(r"\b(display|screen)\b", s, re.I))
     assert naming == ["NEED-DRIVING-004"], naming
     assert "adds no requirement dependency on hmiDisplay" in _docs(SLICE)
+    assert "The VisionPilot display does not apply to AutoE2E." in _docs(SLICE)
 
 
 # -- the views, configured subject and guide -----------------------------------------------------
