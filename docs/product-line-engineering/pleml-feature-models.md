@@ -66,14 +66,14 @@ How the catalogue was restated:
   feature model names its none choices `noConcrete<Group>`, like its superset
   variants. With KVM the main side is the KVM host. The `middleware` group is
   the middleware that the vehicle application integrates with, so its
-  derivation rules stay. The optional capability `hmiDisplay` has no shared
-  asset yet. Four requires constraints relate the sides: C007 `noHypervisor`
+  derivation rules stay. The capability `hmiDisplay` does not select a guest.
+  Four requires constraints relate the sides: C007 `noHypervisor`
   requires `noGuestOperatingSystem`, C008 `guestAndroidSDV` requires
   `guestAndroid`, C009 `androidSDV` requires `guestAndroidSDV` and C011
   `autoware` requires `linux`. C010, `hmiDisplay` requires `guestAndroidSDV`,
   went with ADR 0026 (decision 3).
-- **Bindings.** One feature binding per shared-asset variant, with the variant
-  as client. A binding takes the name of its client,
+- **Bindings.** Each directly selectable variant has one feature binding.
+  The variant is the client. Its binding takes the name
   `<variation><Variant>Binding`. The superset keeps `OS` in its names
   (`osPlatform`, `guestOSPlatform`, `guestOSHypervisorBoundary`), so the
   binding of `noGuestOperatingSystem` is `guestOSPlatformNoneBinding`. The
@@ -87,8 +87,8 @@ How the catalogue was restated:
   is never a feature, and no `#FeatureBinding` or configuration entry targets
   one. Under
   [ADR 0027](../architecture-decisions/0027-bind-varying-elements-in-the-feature-models.md),
-  `#DerivedVariantBinding` links a derived variant to pair-specific
-  shared-asset elements.
+  a shared element can depend on one feature or one derived variant.
+  `#DerivedVariantBinding` points from the element to the derived variant.
 - **Correspondences.** Each SDV feature that restates a governed-scope element
   has a dependency to it; the governed scope classifies it. A derived
   realization of an admitted alternative corresponds to that alternative.
@@ -108,14 +108,35 @@ How the catalogue was restated:
   (`tests/test_feature_model_docs.py`), and the viewer's Feature Configurator
   shows it.
 
+## When the guest middleware matters
+
+An Android guest can run without AAOS SDV middleware. Two configurations
+can therefore select the same VisionPilot to S-CORE adapter but have
+different requirements. The decision of 2026-12-19 keeps both conditions
+in each of two derived endpoints. Neither is a feature to select.
+
+| Endpoint | Required selections | What follows the endpoint |
+| --- | --- | --- |
+| `cockpitDisplayEndpoint::visionPilotAAOS` | `visionPilot` and `guestAndroidSDV` | This display and its ten requirements |
+| `guestDeliveryEndpoint::scoreToAAOS` | `eclipseSCORE` and `guestAndroidSDV` | REQ-DRIVING-042, REQ-DRIVING-043 and REQ-ODD-009 |
+
+Each endpoint refers to the existing guest middleware. Every other pair
+for that endpoint derives `none`. The rules cover all ten application and
+guest pairs and all eight middleware and guest pairs. They do not make
+an invalid selection valid. The driver-assistance and monitor subjects
+still require VisionPilot. An S-CORE member with another application does
+not inherit their requirements. REQ-DRIVING-040 adds only the guest
+middleware through a direct binding. General HMI content and admission
+stay unchanged.
+
 ## The closed world
 
-The ten derivation rules and the exclusions of Openpilot, Apollo, AutoE2E and
+The ten adapter rules and the exclusions of Openpilot, Apollo, AutoE2E and
 VisionPilot cover all twenty application-middleware pairs, each exactly once.
 Each allowed pair has a derivation rule, and each unsupported pair has an
-exclusion. Each rule has one application and one middleware premise. Until S7
-the rule table was also compared with the catalogue's row by row. A
-configuration that matches no rule or several is rejected.
+exclusion. Each adapter rule has one application and one middleware premise.
+Each valid configuration must match exactly one rule for the adapter and
+one for each guest endpoint.
 
 The allowed lists of C001 and C003 stay the reviewed source in the rationale
 of their exclusions, and C002's list stays in its rationale comment. The
@@ -159,7 +180,7 @@ The 26,976 valid SDV selections break down into two groups:
   sensor choices that keep the camera and the 16 choices of the four other
   capabilities.
 
-Each valid selection derives exactly one adapter, and all ten derivation rules
+Each valid selection derives exactly one adapter, and all ten adapter rules
 stay reachable.
 
 ## Admission
@@ -231,10 +252,9 @@ of ADR 0023 and ADR 0026. It corresponds to common content, and a non-member
 configuration can leave it out, as with `autoware` and `linux`. Specifically,
 of the six SDV configurations, five select the HMI display: the three members,
 the AutoE2E configuration, and the VisionPilot configuration. The Apollo on QNX
-configuration leaves it out. No shared asset implements the display yet, so no
-feature binding resolves it. Like the sensing and the other capability
-selections, each projection lists it among the selections that SysML does not
-resolve.
+configuration leaves it out. The VisionPilot display does not resolve the
+common selection. For example, the standalone member still needs a Linux
+display even though it has no AAOS SDV guest.
 
 They stay features. The migration restates the full catalogue, reference-only
 options included (owner decision O1 of the plan), and a family with one
@@ -253,8 +273,11 @@ and the licensed validation run on them. The PLEML library is a pinned
 dependency of the API baseline ([provisioning](pleml-provisioning.md)).
 
 No production selector reads `feature-configurations/fixtures/`.
-Only the feature models, their configurations and the fixtures import PLEML.
-The PLE authority job validates and serializes all of them.
+The PLE authority job validates and serializes the feature models, their
+configurations and the fixtures. These inputs import the PLEML library.
+The nine generated product models import only `PLEML::FCFGB` from that
+library. They use this metadata to identify the source configuration and
+feature model. They do not define the selections.
 
 ## Central and zonal compute probe
 
@@ -392,7 +415,7 @@ validation is the validator, and the evaluator owns the semantics.
 ## The configurator
 
 The configurator writes the projections from the receipts. Running
-`python tools/configure_variant.py --receipt <receipt> --configuration <name>`
+`python tools/configure_variant.py --receipt <receipt> --configuration <name> --format pleml`
 replays the receipt and generates the projection for one valid configuration of
 the served model. It labels each selection outside the projection by its PLEML
 feature path, and the members of a group by their feature names. It refuses to

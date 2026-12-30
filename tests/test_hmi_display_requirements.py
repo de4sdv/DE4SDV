@@ -17,8 +17,7 @@ are checked by Method Check; these pins hold what review settled on top of them:
 - one requirement definition table, the one view the method names for phase 5, framing the requirement trace concern;
 - the guide's phase 5 section, its bullets, its decisions and the next obligation, phase 6;
 - the upstream record's permalink for each line range that a rationale cites;
-- no claim the charter excludes, the word patterns of the tests that read the same files, no satisfy link, and as
-  feature links only the dependencies of phase 9: beside the requirements, and the system's of the HMI display.
+- no claim the charter excludes, no satisfy link, and one binding inherited by all ten requirements.
 
 The tests read the model text; they do not parse SysML. They state their own constants.
 """
@@ -293,7 +292,7 @@ RATIONALES = {
         "(gapHmiRendererCollisionWarning), and so is how the renderer and the guest fit a bench "
         "(gapHmiRendererIntegration). Phases 6 to 8 decide the elements on each path and how the app tells the "
         "renderer that Android is alive; this requirement fixes only the split and that the paths stay inside the "
-        "boundary. It names the AAOS SDV guest, and phase 9 links it."),
+        "boundary. The requirement inherits the AAOS SDV guest condition from the display."),
     "reqRecordDisplayIdentity": (
         "A verdict holds only for the display that ran, and the configuration of the display is every setting that it "
         "reads at its start (NEED-HMI-006). The parts of the identity are pinned each on its own, because none of "
@@ -590,8 +589,7 @@ HEADER_PHASE_FIVE_VARIABILITY = (
     "Rule 5 of the increment workflow makes a requirement core when its subject has no link and it has none of its "
     "own. Phase 3 classes the HMI display as content of every member of the governed scope and leaves open which of "
     "its content is common, so phase 9 claims no member."
-    # the links of the system of interest
-    " The shared model makes the system of interest depend on the features visionPilot and guestAndroidSDV. "
+    " The SDV feature model binds the display to the endpoint it derives from visionPilot and guestAndroidSDV. "
     "Every requirement follows it, and none carries a link of its own. REQ-HMI-003 to REQ-HMI-007 name no variant "
     "beyond their subject.")
 #: the header sentence that phase 5 replaces
@@ -761,8 +759,8 @@ GUIDE_DECISIONS = (
         "of its start. This follows the identity-term amendment of Phase 10."),
     (
         # the links of the system of interest
-        "No requirement carries a feature link of its own. Phase 9 links the system of interest to the driving "
-        "application and to the AAOS SDV guest. Every requirement follows that link."),
+        "No requirement carries a feature link of its own. All ten follow the display. Its one binding requires "
+        "both VisionPilot and the AAOS SDV guest middleware."),
 )
 
 VISIONPILOT_PIN = "014e0e7a56ee8e597c2cab8175233f74edd9b856"
@@ -1153,46 +1151,27 @@ def test_the_phase_4_contract_comments_are_now_stated_in_the_rationales():
     assert "One plan holds" not in RATIONALES["reqCollisionWarningWhileRequested"], "a fact with no source of record"
 
 
-def test_the_phase_9_links_are_the_only_feature_links_of_the_display_and_its_requirements():
-    # Phase 9 declares the links of rule 5 in its dependency form with their clients: the requirements' here, the
-    # system of interest's in the system. The links are pinned by name, client and feature in
-    # tests/test_hmi_display_variability_configuration.py.
-    from test_hmi_display_variability_configuration import FEATURE, LINKS, SUBJECT_LINKS
+def test_only_the_display_has_a_binding_and_only_in_the_sdv_feature_model():
+    from sysml_shapes import dependency_ends, member_references, without_bindings
+    from test_hmi_display_variability_configuration import DISPLAY_BINDING, FEATURE_MODEL
+
+    without_bindings(FEATURE_MODEL, DISPLAY_BINDING)
 
     raw = _raw()
     assert not re.search(r"\bimport\s+DE4SDV_(?:ProductLine|SDVProductLineFeatureModel)\b", raw)
     assert "#FeatureBinding" not in raw
-    assert _code().count("DE4SDV_SDVProductLineFeatureModel") == len(LINKS), "a feature is named only as a link target"
-    names = "|".join(REQUIREMENTS)
-    shorts = "|".join(re.escape(short) for short, _need, _kind, _method in REQUIREMENTS.values())
-    client = re.compile(rf"(?:^|[\s,:])(?:'?(?:{names})'?|'(?:{shorts})')(?![\w'])")
-    found = {}
-    for dependency in re.findall(r"\bdependency\b[^;{]*", _code()):
-        clients = re.search(r"\bfrom\b(.*?)\bto\b", dependency, re.S)
-        if clients and client.search(clients.group(1)):
-            link = re.fullmatch(rf"dependency\s+(\w+)\s+from\s+(\w+)\s+to\s+{re.escape(FEATURE)}(\w+)\s*", dependency)
-            assert link, f"a requirement has a dependency that is no feature link: {dependency}"
-            found[link.group(1)] = (link.group(2), link.group(3))
-    assert found == LINKS, "each requirement link of phase 9, and no other"
+    assert "DE4SDV_SDVProductLineFeatureModel" not in _code()
+    requirements = set(REQUIREMENTS) | {record[0] for record in REQUIREMENTS.values()}
+    clients = member_references("DE4SDV_HmiDisplayNeedsRequirements", requirements)
+    clients |= member_references("DE4SDV_HmiDisplaySystem", {"hmiDisplaySystem"})
     # the method declares no satisfy link in phase 5
     assert not re.search(r"\bsatisfy\b", _code()), "phase 5 declares no satisfy link"
     # no other model file declares a dependency of the HMI display or of one of the ten, by its plain, its qualified
-    # or its short name, quoted or not, other than the system's link of the system of interest
-    subject = (r"(?:DE4SDV_HmiDisplaySystem::)?'?hmiDisplaySystem'?|"
-               rf"(?:DE4SDV_HmiDisplayNeedsRequirements::)?(?:'?(?:{names})'?|'(?:{shorts})')")
+    # or its short name, quoted or not, except for the one display binding in the feature model
     for path in sorted(p for root in MODEL_ROOTS for p in root.rglob("*.sysml")):
-        if path == MODEL:
-            assert not re.search(r"\bdependency\s+\w+\s+from\s+(?:DE4SDV_HmiDisplaySystem::)?hmiDisplaySystem\b",
-                                 _code())
-            continue
-        for dependency in re.findall(r"\bdependency\b[^;{]*", strip_comments(path.read_text(encoding="utf-8"))):
-            clients = re.search(r"\bfrom\b(.*?)\bto\b", dependency, re.S)
-            if not (clients and re.search(rf"(?<![\w:])(?:{subject})(?![\w'])", clients.group(1))):
-                continue
-            link = re.fullmatch(rf"dependency\s+(\w+)\s+from\s+hmiDisplaySystem\s+to\s+{re.escape(FEATURE)}(\w+)\s*",
-                                dependency)
-            assert path == FRAMING and link, (path.name, "a link other than those of phase 9", dependency)
-            assert SUBJECT_LINKS.get(link.group(1)) == ("hmiDisplaySystem", link.group(2)), dependency
+        text = without_bindings(path, DISPLAY_BINDING) if path == FEATURE_MODEL else path.read_text(encoding="utf-8")
+        for client, supplier in dependency_ends(text):
+            assert client not in clients, (path, client, supplier)
 
 
 def _columns(body: str) -> list[str]:

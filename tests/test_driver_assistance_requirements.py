@@ -25,7 +25,7 @@ review settled on top of them:
 - the guide's phase 5 section, its numbers, the kinds it names and the next obligation, phase 6;
 - the upstream record, which gives each file that a rationale cites with its path, the cited lines inside its
   link, and what each of those lines does;
-- no claim the charter excludes, and no feature link before phase 9 adds the feature.
+- no claim the charter excludes, and no local copy of the requirement bindings in the SDV feature model.
 
 The tests read the model text; they do not parse SysML. They state their own constants.
 """
@@ -617,21 +617,19 @@ def test_the_phase_4_contract_comment_is_now_stated_in_the_rationales():
     assert "visionPilotContractAtPin" not in _raw()
 
 
-def test_the_requirements_name_features_only_in_their_rule_5_dependencies():
-    # Phase 3 records VisionPilot as the feature candidate visionPilotDrivingStack; phase 9 added it to the feature
-    # model and links the system of interest to it in the framing. The requirements follow their subject, so none
-    # names visionPilot; a requirement names a feature only in a dependency declared with it, for what its subject
-    # does not bring. tests/test_driver_assistance_variability_configuration.py pins each link.
+def test_the_requirements_do_not_declare_a_second_feature_link():
+    # The SDV feature model owns these links. Check the client identities against Phase 5.
+    from test_driver_assistance_variability_configuration import DRIVER_BINDINGS, DRIVER_REQUIREMENTS, FEATURE_MODEL
+    from sysml_shapes import without_bindings
+
+    without_bindings(FEATURE_MODEL, DRIVER_BINDINGS)
     code = _code()
     assert not re.search(r"\bimport\s+DE4SDV_ProductLine\w*", code)
-    assert "visionPilotDrivingStack" not in code
-    feature = "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::"
-    links = re.findall(rf"\bdependency\s+(\w+)\s+from\s+(\w+)\s+to\s+{re.escape(feature)}(\w+)\s*;", code)
-    assert links and len(links) == code.count("DE4SDV_SDVProductLineFeatureModel")
-    for name, client, target in links:
-        assert client in REQUIREMENTS, client
-        assert name == f"{client}On{target[0].upper()}{target[1:]}", name
-        assert target != "visionPilot", "the requirements follow their subject to visionPilot"
+    assert "visionPilotDrivingStack" not in code and "DE4SDV_SDVProductLineFeatureModel" not in code
+    for _, client, target in DRIVER_BINDINGS.values():
+        if client.startswith(DRIVER_REQUIREMENTS):
+            assert client.removeprefix(DRIVER_REQUIREMENTS) in REQUIREMENTS
+            assert not target.endswith("::visionPilot"), "the requirements follow their subject to visionPilot"
 
 
 def _columns(body: str) -> list[str]:

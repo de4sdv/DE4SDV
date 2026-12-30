@@ -16,11 +16,11 @@
   <path d="M 18,52 H 3537 A 6,6 0 0 1 3543,58 V 2969 A 6,6 0 0 1 3537,2975 H 18 A 6,6 0 0 1 12,2969 V 58 A 6,6 0 0 1 18,52 Z" fill="none" stroke="#1045A0" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2052,88 H 2345 L 2357,100 V 208 H 2052 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
   <path d="M 2345,88 L 2345,100 L 2357,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
-  <path d="M 1648,807 H 1986 V 1376 H 1648 V 807 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 1648,807 H 1986 V 1400 H 1648 V 807 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1702,88 H 2020 L 2032,100 V 192 H 1702 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
   <path d="M 2020,88 L 2020,100 L 2032,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
-  <path d="M 3154,1234 H 3526 V 1434 H 3154 V 1234 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 405,2393 H 844 V 2557 H 405 V 2393 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 3154,1180 H 3526 V 1380 H 3154 V 1180 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 405,2369 H 844 V 2533 H 405 V 2369 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2441,1123 H 2774 V 1347 H 2441 V 1123 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 328,961 H 628 V 1149 H 328 V 961 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 990,955 H 1294 V 1191 H 990 V 955 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -41,20 +41,20 @@
   <path d="M 1898,285 H 2151 V 449 H 1898 V 285 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1321,88 H 1671 L 1683,100 V 160 H 1321 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
   <path d="M 1671,88 L 1671,100 L 1683,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
-  <path d="M 2858,1612 H 3124 V 1776 H 2858 V 1612 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 2876,1429 H 3125 V 1593 H 2876 V 1429 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 2865,1258 H 3125 V 1410 H 2865 V 1258 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 2858,1381 H 3124 V 1545 H 2858 V 1381 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 2876,1198 H 3125 V 1362 H 2876 V 1198 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 2865,1027 H 3125 V 1179 H 2865 V 1027 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 985,88 H 1290 L 1302,100 V 160 H 985 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
   <path d="M 1290,88 L 1290,100 L 1302,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
-  <path d="M 2802,1039 H 3125 V 1239 H 2802 V 1039 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 2794,807 H 3125 V 1019 H 2794 V 807 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 49,2823 H 365 V 2939 H 49 V 2823 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 32,1795 H 365 V 1983 H 32 V 1795 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 29,2003 H 365 V 2215 H 29 V 2003 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 35,2234 H 365 V 2398 H 35 V 2234 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 28,2417 H 366 V 2533 H 28 V 2417 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 49,2552 H 365 V 2668 H 49 V 2552 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 63,2687 H 365 V 2803 H 63 V 2687 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 2802,807 H 3125 V 1007 H 2802 V 807 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 2794,1564 H 3125 V 1776 H 2794 V 1564 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 49,1795 H 365 V 1911 H 49 V 1795 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 32,1931 H 365 V 2119 H 32 V 1931 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 29,2138 H 365 V 2350 H 29 V 2138 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 35,2369 H 365 V 2533 H 35 V 2369 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 28,2552 H 366 V 2668 H 28 V 2552 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 49,2687 H 365 V 2803 H 49 V 2687 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 63,2823 H 365 V 2939 H 63 V 2823 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 489,88 H 705 L 717,100 V 160 H 489 V 88 Z" fill="#FFFDE7" fill-opacity="1.000"/>
   <path d="M 705,88 L 705,100 L 717,100 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
   <path d="M 2125,807 H 2422 V 1031 H 2125 V 807 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -77,11 +77,11 @@
   <path d="M 2695,88 H 3028 V 266 H 2695 V 88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 809,285 H 1190 L 1202,297 V 485 H 809 V 285 Z" fill="#FFFDE7" fill-opacity="1.000"/>
   <path d="M 1190,285 L 1190,297 L 1202,297 Z" fill="#FFFDE7" fill-opacity="1.000" stroke="none"/>
-  <path d="M 1313,1027 H 1628 V 1157 H 1313 V 1027 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 1313,1039 H 1628 V 1169 H 1313 V 1039 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 3053,88 H 3392 A 6,6 0 0 1 3398,94 V 255 A 6,6 0 0 1 3392,261 H 3053 A 6,6 0 0 1 3047,255 V 94 A 6,6 0 0 1 3053,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1648,807 H 1986 V 843 H 1648 V 807 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 3154,1234 H 3526 V 1270 H 3154 V 1234 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 405,2393 H 844 V 2429 H 405 V 2393 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 3154,1180 H 3526 V 1216 H 3154 V 1180 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 405,2369 H 844 V 2405 H 405 V 2369 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2441,1123 H 2774 V 1159 H 2441 V 1123 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 328,961 H 628 V 997 H 328 V 961 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 990,955 H 1294 V 991 H 990 V 955 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -98,18 +98,18 @@
   <path d="M 2459,285 H 2713 V 321 H 2459 V 285 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1631,356 H 1877 V 392 H 1631 V 356 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1898,285 H 2151 V 321 H 1898 V 285 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 2858,1612 H 3124 V 1648 H 2858 V 1612 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 2876,1429 H 3125 V 1465 H 2876 V 1429 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 2865,1258 H 3125 V 1294 H 2865 V 1258 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 2802,1039 H 3125 V 1075 H 2802 V 1039 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 2794,807 H 3125 V 843 H 2794 V 807 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 49,2823 H 365 V 2859 H 49 V 2823 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 32,1795 H 365 V 1831 H 32 V 1795 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 29,2003 H 365 V 2039 H 29 V 2003 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 35,2234 H 365 V 2270 H 35 V 2234 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 28,2417 H 366 V 2453 H 28 V 2417 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 49,2552 H 365 V 2588 H 49 V 2552 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 63,2687 H 365 V 2723 H 63 V 2687 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 2858,1381 H 3124 V 1417 H 2858 V 1381 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 2876,1198 H 3125 V 1234 H 2876 V 1198 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 2865,1027 H 3125 V 1063 H 2865 V 1027 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 2802,807 H 3125 V 843 H 2802 V 807 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 2794,1564 H 3125 V 1600 H 2794 V 1564 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 49,1795 H 365 V 1831 H 49 V 1795 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 32,1931 H 365 V 1967 H 32 V 1931 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 29,2138 H 365 V 2174 H 29 V 2138 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 35,2369 H 365 V 2405 H 35 V 2369 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 28,2552 H 366 V 2588 H 28 V 2552 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 49,2687 H 365 V 2723 H 49 V 2687 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 63,2823 H 365 V 2859 H 63 V 2823 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2125,807 H 2422 V 843 H 2125 V 807 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2006,1051 H 2422 V 1087 H 2006 V 1051 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2164,1438 H 2422 V 1474 H 2164 V 1438 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -122,24 +122,24 @@
   <path d="M 1221,285 H 1611 V 321 H 1221 V 285 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 28,285 H 380 V 321 H 28 V 285 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2695,88 H 3028 V 124 H 2695 V 88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1313,1027 H 1628 V 1063 H 1313 V 1027 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 1313,1039 H 1628 V 1075 H 1313 V 1039 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 3053,88 H 3392 A 6,6 0 0 1 3398,94 V 124 H 3047 V 94 A 6,6 0 0 1 3053,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2052,88 H 2345 L 2357,100 V 208 H 2052 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2345,88 L 2345,100 L 2357,100 Z" fill="none" stroke="none"/>
   <path d="M 2345,88 L 2345,100 L 2357,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1648,843 1986,843" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1648,1081 1986,1081" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1648,1199 1986,1199" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1648,807 H 1986 V 1376 H 1648 V 807 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1648,1223 1986,1223" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1648,807 H 1986 V 1400 H 1648 V 807 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1702,88 H 2020 L 2032,100 V 192 H 1702 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2020,88 L 2020,100 L 2032,100 Z" fill="none" stroke="none"/>
   <path d="M 2020,88 L 2020,100 L 2032,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="3154,1270 3526,1270" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="3154,1400 3526,1400" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 3154,1234 H 3526 V 1434 H 3154 V 1234 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="405,2429 844,2429" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="405,2511 844,2511" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 405,2393 H 844 V 2557 H 405 V 2393 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="3154,1216 3526,1216" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="3154,1346 3526,1346" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 3154,1180 H 3526 V 1380 H 3154 V 1180 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="405,2405 844,2405" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="405,2487 844,2487" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 405,2369 H 844 V 2533 H 405 V 2369 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2441,1159 2774,1159" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2441,1301 2774,1301" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2441,1123 H 2774 V 1347 H 2441 V 1123 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -193,45 +193,45 @@
   <path d="M 1321,88 H 1671 L 1683,100 V 160 H 1321 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1671,88 L 1671,100 L 1683,100 Z" fill="none" stroke="none"/>
   <path d="M 1671,88 L 1671,100 L 1683,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2858,1648 3124,1648" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2858,1742 3124,1742" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2858,1612 H 3124 V 1776 H 2858 V 1612 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2876,1465 3125,1465" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2876,1559 3125,1559" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2876,1429 H 3125 V 1593 H 2876 V 1429 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2865,1294 3125,1294" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2865,1376 3125,1376" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2865,1258 H 3125 V 1410 H 2865 V 1258 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2858,1417 3124,1417" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2858,1511 3124,1511" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2858,1381 H 3124 V 1545 H 2858 V 1381 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2876,1234 3125,1234" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2876,1328 3125,1328" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2876,1198 H 3125 V 1362 H 2876 V 1198 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2865,1063 3125,1063" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2865,1145 3125,1145" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2865,1027 H 3125 V 1179 H 2865 V 1027 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 985,88 H 1290 L 1302,100 V 160 H 985 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1290,88 L 1290,100 L 1302,100 Z" fill="none" stroke="none"/>
   <path d="M 1290,88 L 1290,100 L 1302,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2802,1075 3125,1075" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2802,1205 3125,1205" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2802,1039 H 3125 V 1239 H 2802 V 1039 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2794,843 3125,843" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2794,985 3125,985" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2794,807 H 3125 V 1019 H 2794 V 807 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="49,2859 365,2859" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="49,2893 365,2893" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 49,2823 H 365 V 2939 H 49 V 2823 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="32,1831 365,1831" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="32,1937 365,1937" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 32,1795 H 365 V 1983 H 32 V 1795 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="29,2039 365,2039" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="29,2169 365,2169" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 29,2003 H 365 V 2215 H 29 V 2003 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="35,2270 365,2270" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="35,2352 365,2352" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 35,2234 H 365 V 2398 H 35 V 2234 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="28,2453 366,2453" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="28,2487 366,2487" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 28,2417 H 366 V 2533 H 28 V 2417 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="49,2588 365,2588" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="49,2622 365,2622" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 49,2552 H 365 V 2668 H 49 V 2552 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="63,2723 365,2723" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="63,2757 365,2757" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 63,2687 H 365 V 2803 H 63 V 2687 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2802,843 3125,843" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2802,973 3125,973" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2802,807 H 3125 V 1007 H 2802 V 807 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2794,1600 3125,1600" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2794,1742 3125,1742" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2794,1564 H 3125 V 1776 H 2794 V 1564 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="49,1831 365,1831" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="49,1865 365,1865" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 49,1795 H 365 V 1911 H 49 V 1795 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="32,1967 365,1967" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="32,2073 365,2073" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 32,1931 H 365 V 2119 H 32 V 1931 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="29,2174 365,2174" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="29,2304 365,2304" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 29,2138 H 365 V 2350 H 29 V 2138 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="35,2405 365,2405" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="35,2487 365,2487" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 35,2369 H 365 V 2533 H 35 V 2369 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="28,2588 366,2588" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="28,2622 366,2622" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 28,2552 H 366 V 2668 H 28 V 2552 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="49,2723 365,2723" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="49,2757 365,2757" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 49,2687 H 365 V 2803 H 49 V 2687 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="63,2859 365,2859" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="63,2893 365,2893" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 63,2823 H 365 V 2939 H 63 V 2823 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 489,88 H 705 L 717,100 V 160 H 489 V 88 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 705,88 L 705,100 L 717,100 Z" fill="none" stroke="none"/>
   <path d="M 705,88 L 705,100 L 717,100" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -280,8 +280,8 @@
   <path d="M 809,285 H 1190 L 1202,297 V 485 H 809 V 285 Z" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1190,285 L 1190,297 L 1202,297 Z" fill="none" stroke="none"/>
   <path d="M 1190,285 L 1190,297 L 1202,297" fill="none" stroke="#F9A825" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1313,1063 1628,1063" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1313,1027 H 1628 V 1157 H 1313 V 1027 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1313,1075 1628,1075" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1313,1039 H 1628 V 1169 H 1313 V 1039 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="3047,124 3398,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="3047,158 3398,158" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="3047,204 3398,204" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -290,27 +290,28 @@
   <polyline points="1877,377.5 1641,377.5 1641,366 1651,366" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1651,366 1661.875,366 1661.875,357 1632.312,357" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1651,366 1876,366 1898,366.5" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="2 4"/>
-  <polyline points="365,1889.4 393.125,1889.4 393.125,2451 397.688,2451" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="365,2108.6 383.125,2108.6 383.125,2459 397.688,2459" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="365,2315.8 370.125,2315.8 370.125,2467 397.688,2467" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="365,1853.4 393.125,1853.4 393.125,2427 397.688,2427" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="365,2024.6 383.125,2024.6 383.125,2435 397.688,2435" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="365,2243.8 369.125,2243.8 369.125,2443 397.688,2443" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2192,366 H 2192 V 366 H 2192 V 366 Z" fill="none"/>
   <polyline points="2438,377.5 2182,377.5 2182,366 2192,366" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2192,366 2202.875,366 2202.875,357 2173.312,357" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2192,366 2437,366 2459,366.5" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="2 4"/>
-  <polyline points="366,2475 397.688,2475" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="365,2610.2 370.125,2610.2 370.125,2483 397.688,2483" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="365,2745.4 378.125,2745.4 378.125,2491 397.688,2491" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="365,2451 397.688,2451" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="366,2610.2 370.125,2610.2 370.125,2459 397.688,2459" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="365,2745.4 378.125,2745.4 378.125,2467 397.688,2467" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2754,372 H 2754 V 372 H 2754 V 372 Z" fill="none"/>
   <polyline points="3003,383.5 2744,383.5 2744,372 2754,372" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2754,372 2764.875,372 2764.875,363 2735.312,363" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2754,372 3003,372 3024,372.5" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="2 4"/>
+  <polyline points="365,2880.6 386.125,2880.6 386.125,2475 397.688,2475" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2422,919.4 2426.125,919.4 2426.125,1227 2433.688,1227" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2422,1234.6 2433.688,1234.6" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2422,1525.8 2426.125,1525.8 2426.125,1243 2433.688,1243" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1739,603 H 1739 V 603 H 1739 V 603 Z" fill="none"/>
   <polyline points="2239,614.5 1729,614.5 1729,603 1739,603" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1739,603 1749.875,603 1749.875,594 1720.312,594" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1739,603 2239,603 2260,603.5" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="2 4"/>
+  <polyline points="2422,1525.8 2426.125,1525.8 2426.125,1243 2433.688,1243" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 661,603 H 661 V 603 H 661 V 603 Z" fill="none"/>
   <polyline points="990,614.5 651,614.5 651,603 661,603" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="661,603 671.875,603 671.875,594 642.312,594" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -318,21 +319,32 @@
   <polyline points="309,883.4 313.125,883.4 313.125,1047 320.688,1047" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="308,1054.6 320.688,1054.6" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="309,1231.8 313.125,1231.8 313.125,1063 320.688,1063" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="970,883.4 974.125,883.4 974.125,1065 982.688,1065" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 49,633 H 49 V 633 H 49 V 633 Z" fill="none"/>
   <polyline points="308,644.5 39,644.5 39,633 49,633" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="49,633 59.875,633 59.875,624 30.312,624" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="49,633 308,633 329,633.5" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="2 4"/>
+  <polyline points="970,883.4 974.125,883.4 974.125,1065 982.688,1065" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="970,1072.6 982.688,1072.6" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="971,1273.8 975.125,1273.8 975.125,1081 982.688,1081" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="3125,913.4 3143.125,913.4 3143.125,1318 3146.688,1318" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1628,1092.2 1640.688,1092.2" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="3125,1138.6 3129.125,1138.6 3129.125,1326 3146.688,1326" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="3125,1333.8 3146.688,1333.8" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="3125,1511 3129.125,1511 3129.125,1342 3146.688,1342" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="3124,1694.2 3137.125,1694.2 3137.125,1350 3146.688,1350" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="365,2880.6 386.125,2880.6 386.125,2499 397.688,2499" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="3125,907.4 3143.125,907.4 3143.125,1264 3146.688,1264" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1628,1104.2 1640.688,1104.2" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="3125,1102.6 3129.125,1102.6 3129.125,1272 3146.688,1272" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="3125,1279.8 3146.688,1279.8" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="3124,1463 3129.125,1463 3129.125,1288 3146.688,1288" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="3125,1670.2 3137.125,1670.2 3137.125,1296 3146.688,1296" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <g transform="translate(1631,357) rotate(-0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+    <path d="M 13.75,4 L 5.75,0 L 13.75,-4" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
+  </g>
+  <g transform="translate(405,2427) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+    <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
+  </g>
+  <g transform="translate(405,2435) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+    <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
+  </g>
+  <g transform="translate(405,2443) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+    <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
+  </g>
+  <g transform="translate(2172,357) rotate(-0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
   <g transform="translate(405,2451) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
@@ -344,20 +356,11 @@
   <g transform="translate(405,2467) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
-  <g transform="translate(2172,357) rotate(-0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(2734,363) rotate(-0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
   <g transform="translate(405,2475) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
-  </g>
-  <g transform="translate(405,2483) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
-    <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
-  </g>
-  <g transform="translate(405,2491) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
-    <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
-  </g>
-  <g transform="translate(2734,363) rotate(-0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
-    <path d="M 13.75,4 L 5.75,0 L 13.75,-4" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
   <g transform="translate(2441,1227) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
@@ -365,11 +368,11 @@
   <g transform="translate(2441,1234.6) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
-  <g transform="translate(2441,1243) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
-    <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
-  </g>
   <g transform="translate(1719,594) rotate(-0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
+  </g>
+  <g transform="translate(2441,1243) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+    <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
   <g transform="translate(641,594) rotate(-0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
@@ -383,11 +386,11 @@
   <g transform="translate(328,1063) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
-  <g transform="translate(990,1065) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
-    <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
-  </g>
   <g transform="translate(29,624) rotate(-0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
+  </g>
+  <g transform="translate(990,1065) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+    <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
   <g transform="translate(990,1072.6) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
@@ -395,25 +398,22 @@
   <g transform="translate(990,1081) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
-  <g transform="translate(3154,1318) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(3154,1264) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
-  <g transform="translate(1648,1092.2) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(1648,1104.2) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
-  <g transform="translate(3154,1326) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(3154,1272) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
-  <g transform="translate(3154,1333.8) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(3154,1279.8) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
-  <g transform="translate(3154,1342) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(3154,1288) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
-  <g transform="translate(3154,1350) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
-    <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
-  </g>
-  <g transform="translate(405,2499) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(3154,1296) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
   <text x="20" y="64" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«view»</tspan><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700"> sdvPlatformStackStructureView</tspan></text>
@@ -454,52 +454,54 @@
   <text x="1656" y="1155" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hypervisor : HypervisorLayer</tspan></text>
   <text x="1656" y="1167" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">guestOSPlatform : OSPlatformLayer</tspan></text>
   <text x="1656" y="1179" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">guestMiddleware : MiddlewareLayer</tspan></text>
-  <text x="1656" y="1191" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hardware : CentralComputeHardware</tspan></text>
-  <text x="1817" y="1209.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">features</tspan></text>
-  <text x="1656" y="1225" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Inter-layer boundary interfaces.</tspan></text>
-  <text x="1656" y="1237" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each boundary is a bidirectional interface between adjacent layers.</tspan></text>
-  <text x="1656" y="1249" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The contracts at these boundaries are what DE4SDV models; the</tspan></text>
-  <text x="1656" y="1261" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">concrete realizations either conform or don't.</tspan></text>
-  <text x="1656" y="1273" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The middleware-to-OS boundary, per side. Eclipse S-CORE and AUTOSAR</tspan></text>
-  <text x="1656" y="1285" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Adaptive run on the main-side OS. The guest middleware runs on the</tspan></text>
-  <text x="1656" y="1297" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">guest OS; the AAOS SDV partner is that guest middleware, so it has</tspan></text>
-  <text x="1656" y="1309" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">no boundary to the main-side OS.</tspan></text>
-  <text x="1656" y="1321" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Only the guest OS is connected to the guest port. The main-side OS is</tspan></text>
-  <text x="1656" y="1333" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">not: with KVM it hosts the hypervisor; with ACRN it runs in a VM too</tspan></text>
-  <text x="1656" y="1345" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(ACRNHypervisor), and with QVM its relation is left to the</tspan></text>
-  <text x="1656" y="1357" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">realization. The stack does not model these main-side relations as</tspan></text>
-  <text x="1656" y="1369" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">connections.</tspan></text>
+  <text x="1656" y="1191" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">cockpitDisplayEndpoint : MiddlewareLayer</tspan></text>
+  <text x="1656" y="1203" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">guestDeliveryEndpoint : MiddlewareLayer</tspan></text>
+  <text x="1656" y="1215" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">hardware : CentralComputeHardware</tspan></text>
+  <text x="1817" y="1233.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">features</tspan></text>
+  <text x="1656" y="1249" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Inter-layer boundary interfaces.</tspan></text>
+  <text x="1656" y="1261" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each boundary is a bidirectional interface between adjacent layers.</tspan></text>
+  <text x="1656" y="1273" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The contracts at these boundaries are what DE4SDV models; the</tspan></text>
+  <text x="1656" y="1285" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">concrete realizations either conform or don't.</tspan></text>
+  <text x="1656" y="1297" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The middleware-to-OS boundary, per side. Eclipse S-CORE and AUTOSAR</tspan></text>
+  <text x="1656" y="1309" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Adaptive run on the main-side OS. The guest middleware runs on the</tspan></text>
+  <text x="1656" y="1321" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">guest OS; the AAOS SDV partner is that guest middleware, so it has</tspan></text>
+  <text x="1656" y="1333" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">no boundary to the main-side OS.</tspan></text>
+  <text x="1656" y="1345" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Only the guest OS is connected to the guest port. The main-side OS is</tspan></text>
+  <text x="1656" y="1357" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">not: with KVM it hosts the hypervisor; with ACRN it runs in a VM too</tspan></text>
+  <text x="1656" y="1369" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(ACRNHypervisor), and with QVM its relation is left to the</tspan></text>
+  <text x="1656" y="1381" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">realization. The stack does not model these main-side relations as</tspan></text>
+  <text x="1656" y="1393" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">connections.</tspan></text>
   <text x="1867" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
   <text x="1710" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
   <text x="1710" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Layer abstractions</tspan></text>
   <text x="1710" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
   <text x="1710" y="168" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each layer def declares the boundary ports it exposes to adjacent</tspan></text>
   <text x="1710" y="184" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">layers. Internal structure is deliberately not modeled.</tspan></text>
-  <text x="3340" y="1246" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="3340" y="1262" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">VehicleApplicationLayer</tspan></text>
-  <text x="3340" y="1280.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="3162" y="1296" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Vehicle domain-specific application layer.</tspan></text>
-  <text x="3162" y="1308" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Provides domain-specific applications such as ADAS (perception,</tspan></text>
-  <text x="3162" y="1320" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">planning, control), body, chassis, powertrain, IVI, telematics,</tspan></text>
-  <text x="3162" y="1332" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">connectivity, and diagnostics.</tspan></text>
-  <text x="3162" y="1344" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations shown: Autoware, Openpilot, Apollo Auto (ADAS domain).</tspan></text>
-  <text x="3162" y="1356" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Domain-specific application stacks typically ship their own internal middleware</tspan></text>
-  <text x="3162" y="1368" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(ROS 2, Cyber RT, custom) for ADAS-internal communication.</tspan></text>
-  <text x="3162" y="1380" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The boundary port to the vehicle-level middleware handles</tspan></text>
-  <text x="3162" y="1392" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">vehicle signal access, diagnostics, and lifecycle coordination.</tspan></text>
-  <text x="3340" y="1410.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="3162" y="1426" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">middlewarePort : ApplicationAdapterPort</tspan></text>
-  <text x="624.5" y="2405" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="624.5" y="2421" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">ApplicationMiddlewareAdapterLayer</tspan></text>
-  <text x="624.5" y="2439.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="413" y="2455" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Adapter between domain-specific application stacks and vehicle-level middleware.</tspan></text>
-  <text x="413" y="2467" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each application stack ships its own internal communication (e.g. Autoware uses ROS 2/DDS);</tspan></text>
-  <text x="413" y="2479" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the vehicle-level middleware uses a different communication paradigm (e.g. S-CORE uses LoLa,</tspan></text>
-  <text x="413" y="2491" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Android SDV uses VSIDL service bundles, AUTOSAR uses SOME/IP). The adapter translates</tspan></text>
-  <text x="413" y="2503" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">between these.</tspan></text>
-  <text x="624.5" y="2521.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="413" y="2537" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">applicationPort : ApplicationAdapterPort</tspan></text>
-  <text x="413" y="2549" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">middlewarePort : MiddlewareAdapterPort</tspan></text>
+  <text x="3340" y="1192" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="3340" y="1208" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">VehicleApplicationLayer</tspan></text>
+  <text x="3340" y="1226.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="3162" y="1242" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Vehicle domain-specific application layer.</tspan></text>
+  <text x="3162" y="1254" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Provides domain-specific applications such as ADAS (perception,</tspan></text>
+  <text x="3162" y="1266" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">planning, control), body, chassis, powertrain, IVI, telematics,</tspan></text>
+  <text x="3162" y="1278" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">connectivity, and diagnostics.</tspan></text>
+  <text x="3162" y="1290" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations shown: Autoware, Openpilot, Apollo Auto (ADAS domain).</tspan></text>
+  <text x="3162" y="1302" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Domain-specific application stacks typically ship their own internal middleware</tspan></text>
+  <text x="3162" y="1314" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(ROS 2, Cyber RT, custom) for ADAS-internal communication.</tspan></text>
+  <text x="3162" y="1326" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The boundary port to the vehicle-level middleware handles</tspan></text>
+  <text x="3162" y="1338" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">vehicle signal access, diagnostics, and lifecycle coordination.</tspan></text>
+  <text x="3340" y="1356.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="3162" y="1372" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">middlewarePort : ApplicationAdapterPort</tspan></text>
+  <text x="624.5" y="2381" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="624.5" y="2397" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">ApplicationMiddlewareAdapterLayer</tspan></text>
+  <text x="624.5" y="2415.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="413" y="2431" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Adapter between domain-specific application stacks and vehicle-level middleware.</tspan></text>
+  <text x="413" y="2443" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Each application stack ships its own internal communication (e.g. Autoware uses ROS 2/DDS);</tspan></text>
+  <text x="413" y="2455" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the vehicle-level middleware uses a different communication paradigm (e.g. S-CORE uses LoLa,</tspan></text>
+  <text x="413" y="2467" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Android SDV uses VSIDL service bundles, AUTOSAR uses SOME/IP). The adapter translates</tspan></text>
+  <text x="413" y="2479" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">between these.</tspan></text>
+  <text x="624.5" y="2497.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="413" y="2513" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">applicationPort : ApplicationAdapterPort</tspan></text>
+  <text x="413" y="2525" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">middlewarePort : MiddlewareAdapterPort</tspan></text>
   <text x="2607.5" y="1135" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
   <text x="2607.5" y="1151" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">MiddlewareLayer</tspan></text>
   <text x="2607.5" y="1169.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -679,138 +681,138 @@
   <text x="1329" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
   <text x="1329" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — vehicle application layer (ADAS domain shown)</tspan></text>
   <text x="1329" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="2991" y="1624" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="2991" y="1640" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutowareStack :&gt; VehicleApplicationLayer</tspan></text>
-  <text x="2991" y="1658.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="2866" y="1674" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Autoware (Autoware Foundation).</tspan></text>
-  <text x="2866" y="1686" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Open-source autonomous driving stack based on ROS 2.</tspan></text>
-  <text x="2866" y="1698" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">License: Apache 2.0.</tspan></text>
-  <text x="2866" y="1710" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Status: candidate realization — no assumption of</tspan></text>
-  <text x="2866" y="1722" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">conformance to DE4SDV boundary contracts without</tspan></text>
-  <text x="2866" y="1734" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">evidence.</tspan></text>
-  <text x="2991" y="1752.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="2866" y="1768" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : ApplicationAdapterPort</tspan></text>
-  <text x="3000.5" y="1441" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="3000.5" y="1457" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">OpenpilotStack :&gt; VehicleApplicationLayer</tspan></text>
-  <text x="3000.5" y="1475.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="2884" y="1491" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Openpilot (comma.ai).</tspan></text>
-  <text x="2884" y="1503" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Open-source driver assistance system (L2).</tspan></text>
-  <text x="2884" y="1515" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Ships its own internal middleware; the boundary port</tspan></text>
-  <text x="2884" y="1527" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">captures vehicle-level integration only.</tspan></text>
-  <text x="2884" y="1539" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">License: MIT / comma.ai custom.</tspan></text>
-  <text x="2884" y="1551" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Status: candidate realization.</tspan></text>
-  <text x="3000.5" y="1569.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="2884" y="1585" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : ApplicationAdapterPort</tspan></text>
-  <text x="2995" y="1270" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="2995" y="1286" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">ApolloStack :&gt; VehicleApplicationLayer</tspan></text>
-  <text x="2995" y="1304.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="2873" y="1320" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Apollo Auto (Baidu).</tspan></text>
-  <text x="2873" y="1332" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Open-source autonomous driving stack using Cyber RT</tspan></text>
-  <text x="2873" y="1344" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">as internal middleware.</tspan></text>
-  <text x="2873" y="1356" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">License: Apache 2.0.</tspan></text>
-  <text x="2873" y="1368" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Status: candidate realization.</tspan></text>
-  <text x="2995" y="1386.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="2873" y="1402" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : ApplicationAdapterPort</tspan></text>
+  <text x="2991" y="1393" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="2991" y="1409" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutowareStack :&gt; VehicleApplicationLayer</tspan></text>
+  <text x="2991" y="1427.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="2866" y="1443" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Autoware (Autoware Foundation).</tspan></text>
+  <text x="2866" y="1455" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Open-source autonomous driving stack based on ROS 2.</tspan></text>
+  <text x="2866" y="1467" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">License: Apache 2.0.</tspan></text>
+  <text x="2866" y="1479" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Status: candidate realization — no assumption of</tspan></text>
+  <text x="2866" y="1491" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">conformance to DE4SDV boundary contracts without</tspan></text>
+  <text x="2866" y="1503" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">evidence.</tspan></text>
+  <text x="2991" y="1521.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="2866" y="1537" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : ApplicationAdapterPort</tspan></text>
+  <text x="3000.5" y="1210" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="3000.5" y="1226" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">OpenpilotStack :&gt; VehicleApplicationLayer</tspan></text>
+  <text x="3000.5" y="1244.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="2884" y="1260" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Openpilot (comma.ai).</tspan></text>
+  <text x="2884" y="1272" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Open-source driver assistance system (L2).</tspan></text>
+  <text x="2884" y="1284" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Ships its own internal middleware; the boundary port</tspan></text>
+  <text x="2884" y="1296" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">captures vehicle-level integration only.</tspan></text>
+  <text x="2884" y="1308" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">License: MIT / comma.ai custom.</tspan></text>
+  <text x="2884" y="1320" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Status: candidate realization.</tspan></text>
+  <text x="3000.5" y="1338.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="2884" y="1354" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : ApplicationAdapterPort</tspan></text>
+  <text x="2995" y="1039" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="2995" y="1055" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">ApolloStack :&gt; VehicleApplicationLayer</tspan></text>
+  <text x="2995" y="1073.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="2873" y="1089" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Apollo Auto (Baidu).</tspan></text>
+  <text x="2873" y="1101" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Open-source autonomous driving stack using Cyber RT</tspan></text>
+  <text x="2873" y="1113" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">as internal middleware.</tspan></text>
+  <text x="2873" y="1125" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">License: Apache 2.0.</tspan></text>
+  <text x="2873" y="1137" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Status: candidate realization.</tspan></text>
+  <text x="2995" y="1155.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="2873" y="1171" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : ApplicationAdapterPort</tspan></text>
   <text x="1143.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
   <text x="993" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
   <text x="993" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — application-middleware adapter layer</tspan></text>
   <text x="993" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
-  <text x="2963.5" y="1051" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="2963.5" y="1067" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutoE2EStack :&gt; VehicleApplicationLayer</tspan></text>
-  <text x="2963.5" y="1085.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="2810" y="1101" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">AutoE2E (Autoware Foundation auto_e2e): a camera-only end-to-end</tspan></text>
-  <text x="2810" y="1113" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">driving stack that plans a trajectory from six camera images, the</tspan></text>
-  <text x="2810" y="1125" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">ego-motion history and a route raster, as an exported checkpoint run</tspan></text>
-  <text x="2810" y="1137" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">by DE4SDV's own programs rather than as a ROS 2 stack.</tspan></text>
-  <text x="2810" y="1149" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">License: Apache 2.0 for the source; the checkpoint's terms are</tspan></text>
-  <text x="2810" y="1161" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">resolved separately (INC-DRIVING-001).</tspan></text>
-  <text x="2810" y="1173" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Status: candidate realization, admitted to no member; the driving</tspan></text>
-  <text x="2810" y="1185" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment's phase 8 places it, phase 10 proves it. No conformance to</tspan></text>
-  <text x="2810" y="1197" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">DE4SDV boundary contracts is assumed without evidence.</tspan></text>
-  <text x="2963.5" y="1215.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="2810" y="1231" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : ApplicationAdapterPort</tspan></text>
-  <text x="2959.5" y="819" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="2959.5" y="835" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">VisionPilotStack :&gt; VehicleApplicationLayer</tspan></text>
-  <text x="2959.5" y="853.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="2802" y="869" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">VisionPilot (Autoware Foundation vision_pilot): a camera-only</tspan></text>
-  <text x="2802" y="881" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">driver-assistance application that plans steering and acceleration</tspan></text>
-  <text x="2802" y="893" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">from one front-camera image and the vehicle speed, one Linux process</tspan></text>
-  <text x="2802" y="905" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">with its own loop, built without ROS 2 on the DE4SDV bench.</tspan></text>
-  <text x="2802" y="917" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">License: Apache 2.0 for the source; the terms of its network weights</tspan></text>
-  <text x="2802" y="929" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">are read separately (INC-DRIVING-002).</tspan></text>
-  <text x="2802" y="941" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Status: candidate realization, admitted to no member; the</tspan></text>
-  <text x="2802" y="953" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">driver-assistance increment's phase 8 places it, phase 10 judges it.</tspan></text>
-  <text x="2802" y="965" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">No conformance to DE4SDV boundary contracts is assumed without</tspan></text>
-  <text x="2802" y="977" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">evidence.</tspan></text>
-  <text x="2959.5" y="995.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="2802" y="1011" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : ApplicationAdapterPort</tspan></text>
-  <text x="207" y="2835" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="207" y="2851" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutowareToSCOREAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
-  <text x="207" y="2869.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="57" y="2885" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Adapts Autoware ROS 2 topics to Eclipse S-CORE LoLa IPC.</tspan></text>
-  <text x="207" y="2903.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="57" y="2919" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
-  <text x="57" y="2931" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
-  <text x="198.5" y="1807" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="198.5" y="1823" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutoE2EToSCOREAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
-  <text x="198.5" y="1841.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="40" y="1857" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The mw::com binding code of the three programs that realize the</tspan></text>
-  <text x="40" y="1869" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">closed-loop driving system on Eclipse S-CORE: the driving agent, the</tspan></text>
-  <text x="40" y="1881" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">actuation adapter and the operational-state publisher of</tspan></text>
-  <text x="40" y="1893" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">INC-DRIVING-001 phase 8 speak S-CORE Communication between their</tspan></text>
-  <text x="40" y="1905" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">processes, so the adapter is no program of its own. Derived for the</tspan></text>
-  <text x="40" y="1917" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">pair AutoE2E and Eclipse S-CORE; no other pairing of AutoE2E has an</tspan></text>
-  <text x="40" y="1929" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">adapter.</tspan></text>
-  <text x="198.5" y="1947.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="40" y="1963" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
-  <text x="40" y="1975" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
-  <text x="197" y="2015" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="197" y="2031" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">VisionPilotToSCOREAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
-  <text x="197" y="2049.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="37" y="2065" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The DE4SDV S-CORE interface module of the VisionPilot process of</tspan></text>
-  <text x="37" y="2077" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">INC-DRIVING-002 phase 8. It runs inside the candidate's process, so</tspan></text>
-  <text x="37" y="2089" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the adapter is no program of its own. On S-CORE Communication</tspan></text>
-  <text x="37" y="2101" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(mw::com), the vehicle interface publishes the driving command and</tspan></text>
-  <text x="37" y="2113" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">subscribes to the candidate record, and the warning request publisher</tspan></text>
-  <text x="37" y="2125" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">publishes the warning request. The camera images and the speed of the</tspan></text>
-  <text x="37" y="2137" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">ego vehicle come from the simulator's client library, not from</tspan></text>
-  <text x="37" y="2149" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">mw::com. Derived for the pair VisionPilot and Eclipse S-CORE; no other</tspan></text>
-  <text x="37" y="2161" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">pairing of VisionPilot has an adapter.</tspan></text>
-  <text x="197" y="2179.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="37" y="2195" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
-  <text x="37" y="2207" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
-  <text x="200" y="2246" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="200" y="2262" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutowareToAAOSSDVAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
-  <text x="200" y="2280.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="43" y="2296" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate boundary between Autoware ROS 2 and AAOS SDV service</tspan></text>
-  <text x="43" y="2308" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">interfaces. A configured product may select a direct VSIDL-to-ROS 2</tspan></text>
-  <text x="43" y="2320" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">realization or a separately justified brokered realization. This</tspan></text>
-  <text x="43" y="2332" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">definition does not claim generated bindings, transport, deployment,</tspan></text>
-  <text x="43" y="2344" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">runtime behavior, or interoperability evidence.</tspan></text>
-  <text x="200" y="2362.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="43" y="2378" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
-  <text x="43" y="2390" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
-  <text x="197" y="2429" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="197" y="2445" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutowareToAUTOSARAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
-  <text x="197" y="2463.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="36" y="2479" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Adapts Autoware ROS 2 topics to AUTOSAR Adaptive SOME/IP services.</tspan></text>
-  <text x="197" y="2497.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="36" y="2513" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
-  <text x="36" y="2525" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
-  <text x="207" y="2564" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="207" y="2580" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">OpenpilotToSCOREAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
-  <text x="207" y="2598.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="57" y="2614" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Adapts Openpilot internal communication to S-CORE LoLa.</tspan></text>
-  <text x="207" y="2632.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="57" y="2648" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
-  <text x="57" y="2660" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
-  <text x="214" y="2699" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="214" y="2715" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">ApolloToSCOREAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
-  <text x="214" y="2733.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="71" y="2749" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Adapts Apollo Cyber RT to S-CORE LoLa.</tspan></text>
-  <text x="214" y="2767.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
-  <text x="71" y="2783" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
-  <text x="71" y="2795" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
+  <text x="2963.5" y="819" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="2963.5" y="835" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutoE2EStack :&gt; VehicleApplicationLayer</tspan></text>
+  <text x="2963.5" y="853.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="2810" y="869" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">AutoE2E (Autoware Foundation auto_e2e): a camera-only end-to-end</tspan></text>
+  <text x="2810" y="881" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">driving stack that plans a trajectory from six camera images, the</tspan></text>
+  <text x="2810" y="893" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">ego-motion history and a route raster, as an exported checkpoint run</tspan></text>
+  <text x="2810" y="905" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">by DE4SDV's own programs rather than as a ROS 2 stack.</tspan></text>
+  <text x="2810" y="917" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">License: Apache 2.0 for the source; the checkpoint's terms are</tspan></text>
+  <text x="2810" y="929" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">resolved separately (INC-DRIVING-001).</tspan></text>
+  <text x="2810" y="941" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Status: candidate realization, admitted to no member; the driving</tspan></text>
+  <text x="2810" y="953" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment's phase 8 places it, phase 10 proves it. No conformance to</tspan></text>
+  <text x="2810" y="965" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">DE4SDV boundary contracts is assumed without evidence.</tspan></text>
+  <text x="2963.5" y="983.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="2810" y="999" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : ApplicationAdapterPort</tspan></text>
+  <text x="2959.5" y="1576" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="2959.5" y="1592" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">VisionPilotStack :&gt; VehicleApplicationLayer</tspan></text>
+  <text x="2959.5" y="1610.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="2802" y="1626" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">VisionPilot (Autoware Foundation vision_pilot): a camera-only</tspan></text>
+  <text x="2802" y="1638" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">driver-assistance application that plans steering and acceleration</tspan></text>
+  <text x="2802" y="1650" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">from one front-camera image and the vehicle speed, one Linux process</tspan></text>
+  <text x="2802" y="1662" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">with its own loop, built without ROS 2 on the DE4SDV bench.</tspan></text>
+  <text x="2802" y="1674" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">License: Apache 2.0 for the source; the terms of its network weights</tspan></text>
+  <text x="2802" y="1686" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">are read separately (INC-DRIVING-002).</tspan></text>
+  <text x="2802" y="1698" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Status: candidate realization, admitted to no member; the</tspan></text>
+  <text x="2802" y="1710" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">driver-assistance increment's phase 8 places it, phase 10 judges it.</tspan></text>
+  <text x="2802" y="1722" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">No conformance to DE4SDV boundary contracts is assumed without</tspan></text>
+  <text x="2802" y="1734" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">evidence.</tspan></text>
+  <text x="2959.5" y="1752.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="2802" y="1768" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : ApplicationAdapterPort</tspan></text>
+  <text x="207" y="1807" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="207" y="1823" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutowareToSCOREAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
+  <text x="207" y="1841.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="57" y="1857" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Adapts Autoware ROS 2 topics to Eclipse S-CORE LoLa IPC.</tspan></text>
+  <text x="207" y="1875.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="57" y="1891" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
+  <text x="57" y="1903" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
+  <text x="198.5" y="1943" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="198.5" y="1959" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutoE2EToSCOREAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
+  <text x="198.5" y="1977.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="40" y="1993" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The mw::com binding code of the three programs that realize the</tspan></text>
+  <text x="40" y="2005" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">closed-loop driving system on Eclipse S-CORE: the driving agent, the</tspan></text>
+  <text x="40" y="2017" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">actuation adapter and the operational-state publisher of</tspan></text>
+  <text x="40" y="2029" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">INC-DRIVING-001 phase 8 speak S-CORE Communication between their</tspan></text>
+  <text x="40" y="2041" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">processes, so the adapter is no program of its own. Derived for the</tspan></text>
+  <text x="40" y="2053" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">pair AutoE2E and Eclipse S-CORE; no other pairing of AutoE2E has an</tspan></text>
+  <text x="40" y="2065" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">adapter.</tspan></text>
+  <text x="198.5" y="2083.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="40" y="2099" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
+  <text x="40" y="2111" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
+  <text x="197" y="2150" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="197" y="2166" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">VisionPilotToSCOREAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
+  <text x="197" y="2184.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="37" y="2200" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The DE4SDV S-CORE interface module of the VisionPilot process of</tspan></text>
+  <text x="37" y="2212" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">INC-DRIVING-002 phase 8. It runs inside the candidate's process, so</tspan></text>
+  <text x="37" y="2224" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the adapter is no program of its own. On S-CORE Communication</tspan></text>
+  <text x="37" y="2236" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(mw::com), the vehicle interface publishes the driving command and</tspan></text>
+  <text x="37" y="2248" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">subscribes to the candidate record, and the warning request publisher</tspan></text>
+  <text x="37" y="2260" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">publishes the warning request. The camera images and the speed of the</tspan></text>
+  <text x="37" y="2272" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">ego vehicle come from the simulator's client library, not from</tspan></text>
+  <text x="37" y="2284" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">mw::com. Derived for the pair VisionPilot and Eclipse S-CORE; no other</tspan></text>
+  <text x="37" y="2296" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">pairing of VisionPilot has an adapter.</tspan></text>
+  <text x="197" y="2314.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="37" y="2330" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
+  <text x="37" y="2342" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
+  <text x="200" y="2381" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="200" y="2397" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutowareToAAOSSDVAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
+  <text x="200" y="2415.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="43" y="2431" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate boundary between Autoware ROS 2 and AAOS SDV service</tspan></text>
+  <text x="43" y="2443" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">interfaces. A configured product may select a direct VSIDL-to-ROS 2</tspan></text>
+  <text x="43" y="2455" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">realization or a separately justified brokered realization. This</tspan></text>
+  <text x="43" y="2467" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">definition does not claim generated bindings, transport, deployment,</tspan></text>
+  <text x="43" y="2479" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">runtime behavior, or interoperability evidence.</tspan></text>
+  <text x="200" y="2497.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="43" y="2513" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
+  <text x="43" y="2525" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
+  <text x="197" y="2564" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="197" y="2580" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">AutowareToAUTOSARAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
+  <text x="197" y="2598.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="36" y="2614" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Adapts Autoware ROS 2 topics to AUTOSAR Adaptive SOME/IP services.</tspan></text>
+  <text x="197" y="2632.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="36" y="2648" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
+  <text x="36" y="2660" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
+  <text x="207" y="2699" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="207" y="2715" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">OpenpilotToSCOREAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
+  <text x="207" y="2733.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="57" y="2749" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Adapts Openpilot internal communication to S-CORE LoLa.</tspan></text>
+  <text x="207" y="2767.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="57" y="2783" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
+  <text x="57" y="2795" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
+  <text x="214" y="2835" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="214" y="2851" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">ApolloToSCOREAdapter :&gt; ApplicationMiddlewareAdapterLayer</tspan></text>
+  <text x="214" y="2869.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="71" y="2885" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Adapts Apollo Cyber RT to S-CORE LoLa.</tspan></text>
+  <text x="214" y="2903.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
+  <text x="71" y="2919" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : ApplicationAdapterPort</tspan></text>
+  <text x="71" y="2931" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewarePort : MiddlewareAdapterPort</tspan></text>
   <text x="603" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>
   <text x="497" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">──────────────────────────────────────────</tspan></text>
   <text x="497" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Candidate realizations — Middleware layer</tspan></text>
@@ -1014,15 +1016,15 @@
   <text x="817" y="445" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">  model-based-product-line-engineering/feature-models/sdv_product_line.sysml</tspan></text>
   <text x="817" y="461" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">  model-based-product-line-engineering/feature-configurations/</tspan></text>
   <text x="817" y="477" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">  model-based-product-line-engineering/product-models/</tspan></text>
-  <text x="1470.5" y="1039" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="1470.5" y="1055" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">ConfiguredSDVVariant :&gt; SDVPlatformStack</tspan></text>
-  <text x="1470.5" y="1073.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="1321" y="1089" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">A configured member product of the SDV product line.</tspan></text>
-  <text x="1321" y="1101" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Selects one variant from each variation, subject to the</tspan></text>
-  <text x="1321" y="1113" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">constraints of the PLEML feature model.</tspan></text>
-  <text x="1321" y="1125" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Concrete configured variants are generated by the PLE configurator</tspan></text>
-  <text x="1321" y="1137" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(tools/configure_variant.py) from the receipts of the PLEML feature</tspan></text>
-  <text x="1321" y="1149" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">configurations.</tspan></text>
+  <text x="1470.5" y="1051" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="1470.5" y="1067" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">ConfiguredSDVVariant :&gt; SDVPlatformStack</tspan></text>
+  <text x="1470.5" y="1085.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="1321" y="1101" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">A configured member product of the SDV product line.</tspan></text>
+  <text x="1321" y="1113" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Selects one variant from each variation, subject to the</tspan></text>
+  <text x="1321" y="1125" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">constraints of the PLEML feature model.</tspan></text>
+  <text x="1321" y="1137" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Concrete configured variants are generated by the PLE configurator</tspan></text>
+  <text x="1321" y="1149" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(tools/configure_variant.py) from the receipts of the PLEML feature</tspan></text>
+  <text x="1321" y="1161" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">configurations.</tspan></text>
   <text x="3222.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«concern»</tspan></text>
   <text x="3222.5" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">physicalStructureConcern : PhysicalStructureConcern</tspan></text>
   <text x="3222.5" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>

@@ -41,11 +41,6 @@ package DE4SDV_ODDMonitoringSystem {
   }
   part oddComplianceMonitorSystem : ODDComplianceMonitorSystem;
 
-  // The candidate requires VisionPilot. Its presence does not admit a product.
-  dependency oddComplianceMonitorSystemOnVisionPilotFeature
-    from oddComplianceMonitorSystem
-    to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::visionPilot;
-
   item asmODDBuildsOnDrivingBaseline : IncrementAssumption {
     doc /*
      * The monitor uses the camera-only assistance candidate, its Eclipse

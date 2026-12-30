@@ -30,9 +30,10 @@ only (ADR 0011). For each feature tree it decides:
   [Nested features](#nested-features)).
 - **feature bindings.** Each `#FeatureBinding` names one shared-asset target
   and one feature. Variation targets bind every variant once to the members of
-  one exactly-one group. Bound features bind at Development, the projection
-  owner owns bound variations, and no `#FeatureBinding` targets a derived
-  variant. `#DerivedVariantBinding` links pair-specific shared-asset elements
+  one exactly-one group. Bound features bind at Development. For a projection,
+  each bound or derived variation needs one unambiguous path from a root.
+  A `#FeatureBinding` cannot target a derived variant.
+  `#DerivedVariantBinding` links pair-specific shared-asset elements
   to one derived variant ([ADR 0027](../architecture-decisions/0027-bind-varying-elements-in-the-feature-models.md)).
   A requirement can also depend on its subject. For example, the receipt
   reports `derived-variant+subject` when both the derived variant and the
@@ -215,9 +216,9 @@ The evaluator refuses anything outside these shapes:
   the owner itself;
 - **metadata.** Metadata is read only where the annotated element owns it, as
   `#M` or `@M` inside its body. Consumed metadata placed with a package-level
-  `about` annotation is refused, never ignored. A feature model carries
-  `ProductModelProjection`, a configuration may carry
-  `ProductModelProjectionName`, and a feature may carry `UnassignedBindingTime`,
+  `about` annotation is refused, never ignored. A feature model can carry
+  one `ProductModelProjection` per shared-asset root. A configuration can
+  carry one `ProductModelProjectionName`. A feature may carry `UnassignedBindingTime`
   unless a binding, derived variation or rule names it. A feature that carries
   `UnassignedBindingTime` never redefines `bindingTime`;
 - **derivation.** A `DerivedVariation` or `DerivationRule` dependency has exactly
@@ -235,6 +236,25 @@ The evaluator refuses anything outside these shapes:
   relationships carry nothing authored, so they are neither refused nor read.
   Document order comes from the ordered ownership properties, never from the
   order of the element list.
+
+## Projecting several roots
+
+Use one `ProductModelProjection` for each shared definition that the product
+must specialize. `packageName` names its owning package. `ownerName` names
+that definition, not an individual variant. `label` describes the projection.
+The bindings and derivation rules select the content, not these names.
+
+In the [synthetic example](../../tests/test_pleml_mbple_stage2.py), one
+feature selects a pedestrian detector and its requirement. The unified writer
+specializes the requirement root and the vehicle root in one package. It
+imports `PLEML::FCFGB` and writes `@FCFGB` to identify the configuration.
+Both optional usages resolve to `[1]` when selected and `[0]` when excluded.
+The configuration supplies one base name, not one name per root.
+
+A single-root legacy projection does not become a unified product merely
+because the writer supports this format. Check the roots, the feature
+configuration and the generated specializations against the same receipt.
+Admission remains a separate decision.
 
 ## Receipts
 
@@ -355,13 +375,17 @@ It attributes a choice to the subject only if the subject adds a condition.
 A requirement with only a short name follows its container but does not
 add a path for the writer to redefine.
 
+Use `--format pleml` to regenerate the committed product models. The
+`@FCFGB` annotation identifies the configuration and feature model.
+Admission is a separate decision in the receipt.
+
 Use `--format legacy` only for flat part models. One shared-assets document
 can still contain an optional part or a nested selection. The flat writer
 cannot express those decisions or preserve a root other than a part
 definition. It also omits the lists of active requirements and verification
 cases. The configurator rejects legacy output when the model needs these
-decisions or either list has entries. Leave the format on `auto` or select
-`--format pleml` for unified output.
+decisions or either list has entries. The default (`auto`) selects the
+unified format when needed. It can still emit a flat projection.
 
 For unified output (`--format pleml` or automatic selection of that format),
 the configurator checks `OnlyRedefinedFeatures` before it writes the model.

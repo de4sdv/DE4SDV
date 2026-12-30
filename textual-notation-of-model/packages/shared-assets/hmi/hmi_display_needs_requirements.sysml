@@ -64,8 +64,8 @@
  * Rule 5 of the increment workflow makes a requirement core when its subject
  * has no link and it has none of its own. Phase 3 classes the HMI display as
  * content of every member of the governed scope and leaves open which of its
- * content is common, so phase 9 claims no member. The shared model
- * makes the system of interest depend on the features visionPilot and
+ * content is common, so phase 9 claims no member. The SDV feature model
+ * binds the display to the endpoint it derives from visionPilot and
  * guestAndroidSDV. Every requirement follows it, and none carries a link of
  * its own. REQ-HMI-003 to REQ-HMI-007 name no variant beyond their subject.
  *
@@ -531,7 +531,7 @@ package DE4SDV_HmiDisplayNeedsRequirements {
     subject hmiDisplay :> DE4SDV_HmiDisplaySystem::hmiDisplaySystem;
     require constraint statement { language "English" /* The HMI display shall draw the vehicle speed and the collision warning and give its sound by the high availability renderer in an SDV Media VM, and draw the scene by an app in the IVI VM, each taking its inputs from the SDV Core VM over paths inside the boundary of the HMI display. */ }
     attribute :>> source = "NEED-HMI-004; hmiRendererAllocationConcern; hmiRendererPathConcern; system hmiDisplaySystem; gaps gapHmiRendererIntegration and gapHmiMemberGuestLayout";
-    attribute :>> rationale = "This is a design constraint on the realization of the HMI display, from the owner's decision of 2026-11-17: the high availability renderer in an SDV Media VM draws the speed and the collision warning and gives its sound, and an app in the IVI VM draws the scene, so that the speed and the warning do not depend on Android in the IVI VM (HmiDisplaySystem). The boundary puts the paths from the SDV Core VM inside the display and the Eclipse S-CORE path outside it. How a collision warning and its sound reach the renderer is open (gapHmiRendererCollisionWarning), and so is how the renderer and the guest fit a bench (gapHmiRendererIntegration). Phases 6 to 8 decide the elements on each path and how the app tells the renderer that Android is alive; this requirement fixes only the split and that the paths stay inside the boundary. It names the AAOS SDV guest, and phase 9 links it.";
+    attribute :>> rationale = "This is a design constraint on the realization of the HMI display, from the owner's decision of 2026-11-17: the high availability renderer in an SDV Media VM draws the speed and the collision warning and gives its sound, and an app in the IVI VM draws the scene, so that the speed and the warning do not depend on Android in the IVI VM (HmiDisplaySystem). The boundary puts the paths from the SDV Core VM inside the display and the Eclipse S-CORE path outside it. How a collision warning and its sound reach the renderer is open (gapHmiRendererCollisionWarning), and so is how the renderer and the guest fit a bench (gapHmiRendererIntegration). Phases 6 to 8 decide the elements on each path and how the app tells the renderer that Android is alive; this requirement fixes only the split and that the paths stay inside the boundary. The requirement inherits the AAOS SDV guest condition from the display.";
     attribute :>> verificationMethod = "inspect";
     attribute :>> successCriteria = "Met when the inspection of the realization that phase 8 records shows the vehicle speed, the collision warning on the display and its sound in the high availability renderer in an SDV Media VM, the scene in an app in the IVI VM, and for each input the elements that carry it from the SDV Core VM to the renderer or to the app, all inside the boundary of the HMI display, with no other element drawing the vehicle speed or the collision warning.";
     attribute :>> verificationStatus = VVStatus::NotStarted;

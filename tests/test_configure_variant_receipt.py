@@ -9,6 +9,7 @@ files.
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import re
@@ -18,6 +19,9 @@ import sys
 from pathlib import Path
 
 import pytest
+
+from projection_sources import committed_projections
+from sysml_shapes import code_with_offsets
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools/configure_variant.py"
@@ -29,23 +33,25 @@ configurator = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(configurator)
 
 
-def _committed_projections() -> dict[str, Path]:
-    """Each committed projection by the feature configuration its header names."""
-    found = {}
-    for projection in sorted((PLE / "product-models").glob("*.sysml")):
-        match = re.search(r"^ \* Feature configuration: (\S+) \(", projection.read_text(encoding="utf-8"), re.MULTILINE)
-        if match:
-            found[match[1]] = projection
-    return found
-
-
-PROJECTIONS = _committed_projections()
+PROJECTIONS = committed_projections()
 
 
 def _receipt_of(document: str) -> Path:
     [path] = [path for path in sorted(RECEIPTS.glob("*.receipt.json"))
               if document in json.loads(path.read_text(encoding="utf-8"))["model_sources"]]
     return path
+
+
+def _assert_provenance(text: str, receipt: Path, document: str) -> None:
+    """Check the header against the files, not another format from the same writer."""
+    elements = json.loads(receipt.read_text(encoding="utf-8"))["elements"]
+    header = text.partition("*/")[0].splitlines()
+    for label, path in (("Receipt", receipt), ("Elements", receipt.parent / elements["path"]),
+                        ("Feature configuration", ROOT / document)):
+        prefix = f" * {label} SHA-256: "
+        assert [line for line in header if line.startswith(prefix)] == [
+            prefix + hashlib.sha256(path.read_bytes()).hexdigest()
+        ], f"{label} SHA-256 for {document}"
 
 
 def _run(*arguments: str) -> subprocess.CompletedProcess:
@@ -60,17 +66,55 @@ def test_nine_committed_projections_name_their_configuration() -> None:
 
 
 @pytest.mark.parametrize("document", sorted(PROJECTIONS), ids=lambda document: Path(document).stem)
-@pytest.mark.parametrize("options", [(), ("--format", "legacy")], ids=["default", "legacy"])
-def test_each_committed_projection_regenerates_from_its_receipt(document: str, tmp_path: Path, options) -> None:
+def test_each_committed_projection_regenerates_from_its_receipt(document: str, tmp_path: Path) -> None:
     receipt = _receipt_of(document)
     output = tmp_path / "projection.sysml"
-    result = _run("--receipt", str(receipt), "--configuration", document, "--output", str(output), *options)
+    result = _run("--receipt", str(receipt), "--configuration", document, "--format", "pleml", "--output", str(output))
     assert result.returncode == 0, result.stderr
     assert output.read_bytes() == PROJECTIONS[document].read_bytes()
     text = output.read_text(encoding="utf-8")
     assert f" * Receipt: {receipt.relative_to(ROOT).as_posix()}\n" in text
     assert f" * Feature configuration: {document} (" in text
+    assert "product model from PLEML configuration receipt." in text
+    _assert_provenance(text, receipt, document)
+
+
+@pytest.mark.parametrize("document", sorted(PROJECTIONS), ids=lambda document: Path(document).stem)
+def test_automatic_and_legacy_formats_on_the_served_models(document: str, tmp_path: Path) -> None:
+    """A flat projection remains available only where it can carry the decisions."""
+    receipt = _receipt_of(document)
+    models = json.loads(receipt.read_text(encoding="utf-8"))["evaluation"]["feature_models"]
+    [(model, record)] = [(m, c) for m in models for c in m["configurations"] if c["source"] == document]
+    args = ("--receipt", str(receipt), "--configuration", document)
+    default, legacy = tmp_path / "default.sysml", tmp_path / "legacy.sysml"
+    auto = _run(*args, "--output", str(default))
+    assert auto.returncode == 0, auto.stderr
+    flat = _run(*args, "--format", "legacy", "--output", str(legacy))
+    if model.get("element_bindings") or model.get("derived_variant_bindings"):
+        assert default.read_bytes() == PROJECTIONS[document].read_bytes()
+        assert flat.returncode == 2 and "use --format pleml" in flat.stderr
+        assert not legacy.exists()
+        return
+    assert flat.returncode == 0, flat.stderr
+    assert default.read_bytes() == legacy.read_bytes()
+    text = legacy.read_text(encoding="utf-8")
     assert "projection from PLEML configuration receipt." in text
+    assert f" * Receipt: {receipt.relative_to(ROOT).as_posix()}\n" in text
+    assert f" * Feature configuration: {document} (" in text
+    _assert_provenance(text, receipt, document)
+    _assert_flat_projection(text, model, record)
+
+
+def _assert_flat_projection(text: str, model: dict, record: dict) -> None:
+    projection = model["projection"]
+    owner = projection["owner"]
+    code = code_with_offsets(text)
+    assert not re.search(r"\bpackage\b", code)
+    assert "part def " in code.partition("{")[0]
+    assert re.findall(r"(?m)^private import (\w+::\w+);", code) == [f"{projection['package']}::{owner}"]
+    assert re.findall(r"(?m)^part def (\w+) :> (\w+) \{", code) == [(record["projection_name"], owner)]
+    _assert_selection_labels(text, model, record, prefix="  ")
+    _assert_variant_assignments(text, record)
 
 
 def _unified_inputs() -> dict:
@@ -87,6 +131,25 @@ def _unified_inputs() -> dict:
         derived_ids_by_variation={}, capability_annotations=[], active_requirements=[],
         active_verification_cases=[], admission={}, provenance=["synthetic"], source="synthetic",
     )
+
+
+def test_unified_product_lists_keep_each_decision_separate() -> None:
+    from scripts.check_prose_clarity import check_text
+
+    inputs = _unified_inputs()
+    inputs["active_requirements"] = [{"short_name": f"REQ-{i}"} for i in range(32)]
+    inputs["active_verification_cases"] = [{"short_name": f"CASE-{i}"} for i in range(64)]
+    inputs["capability_annotations"] = [("options.display", "enabled")]
+    text = configurator.render_pleml_product_model(**inputs)
+    assert not check_text(text, path="sample.sysml", suffix=".sysml")
+    rows = re.findall(r"(?m)^     \* - (.+)$", text)
+    assert rows == [
+        "visibility = [1]",
+        *(f"REQ-{i} (core)" for i in range(32)),
+        "drive.mode = slow", "drive = [1]", "screen = [0]",
+        *(f"CASE-{i}" for i in range(64)),
+        "options.display = enabled",
+    ]
 
 
 def _unified_example() -> str:
@@ -266,15 +329,31 @@ def test_unified_format_from_each_committed_configuration(document: str) -> None
     receipt = _receipt_of(document)
     result = _run("--receipt", str(receipt), "--configuration", document, "--format", "pleml")
     assert result.returncode == 0, result.stderr
-    assert result.stdout.count("  @FCFGB {") == 1
     assert f" * Feature configuration: {document} (" in result.stdout
 
     # Read the decisions directly, not through the writer's receipt adapter.
     models = json.loads(receipt.read_text(encoding="utf-8"))["evaluation"]["feature_models"]
-    [record] = [c for model in models for c in model["configurations"] if c["source"] == document]
+    [(model, record)] = [(m, c) for m in models for c in m["configurations"] if c["source"] == document]
+    assert result.stdout == PROJECTIONS[document].read_text(encoding="utf-8")
+    # Locate the active annotation, then read the literals at the original offsets.
+    code = code_with_offsets(result.stdout)
+    assert len(re.findall(r"\bprivate\s+import\s+PLEML::FCFGB;", code)) == 1
+    annotations = list(re.finditer(r"@FCFGB\s*\{([^{}]*)\}", code))
+    assert len(annotations) == 1, "expected one active @FCFGB"
+    start, end = annotations[0].span(1)
+    assert [line.strip() for line in result.stdout[start:end].strip().splitlines()] == [
+        f'featureConfiguration = "{record["configuration"]}";',
+        f'featureModel = "{model["feature_model"]}";',
+    ], f"@FCFGB identity for {document}"
+    admitted = "true" if record["admission"]["admitted"] else "false"
+    assert f" * Governed scope admitted: {admitted}.\n" in result.stdout
+    _assert_variant_assignments(result.stdout, record)
+
+
+def _assert_variant_assignments(text: str, record: dict) -> None:
     expected = sorted(f"part :>> {v['variation']} = {v['variation']}::{v['variant']};"
                       for v in record["derived_variants"])
-    code = re.sub(r"/\*.*?\*/", "", result.stdout, flags=re.DOTALL)
+    code = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
     assignments = sorted(line.strip() for line in code.splitlines() if ":>>" in line and "=" in line)
     assert expected and assignments == expected
 
@@ -424,13 +503,32 @@ def test_the_selections_outside_a_committed_projection_are_feature_paths_of_its_
         receipt = json.loads(_receipt_of(document).read_text(encoding="utf-8"))
         [model] = [model for model in receipt["evaluation"]["feature_models"]
                    if document in {item["source"] for item in model["configurations"]}]
-        paths = {feature["path"] for feature in model["features"]}
-        text = projection.read_text(encoding="utf-8")
-        block = text.split("Feature selections outside this projection (not resolved in SysML):\n", 1)
-        if len(block) == 1:
-            continue
-        labels = re.findall(r"^   \*   (\S+) = ", block[1].split("   */", 1)[0], re.MULTILINE)
-        assert labels and set(labels) <= paths, (document, set(labels) - paths)
+        [record] = [c for c in model["configurations"] if c["source"] == document]
+        _assert_selection_labels(projection.read_text(encoding="utf-8"), model, record, prefix="- ")
+
+
+def _assert_selection_labels(text: str, model: dict, record: dict, *, prefix: str) -> None:
+    document = record["source"]
+    states = record["states"]
+    expected = {}
+    for feature in model["features"]:
+        path = feature["path"]
+        if path.startswith("capabilities."):
+            expected[path] = states[path]
+        elif path == "sensingBoundary.perceptionSensors":
+            expected[path] = ", ".join(member.split(".")[-1] for member in feature["members"]
+                                       if states[member] in {"enabled", "implied"})
+    heading = "Feature selections outside this projection (not resolved in SysML):\n"
+    assert text.count(heading) == int(bool(expected)), document
+    if expected:
+        block = text.split(heading)[1].split("*/", 1)[0].rstrip()
+        actual = {}
+        for line in block.splitlines():
+            row = re.fullmatch(rf"[ \t]*\* {prefix}(\S+) = (.+)", line)
+            assert row is not None, (document, line)
+            assert row[1] not in actual, (document, line)
+            actual[row[1]] = row[2]
+        assert actual == expected, document
 
 
 # -- the provenance helpers of the writer ------------------------------------------------------------

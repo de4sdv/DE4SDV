@@ -4,8 +4,7 @@ Lexical and structural pins on the phase 9 package and on what it reuses, not se
 
 - reuse: because phase 3 records no feature-model delta, ODD-CONFIG-001 types its platform stack by the
   existing generated projection DriverAssistanceVisionPilotSCOREReference of
-  driverAssistanceVisionPilotSCOREReference; no feature, constraint, shared asset, configuration, receipt
-  or projection changes, and no member-product type is specialized;
+  driverAssistanceVisionPilotSCOREReference. It specializes no member-product type;
 - composition and bindings: ODD-CONFIG-001 composes oddPlatformStack and oddMonitoringRealization
   (ODDMonitoringPhysicalSystem), binds centralComputer.os -> oddPlatformStack.osPlatform (Linux) and
   centralComputer.hypervisor -> oddPlatformStack.hypervisor (KVM), and keeps owned main-side scoreServices
@@ -14,10 +13,8 @@ Lexical and structural pins on the phase 9 package and on what it reuses, not se
   (shared with DRIVING-CONFIG-002, HMI-CONFIG-001, EE-CONFIG-001 and EE-CONFIG-002), traces
   oddMonitoringPhysicalSystem, and inherits the two phase 8 realization gaps (GAP-ODD-001, GAP-ODD-002)
   plus gapODDProductLineAdmissionOpen;
-- rule 5 links (dependency form, owner decision of 2026-12-06): oddComplianceMonitorSystem depends on
-  visionPilot in odd_monitoring_system.sysml, and only REQ-ODD-009 depends on eclipseSCORE and
-  guestAndroidSDV in odd_monitoring_needs_requirements.sysml; the remaining twelve requirements carry zero
-  feature links, and no PLEML document names INC-ODD-001;
+- the SDV feature model binds the monitor to VisionPilot and only REQ-ODD-009 to delivery over S-CORE
+  to the AAOS SDV guest. The remaining twelve requirements inherit only the subject;
 - two tree views framing ProductLineConfigurationConcern and ProductModelAssemblyConcern (including exposing
   the configuredProduct usage for phase 11), naming-conventions registration of ODD-CONFIG-001, unique
   declared names, lexical hygiene, prose clarity, charter placement and guide Phase 9 parity.
@@ -37,7 +34,8 @@ if str(ROOT) not in sys.path:
 
 from scripts import check_naming, check_prose_clarity  # noqa: E402
 from odd_sources import SYSTEM, odd_sources, original_framing  # noqa: E402
-from sysml_shapes import braced_body, strip_comments  # noqa: E402
+from projection_sources import assert_driving_stack, without_requirement_inventory  # noqa: E402
+from sysml_shapes import braced_body, strip_comments, without_bindings  # noqa: E402
 from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: E402
 from test_odd_monitoring_physical_software_realization import (  # noqa: E402
     CLAUSE_NUMBER,
@@ -72,8 +70,8 @@ PRODUCT_DEF = "ODDMonitoringVisionPilotSCOREConfiguredProduct"
 IDENTITY = "ODD-CONFIG-001"
 CONFIGURATION_NAME = "driverAssistanceVisionPilotSCOREReference"
 PROJECTION = "DriverAssistanceVisionPilotSCOREReference"
-DIGEST = "88121d4e3f8eeaa3764add1baeee7e1695d6bf2781e6d3afaed4c4844f052f4c"
-FEATURE = "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::"
+DIGEST = "9fb53c996b6dd5963197ac48dbf6c12a7cb29f0d88ff2e7e103324e2e7b00a9d"
+FEATURE_MODEL = PLE / "feature-models" / "sdv_product_line.sysml"
 
 LAYERS = {
     "vehicleApplication": ("vehicleApplication", "visionPilot", "VisionPilotStack"),
@@ -130,19 +128,13 @@ DEPENDENCIES = {
     ),
 }
 
-#: Rule 5 links in dependency form (owner decision of 2026-12-06).
-SUBJECT_LINKS: dict[str, tuple[str, str]] = {
-    "oddComplianceMonitorSystemOnVisionPilotFeature": ("oddComplianceMonitorSystem", "visionPilot"),
-}
-REQUIREMENT_LINKS: dict[str, tuple[str, str]] = {
-    "reqExchangeODDMonitorOutputsOverEclipseSCOREOnEclipseSCORE": (
-        "reqExchangeODDMonitorOutputsOverEclipseSCORE",
-        "eclipseSCORE",
-    ),
-    "reqExchangeODDMonitorOutputsOverEclipseSCOREOnGuestAndroidSDV": (
-        "reqExchangeODDMonitorOutputsOverEclipseSCORE",
-        "guestAndroidSDV",
-    ),
+MONITOR_BINDINGS = {
+    "oddMonitoringSubjectBinding": (
+        "FeatureBinding", "DE4SDV_ODDMonitoringSystem::oddComplianceMonitorSystem",
+        "SDVProductLineFeatureTree::platformStack::visionPilot"),
+    "oddTransportBinding": (
+        "DerivedVariantBinding", "DE4SDV_ODDMonitoringNeedsRequirements::reqExchangeODDMonitorOutputsOverEclipseSCORE",
+        "DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::scoreToAAOS"),
 }
 
 ALIASES = [
@@ -188,21 +180,6 @@ def _flat(text: str) -> str:
 
 def _docs(path: Path = SLICE) -> str:
     return _flat(re.sub(r"(?m)^\s*\*\s?", " ", _raw(path)))
-
-
-def _feature_links(path: Path) -> dict[str, tuple[str, str]]:
-    code = _code(path)
-    found = {
-        m.group(1): (m.group(2), m.group(3))
-        for m in re.finditer(
-            rf"\bdependency\s+(\w+)\s+from\s+(\w+)\s+to\s+{re.escape(FEATURE)}(\w+)\s*;",
-            code,
-        )
-    }
-    assert len(found) == code.count("DE4SDV_SDVProductLineFeatureModel"), (
-        f"unexpected feature reference form in {path.name}"
-    )
-    return found
 
 
 def _receipt_record() -> dict:
@@ -303,7 +280,7 @@ def test_configured_product_traces_realization_and_inherits_product_gaps_only() 
     assert "unbuilt AAOS SDV Core" not in product_doc
 
 
-def test_odd_config_001_binds_exact_committed_receipt_and_reuses_without_ple_changes() -> None:
+def test_odd_config_001_binds_the_exact_committed_receipt_and_sources() -> None:
     digest = hashlib.sha256(RECEIPT.read_bytes()).hexdigest()
     pattern = r'attribute receiptSha256 : ScalarValues::String = "([0-9a-f]{64})";'
     assert re.findall(pattern, _raw(SLICE)) == [digest] == [DIGEST]
@@ -323,9 +300,7 @@ def test_odd_config_001_binds_exact_committed_receipt_and_reuses_without_ple_cha
     record = _receipt_record()
     assert record["projection_name"] == PROJECTION
     assert record["valid"] is True and record["admission"]["admitted"] is False
-    assert {d["variation"]: d["variant"] for d in record["derived_variants"]} == {
-        sel: var for sel, (_v, var, _d) in LAYERS.items()
-    }
+    assert_driving_stack(record, LAYERS)
     assert {
         "capabilities.hmiDisplay",
         "capabilities.adaptiveCruiseControl",
@@ -358,11 +333,10 @@ def test_odd_config_001_binds_exact_committed_receipt_and_reuses_without_ple_cha
 
 
 def test_rule_5_links_bind_subject_to_visionpilot_and_only_req_odd_009_to_score_and_aaos() -> None:
-    assert _feature_links(SYSTEM) == SUBJECT_LINKS
-    assert _feature_links(NEEDS) == REQUIREMENT_LINKS
-    assert not {f for _c, f in REQUIREMENT_LINKS.values()} & {f for _c, f in SUBJECT_LINKS.values()}
+    without_bindings(FEATURE_MODEL, MONITOR_BINDINGS)
+    assert "DE4SDV_SDVProductLineFeatureModel" not in _code(SYSTEM) + _code(NEEDS)
 
-    # Only REQ-ODD-009 carries requirement-level feature dependencies; the other 12 carry none.
+    # Only the exchange adds a condition to the monitor's selection.
     reqs = re.findall(r"\brequirement <'(REQ-ODD-\d{3})'> (\w+) :", _raw(NEEDS))
     assert len(reqs) == 13
     non_platform_req_names = {name for short, name in reqs if short != "REQ-ODD-009"}
@@ -377,7 +351,7 @@ def test_rule_5_links_bind_subject_to_visionpilot_and_only_req_odd_009_to_score_
     assert "DE4SDV_SDVPlatformStack" not in needs_code
     assert "DE4SDV_SDVPlatformStack" not in _code(SYSTEM)
 
-    # No PLEML feature-model, configuration, projection, or shared-asset file names INC-ODD-001.
+    # No other product-line reference may select these elements.
     documents = [
         *sorted((PLE / "feature-models").rglob("*.sysml")),
         *sorted((PLE / "feature-configurations").rglob("*.sysml")),
@@ -386,7 +360,8 @@ def test_rule_5_links_bind_subject_to_visionpilot_and_only_req_odd_009_to_score_
     ]
     assert len(documents) >= 30
     for path in documents:
-        text = _raw(path)
+        text = without_bindings(path, MONITOR_BINDINGS) if path == FEATURE_MODEL else _raw(path)
+        text = without_requirement_inventory(path, text)
         for token in (
             "DE4SDV_ODDMonitoring",
             "oddComplianceMonitorSystem",
@@ -547,9 +522,10 @@ def test_guide_documents_the_historical_configuration_and_the_live_receipt() -> 
         "oddCentralComputerOSBoundToSelectedOperatingSystem",
         "oddCentralComputerHypervisorBoundToSelectedHypervisor",
         "scoreServices",
-        "oddComplianceMonitorSystemOnVisionPilotFeature",
-        "reqExchangeODDMonitorOutputsOverEclipseSCOREOnEclipseSCORE",
-        "reqExchangeODDMonitorOutputsOverEclipseSCOREOnGuestAndroidSDV",
+        "oddMonitoringSubjectBinding",
+        "oddTransportBinding",
+        "scoreToAAOS",
+        "The delivery endpoint controls all of `REQ-ODD-009`, including the exchange with the driving candidate.",
         "GAP-ODD-001",
         "GAP-ODD-002",
         "gapODDProductLineAdmissionOpen",

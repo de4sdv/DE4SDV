@@ -1109,7 +1109,7 @@
       "accounting": "method-admitted",
       "boundary": "ple-no-configurator-authority",
       "definition": {
-        "documentation": "Feature-model metadata naming the product-model projection that each configuration of the annotated feature model generates. ownerName is the shared-asset part definition that owns the variations the feature bindings and derived variations resolve, and packageName is the package that owns it; every generated product model specializes that part definition. label names the projection in the generated text. The names identify nothing: they must agree with the owner of the bound and derived variants.",
+        "documentation": "Each annotation describes one shared-asset root. A feature model can carry multiple projections, one annotation per root. Each root is a part, requirement, action, occurrence, item or port definition. The unified writer emits one product model per configuration. Its package carries @PLEML::FCFGB and a specialization of each root. The names identify nothing on their own: packageName and ownerName must agree with the shared assets in the evaluated model. A bound variation must have an unambiguous path from its root.",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
           "owner": "metadata def ProductModelProjection",
@@ -1142,7 +1142,7 @@
       "accounting": "method-admitted",
       "boundary": "ple-no-configurator-authority",
       "definition": {
-        "documentation": "Configuration metadata: the name of the part definition that the product-model projection of the annotated configuration declares. It annotates the configuration and is not one of its features.",
+        "documentation": "Configuration metadata: the base name for the product model. The unified writer derives the package name and the names of the root specializations from it. This annotation belongs to the configuration and is not one of its features.",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
           "owner": "metadata def ProductModelProjectionName",

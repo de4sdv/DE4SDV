@@ -770,7 +770,7 @@ def test_the_package_declares_no_name_that_another_model_package_declares():
     kinds = r"(?:part def|part|item def|item|occurrence def|occurrence|requirement def|requirement|concern def|concern|view def|view|dependency)"
     live = strip_comments(SYSTEM.read_text(encoding="utf-8"))
     declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", live))
-    assert len(declared) == 25, "two parts, two links, eleven gaps, one assumption and nine concerns"
+    assert len(declared) == 23, "two parts, eleven gaps, one assumption and nine concerns"
     anywhere = re.compile(rf"(?m)^\s*{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:

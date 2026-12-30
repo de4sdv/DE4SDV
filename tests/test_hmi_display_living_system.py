@@ -277,7 +277,20 @@ def test_configuration_criteria_and_case_bodies_stay_bound_to_the_same_control()
     digest = hashlib.sha256(receipt.read_bytes()).hexdigest()
     expected, count = re.subn(r'(?<=attribute receiptSha256 : ScalarValues::String = ")[0-9a-f]{64}(?=";)',
                               digest, before_move(config))
-    assert count == 1 and config.read_text(encoding="utf-8") == expected
+    # Only the file header and the product definition's doc changed with
+    # the display binding. The variability tests pin both texts in order.
+    def migration_body(text: str) -> str:
+        body, replaced = re.subn(r"/\*.*?\*/", "/**/", text, count=2, flags=re.S)
+        assert replaced == 2
+        return body
+
+    # The generated projection moved into its product package. Only this
+    # exact import may join the historical configuration body.
+    package = "package DE4SDV_HmiDisplayVariabilityConfiguration {"
+    projection = "DriverAssistanceVisionPilotSCOREReference"
+    assert expected.count(package) == 1
+    expected = expected.replace(package, f"{package}\n  private import DE4SDV_{projection}ProductModel::{projection};")
+    assert count == 1 and migration_body(config.read_text(encoding="utf-8")) == migration_body(expected)
     terms = DESIGN / "hmi_display_needs_requirements.sysml"
     criteria = re.compile(r'attribute :>> successCriteria = "[^"\n]*";')
     original = criteria.findall(before_move(terms))

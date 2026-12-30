@@ -16,8 +16,8 @@ package DE4SDV_INCAEBS009AJetsonExecutionEnvironmentConfiguration {
              * INC-AEBS-009A: NVIDIA Jetson Orin Nano Developer Kit Super, Ubuntu
              * 22.04 Tegra Linux, and native linux/arm64 OCI-container execution.
              * Historical 009A runtime evidence proves a Jetson 8 GiB context but
-             * does not identify the exact SKU; this configuration therefore does
-             * not claim exact-SKU execution continuity. */
+             * does not identify the exact SKU. This configuration does not
+             * claim exact-SKU execution continuity. */
         @ProductModelProjectionName {
             partDefinitionName = "INCAEBS009AJetsonExecutionEnvironment";
         }

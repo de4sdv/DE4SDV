@@ -455,9 +455,9 @@ that it shapes:
     are the SDV Core, IVI and SDV Media VMs. It also hashes the sound file and
     each configuration file, and records the settings of its start. This
     follows the identity-term amendment of Phase 10.
-13. No requirement carries a feature link of its own. Phase 9 links the system
-    of interest to the driving application and to the AAOS SDV guest. Every
-    requirement follows that link.
+13. No requirement carries a feature link of its own. All ten follow the
+    display. Its one binding requires both VisionPilot and the AAOS SDV guest
+    middleware.
 
 The rationales cite the files of VisionPilot by file name and line, and the
 upstream record gives each with its path at the pinned commit.
@@ -788,8 +788,9 @@ section.
 [`hmi_display_variability_configuration.sysml`](../../textual-notation-of-model/packages/features/hmi/hmi_display_variability_configuration.sysml)
 answers which configured product the HMI display belongs to, and with which
 selections. Phase 3 recorded no feature-model delta and placed the display in
-the VisionPilot configuration. Therefore, Phase 9 adds no feature, constraint,
-shared asset, configuration, receipt or projection.
+the VisionPilot configuration. The display reuses that configuration and its
+projection. The SDV feature model derives the display endpoint without another
+choice.
 
 - **The configuration.** The system names the display of the
   driver-assistance increment's VisionPilot configuration (owner decision of
@@ -824,27 +825,17 @@ shared asset, configuration, receipt or projection.
   not among them. On the bench, the simulator stands in for the ECU that
   measures the vehicle speed, and the gap is the feed of that stand-in. The
   definition specializes no member-product type.
-- **The links of rule 5.** Until the configuration evaluator reads links of
-  increment elements and the existing links have moved, rule 5 takes its
-  dependency form (ADR 0027 decision 8). The links are declared with their
-  clients, in the system. No check reads them:
-  `tests/test_hmi_display_variability_configuration.py` pins each link, and
-  that no feature-model or configuration document names an element of the
-  increment.
-- **The system of interest.** `hmiDisplaySystemOnVisionPilotFeature` and
-  `hmiDisplaySystemOnGuestAndroidSDVFeature` make it depend on `visionPilot`
-  and `guestAndroidSDV`. By ADR 0026, every member product is to have an HMI
-  display, and what it shows in each is open. This system of interest is the
-  VisionPilot configuration's display inside the AAOS SDV guest. Therefore, it
-  enters a member product only with both features. The binding form gives an
-  element one link and derives no variant for this pair. Therefore, the move of
-  the links takes this combination to the owner. By the owner decision of
-  2026-11-26 the requirements follow the system of interest. A comment about
-  `gapHmiDisplayInProductLine` records the owner direction of the same day.
-  Every member's display is to show the vehicle speed, the collision warning,
-  the outdated marks, and the scene. It is also to stay independent of the
-  driving application that feeds it. It is a direction for the open scope
-  decisions and changes no member.
+- **The links of rule 5.** The SDV feature model binds `hmiDisplaySystem` to
+  `cockpitDisplayEndpoint::visionPilotAAOS`. It derives this endpoint only for
+  `visionPilot` with `guestAndroidSDV`. Android alone does not supply the
+  middleware.
+- **The system of interest.** This binding applies to the VisionPilot display
+  inside the AAOS SDV guest. It does not decide which content every member
+  must show. By ADR 0026 every member has an HMI display. The direction of
+  2026-11-26 on `gapHmiDisplayInProductLine` calls for the vehicle speed, the
+  collision warning, the outdated marks and the scene. The display is to stay
+  independent of the driving application that feeds it. The direction changes
+  no member.
 - **The requirements.** Every requirement follows the system of interest, and
   none carries a link of its own. `REQ-HMI-004`, `REQ-HMI-005` and
   `REQ-HMI-007` name the warning request, which the driver-assistance increment

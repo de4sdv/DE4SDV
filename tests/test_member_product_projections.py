@@ -162,9 +162,9 @@ def _owned_typings(body: str, usage: str) -> list[str]:
     ]
 
 
-def _model_code() -> dict[str, str]:
+def _model_code(mask=_active) -> dict[str, str]:
     return {
-        path.relative_to(ROOT).as_posix(): _active(path.read_text(encoding="utf-8"))
+        path.relative_to(ROOT).as_posix(): mask(path.read_text(encoding="utf-8"))
         for root in MODEL_ROOTS
         for path in sorted((ROOT / root).rglob("*.sysml"))
         if "snapshots" not in path.relative_to(ROOT).parts
@@ -198,6 +198,59 @@ def test_member_types_its_platform_stack_by_its_configuration_projection(member:
                  if (projection, ["SDVPlatformStack"]) in [(name, generals) for name, generals, _, _ in
                                                           _definitions(_active(path.read_text(encoding="utf-8")))]]
     assert len(declaring) == 1, f"the projection {projection} is declared in {declaring}"
+
+
+def _package_member(code: str, member: re.Match, path: str) -> str:
+    """The member is directly inside the file's one package, not in a nested body."""
+    from sysml_shapes import braced_body
+
+    [header] = re.finditer(r"\bpackage\s+(\w+)\s*\{", code)
+    body = braced_body(code, header[0][:-1])
+    end = header.end() + len(body)
+    assert not code[:header.start()].strip() and not code[end + 1:].strip(), (path, member[0])
+    assert header.end() <= member.start() < end, path
+    prefix = code[header.end():member.start()]
+    assert prefix.count("{") == prefix.count("}"), (path, member[0])
+    return header[1]
+
+
+def test_projection_users_import_the_definition_from_its_product_package() -> None:
+    """Check name visibility separately from the choice of a member's platform stack."""
+    from sysml_shapes import code_with_offsets
+
+    names = _configuration_projections()
+    assert len(names) == 9
+    code = _model_code(lambda text: code_with_offsets(text, keep_identifiers=True))
+    uses = set()
+    for name in sorted(names):
+        package = f"DE4SDV_{name}ProductModel"
+        [(owner, definition)] = [
+            (path, match) for path, body in code.items() if path.startswith(f"{PROJECTIONS.as_posix()}/")
+            for match in _PART_DEF.finditer(body) if _bare(match["name"]) == name
+        ]
+        assert _package_member(code[owner], definition, owner) == package, owner
+        for path, body in code.items():
+            if path == owner or not re.search(rf"\b{name}\b", body):
+                continue
+            imports = [m for m in re.finditer(rf"\bprivate\s+import\s+({_QUALIFIED})\s*;", body)
+                       if _qualified(m[1]).split("::")[-1] == name]
+            assert [_qualified(m[1]) for m in imports] == [f"{package}::{name}"], (path, name)
+            [member] = imports
+            user = _package_member(body, member, path)
+            typed = any(name in _names(m["types"]) for m in _TYPED_USAGE.finditer(body))
+            assert typed or re.search(rf"\bexpose\s+{name}\s*;", body), (path, name)
+            uses.add((user, name))
+    assert uses == {
+        ("DE4SDV_AEBSAutowareReferenceProduct", "AEBSAutowareLinuxLidarCamera"),
+        ("DE4SDV_AEBSExecutionEnvironment", "INCAEBS009AJetsonExecutionEnvironment"),
+        ("DE4SDV_AEBSVisualizationVariabilityConfiguration", "MiddlewareAutowareAAOSSDVReference"),
+        ("DE4SDV_ClosedLoopDrivingVariabilityConfiguration", "ClosedLoopDrivingAutoE2ESCOREReference"),
+        ("DE4SDV_DriverAssistanceVariabilityConfiguration", "DriverAssistanceVisionPilotSCOREReference"),
+        ("DE4SDV_HmiDisplayVariabilityConfiguration", "DriverAssistanceVisionPilotSCOREReference"),
+        ("DE4SDV_MiddlewareAutowareAAOSSDVConfiguredMember", "MiddlewareAutowareAAOSSDVReference"),
+        ("DE4SDV_MiddlewareAutowareSCOREConfiguredProduct", "MiddlewareAutowareSCOREReference"),
+        ("DE4SDV_ODDMonitoringVariabilityConfiguration", "DriverAssistanceVisionPilotSCOREReference"),
+    }
 
 
 def test_only_the_governed_members_use_a_configuration_projection() -> None:

@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "05bacae8dcdade882ae4b103fcf989953086c830611027244da65f5720cdeb7f",
+    "content_sha256": "73cc7f2b25243005daf8ef1d7781367c0d1d4278a4d04909023d805f3036c4ab",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "6c70ae662ea5f1c68c86302f5979d4d38628cf4726b9e5c1c5bd2a348aaaaac8"
+    "sha256": "dd2eb8aae07f0eab3699286cd05bb53220132c54d735f53f8e9c0460c7b2acae"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -222,6 +222,212 @@
             ],
             "with_exclusion": 10,
             "with_rule": 10
+          },
+          {
+            "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+            "derived_variation": "cockpitDisplayEndpoint",
+            "pairs": 10,
+            "rows": [
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.autoware",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "rules": [
+                  "autowareGuestAndroidSDVRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.autoware",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "rules": [
+                  "autowareNoGuestMiddlewareRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.openpilot",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "rules": [
+                  "openpilotGuestAndroidSDVRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.openpilot",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "rules": [
+                  "openpilotNoGuestMiddlewareRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.apollo",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "rules": [
+                  "apolloGuestAndroidSDVRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.apollo",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "rules": [
+                  "apolloNoGuestMiddlewareRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.autoE2E",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "rules": [
+                  "autoE2EGuestAndroidSDVRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.autoE2E",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "rules": [
+                  "autoE2ENoGuestMiddlewareRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.visionPilot",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "rules": [
+                  "visionPilotGuestAndroidSDVRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.visionPilot",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "rules": [
+                  "visionPilotNoGuestMiddlewareRule"
+                ]
+              }
+            ],
+            "source_groups": [
+              "platformStack.vehicleApplication",
+              "platformStack.guestMiddleware"
+            ],
+            "with_exclusion": 0,
+            "with_rule": 10
+          },
+          {
+            "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+            "derived_variation": "guestDeliveryEndpoint",
+            "pairs": 8,
+            "rows": [
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.eclipseSCORE",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "rules": [
+                  "eclipseSCOREGuestAndroidSDVRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.eclipseSCORE",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "rules": [
+                  "eclipseSCORENoGuestMiddlewareRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.androidSDV",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "rules": [
+                  "androidSDVGuestAndroidSDVRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.androidSDV",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "rules": [
+                  "androidSDVNoGuestMiddlewareRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.autosarAdaptive",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "rules": [
+                  "autosarAdaptiveGuestAndroidSDVRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.autosarAdaptive",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "rules": [
+                  "autosarAdaptiveNoGuestMiddlewareRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.noMiddleware",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "rules": [
+                  "noMiddlewareGuestAndroidSDVRule"
+                ]
+              },
+              {
+                "exclusions": [],
+                "pair": [
+                  "platformStack.noMiddleware",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "rules": [
+                  "noMiddlewareNoGuestMiddlewareRule"
+                ]
+              }
+            ],
+            "source_groups": [
+              "platformStack.middleware",
+              "platformStack.guestMiddleware"
+            ],
+            "with_exclusion": 0,
+            "with_rule": 8
           }
         ],
         "bindings": [
@@ -540,6 +746,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "autowareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "noMiddlewareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareNoneBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
@@ -626,7 +862,89 @@
             ],
             "description": "AEBS reference member product.\nAutoware on Linux, single-domain (no middleware, no hypervisor,\nno guest side).\nLiDAR + camera perception, IMU + wheel odometry common.\nVehicle-target AEBS only (no pedestrian/bicycle detection).\nThe HMI display, common content of every member (ADR 0026), on\nthe Linux side: that display does not exist yet.",
             "element_id": "01c24551-6a90-5b5e-a730-5d80b95f4943",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "AEBSAutowareLinuxLidarCamera",
             "reasons": [],
@@ -800,6 +1118,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "apolloNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "eclipseSCORENoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareNoneBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
@@ -886,7 +1234,89 @@
             ],
             "description": "Mixed-criticality reference configuration.\nApollo (ADAS) on Eclipse S-CORE on QNX with QNX QVM hypervisor.\nVehicle-target AEBS only.",
             "element_id": "4cb14e8b-0ba2-5712-8ff7-2352425e0df3",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "ApolloQNXQVMVariant",
             "reasons": [],
@@ -1058,6 +1488,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "autoE2EGuestAndroidSDVRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "eclipseSCOREGuestAndroidSDVRule",
+                "variant": "scoreToAAOS",
+                "variant_id": "0e7e33dc-84ad-5d70-8e64-769caf98cfb2",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareAndroidSDVBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "androidSDV",
@@ -1142,9 +1602,91 @@
                 ]
               }
             ],
-            "description": "Closed-loop driving reference configuration on one SoC: AutoE2E\non Eclipse S-CORE on Linux on the main side, which is also the\nKVM host, and an AAOS SDV guest under KVM that shows the driving\nsystem's operational state on a display. Cameras only: AutoE2E\nplans from camera images, so LiDAR and radar are absent (C012\nrequires the camera and leaves the others selectable).\nVehicle-target AEBS only (no pedestrian/bicycle detection).",
+            "description": "The closed-loop driving reference configuration uses one SoC.\nAutoE2E uses Eclipse S-CORE on the main Linux system, which\nis also the KVM host. The AAOS SDV guest under KVM shows the\ndriving system's operational state on a display. Cameras only: AutoE2E\nplans from camera images, so LiDAR and radar are absent (C012\nrequires the camera and leaves the others selectable).\nVehicle-target AEBS only (no pedestrian/bicycle detection).",
             "element_id": "79d0e341-1f7c-55aa-b506-8b6a11cb3657",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "ClosedLoopDrivingAutoE2ESCOREReference",
             "reasons": [],
@@ -1212,9 +1754,1053 @@
             "valid": true
           },
           {
-            "active_elements": [],
-            "active_requirements": [],
-            "active_verification_cases": [],
+            "active_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
+            "active_requirements": [
+              {
+                "binding_mode": "subject",
+                "element_id": "4aad9c21-35b0-505f-b8b4-6a083a5760d3",
+                "kind": "RequirementUsage",
+                "name": "reqEmergencyBrakingForImminentCollision",
+                "short_name": "REQ-DRIVING-036",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "3778fc09-c0a0-517f-ae71-2be02d06e217",
+                "kind": "RequirementUsage",
+                "name": "reqImpactSpeedWithinLimit",
+                "short_name": "REQ-DRIVING-037",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "e320bc9a-927f-5e07-9cce-2e9a0dd0d918",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdEmergencyBraking",
+                "short_name": "REQ-DRIVING-041",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "ca3919ab-1114-54bf-a140-dea2040f40a4",
+                "kind": "RequirementUsage",
+                "name": "reqRecordCandidateIdentity",
+                "short_name": "REQ-DRIVING-044",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "96394bd2-fbd5-5b52-9b3b-291c9740678e",
+                "kind": "RequirementUsage",
+                "name": "reqLoadDeterministicProjectedODDRuleset",
+                "short_name": "REQ-ODD-001",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "9e9e592a-068f-587e-a249-3de7f31f82f2",
+                "kind": "RequirementUsage",
+                "name": "reqEvaluateCODSampleIntoMonitorStateWithin100Ms",
+                "short_name": "REQ-ODD-002",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "b0f598ff-06b6-57e8-a5b0-8004dc1f92f8",
+                "kind": "RequirementUsage",
+                "name": "reqPermitEngagementInsideDeclaredHighwayODD",
+                "short_name": "REQ-ODD-003",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "8095b60d-7cd2-5f4e-8a47-304aaa785f9d",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdEngagementOutsideDeclaredHighwayODD",
+                "short_name": "REQ-ODD-004",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "1f63a1af-7198-5437-ac11-7f0ca452e1be",
+                "kind": "RequirementUsage",
+                "name": "reqTriggerControlledDisengagementOnODDDeparture",
+                "short_name": "REQ-ODD-005",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "2b9e17be-0569-53a3-830f-bb99938069aa",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdEngagementWhenMonitorStateIsUnknownFailClosed",
+                "short_name": "REQ-ODD-006",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "d0ea930b-e7ef-5842-abc0-41a22d4d3dd4",
+                "kind": "RequirementUsage",
+                "name": "reqTriggerFailClosedDisengagementOnObservationLoss",
+                "short_name": "REQ-ODD-007",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "905bf98e-1fc5-5e49-baff-72bbd23473e5",
+                "kind": "RequirementUsage",
+                "name": "reqPublishMonitorStateAndCauseSeparatelyWithin200Ms",
+                "short_name": "REQ-ODD-008",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "72086b34-427f-55c1-92da-645d4e5dbad9",
+                "kind": "RequirementUsage",
+                "name": "reqRestoreEligibilityAfter3SecondsContinuousRecovery",
+                "short_name": "REQ-ODD-010",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "67ae3bf4-4079-50dc-8c0b-21fa56fadb49",
+                "kind": "RequirementUsage",
+                "name": "reqRequireNewDriverRequestAfterControlledDisengagement",
+                "short_name": "REQ-ODD-011",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "5ffdd735-0d9b-5a85-8dbd-a0d1882b807a",
+                "kind": "RequirementUsage",
+                "name": "reqIssueZeroCommandsToIndependentEmergencyBrakingPath",
+                "short_name": "REQ-ODD-012",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "3ef49038-f692-5a7c-9000-477217f5f8bf",
+                "kind": "RequirementUsage",
+                "name": "reqRecordMonitorRunIdentityBeforeFirstSample",
+                "short_name": "REQ-ODD-013",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "fd58e41c-181f-52ab-b7c3-a5b1170be1e7",
+                "kind": "RequirementUsage",
+                "name": "reqShowTheSceneAsGiven",
+                "short_name": "REQ-HMI-001",
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "50f990ca-4f24-5aaf-a1dd-45860082a542",
+                "kind": "RequirementUsage",
+                "name": "reqMarkTheObjectTheSystemActsOn",
+                "short_name": "REQ-HMI-002",
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "2599611e-4d51-5eb5-b8c6-f01159b86e8d",
+                "kind": "RequirementUsage",
+                "name": "reqShowTheVehicleSpeed",
+                "short_name": "REQ-HMI-003",
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "423c16c6-65cc-5954-a08b-47912510b14b",
+                "kind": "RequirementUsage",
+                "name": "reqCollisionWarningWhileRequested",
+                "short_name": "REQ-HMI-004",
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "e0476cfc-6056-5ec0-b6fc-f758a82c9713",
+                "kind": "RequirementUsage",
+                "name": "reqStartEachWarningModeWithinLimit",
+                "short_name": "REQ-HMI-005",
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "675da00b-fdc1-5daa-8dfa-c8adb17a995e",
+                "kind": "RequirementUsage",
+                "name": "reqShowOutdatedElementsAsOutdated",
+                "short_name": "REQ-HMI-006",
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "583c8d0a-de12-5ec1-ab93-ae97913cdf5a",
+                "kind": "RequirementUsage",
+                "name": "reqShowWarningUnavailableWhileRequestOutdated",
+                "short_name": "REQ-HMI-007",
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "22d8db13-a74b-52ea-9f3d-547c2ef97e74",
+                "kind": "RequirementUsage",
+                "name": "reqSpeedAndWarningThroughOutages",
+                "short_name": "REQ-HMI-008",
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "a3015913-5e9e-544b-bd7c-fd7b403443e8",
+                "kind": "RequirementUsage",
+                "name": "reqRendererSplitAndInputPaths",
+                "short_name": "REQ-HMI-009",
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "9c281f34-c55c-5800-b9d3-8286e3504c2e",
+                "kind": "RequirementUsage",
+                "name": "reqRecordDisplayIdentity",
+                "short_name": "REQ-HMI-010",
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml"
+              }
+            ],
+            "active_verification_cases": [
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "1d5def12-cc62-582d-bd22-1cd3cff26e3d",
+                "kind": "VerificationCaseDefinition",
+                "name": "EmergencyBrakingDemandVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqEmergencyBrakingForImminentCollision"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "28fb3ca9-18c5-575c-ab7f-252317994bcf",
+                "kind": "VerificationCaseDefinition",
+                "name": "ImpactSpeedWithinLimitVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqImpactSpeedWithinLimit"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "31e982f3-7af8-5f8c-bab4-916b0eee8607",
+                "kind": "VerificationCaseDefinition",
+                "name": "DrivingCommandOverSCOREVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqDrivingCommandOverSCORE"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "1b378ac5-e2f2-540a-a9cc-a03a76e21ff7",
+                "kind": "VerificationCaseDefinition",
+                "name": "DetectableDrivingCommandVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqDetectableDrivingCommand"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "5106a68e-11b5-5a9a-b133-48d5b0e59409",
+                "kind": "VerificationCaseDefinition",
+                "name": "WithholdWarningRequestVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqWithholdWarningRequest"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "8e1b786d-b5f2-59f2-9c6f-6a3dbfbf1e49",
+                "kind": "VerificationCaseDefinition",
+                "name": "WithholdEmergencyBrakingVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqWithholdEmergencyBraking"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "83ebd31c-7b8d-57a5-8522-8cc02a355b17",
+                "kind": "VerificationCaseDefinition",
+                "name": "WarningRequestBeforeEmergencyBrakingVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqWarningRequestBeforeEmergencyBraking"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "1ae41787-8384-5d69-9b1b-4b7a23c8f1d1",
+                "kind": "VerificationCaseDefinition",
+                "name": "WarningRequestOverSCOREVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqWarningRequestOverSCORE"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "3cfad937-ee31-59c1-a6c6-5d7be1f64a2b",
+                "kind": "VerificationCaseDefinition",
+                "name": "RecordCandidateIdentityVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRecordCandidateIdentity"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "d7b7690c-4848-5920-a55a-b8d57191cb5b",
+                "kind": "VerificationCaseUsage",
+                "name": "emergencyBrakingDemandVerification",
+                "short_name": "VC-DRIVING-036",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqEmergencyBrakingForImminentCollision"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "3b9da7d1-d5b1-5397-b63a-2a579c8c37a8",
+                "kind": "VerificationCaseUsage",
+                "name": "impactSpeedWithinLimitVerification",
+                "short_name": "VC-DRIVING-037",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqImpactSpeedWithinLimit"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "11f0e82a-c0b7-5343-af83-b7aab842fd9f",
+                "kind": "VerificationCaseUsage",
+                "name": "drivingCommandOverSCOREVerification",
+                "short_name": "VC-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqDrivingCommandOverSCORE"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "48bdd11f-6672-50cd-b83d-c002c6b0adc8",
+                "kind": "VerificationCaseUsage",
+                "name": "detectableDrivingCommandVerification",
+                "short_name": "VC-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqDetectableDrivingCommand"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "42ca8379-2cc3-58d8-baea-9a3dd03e2a0b",
+                "kind": "VerificationCaseUsage",
+                "name": "withholdWarningRequestVerification",
+                "short_name": "VC-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqWithholdWarningRequest"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "ffb5d917-53cd-5da5-a6e9-1c236cc2f5ea",
+                "kind": "VerificationCaseUsage",
+                "name": "withholdEmergencyBrakingVerification",
+                "short_name": "VC-DRIVING-041",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqWithholdEmergencyBraking"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "c286a640-39ed-5434-b7d7-763330ddf6a4",
+                "kind": "VerificationCaseUsage",
+                "name": "warningRequestBeforeEmergencyBrakingVerification",
+                "short_name": "VC-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqWarningRequestBeforeEmergencyBraking"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "0a2310be-3992-5518-8894-1d90b9978fbd",
+                "kind": "VerificationCaseUsage",
+                "name": "warningRequestOverSCOREVerification",
+                "short_name": "VC-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqWarningRequestOverSCORE"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "3380c917-4a75-5e85-a6a8-d72da24d8b93",
+                "kind": "VerificationCaseUsage",
+                "name": "recordCandidateIdentityVerification",
+                "short_name": "VC-DRIVING-044",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/driver_assistance_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRecordCandidateIdentity"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "8fcec68f-8574-5ae6-871f-7a5eeeaee7d9",
+                "kind": "VerificationCaseDefinition",
+                "name": "ShowTheSceneAsGivenVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqShowTheSceneAsGiven"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "811ced27-ad72-5c01-82e3-f992d660897a",
+                "kind": "VerificationCaseDefinition",
+                "name": "MarkTheObjectTheSystemActsOnVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqMarkTheObjectTheSystemActsOn"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "b6a3ad7f-b300-529e-8eaa-b2da69c6292c",
+                "kind": "VerificationCaseDefinition",
+                "name": "ShowTheVehicleSpeedVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqShowTheVehicleSpeed"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "db167e34-4741-59d5-9dc0-795d477fdfc4",
+                "kind": "VerificationCaseDefinition",
+                "name": "CollisionWarningWhileRequestedVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqCollisionWarningWhileRequested"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "9370ae4c-936f-5385-8c21-a57ff4d1dfb9",
+                "kind": "VerificationCaseDefinition",
+                "name": "StartEachWarningModeWithinLimitVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqStartEachWarningModeWithinLimit"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "b4544f50-f969-5c8d-bce8-c452dbb5d166",
+                "kind": "VerificationCaseDefinition",
+                "name": "ShowOutdatedElementsAsOutdatedVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqShowOutdatedElementsAsOutdated"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "6b582aff-fc8e-55a6-8120-718813faf496",
+                "kind": "VerificationCaseDefinition",
+                "name": "ShowWarningUnavailableWhileRequestOutdatedVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqShowWarningUnavailableWhileRequestOutdated"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "72a7f8bd-d49b-5f25-afcb-3be23919c4c7",
+                "kind": "VerificationCaseDefinition",
+                "name": "SpeedAndWarningThroughOutagesVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqSpeedAndWarningThroughOutages"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "ca2c71e9-5cf9-5a33-a91b-5265c36506b0",
+                "kind": "VerificationCaseDefinition",
+                "name": "RendererSplitAndInputPathsVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqRendererSplitAndInputPaths"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "fc54382a-d863-5237-9cea-87c35a3deb56",
+                "kind": "VerificationCaseDefinition",
+                "name": "RecordDisplayIdentityVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqRecordDisplayIdentity"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "d305884c-4e3a-5aee-a286-a1e37f2eb09a",
+                "kind": "VerificationCaseUsage",
+                "name": "showTheSceneAsGivenVerification",
+                "short_name": "VC-HMI-001",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqShowTheSceneAsGiven"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "8d1ae000-3ea5-56c7-91ad-23d744b4c1ca",
+                "kind": "VerificationCaseUsage",
+                "name": "markTheObjectTheSystemActsOnVerification",
+                "short_name": "VC-HMI-002",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqMarkTheObjectTheSystemActsOn"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "eab1c80e-1a92-5245-8e47-b83e06421b08",
+                "kind": "VerificationCaseUsage",
+                "name": "showTheVehicleSpeedVerification",
+                "short_name": "VC-HMI-003",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqShowTheVehicleSpeed"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "42c06ddc-ed9b-5476-a67a-d9538adc9d31",
+                "kind": "VerificationCaseUsage",
+                "name": "collisionWarningWhileRequestedVerification",
+                "short_name": "VC-HMI-004",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqCollisionWarningWhileRequested"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "ec441838-27f1-5cc4-9056-968b7554c8ba",
+                "kind": "VerificationCaseUsage",
+                "name": "startEachWarningModeWithinLimitVerification",
+                "short_name": "VC-HMI-005",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqStartEachWarningModeWithinLimit"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "39378a25-8034-5989-9c11-ed082e506e39",
+                "kind": "VerificationCaseUsage",
+                "name": "showOutdatedElementsAsOutdatedVerification",
+                "short_name": "VC-HMI-006",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqShowOutdatedElementsAsOutdated"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "371b7e06-8c07-50ca-98e7-c6585b77191c",
+                "kind": "VerificationCaseUsage",
+                "name": "showWarningUnavailableWhileRequestOutdatedVerification",
+                "short_name": "VC-HMI-007",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqShowWarningUnavailableWhileRequestOutdated"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "c2d2ec88-1f8b-5e95-9de7-5be110b3599c",
+                "kind": "VerificationCaseUsage",
+                "name": "speedAndWarningThroughOutagesVerification",
+                "short_name": "VC-HMI-008",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqSpeedAndWarningThroughOutages"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "9425bc0b-6259-588b-b4e4-04ed90cb1dfb",
+                "kind": "VerificationCaseUsage",
+                "name": "rendererSplitAndInputPathsVerification",
+                "short_name": "VC-HMI-009",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqRendererSplitAndInputPaths"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "75c0081d-034a-5b2c-8387-d8bad69c6315",
+                "kind": "VerificationCaseUsage",
+                "name": "recordDisplayIdentityVerification",
+                "short_name": "VC-HMI-010",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/hmi_verification.sysml",
+                "verified_requirements": [
+                  "reqRecordDisplayIdentity"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "bc408bf3-894d-5a48-909c-f5bb75dc8799",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDLoadProjectedRulesetVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqLoadDeterministicProjectedODDRuleset"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "759548a3-c943-59ef-ae76-66bdb656aef9",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDEvaluateCODSampleWithin100MsVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqEvaluateCODSampleIntoMonitorStateWithin100Ms"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "a4565064-2927-5a66-8e33-a0da898a32d0",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDPermitEngagementInsideODDVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPermitEngagementInsideDeclaredHighwayODD"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "00e2ec69-6a53-5b74-8817-f4b121590ff4",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDWithholdEngagementOutsideODDVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqWithholdEngagementOutsideDeclaredHighwayODD"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "d7538898-1a5a-5a49-bc00-fd318cb27cfd",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDTriggerControlledDisengagementOnDepartureVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqTriggerControlledDisengagementOnODDDeparture"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "2661e2c1-ed1f-5b4f-b73a-1836ad1169f2",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDWithholdEngagementWhenUnknownFailClosedVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqWithholdEngagementWhenMonitorStateIsUnknownFailClosed"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "5d3dc7b6-98ca-52b0-94f6-ee7f003442be",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDTriggerFailClosedDisengagementOnLossVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqTriggerFailClosedDisengagementOnObservationLoss"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "25b20972-f8b5-50fd-a21c-69414ee9015e",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDPublishStateAndCauseSeparatelyWithin200MsVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPublishMonitorStateAndCauseSeparatelyWithin200Ms"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "29a28a12-f6cc-54c4-b354-ffbf9aa23a45",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDExchangeMonitorOutputsOverSCOREVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqExchangeODDMonitorOutputsOverEclipseSCORE"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "6153fe57-8f74-54e5-83a5-6a449f4ca3c5",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDRestoreEligibilityAfter3SecondsRecoveryVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRestoreEligibilityAfter3SecondsContinuousRecovery"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "3e8bca23-cd56-5dec-b718-249dc608b415",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDRequireNewDriverRequestAfterDisengagementVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRequireNewDriverRequestAfterControlledDisengagement"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "a28ffbda-48d9-52ef-b73a-1c907741a5e7",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDIssueZeroCommandsToIndependentAEBSVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqIssueZeroCommandsToIndependentEmergencyBrakingPath"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "3e4d4a48-061c-57d8-ba9f-3fd3ed42b7eb",
+                "kind": "VerificationCaseDefinition",
+                "name": "ODDRecordMonitorRunIdentityBeforeFirstSampleVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRecordMonitorRunIdentityBeforeFirstSample"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "c4099b35-d2f3-586e-aa4d-6abe3d4e2975",
+                "kind": "VerificationCaseUsage",
+                "name": "oddLoadProjectedRulesetVerification",
+                "short_name": "VC-ODD-001",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqLoadDeterministicProjectedODDRuleset"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "ea81e4e4-731f-5254-8e9e-14a9ce757afe",
+                "kind": "VerificationCaseUsage",
+                "name": "oddEvaluateCODSampleWithin100MsVerification",
+                "short_name": "VC-ODD-002",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqEvaluateCODSampleIntoMonitorStateWithin100Ms"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "be535af7-37ca-50c3-bc53-76c6a672f57e",
+                "kind": "VerificationCaseUsage",
+                "name": "oddPermitEngagementInsideODDVerification",
+                "short_name": "VC-ODD-003",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPermitEngagementInsideDeclaredHighwayODD"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "b72c30cc-db82-57d9-811e-263cdbda5a85",
+                "kind": "VerificationCaseUsage",
+                "name": "oddWithholdEngagementOutsideODDVerification",
+                "short_name": "VC-ODD-004",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqWithholdEngagementOutsideDeclaredHighwayODD"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "0e4cdea9-452e-5d84-babb-fce0571f1548",
+                "kind": "VerificationCaseUsage",
+                "name": "oddTriggerControlledDisengagementOnDepartureVerification",
+                "short_name": "VC-ODD-005",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqTriggerControlledDisengagementOnODDDeparture"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "486de06e-7cde-5767-bace-816176a9ea35",
+                "kind": "VerificationCaseUsage",
+                "name": "oddWithholdEngagementWhenUnknownFailClosedVerification",
+                "short_name": "VC-ODD-006",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqWithholdEngagementWhenMonitorStateIsUnknownFailClosed"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "6c5bc54f-8a9e-5098-b821-03ac18e763ae",
+                "kind": "VerificationCaseUsage",
+                "name": "oddTriggerFailClosedDisengagementOnLossVerification",
+                "short_name": "VC-ODD-007",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqTriggerFailClosedDisengagementOnObservationLoss"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "d1e00b9a-8365-5ab4-ab04-5ed722ce4de5",
+                "kind": "VerificationCaseUsage",
+                "name": "oddPublishStateAndCauseSeparatelyWithin200MsVerification",
+                "short_name": "VC-ODD-008",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPublishMonitorStateAndCauseSeparatelyWithin200Ms"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "3c63ca78-329d-59a1-9d1b-200e10bc90cc",
+                "kind": "VerificationCaseUsage",
+                "name": "oddExchangeMonitorOutputsOverSCOREVerification",
+                "short_name": "VC-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqExchangeODDMonitorOutputsOverEclipseSCORE"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "3445d8ba-6e22-5eaa-b98a-8e8b169f7dfd",
+                "kind": "VerificationCaseUsage",
+                "name": "oddRestoreEligibilityAfter3SecondsRecoveryVerification",
+                "short_name": "VC-ODD-010",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRestoreEligibilityAfter3SecondsContinuousRecovery"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "07d893a5-ecc7-5594-8969-c32dce6cacdc",
+                "kind": "VerificationCaseUsage",
+                "name": "oddRequireNewDriverRequestAfterDisengagementVerification",
+                "short_name": "VC-ODD-011",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRequireNewDriverRequestAfterControlledDisengagement"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "af12e942-f4a6-5f3e-b18f-91ea3b1f93d5",
+                "kind": "VerificationCaseUsage",
+                "name": "oddIssueZeroCommandsToIndependentAEBSVerification",
+                "short_name": "VC-ODD-012",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqIssueZeroCommandsToIndependentEmergencyBrakingPath"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "1c10c367-f34c-51f5-a770-b9a28c69ebf9",
+                "kind": "VerificationCaseUsage",
+                "name": "oddRecordMonitorRunIdentityBeforeFirstSampleVerification",
+                "short_name": "VC-ODD-013",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/odd_monitoring_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRecordMonitorRunIdentityBeforeFirstSample"
+                ]
+              }
+            ],
             "admission": {
               "admitted": false,
               "alternative": "scoreIntegrated",
@@ -1316,6 +2902,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "visionPilotGuestAndroidSDVRule",
+                "variant": "visionPilotAAOS",
+                "variant_id": "f7123bb2-3a84-5c93-bb5b-b53799da9fc7",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "eclipseSCOREGuestAndroidSDVRule",
+                "variant": "scoreToAAOS",
+                "variant_id": "0e7e33dc-84ad-5d70-8e64-769caf98cfb2",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareAndroidSDVBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "androidSDV",
@@ -1400,7 +3016,7 @@
                 ]
               }
             ],
-            "description": "Driver-assistance reference configuration on one SoC:\nVisionPilot on Eclipse S-CORE on Linux on the main side, which\nis also the KVM host, and an AAOS SDV guest under KVM that\ngives the collision warning on a display. Camera only:\nVisionPilot reads one front-camera image, so LiDAR and radar\nare absent (C014 requires the camera and leaves the others\nselectable). Vehicle-target AEBS only (no pedestrian or\nbicycle detection). It selects adaptive cruise control and\nlane-keep assist: VisionPilot runs a speed-following and a\nlane-keeping function, which no case of INC-DRIVING-002\njudges.",
+            "description": "The driver-assistance reference configuration uses one SoC.\nVisionPilot uses Eclipse S-CORE on the main Linux system,\nwhich is also the KVM host. The AAOS SDV guest under KVM gives\nthe collision warning on a display. Camera only:\nVisionPilot reads one front-camera image, so LiDAR and radar\nare absent (C014 requires the camera and leaves the others\nselectable). Vehicle-target AEBS only (no pedestrian or\nbicycle detection). It selects adaptive cruise control and\nlane-keep assist: VisionPilot runs a speed-following and a\nlane-keeping function, which no case of INC-DRIVING-002\njudges.",
             "element_id": "a8a52ceb-4747-546c-a21f-e5bb21220c8f",
             "inactive_elements": [],
             "optional_resolutions": [],
@@ -1750,6 +3366,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "autowareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "noMiddlewareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareNoneBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
@@ -1836,7 +3482,89 @@
             ],
             "description": "Parity probe catalogue-only-adaptive-cruise-control. Adaptive\ncruise control enabled, a catalogue option without a governed\nelement.",
             "element_id": "78e84e25-4e3a-5583-a288-160fbadb2ea3",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "AdaptiveCruiseControlProbe",
             "reasons": [],
@@ -2341,6 +4069,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "apolloNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "noMiddlewareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareNoneBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
@@ -2427,7 +4185,89 @@
             ],
             "description": "Parity probe pair-apollo-no-middleware. Apollo without\nmiddleware, an allowed pair that no other row exercises.",
             "element_id": "9a3fb85e-9957-5ba1-90f8-a5d2a7ee8582",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "ApolloNoMiddlewarePairProbe",
             "reasons": [],
@@ -2591,6 +4431,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "autowareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "autosarAdaptiveNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareNoneBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
@@ -2677,7 +4547,89 @@
             ],
             "description": "Parity probe ug-09-autosar-acrn. AUTOSAR Adaptive with the ACRN\nhypervisor, on Linux.",
             "element_id": "f14629b3-347d-5b78-92d0-e4986e314f64",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "AUTOSARAdaptiveACRNProbe",
             "reasons": [],
@@ -3053,6 +5005,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "autowareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "noMiddlewareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareNoneBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
@@ -3139,7 +5121,89 @@
             ],
             "description": "Parity probe ug-10-camera-only. The camera as the only\nperception sensor.",
             "element_id": "f1512a2e-d407-539d-a072-f2cfd8480c8b",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "CameraOnlySensingProbe",
             "reasons": [],
@@ -3465,6 +5529,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "autowareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "noMiddlewareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareNoneBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
@@ -3551,7 +5645,89 @@
             ],
             "description": "Parity probe ug-10-lidar-only. LiDAR as the only perception\nsensor.",
             "element_id": "666d406c-c331-5cd2-8e04-a5feaf3b13c2",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "LidarOnlySensingProbe",
             "reasons": [],
@@ -3722,6 +5898,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "autowareGuestAndroidSDVRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "noMiddlewareGuestAndroidSDVRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareAndroidSDVBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "androidSDV",
@@ -3808,7 +6014,89 @@
             ],
             "description": "Parity probe derived-set-mixed. No middleware, with KVM and an\nAAOS SDV guest, which mixes the realizations of both integration\nmodes. Until INC-MW-011 phase 9 it selected Android SDV on Linux\nwithout a hypervisor; the AAOS SDV partner now needs the guest\n(C009), and a guest needs a hypervisor (C007).",
             "element_id": "35e9d0a3-a1fa-50a2-8ab0-adf3a250f0b7",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "MixedDerivedSetProbe",
             "reasons": [],
@@ -4509,6 +6797,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "openpilotNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "eclipseSCORENoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareNoneBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
@@ -4595,7 +6913,89 @@
             ],
             "description": "Parity probe pair-openpilot-eclipse-score. Openpilot with\nEclipse S-CORE, an allowed pair that no other row exercises.",
             "element_id": "c0d7ffe8-db7a-5494-b29c-baeb95019c1a",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "OpenpilotEclipseSCOREPairProbe",
             "reasons": [],
@@ -4762,6 +7162,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "openpilotNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "noMiddlewareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareNoneBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
@@ -4848,7 +7278,89 @@
             ],
             "description": "Parity probe ug-10-openpilot-no-middleware. Openpilot without\nmiddleware.",
             "element_id": "5ee232af-4baf-5fcd-94e0-c8da8ebadbf4",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "OpenpilotNoMiddlewareProbe",
             "reasons": [],
@@ -5016,6 +7528,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "autowareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "noMiddlewareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareNoneBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
@@ -5102,7 +7644,89 @@
             ],
             "description": "Parity probe ug-10-radar-only. Radar as the only perception\nsensor.",
             "element_id": "3709ca4b-c011-5789-9d37-7d194617837d",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "RadarOnlySensingProbe",
             "reasons": [],
@@ -5261,6 +7885,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "autowareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "noMiddlewareNoGuestMiddlewareRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareNoneBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
@@ -5347,7 +8001,89 @@
             ],
             "description": "Parity probe ug-10-vehicle-target-aebs-false. The common\nvehicle-target AEBS capability switched off, which a bill of\nfeatures could state and a PLEML configuration cannot, because\ncommon content has no feature. It selects the HMI display, common\ncontent of every member since ADR 0026, so it still probes only\nthe common vehicle-target AEBS switched off.",
             "element_id": "0cf0519e-2863-54a5-9b96-b7c6df5bb524",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "VehicleTargetAEBSOffProbe",
             "reasons": [],
@@ -5513,6 +8249,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "autowareGuestAndroidSDVRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "androidSDVGuestAndroidSDVRule",
+                "variant": "none",
+                "variant_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareAndroidSDVBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "androidSDV",
@@ -5599,7 +8365,89 @@
             ],
             "description": "Planned Autoware + AAOS SDV middleware reference member on one\nSoC, with LiDAR and camera perception. Autoware runs on its ROS\n2/Linux application runtime on the main side, which is also the\nKVM host. The AAOS SDV middleware runs in the AAOS SDV guest under\nKVM, which holds the HMI display, common content of every member\n(ADR 0026).\nCross-domain transport remains unresolved. This configuration\nand its projection do not prove provider, generated binding,\ndiscovery, transport, adapter deployment, ROS 2 publication,\nAutoware observation, safety, compliance, or runtime\ninteroperability.\n\nConfiguration management note: this is MW-CONFIG-001, and the\nidentity is not renumbered. Until INC-MW-011 phase 9 its single\noperating-system selection was Android HLOS, and it had no guest\nside. E-MW-011 to E-MW-014, BL-MW-010-P12 and CLM-MW-010-01 were\nretained against that pre-correction content, at the INC-MW-010\nbaseline revision b8170f6953567b07164b8c02be05be137f8047f0. Their\nrecords are not edited.\n\nOn 2026-11-13 the HMI display became common content of every\nmember (ADR 0026), and this configuration selects it. Until then\nits guest was the SDV Core platform domain without a display\n(owner decisions D3 of 2026-10-21 and D2 V3 of 2026-10-22). The\nINC-MW-010 records stay retained against the earlier content and\nare not edited.",
             "element_id": "e4b7316b-9878-5127-af74-e525e518be3a",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "MiddlewareAutowareAAOSSDVReference",
             "reasons": [],
@@ -5765,6 +8613,36 @@
                 ]
               },
               {
+                "derivation": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "autowareGuestAndroidSDVRule",
+                "variant": "none",
+                "variant_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "variation": "cockpitDisplayEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "cockpitDisplayEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
+                "derivation": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
+                "rule": "eclipseSCOREGuestAndroidSDVRule",
+                "variant": "scoreToAAOS",
+                "variant_id": "0e7e33dc-84ad-5d70-8e64-769caf98cfb2",
+                "variation": "guestDeliveryEndpoint",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestDeliveryEndpoint"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
+              },
+              {
                 "binding": "guestMiddlewareAndroidSDVBinding",
                 "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "androidSDV",
@@ -5849,9 +8727,91 @@
                 ]
               }
             ],
-            "description": "S-CORE-integrated reference member (ADR 0023) on one SoC: Autoware on\nEclipse S-CORE on Linux on the main side, which is also the KVM\nhost, and an AAOS SDV guest under KVM that shows the HMI on a\ndisplay. Vehicle-target AEBS only (no pedestrian/bicycle\ndetection).",
+            "description": "The S-CORE-integrated reference member (ADR 0023) uses one SoC.\nAutoware uses Eclipse S-CORE on the main Linux system, which\nis also the KVM host. The AAOS SDV guest under KVM shows the HMI\non a display. Vehicle-target AEBS only (no pedestrian/bicycle\ndetection).",
             "element_id": "935078fc-afd7-56f8-8510-d578c2c19b8b",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "drivingCommandDetectionBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+                "kind": "RequirementUsage",
+                "name": "reqDetectableDrivingCommand",
+                "short_name": "REQ-DRIVING-039",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "drivingCommandTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "c3497fad-60de-592a-a3b7-98238d792504",
+                "kind": "RequirementUsage",
+                "name": "reqDrivingCommandOverSCORE",
+                "short_name": "REQ-DRIVING-038",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningDeadlineBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestBeforeEmergencyBraking",
+                "short_name": "REQ-DRIVING-042",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+                "kind": "RequirementUsage",
+                "name": "reqWarningRequestOverSCORE",
+                "short_name": "REQ-DRIVING-043",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "warningRequestBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+                "kind": "RequirementUsage",
+                "name": "reqWithholdWarningRequest",
+                "short_name": "REQ-DRIVING-040",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+              },
+              {
+                "binding": "driverAssistanceSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+                "kind": "PartUsage",
+                "name": "candidateDriverAssistanceSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+              },
+              {
+                "binding": "oddTransportBinding",
+                "binding_mode": "derived-variant+subject",
+                "element_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+                "kind": "RequirementUsage",
+                "name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+                "short_name": "REQ-ODD-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+              },
+              {
+                "binding": "oddMonitoringSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+                "kind": "PartUsage",
+                "name": "oddComplianceMonitorSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+              },
+              {
+                "binding": "cockpitDisplaySubjectBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+                "kind": "PartUsage",
+                "name": "hmiDisplaySystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "MiddlewareAutowareSCOREReference",
             "reasons": [],
@@ -6491,6 +9451,364 @@
               "platformStack.vehicleApplication",
               "platformStack.middleware"
             ]
+          },
+          {
+            "derivation": "cockpitDisplayEndpointDerivation",
+            "derived_variation": "cockpitDisplayEndpoint",
+            "derived_variation_id": "1e89ce74-282c-58e3-9218-03721d1bef2d",
+            "element_id": "37dce65b-cbdd-5d83-8aa9-d685ef5fd59a",
+            "rules": [
+              {
+                "element_id": "85105237-c69b-5bd2-b28c-83c46905431e",
+                "premises": [
+                  "platformStack.autoware",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "result": "none",
+                "result_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "rule": "autowareGuestAndroidSDVRule"
+              },
+              {
+                "element_id": "fc42cccf-be4a-5d0c-bccf-7f4d039c4c44",
+                "premises": [
+                  "platformStack.autoware",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "result": "none",
+                "result_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "rule": "autowareNoGuestMiddlewareRule"
+              },
+              {
+                "element_id": "aca4898d-fcba-5a08-8354-ba47661bc05f",
+                "premises": [
+                  "platformStack.openpilot",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "result": "none",
+                "result_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "rule": "openpilotGuestAndroidSDVRule"
+              },
+              {
+                "element_id": "19739da5-fc16-58d8-a53d-8f71db6878dd",
+                "premises": [
+                  "platformStack.openpilot",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "result": "none",
+                "result_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "rule": "openpilotNoGuestMiddlewareRule"
+              },
+              {
+                "element_id": "0f70ab78-0047-544e-ba87-aaf5ae8d1150",
+                "premises": [
+                  "platformStack.apollo",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "result": "none",
+                "result_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "rule": "apolloGuestAndroidSDVRule"
+              },
+              {
+                "element_id": "93455c05-6bdc-568d-bb4b-05abaa398492",
+                "premises": [
+                  "platformStack.apollo",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "result": "none",
+                "result_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "rule": "apolloNoGuestMiddlewareRule"
+              },
+              {
+                "element_id": "51f54c8a-4bcb-5af2-8401-8c623dc04736",
+                "premises": [
+                  "platformStack.autoE2E",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "result": "none",
+                "result_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "rule": "autoE2EGuestAndroidSDVRule"
+              },
+              {
+                "element_id": "e4c7e269-df48-5a5c-a41c-4f41159bba4f",
+                "premises": [
+                  "platformStack.autoE2E",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "result": "none",
+                "result_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "rule": "autoE2ENoGuestMiddlewareRule"
+              },
+              {
+                "element_id": "742c27c6-6f12-59a3-ace5-32fa9d1c504a",
+                "premises": [
+                  "platformStack.visionPilot",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "result": "visionPilotAAOS",
+                "result_id": "f7123bb2-3a84-5c93-bb5b-b53799da9fc7",
+                "rule": "visionPilotGuestAndroidSDVRule"
+              },
+              {
+                "element_id": "ab287bf6-641c-5042-b5da-8e80145ac145",
+                "premises": [
+                  "platformStack.visionPilot",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "result": "none",
+                "result_id": "cf7ffef5-90fc-5a8f-b3a3-3971fab7088f",
+                "rule": "visionPilotNoGuestMiddlewareRule"
+              }
+            ],
+            "short_name": "D-ASSET-COCKPIT-DISPLAY-ENDPOINT",
+            "source_groups": [
+              "platformStack.vehicleApplication",
+              "platformStack.guestMiddleware"
+            ]
+          },
+          {
+            "derivation": "guestDeliveryEndpointDerivation",
+            "derived_variation": "guestDeliveryEndpoint",
+            "derived_variation_id": "606bf087-7f32-59e2-99f2-c89893f2b8d2",
+            "element_id": "fac6e32d-abfd-5305-a50f-ef4e71ff7044",
+            "rules": [
+              {
+                "element_id": "3d31c9f9-caa2-5bb4-9f8f-17cf83a9e4e9",
+                "premises": [
+                  "platformStack.eclipseSCORE",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "result": "scoreToAAOS",
+                "result_id": "0e7e33dc-84ad-5d70-8e64-769caf98cfb2",
+                "rule": "eclipseSCOREGuestAndroidSDVRule"
+              },
+              {
+                "element_id": "eef486a7-e01e-52ac-8ba8-6b4cb078e1db",
+                "premises": [
+                  "platformStack.eclipseSCORE",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "result": "none",
+                "result_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "rule": "eclipseSCORENoGuestMiddlewareRule"
+              },
+              {
+                "element_id": "68e1eace-c93c-5b2d-999c-4eabad17f380",
+                "premises": [
+                  "platformStack.androidSDV",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "result": "none",
+                "result_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "rule": "androidSDVGuestAndroidSDVRule"
+              },
+              {
+                "element_id": "c60dafbf-e77f-5329-900a-eae807b5e678",
+                "premises": [
+                  "platformStack.androidSDV",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "result": "none",
+                "result_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "rule": "androidSDVNoGuestMiddlewareRule"
+              },
+              {
+                "element_id": "d875e215-cdef-5658-9b80-13165ea62429",
+                "premises": [
+                  "platformStack.autosarAdaptive",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "result": "none",
+                "result_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "rule": "autosarAdaptiveGuestAndroidSDVRule"
+              },
+              {
+                "element_id": "3b2e72ce-02f8-514b-bb4c-a1701abbc294",
+                "premises": [
+                  "platformStack.autosarAdaptive",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "result": "none",
+                "result_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "rule": "autosarAdaptiveNoGuestMiddlewareRule"
+              },
+              {
+                "element_id": "d069ac63-c8b9-5b68-9915-715ccc1a9e89",
+                "premises": [
+                  "platformStack.noMiddleware",
+                  "platformStack.guestAndroidSDV"
+                ],
+                "result": "none",
+                "result_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "rule": "noMiddlewareGuestAndroidSDVRule"
+              },
+              {
+                "element_id": "f78a47a7-b1e0-522d-8aeb-f99d7567bce1",
+                "premises": [
+                  "platformStack.noMiddleware",
+                  "platformStack.noGuestMiddleware"
+                ],
+                "result": "none",
+                "result_id": "9b86c519-8995-524e-bfc0-c6e64a38c6f7",
+                "rule": "noMiddlewareNoGuestMiddlewareRule"
+              }
+            ],
+            "short_name": "D-ASSET-GUEST-DELIVERY-ENDPOINT",
+            "source_groups": [
+              "platformStack.middleware",
+              "platformStack.guestMiddleware"
+            ]
+          }
+        ],
+        "derived_variant_bindings": [
+          {
+            "binding": "cockpitDisplaySubjectBinding",
+            "derived_variant": "visionPilotAAOS",
+            "derived_variant_id": "f7123bb2-3a84-5c93-bb5b-b53799da9fc7",
+            "derived_variation": "cockpitDisplayEndpoint",
+            "derived_variation_id": "1e89ce74-282c-58e3-9218-03721d1bef2d",
+            "element_id": "faf98e92-c5ad-5084-9370-6fb37f12a756",
+            "is_optional": false,
+            "projection_owner": null,
+            "relative_path": null,
+            "relative_path_kinds": null,
+            "target_id": "9efdae99-4007-5f9b-a470-13278ef9e1d8",
+            "target_kind": "PartUsage",
+            "target_name": "hmiDisplaySystem",
+            "target_short_name": null,
+            "target_source": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml"
+          },
+          {
+            "binding": "oddTransportBinding",
+            "derived_variant": "scoreToAAOS",
+            "derived_variant_id": "0e7e33dc-84ad-5d70-8e64-769caf98cfb2",
+            "derived_variation": "guestDeliveryEndpoint",
+            "derived_variation_id": "606bf087-7f32-59e2-99f2-c89893f2b8d2",
+            "element_id": "ac487174-22ad-5af8-9084-7804b44bd754",
+            "is_optional": false,
+            "projection_owner": null,
+            "relative_path": null,
+            "relative_path_kinds": null,
+            "target_id": "9e0806ee-1bfd-5650-8b10-536737a17af8",
+            "target_kind": "RequirementUsage",
+            "target_name": "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+            "target_short_name": "REQ-ODD-009",
+            "target_source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml"
+          },
+          {
+            "binding": "warningDeadlineBinding",
+            "derived_variant": "scoreToAAOS",
+            "derived_variant_id": "0e7e33dc-84ad-5d70-8e64-769caf98cfb2",
+            "derived_variation": "guestDeliveryEndpoint",
+            "derived_variation_id": "606bf087-7f32-59e2-99f2-c89893f2b8d2",
+            "element_id": "928249a0-88b6-5d26-bd26-c409f7eba66a",
+            "is_optional": false,
+            "projection_owner": null,
+            "relative_path": null,
+            "relative_path_kinds": null,
+            "target_id": "092683ce-f0f7-5b41-9238-f611f6096fef",
+            "target_kind": "RequirementUsage",
+            "target_name": "reqWarningRequestBeforeEmergencyBraking",
+            "target_short_name": "REQ-DRIVING-042",
+            "target_source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+          },
+          {
+            "binding": "warningTransportBinding",
+            "derived_variant": "scoreToAAOS",
+            "derived_variant_id": "0e7e33dc-84ad-5d70-8e64-769caf98cfb2",
+            "derived_variation": "guestDeliveryEndpoint",
+            "derived_variation_id": "606bf087-7f32-59e2-99f2-c89893f2b8d2",
+            "element_id": "414d0260-235e-5280-92be-874271abc838",
+            "is_optional": false,
+            "projection_owner": null,
+            "relative_path": null,
+            "relative_path_kinds": null,
+            "target_id": "b6a4d07a-ba21-5e18-a467-a71232bf78e0",
+            "target_kind": "RequirementUsage",
+            "target_name": "reqWarningRequestOverSCORE",
+            "target_short_name": "REQ-DRIVING-043",
+            "target_source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+          }
+        ],
+        "element_bindings": [
+          {
+            "binding": "driverAssistanceSubjectBinding",
+            "element_id": "317a5d90-335d-5263-88a5-9f617ef45a50",
+            "feature": "platformStack.visionPilot",
+            "feature_id": "ceb11ef1-7ff1-5987-a6f0-d30ca22bb599",
+            "feature_short_name": "F-PLATFORM-VEHICLE-APPLICATION-VISIONPILOT",
+            "is_optional": false,
+            "projection_owner": null,
+            "relative_path": null,
+            "relative_path_kinds": null,
+            "target_id": "711e1734-49a9-5ff1-be63-62bce97c4f23",
+            "target_kind": "PartUsage",
+            "target_name": "candidateDriverAssistanceSystem",
+            "target_short_name": null,
+            "target_source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml"
+          },
+          {
+            "binding": "oddMonitoringSubjectBinding",
+            "element_id": "aaaa7db0-07e2-5b98-b2d6-7d4397aaed18",
+            "feature": "platformStack.visionPilot",
+            "feature_id": "ceb11ef1-7ff1-5987-a6f0-d30ca22bb599",
+            "feature_short_name": "F-PLATFORM-VEHICLE-APPLICATION-VISIONPILOT",
+            "is_optional": false,
+            "projection_owner": null,
+            "relative_path": null,
+            "relative_path_kinds": null,
+            "target_id": "ed68d5c1-d1b0-5d81-bf31-95ff45e1ab6a",
+            "target_kind": "PartUsage",
+            "target_name": "oddComplianceMonitorSystem",
+            "target_short_name": null,
+            "target_source": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml"
+          },
+          {
+            "binding": "drivingCommandDetectionBinding",
+            "element_id": "3d39dcaf-8b4b-5945-9303-3f00b9bb4d96",
+            "feature": "platformStack.eclipseSCORE",
+            "feature_id": "75dfc3da-815c-5ec0-8d09-f82b8452f74f",
+            "feature_short_name": "F-PLATFORM-MIDDLEWARE-ECLIPSE-SCORE",
+            "is_optional": false,
+            "projection_owner": null,
+            "relative_path": null,
+            "relative_path_kinds": null,
+            "target_id": "98a24beb-071c-5420-b184-8f7342ee5856",
+            "target_kind": "RequirementUsage",
+            "target_name": "reqDetectableDrivingCommand",
+            "target_short_name": "REQ-DRIVING-039",
+            "target_source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+          },
+          {
+            "binding": "drivingCommandTransportBinding",
+            "element_id": "c0269c5b-437d-5309-b1de-c9a5a488bf06",
+            "feature": "platformStack.eclipseSCORE",
+            "feature_id": "75dfc3da-815c-5ec0-8d09-f82b8452f74f",
+            "feature_short_name": "F-PLATFORM-MIDDLEWARE-ECLIPSE-SCORE",
+            "is_optional": false,
+            "projection_owner": null,
+            "relative_path": null,
+            "relative_path_kinds": null,
+            "target_id": "c3497fad-60de-592a-a3b7-98238d792504",
+            "target_kind": "RequirementUsage",
+            "target_name": "reqDrivingCommandOverSCORE",
+            "target_short_name": "REQ-DRIVING-038",
+            "target_source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+          },
+          {
+            "binding": "warningRequestBinding",
+            "element_id": "df8a3d27-db3e-5b1d-b242-867e27c4ef3d",
+            "feature": "platformStack.guestAndroidSDV",
+            "feature_id": "44ff9b49-dc88-522b-bc63-c4817f72ad4f",
+            "feature_short_name": "F-PLATFORM-GUEST-MIDDLEWARE-ANDROID-SDV",
+            "is_optional": false,
+            "projection_owner": null,
+            "relative_path": null,
+            "relative_path_kinds": null,
+            "target_id": "1cfbf649-a1de-5a55-900d-4aa9dd25979f",
+            "target_kind": "RequirementUsage",
+            "target_name": "reqWithholdWarningRequest",
+            "target_short_name": "REQ-DRIVING-040",
+            "target_source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
           }
         ],
         "element_id": "fab58aac-445c-5f9a-8937-6547034a58af",
@@ -7200,12 +10518,12 @@
   },
   "evaluator": {
     "modules": {
-      "de4sdv/semantic/pleml_configuration.py": "06135eba213573dfbc4beffd1472ba40993caf26519b0970d140e8b57f47c3c5",
+      "de4sdv/semantic/pleml_configuration.py": "3ec29f3b75e6cc109ef69fc3a11de56677def8266415f3f6172e1f4f11d5d117",
       "de4sdv/semantic/pleml_package.py": "db293e802099ccdc788be8522fe74e23fa881fc44d896d97d456bd6fc3a170f0",
       "de4sdv/semantic/pleml_receipts.py": "fd216996f1992b506fef7175592c720435457797a20591683b07e63b8203b69b",
       "scripts/run_pleml_configuration_evaluation.py": "20f559fa5c660f47f34a6009d3680d53260d21c3e4233734f0a5b1090631b6a9"
     },
-    "sha256": "462708982aa2f29643307af0a78dfd92f1ec8dee9b12808dbde4cd32a848594c"
+    "sha256": "22706e5d3ae32c7ab49061e398cfdb3fcb916386d3635c8b023455d05436d455"
   },
   "feature_models": [
     "SDVProductLineFeatureModel"
@@ -7249,8 +10567,8 @@
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "fec4b5391dba121ef5e9a793b1618e27e669da61",
-    "executor_revision": "fec4b5391dba121ef5e9a793b1618e27e669da61"
+    "bundle_git_commit": "f7512827958638f61ada27b3ab413f0a99ffa40a",
+    "executor_revision": "f7512827958638f61ada27b3ab413f0a99ffa40a"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -7287,14 +10605,14 @@
     {
       "authority": "pleml-feature-configuration",
       "path": "model-based-product-line-engineering/feature-configurations/closed_loop_driving_autoe2e_score_reference.sysml",
-      "sha256": "beff58616091361d0f4df152611e71b5bde523cc08aebd8c86675830f03049c3",
-      "size": 3007
+      "sha256": "cee8339df743234fa0f09e41576fa350cfc785c709020e4b540a2f91dafc11f1",
+      "size": 3006
     },
     {
       "authority": "pleml-feature-configuration",
       "path": "model-based-product-line-engineering/feature-configurations/driver_assistance_visionpilot_score_reference.sysml",
-      "sha256": "4886836d4f9fe06f6f7e41070355630f914a23ff4d96ad22ecb85024029d0023",
-      "size": 3216
+      "sha256": "176830913e0bf5d7e6eb59edbeab2adbf2a96b5d9223be9356bf999ffee5a08b",
+      "size": 3215
     },
     {
       "authority": "pleml-fixture",
@@ -7407,8 +10725,8 @@
     {
       "authority": "pleml-feature-configuration",
       "path": "model-based-product-line-engineering/feature-configurations/inc_aebs_009a_jetson.sysml",
-      "sha256": "997c9625bd1974325a41a630e044eab20a13d8d2d53383de18250c0ebe77af61",
-      "size": 1842
+      "sha256": "7304e324753a6b65d359c721e713cb94928dbe2d8f4a0c42ef52dc296611f8a0",
+      "size": 1832
     },
     {
       "authority": "pleml-feature-configuration",
@@ -7419,8 +10737,8 @@
     {
       "authority": "pleml-feature-configuration",
       "path": "model-based-product-line-engineering/feature-configurations/middleware_autoware_score_reference.sysml",
-      "sha256": "ec674044920ef23223d62dafbca3b7e87406a544d278d547d9e59b61c1d55a1f",
-      "size": 2655
+      "sha256": "9da20616957d996d9cfe5ac26893901e81192bf8ca19a38cd3f1a5fefcfee4a9",
+      "size": 2654
     },
     {
       "authority": "pleml-feature-configuration",
@@ -7443,8 +10761,8 @@
     {
       "authority": "pleml-feature-model",
       "path": "model-based-product-line-engineering/feature-models/sdv_product_line.sysml",
-      "sha256": "6bcc07c0ea71dc0c2f855ec83adf4a702702c7449e3b6998863c73ff8d96d1f7",
-      "size": 25659
+      "sha256": "52fe45c6a9128c7dfa772434ab1c3be8c2bab7f1c64d429d3cea43aafc63de11",
+      "size": 33862
     },
     {
       "authority": "pleml-feature-model",
@@ -7479,14 +10797,14 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml",
-      "sha256": "82b6bccaa9e76eaff6e76300f7fb1ffb4655851efb6f875ca3cc2558f308aa43",
-      "size": 33247
+      "sha256": "7cd7a99e7e59016d82ba6955f4138c1b5250ce3b449894f7cfe5fc1f29a60da6",
+      "size": 33749
     },
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
-      "sha256": "393990bccb525e254eacfb802a40cb512f88176e93c4cb228b02414c909e32f7",
-      "size": 6532
+      "sha256": "0e6e92614bb57ce430d75d554395490693cda174079f4f89b9374c9fa2e91329",
+      "size": 6585
     },
     {
       "authority": "reviewed",
@@ -7581,8 +10899,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml",
-      "sha256": "61b728b2f03b7aeaf1ebc9242e22301ab9a112831fcd413299f37edce0dafe69",
-      "size": 53001
+      "sha256": "5022747825a00fb372eb6f7b035f8cd40255379701e278064365d1e777182cb4",
+      "size": 50349
     },
     {
       "authority": "reviewed",
@@ -7599,8 +10917,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml",
-      "sha256": "0068a96c4a7283ad6bee2b345b624a2ab10d3a3feeb50dc080e1039599ec1d17",
-      "size": 14196
+      "sha256": "6af7a9a29bd9a66f1f182814b860c6efbaf3742d143c268c74f929813536be51",
+      "size": 13912
     },
     {
       "authority": "reviewed",
@@ -7617,8 +10935,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml",
-      "sha256": "57649b8a9122cd475676a0e934091367624fcca2eadbef1554d322a74c2eaba0",
-      "size": 72121
+      "sha256": "def2f3a9c8f499048317ebf8de73cf7b9a8a64b77b3eb401427619be13f3030d",
+      "size": 71369
     },
     {
       "authority": "reviewed",
@@ -7635,8 +10953,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml",
-      "sha256": "dcd4f1f19c5a08d9bf4b3d31d3e7d2d0264a7ecec16cf8585162a789546446c8",
-      "size": 8575
+      "sha256": "638cd78fb8b3c87f28e98279d833f6886de173ae88af7aee4f21d37011f71265",
+      "size": 8301
     },
     {
       "authority": "reviewed",
@@ -7701,8 +11019,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml",
-      "sha256": "3a4a6e0dceb8133e13133cc6540bf2cf1b988466da59b7c8d4b8b45b0f16a5a9",
-      "size": 72415
+      "sha256": "4bc1282eb7b6fe74b2aec0686fa48366049576817617b4cfa019537d51cfa451",
+      "size": 72439
     },
     {
       "authority": "reviewed",
@@ -7719,8 +11037,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml",
-      "sha256": "46ac5928ccd429c588f5009f0f40313497c42d71e3319f35de37ffb021755814",
-      "size": 23161
+      "sha256": "39e946bf477583170d12dd6092297074a42509aa822e0e7d583188ec39ad4f11",
+      "size": 22327
     },
     {
       "authority": "reviewed",
@@ -7845,7 +11163,7 @@
   ],
   "variability_digests": {
     "textual-notation-of-model/packages/architecture/execution_environments.sysml": "3018f43529ee5591ace410269a757fb3d8a66d0f5fb1bfb34b66efe94b206992",
-    "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml": "248ac13a6a5902d1f5d4bd06e4162eaefdd42147e8987d1bcd7e3690a4d90771",
+    "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml": "4030fbb9eec85008c13a7a89fba52dd06ac8fd5811eaccd75a6fd9d58a2cc64b",
     "textual-notation-of-model/packages/shared-assets/adas-ad/adas_logical_architecture.sysml": "9e96f0daa293cab7049080c32733e8f1ee11cae44ba25e5120f330305252e78b",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_functional_architecture.sysml": "2d90925b8801fa012ab704913b03ab1afc79d472f220a3f2570b23d0161354b9",
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_logical_architecture.sysml": "54b1fd5b27991f76f97aef1a65df2323412679f88f5a26454475bf9663375cf1",
@@ -7860,16 +11178,16 @@
     "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml": "b14da26c9b6886e346a2bcffe1d094be2c1d764da5a3ab90bd290e50bddc949f",
     "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_functional_architecture.sysml": "9cb59b3e8544e5ede4795e3147be02dc4f460e18d646c18a37e05f5e849faf69",
     "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_logical_architecture.sysml": "bc53ba786f85ef718f65f371d2b022eb26e6893672860c48aa1b25b35b4492b5",
-    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml": "c6e53689474652995943ff72c2601d4dc8f136805fd28586bf058376e9c1cef2",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml": "dfcccfa54abd27800801e91300ab9ca047704f169023e3ee40757be98616445c",
     "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_operational_context.sysml": "8c3c6ff81c5b14337c205c9d2da5a6bc04df7eee767495c59203db5dfda015fe",
     "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_physical_software_realization.sysml": "fd97aaa77645f3d46f65a94c8d19a4109d715e08df06f732ea6d3eda5ce6408a",
-    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml": "613de60daa839cfa103ffab3268eebd083122ada6a839b06749bafc7bd55628d",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_system.sysml": "849d9fd21d4b2ad95120275d54ed3cb2bff00f8d0340ef134f87020c57ce2f4f",
     "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_functional_architecture.sysml": "c8b2fe95d151f2c5915cb428e77096a4d17feb01ff5150cef384496ac95373c3",
     "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_logical_architecture.sysml": "0287e883e345b0d10a105361c7615a5218afb736cc44c7253bdef5a895429269",
-    "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml": "78949f63f3f2589d8c8cfd7886065e84e52c5060910ce623d12cd820acafcf7e",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_needs_requirements.sysml": "ba472ca4fceefa09995ef9a79a7e90f2fe90c41a5f1c5ec10fdbf3364db0522c",
     "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_operational_context.sysml": "c1315496b42df5ccc9550416dcedfaa907f3dcffe50ab1a59afe98fcfa8e6968",
     "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_physical_software_realization.sysml": "3362680d6968866a74424652a3d9a947fda4cbe6bc61370ce3069450ea5fdda8",
-    "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml": "2ac395b1eacf7efd33860cd0ada7cd371bd73052c0b7b5634c963bdcf3b35bc2",
+    "textual-notation-of-model/packages/shared-assets/adas-ad/odd_monitoring_system.sysml": "a9f2a7e3d129f85de845b4138601f431ad605c485bc10bd9d3b5335dafba42b2",
     "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml": "e48f6d9f9a05ae555497dbb84fccb01269ee701ff7dbc7f2c519ac82710567c2",
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_functional_architecture.sysml": "8d0e49d3e05ab9391adb7d8ace64f22c6dbbdb9619e24b8e082256a59e0040e3",
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_logical_architecture.sysml": "32523e3101e384182ade59d7685ad8e8cc3c48d43e1d4029bf7ad0ffa8084c17",
@@ -7880,10 +11198,10 @@
     "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_system.sysml": "79e15d8bd7416fbfea6412a474ac45d6211c23726bde46587f20a463f424d4a9",
     "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_functional_architecture.sysml": "499ca9d2150921ef3e8c812248ae54fd304b3766b90af30b7d14de7849fe77f5",
     "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_logical_architecture.sysml": "f517f665f20923908aef9c84964bca1b42830840cd78b1d5e07d55eaf1df15ea",
-    "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml": "fd2ce5ae580319d00bba9579d61ef2f4118dffd8cdd2ad6b10a130aa8cbc35eb",
+    "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_needs_requirements.sysml": "9dc1221607c5523a2e3cefdafb1f9cacf86efbc48b1087ffd56762333566ca92",
     "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_operational_context.sysml": "1b46cb18d16f0eb6d5795f07aea8726e63e594760c1a8d06f21fcea684693090",
     "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_physical_software_realization.sysml": "ab2cc8e25e660bbf9ceb38f0534302cea9eb70af043484b0494aee48e6c08e1c",
-    "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml": "195a85af0247e497eed96a2542056813f379bd5e79673b1dbe58142ceaf49ec0",
+    "textual-notation-of-model/packages/shared-assets/hmi/hmi_display_system.sysml": "ab51f2f4c2373d3d5ba3e7615aaa2d4223329536aef2e3f52fd5428a86820ff7",
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_aaos_sdv_software_realization.sysml": "356a8cad9aae08cb7f6aa3e3128319d126a68bdbf783e9cc08c29bf111187ed1",
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml": "f71e2189352be156ddd500e9bc8b8a588ea429f71a7fdc2a5c93612a264d8912",
     "textual-notation-of-model/packages/shared-assets/platform-software/platform_score_software_realization.sysml": "b6df96fe20890b3bf9721cc3b01f269755b44fff52d8b24c119b0d6889d62438",

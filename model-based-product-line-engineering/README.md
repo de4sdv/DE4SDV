@@ -10,8 +10,8 @@ PLEML feature model (feature-models/*.sysml)
 PLEML feature configuration (feature-configurations/*.sysml)
         ↓ privileged PLE authority job: licensed serialization, DE4SDV evaluation
 Evaluation receipt (feature-models/receipts/)
-        ↓ configure_variant.py --receipt
-Configured SysML v2 product-model projection (product-models/)
+        ↓ configure_variant.py --receipt <receipt> --configuration <name> --format pleml
+Derived SysML v2 product model (product-models/)
 ```
 
 The SysML v2 packages under `textual-notation-of-model/packages/architecture/`

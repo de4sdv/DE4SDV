@@ -368,7 +368,9 @@ python tools/configure_variant.py \
 Swap in `invalidSCOREAndroidVariant`, the invalid fixture, to watch two
 exclusions reject an incompatible combination. Rule C001 excludes Android on
 the main side for S-CORE, and C011 requires Linux for Autoware.
-Without `--check-only`, the configurator prints the generated product model.
+For the standalone member, replace `--check-only` with `--format pleml`
+to print the generated product model. Its `@FCFGB` annotation names the
+configuration and feature model.
 Its doc comment lists the derived adapter (`none` for the standalone member,
 `autowareToAAOSSDV` for the AAOS-integrated one). It never projects a fixture.
 

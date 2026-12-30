@@ -8,10 +8,9 @@
  * driver_assistance_visionpilot_score_reference.sysml. The second is the
  * physical realization of the HMI display from phase 8, the system of
  * interest of the increment. Phase 3 records that the display belongs to
- * the VisionPilot configuration, so this phase adds no feature
- * configuration and changes no feature, no shared asset, no receipt and no
- * projection: the configured product types its platform stack by the
- * projection of that configuration, DriverAssistanceVisionPilotSCOREReference.
+ * the VisionPilot configuration. The display adds no selection.
+ * The configured product types its platform stack by the projection of
+ * that configuration, DriverAssistanceVisionPilotSCOREReference.
  * The same configuration configures the configured product of the
  * driver-assistance increment, DRIVING-CONFIG-002; by the kernel, a
  * configuration can configure more than one configured product. The feature
@@ -19,8 +18,8 @@
  * element of this package restates them. Its docs name some of them, and a
  * guard test keeps those names equal to the receipt.
  *
- * The links of rule 5 are declared with their clients, in the rule's
- * dependency form. This package holds none of them.
+ * The SDV feature model owns the display binding. This package holds
+ * none of the links of rule 5.
  *
  * The receipt records the configuration as valid, and the governed scope
  * does not admit it; the phase 9 package of the driver-assistance increment
@@ -30,6 +29,7 @@
  */
 
 package DE4SDV_HmiDisplayVariabilityConfiguration {
+  private import DE4SDV_DriverAssistanceVisionPilotSCOREReferenceProductModel::DriverAssistanceVisionPilotSCOREReference;
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_HmiDisplayPhysicalSoftwareRealization::HmiDisplaySoftwareRealization;
@@ -66,8 +66,8 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
      * them typed by the definitions of the variants that the projection
      * selects: Android and the AAOS SDV middleware.
      *
-     * No shared asset implements the HMI display, so no feature binding
-     * resolves the hmiDisplay selection. The projection lists it among the
+     * The VisionPilot display does not resolve the common
+     * hmiDisplay selection. The projection lists it among the
      * selections that SysML does not resolve. The configuration also selects
      * adaptive cruise control and lane-keep assist, which this increment does
      * not judge (phase 3). They come with the configuration, the projection
@@ -120,7 +120,7 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
      * Configuration evidence only. This usage proves no renderer, app,
      * composition or platform behavior and no requirement satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "88121d4e3f8eeaa3764add1baeee7e1695d6bf2781e6d3afaed4c4844f052f4c";
+    attribute receiptSha256 : ScalarValues::String = "9fb53c996b6dd5963197ac48dbf6c12a7cb29f0d88ff2e7e103324e2e7b00a9d";
   }
 
   dependency configuredDisplayRealizationTrace

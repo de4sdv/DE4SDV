@@ -131,6 +131,18 @@ package DE4SDV_SDVPlatformStack {
       variant part none[0]; /* no guest middleware */
     }
 
+    // Both roles refer to the same guest middleware. They do not add
+    // another deployment of AAOS SDV.
+    variation part cockpitDisplayEndpoint : MiddlewareLayer {
+      variant ref part visionPilotAAOS : AndroidSDVMiddleware references guestMiddleware::androidSDV;
+      variant part none[0];
+    }
+
+    variation part guestDeliveryEndpoint : MiddlewareLayer {
+      variant ref part scoreToAAOS : AndroidSDVMiddleware references guestMiddleware::androidSDV;
+      variant part none[0];
+    }
+
     // The vehicle supplies the host. A projection does not own another computer.
     ref part hardware : CentralComputeHardware;
 

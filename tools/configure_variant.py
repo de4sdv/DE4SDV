@@ -516,13 +516,13 @@ def render_pleml_product_model(
                 derivation_id = derived_ids_by_variation.get((owner_key, var_path)) or derived_ids_by_variation.get(path_tuple[-1])
                 suffix = f" (derived by {sysml_comment_text(derivation_id)})" if derivation_id else ""
                 lines.append(
-                    f"     *   {sysml_comment_text(var_path)} = {sysml_comment_text(variant_name)}{suffix}"
+                    f"     * - {sysml_comment_text(var_path)} = {sysml_comment_text(variant_name)}{suffix}"
                 )
         if optional_entries:
             lines.append("     *")
             lines.append("     * Optional element resolutions:")
             for path_tuple, _kw, mult, _anc in optional_entries:
-                lines.append(f"     *   {sysml_comment_text('.'.join(path_tuple))} = [{mult}]")
+                lines.append(f"     * - {sysml_comment_text('.'.join(path_tuple))} = [{mult}]")
         is_last = index == len(ordered_projections) - 1
         if active_requirements and not req_doc_emitted and (is_req_root or (req_count == 0 and is_last)):
             req_doc_emitted = True
@@ -531,7 +531,7 @@ def render_pleml_product_model(
             for req in active_requirements:
                 label = req.get("short_name") or req.get("name") or req.get("element_id")
                 lines.append(
-                    f"     *   {sysml_comment_text(label)} ({sysml_comment_text(req.get('binding_mode', 'core'))})"
+                    f"     * - {sysml_comment_text(label)} ({sysml_comment_text(req.get('binding_mode', 'core'))})"
                 )
         if active_verification_cases and not vc_doc_emitted and ((not is_req_root) or (non_req_count == 0 and is_last)):
             vc_doc_emitted = True
@@ -539,12 +539,12 @@ def render_pleml_product_model(
             lines.append(f"     * Active verification cases ({len(active_verification_cases)}):")
             for vc in active_verification_cases:
                 label = vc.get("short_name") or vc.get("name") or vc.get("element_id")
-                lines.append(f"     *   {sysml_comment_text(label)}")
+                lines.append(f"     * - {sysml_comment_text(label)}")
         if is_last and capability_annotations:
             lines.append("     *")
             lines.append("     * Feature selections outside this projection (not resolved in SysML):")
             for path, status in capability_annotations:
-                lines.append(f"     *   {sysml_comment_text(path)} = {sysml_comment_text(status)}")
+                lines.append(f"     * - {sysml_comment_text(path)} = {sysml_comment_text(status)}")
         lines.append("     */")
 
         tree_entries = []

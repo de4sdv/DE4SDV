@@ -2,8 +2,8 @@
 
 Lexical pins on the product-line side of the phase: the feature visionPilot of the SDV feature model with its
 constraints, its pairing with the middlewares and its correspondence; the two shared-asset variants the binding
-and the derivation rule target; the feature configuration driverAssistanceVisionPilotSCOREReference; and no
-increment element named in a feature-model, configuration or product-model document. The pins read text; the
+and the derivation rule target; the feature configuration driverAssistanceVisionPilotSCOREReference; and the
+exact bindings of the system of interest and its requirements in the feature model. The pins read text; the
 licensed Syside run validates the model, and the privileged PLE authority run cuts the receipt that decides the
 configuration's validity and admission.
 """
@@ -14,6 +14,8 @@ import re
 from pathlib import Path
 
 from driving_sources import ASSISTANCE_FRAMING as FRAMING, assistance_sources, original_assistance_framing
+from projection_sources import assert_driving_stack, without_requirement_inventory
+from sysml_shapes import without_bindings
 
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORM_STACK = ROOT / "textual-notation-of-model" / "packages" / "architecture" / "sdv_platform_stack.sysml"
@@ -134,7 +136,9 @@ def test_the_middleware_pairing_is_one_rule_and_an_exclusion_not_a_requires_cons
     assert not re.search(r"\bvisionPilotRequires\w*(SCORE|Middleware)\b", code + _code(PLATFORM_STACK_TREE)), "the pairing is no requires"
     assert "eclipseSCORE" not in _feature()
     rules = re.findall(r"#DerivationRule dependency (\w+)\s+from ([\w:]+)\s+to\s+([^;]+);", code)
-    vision = [(name, client, suppliers) for name, client, suppliers in rules if "visionPilot" in client + suppliers]
+    # A cockpit endpoint can depend on VisionPilot without supplying another application adapter.
+    vision = [(name, client, suppliers) for name, client, suppliers in rules
+              if client.startswith(f"{STACK}::applicationMiddlewareAdapter::") and "visionPilot" in client + suppliers]
     assert len(vision) == 1, vision
     name, client, suppliers = vision[0]
     assert (name, client) == ("visionPilotEclipseSCORERule", f"{STACK}::applicationMiddlewareAdapter::visionPilotToSCORE")
@@ -143,7 +147,7 @@ def test_the_middleware_pairing_is_one_rule_and_an_exclusion_not_a_requires_cons
         PLATFORM_STACK_TREE)
 
 
-def test_the_feature_is_bound_once_and_corresponds_to_the_deferred_driving_stack_variability() -> None:
+def test_visionpilot_binds_one_variant_and_two_subjects_and_stays_deferred() -> None:
     code = " ".join(_code(FEATURE_MODEL).split())
     assert (f"#FeatureBinding dependency vehicleApplicationVisionPilotBinding from {STACK}::vehicleApplication::"
             f"visionPilot to SDVProductLineFeatureTree::platformStack::visionPilot;") in code
@@ -151,7 +155,11 @@ def test_the_feature_is_bound_once_and_corresponds_to_the_deferred_driving_stack
             "visionPilot to DE4SDV_AEBSProductLineScope::DeferredVariabilitySet::drivingStackVariability;") in code
     bindings = re.findall(r"#FeatureBinding dependency (\w+) from ([\w:]+) to SDVProductLineFeatureTree::platformStack::"
                           r"visionPilot;", code)
-    assert bindings == [("vehicleApplicationVisionPilotBinding", f"{STACK}::vehicleApplication::visionPilot")]
+    assert sorted(bindings) == sorted([
+        ("vehicleApplicationVisionPilotBinding", f"{STACK}::vehicleApplication::visionPilot"),
+        ("driverAssistanceSubjectBinding", "DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem"),
+        ("oddMonitoringSubjectBinding", "DE4SDV_ODDMonitoringSystem::oddComplianceMonitorSystem"),
+    ])
     assert len(re.findall(r"\bfrom SDVProductLineFeatureTree::platformStack::visionPilot\b", code)) == 1
 
 
@@ -287,15 +295,14 @@ def test_the_configuration_has_no_evidence_record() -> None:
     assert not [path.name for path in EVIDENCE_DIR.glob("*.yaml") if "visionpilot" in path.name.lower()]
 
 
-def test_no_feature_model_configuration_or_product_model_document_names_an_increment_element() -> None:
-    """Rule 5's dependency form: the links of the requirements and of the system of interest are declared with
-    them, outside the feature-model and configuration documents, whose every dependency the evaluator reads."""
+def test_only_the_six_reviewed_driver_bindings_name_shared_elements_in_the_product_line() -> None:
     documents = [*sorted((PLE / "feature-models").rglob("*.sysml")),
                  *sorted((PLE / "feature-configurations").rglob("*.sysml")),
                  *sorted((PLE / "product-models").glob("*.sysml")), PLATFORM_STACK]
     assert len(documents) >= 30, "the population of the check must not be vacuous"
     for path in documents:
-        text = path.read_text(encoding="utf-8")
+        text = without_bindings(path, DRIVER_BINDINGS) if path == FEATURE_MODEL else path.read_text(encoding="utf-8")
+        text = without_requirement_inventory(path, text)
         for name in ("DE4SDV_DriverAssistanceNeedsRequirements", "DE4SDV_DriverAssistanceSystem",
                      "candidateDriverAssistanceSystem", "DE4SDV_DriverAssistanceVariabilityConfiguration"):
             assert name not in text, (path.name, name)
@@ -324,22 +331,23 @@ GUIDE = ROOT / "docs" / "guides" / "driver-assistance-increment.md"
 PACKAGE = "DE4SDV_DriverAssistanceVariabilityConfiguration"
 PRODUCT_DEF = "DriverAssistanceVisionPilotSCOREConfiguredProduct"
 IDENTITY = "DRIVING-CONFIG-002"
-FEATURE = "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::"
-#: Rule 5, dependency form, owned with their clients: the system of interest brings VisionPilot; each requirement
-#: whose statement or terms name the Eclipse S-CORE path adds the middleware (link name -> (client, feature)).
-SUBJECT_LINKS = {"assistanceSystemOnVisionPilotFeature": ("candidateDriverAssistanceSystem", "visionPilot")}
-REQUIREMENT_LINKS = {
-    "reqDrivingCommandOverSCOREOnEclipseSCORE": ("reqDrivingCommandOverSCORE", "eclipseSCORE"),
-    "reqDetectableDrivingCommandOnEclipseSCORE": ("reqDetectableDrivingCommand", "eclipseSCORE"),
-    "reqWarningRequestBeforeEmergencyBrakingOnEclipseSCORE": ("reqWarningRequestBeforeEmergencyBraking", "eclipseSCORE"),
-    "reqWarningRequestOverSCOREOnEclipseSCORE": ("reqWarningRequestOverSCORE", "eclipseSCORE"),
-}
-#: The requirements whose term warning request names the AAOS SDV, which the guest-middleware group can leave out.
-GUEST_LINKS = {
-    "reqWithholdWarningRequestOnGuestAndroidSDV": ("reqWithholdWarningRequest", "guestAndroidSDV"),
-    "reqWarningRequestBeforeEmergencyBrakingOnGuestAndroidSDV": ("reqWarningRequestBeforeEmergencyBraking",
-                                                                "guestAndroidSDV"),
-    "reqWarningRequestOverSCOREOnGuestAndroidSDV": ("reqWarningRequestOverSCORE", "guestAndroidSDV"),
+# The two warnings need both middlewares. All nine requirements inherit the application.
+PLATFORM = "SDVProductLineFeatureTree::platformStack::"
+DRIVER_REQUIREMENTS = "DE4SDV_DriverAssistanceNeedsRequirements::"
+DELIVERY = "DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::scoreToAAOS"
+DRIVER_BINDINGS = {
+    "driverAssistanceSubjectBinding": (
+        "FeatureBinding", "DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem", PLATFORM + "visionPilot"),
+    "drivingCommandTransportBinding": (
+        "FeatureBinding", DRIVER_REQUIREMENTS + "reqDrivingCommandOverSCORE", PLATFORM + "eclipseSCORE"),
+    "drivingCommandDetectionBinding": (
+        "FeatureBinding", DRIVER_REQUIREMENTS + "reqDetectableDrivingCommand", PLATFORM + "eclipseSCORE"),
+    "warningRequestBinding": (
+        "FeatureBinding", DRIVER_REQUIREMENTS + "reqWithholdWarningRequest", PLATFORM + "guestAndroidSDV"),
+    "warningDeadlineBinding": (
+        "DerivedVariantBinding", DRIVER_REQUIREMENTS + "reqWarningRequestBeforeEmergencyBraking", DELIVERY),
+    "warningTransportBinding": (
+        "DerivedVariantBinding", DRIVER_REQUIREMENTS + "reqWarningRequestOverSCORE", DELIVERY),
 }
 
 #: projection selection -> (variation, variant, the definition the variant is typed by)
@@ -475,11 +483,7 @@ def test_the_receipt_records_what_the_configured_product_states() -> None:
     record = _receipt_record()
     assert record["projection_name"] == PROJECTION
     assert record["valid"] is True and record["admission"]["admitted"] is False
-    assert {d["variation"]: d["variant"] for d in record["derived_variants"]} == {
-        selection: variant for selection, (_variation, variant, _definition) in LAYERS.items()}
-    (rule,) = [d for d in record["derived_variants"] if "rule" in d]
-    assert (rule["variation"], rule["variant"], rule["rule"]) == (
-        "applicationMiddlewareAdapter", "visionPilotToSCORE", "visionPilotEclipseSCORERule")
+    assert_driving_stack(record, LAYERS)
     selected = set(record["selected"])
     assert {"platformStack.visionPilot", "platformStack.eclipseSCORE", "platformStack.linux", "platformStack.kvm",
             "platformStack.guestAndroid", "platformStack.guestAndroidSDV", "sensingBoundary.camera",
@@ -513,7 +517,8 @@ def test_the_model_reading_of_admission_gives_the_reasons_the_slice_states() -> 
     for statement in ("It realizes the alternative S-CORE Integrated with its derived realizations.",
                       "the correspondences gives two reasons", "the driving stack is deferred variability",
                       "adaptive cruise control and lane-keep assist have no element in the governed scope",
-                      "Adaptive cruise control and lane-keep assist have no shared asset either",
+                      "Adaptive cruise control and lane-keep assist have no shared asset",
+                      "The display endpoint does not resolve the common hmiDisplay selection",
                       "does not represent the common content: no Autoware, no LiDAR"):
         assert statement in docs, statement
     for stale in ("Eclipse S-CORE is reference-only", "the HMI display, adaptive cruise control",
@@ -524,18 +529,9 @@ def test_the_model_reading_of_admission_gives_the_reasons_the_slice_states() -> 
 # -- the links of rule 5 -------------------------------------------------------------------------------------------
 
 
-def _feature_links(path: Path) -> dict[str, tuple[str, str]]:
-    code = _code(path)
-    links = {name: (client, feature) for name, client, feature in re.findall(
-        rf"\bdependency\s+(\w+)\s+from\s+(\w+)\s+to\s+{re.escape(FEATURE)}(\w+)\s*;", code)}
-    assert len(links) == code.count("DE4SDV_SDVProductLineFeatureModel"), f"a feature reference of another form in {path.name}"
-    return links
-
-
-def test_the_system_of_interest_links_to_the_feature_visionpilot_in_the_framing() -> None:
-    """What phase 5 promised: phase 9 links the system of interest to the feature it enters a member product with,
-    in rule 5's dependency form, next to the system of interest."""
-    assert _feature_links(FRAMING) == SUBJECT_LINKS
+def test_only_the_feature_model_binds_the_candidate_usage() -> None:
+    without_bindings(FEATURE_MODEL, DRIVER_BINDINGS)
+    assert "DE4SDV_SDVProductLineFeatureModel" not in _code(FRAMING)
     assert "part candidateDriverAssistanceSystem : DriverAssistanceSystem;" in " ".join(_code(FRAMING).split())
     assert "systemOfInterest = candidateDriverAssistanceSystem;" in " ".join(original_assistance_framing().split())
 
@@ -544,9 +540,8 @@ def test_each_requirement_that_names_the_score_path_links_to_eclipse_score() -> 
     """Through the subject first: the subject brings VisionPilot, so a requirement links only what it adds. 038 and
     043 name the Eclipse S-CORE path, 039 the path on which the actuation detects a failure, and 042 its boundary,
     the hand-over to the S-CORE path. No requirement repeats its subject's link."""
-    links = _feature_links(NEEDS)
-    assert {name: link for name, link in links.items() if link[1] == "eclipseSCORE"} == REQUIREMENT_LINKS
-    assert links == {**REQUIREMENT_LINKS, **GUEST_LINKS}
+    without_bindings(FEATURE_MODEL, DRIVER_BINDINGS)
+    assert "DE4SDV_SDVProductLineFeatureModel" not in _code(NEEDS)
     raw = NEEDS.read_text(encoding="utf-8")
     for client, identifier in (("reqDrivingCommandOverSCORE", "038"), ("reqDetectableDrivingCommand", "039"),
                                ("reqWarningRequestBeforeEmergencyBraking", "042"), ("reqWarningRequestOverSCORE", "043")):
@@ -561,9 +556,8 @@ def test_each_requirement_that_names_the_score_path_links_to_eclipse_score() -> 
             "S-CORE path.") in _docs(NEEDS)
 
 
-def test_no_link_starts_from_the_realization_or_sits_in_a_feature_model_document() -> None:
-    """A link from the phase-8 realization is no counted kind (it left INC-DRIVING-001's requirements reading as core);
-    the links live with the requirements and the system of interest, never in the phase 9 package."""
+def test_no_link_starts_from_the_realization_or_sits_outside_the_feature_model() -> None:
+    """The realization cannot supply its subject's feature condition."""
     for path in assistance_sources():
         if path in (FRAMING, NEEDS):
             continue
@@ -661,7 +655,7 @@ def test_the_guide_describes_phase_9_and_its_decisions() -> None:
                  "receipt", "2026-11-06", "It selects adaptive cruise control and lane-keep assist",
                  "It realizes the S-CORE-integrated alternative, but the driving stack is deferred variability",
                  "adaptive cruise control and lane-keep assist lie outside the governed scope",
-                 "2026-11-14", "`assistanceSystemOnVisionPilotFeature`", "`eclipseSCORE`", "No check reads them",
+                 "2026-11-14", "`driverAssistanceSubjectBinding`", "`eclipseSCORE`", "`scoreToAAOS`",
                  "(../../textual-notation-of-model/packages/features/driving/"
                  "driver_assistance_variability_configuration.sysml)",
                  "tests/test_driver_assistance_variability_configuration.py"):
@@ -678,10 +672,9 @@ def test_the_guide_describes_phase_9_and_its_decisions() -> None:
 def test_each_requirement_that_names_the_warning_request_links_to_the_aaos_sdv_guest_middleware() -> None:
     """The term warning request is the output by which the system asks the AAOS SDV for the collision warning, and
     the guest-middleware group has a none alternative: REQ-DRIVING-040, -042 and -043 apply only where the AAOS SDV
-    guest middleware is selected. 042 and 043 then carry two links of their own, which the dependency form reads as
-    both."""
-    links = _feature_links(NEEDS)
-    assert {name: link for name, link in links.items() if link[1] == "guestAndroidSDV"} == GUEST_LINKS
+    guest middleware is selected. 042 and 043 also require the S-CORE path."""
+    without_bindings(FEATURE_MODEL, DRIVER_BINDINGS)
+    assert "DE4SDV_SDVProductLineFeatureModel" not in _code(NEEDS)
     raw = NEEDS.read_text(encoding="utf-8")
     statements = dict(re.findall(r"requirement <'(REQ-DRIVING-\d+)'> \w+ : \w+ \{\s*subject [^;]+;\s*require constraint "
                                  r"statement \{ language \"English\" /\* (.*?) \*/ \}", raw, re.S))

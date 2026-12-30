@@ -754,6 +754,7 @@ def test_requirements_derivations_gtwr_and_rule5_isolation() -> None:
         # Rule 5 isolation: only REQ-ODD-009 names Eclipse S-CORE or AAOS SDV in its statement.
         if short_id == "REQ-ODD-009":
             assert "Eclipse S-CORE" in stmt and "AAOS SDV" in stmt
+            assert "Its binding to scoreToAAOS requires both Eclipse S-CORE and the AAOS SDV guest middleware." in rat
         else:
             assert not VARIANT_PLATFORM.findall(stmt), f"{short_id}: variant leak {VARIANT_PLATFORM.findall(stmt)}"
 
@@ -770,25 +771,13 @@ def test_requirements_derivations_gtwr_and_rule5_isolation() -> None:
 
 
 def test_only_the_system_and_exchange_requirement_bind_to_features() -> None:
-    from odd_sources import SYSTEM
+    from test_odd_monitoring_variability_configuration import FEATURE_MODEL
 
     watched = {"oddComplianceMonitorSystem", *REQUIREMENTS, *(spec[0] for spec in REQUIREMENTS.values())}
     allowed = {
-        (
-            SYSTEM,
-            "oddComplianceMonitorSystem",
-            "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::visionPilot",
-        ),
-        (
-            MODEL,
-            "reqExchangeODDMonitorOutputsOverEclipseSCORE",
-            "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::eclipseSCORE",
-        ),
-        (
-            MODEL,
-            "reqExchangeODDMonitorOutputsOverEclipseSCORE",
-            "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::guestAndroidSDV",
-        ),
+        (FEATURE_MODEL, "oddComplianceMonitorSystem", "SDVProductLineFeatureTree::platformStack::visionPilot"),
+        (FEATURE_MODEL, "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+         "DE4SDV_SDVPlatformStack::SDVPlatformStack::guestDeliveryEndpoint::scoreToAAOS"),
     }
     found_links: list[tuple[Path, str, str]] = []
     dep_re = re.compile(r"\bdependency\b[^;{]*\bfrom\b(.*?)\bto\b([^;]+);", re.S)

@@ -74,6 +74,117 @@ def strip_comments(source: str) -> str:
     return _COMMENT_RE.sub("", source)
 
 
+def member_references(package: str, names: set[str]) -> set[tuple[str, ...]]:
+    """The bare and package-qualified spellings, not a namesake in another package."""
+    return {(name,) for name in names} | {(package, name) for name in names}
+
+
+def dependency_ends(source: str) -> list[tuple[tuple[str, ...], tuple[str, ...]]]:
+    """Read dependency ends in the reviewed notation, including file-local aliases."""
+    from de4sdv.sysml_api.qualified_names import parse_qualified_name
+
+    if "dependency" not in source:
+        return []
+    # Keep unrestricted names opaque while looking for separators and keywords.
+    # The same text in a comment or a string is not a declaration.
+    quoted = []
+
+    def protect(match):
+        if match[0].startswith("'"):
+            quoted.append(match[0])
+            return f"'{len(quoted) - 1}'"
+        return " "
+
+    def qualified(text):
+        raw = re.sub(r"'(\d+)'", lambda m: quoted[int(m[1])], " ".join(text.split()))
+        name = parse_qualified_name(raw)
+        assert name, raw
+        return name
+
+    code = _VERIFICATION_NON_CODE.sub(protect, source)
+    aliases = {}
+    # Either the short or the long name can occur at a dependency end or
+    # qualify another member. A quoted name is still a protected token here.
+    token = r"(?:\w+|'\d+')"
+    alias_header = rf"\balias\b\s*(?:<\s*({token})\s*>\s*)?({token})?\s*\bfor\b\s*([^;{{}}]+)[;{{]"
+    # Resolve file-local package aliases at their use site. Non-package
+    # blocks get a private lexical scope, not a second file-wide alias map.
+    scopes = {}
+    if re.search(r"\balias\b", code):
+        stack = [()]
+        package = rf"\bpackage\s+(?:<\s*{token}\s*>\s*)?({token})\s*\{{"
+        for event in re.finditer(rf"{package}|[{{}}]|\b(?:alias|dependency)\b", code):
+            if event[0].endswith("{"):
+                member = qualified(event[1]) if event[1] else (event.start(),)
+                stack.append(stack[-1] + member)
+            elif event[0] == "}":
+                stack.pop()
+            else:
+                scopes[event.start()] = stack[-1]
+        assert stack == [()]
+
+    for match in re.finditer(alias_header, code):
+        short, long_name, target = match.groups()
+        assert short or long_name, target
+        path = qualified(target)
+        for spelling in (short, long_name):
+            if spelling:
+                alias = scopes[match.start()] + qualified(spelling)
+                assert alias not in aliases, alias
+                aliases[alias] = path
+
+    def expand(name, scope, seen):
+        # Try the nearest package first. Resolve the target in the package
+        # that declared the alias, even for a chain reached from elsewhere.
+        for depth in range(len(scope), -1, -1):
+            for size in range(1, len(name) + 1):
+                key = scope[:depth] + name[:size]
+                if key in aliases:
+                    assert key not in seen, key
+                    return expand(aliases[key] + name[size:], key[:-1], seen | {key})
+        return name
+
+    def ends(text, scope):
+        for item in text.split(","):
+            name = qualified(item)
+            yield expand(name, scope, set()) if aliases else name
+
+    pairs = []
+    for match in re.finditer(r"\bdependency\b([^;{}]*)(?=[;{])", code):
+        # A named dependency has `from`; the anonymous form can start at its client.
+        fields = re.split(r"\bto\b", match[1])
+        assert len(fields) == 2, match[0]
+        clients = re.split(r"\bfrom\b", fields[0])[-1]
+        scope = scopes.get(match.start(), ())
+        pairs.extend((c, s) for c in ends(clients, scope) for s in ends(fields[1], scope))
+    return pairs
+
+
+def without_bindings(path: Path, expected: dict[str, tuple[str, str, str]]) -> str:
+    """Require each (metadata, client, supplier) once. Return code for the domain's no-other-use guard."""
+    source = path.read_text(encoding="utf-8")
+    # Match on a same-length mask. The caller must still see unrestricted
+    # names, short IDs and all other references outside the approved spans.
+    code = _VERIFICATION_NON_CODE.sub(lambda m: (" " if m[0].startswith("/") else "_") * len(m[0]), source)
+    [package] = re.finditer(r"\bpackage\s+\w+\s*\{", code)
+    assert expected
+    spans = []
+    for name, (metadata, client, supplier) in expected.items():
+        pattern = (rf"#{metadata}\s+dependency\s+{re.escape(name)}\s+from\s+{re.escape(client)}"
+                   rf"\s+to\s+{re.escape(supplier)}\s*;")
+        matches = list(re.finditer(pattern, code))
+        assert len(matches) == 1, (path, name, client, supplier, len(matches))
+        start, end = matches[0].span()
+        prefix = code[package.end():start]
+        assert prefix.rstrip().endswith((";", "}")) or not prefix.strip(), (path, name, "unexpected prefix")
+        assert start >= package.end() and prefix.count("{") == prefix.count("}"), (path, name, "not package level")
+        spans.append((start, end))
+    for start, end in sorted(spans, reverse=True):
+        source = source[:start] + " " + source[end:]
+    return source
+
+
+
 def braced_body(source: str, declaration: str) -> str:
     """Return the balanced-brace body following ``declaration``.
 

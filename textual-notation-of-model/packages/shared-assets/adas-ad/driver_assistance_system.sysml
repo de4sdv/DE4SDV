@@ -1,6 +1,6 @@
 /*
- * Shared driver-assistance boundary for VisionPilot, its concerns and its
- * link to the visionPilot feature. Sources:
+ * Shared driver-assistance boundary for VisionPilot and the concerns
+ * that it addresses. Sources:
  * baseline/pre-mbple-consolidation-2026-12 and
  * configuration-management/baselines/bl-driving-002-p11.md.
  * This boundary defines no implementation and supplies no runtime result.
@@ -29,10 +29,6 @@ package DE4SDV_DriverAssistanceSystem {
      */
   }
   part candidateDriverAssistanceSystem : DriverAssistanceSystem;
-  // The candidate requires visionPilot. Selection does not imply admission.
-  dependency assistanceSystemOnVisionPilotFeature
-    from candidateDriverAssistanceSystem
-    to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::visionPilot;
 
   item asmBenchReuse : IncrementAssumption {
     doc /*

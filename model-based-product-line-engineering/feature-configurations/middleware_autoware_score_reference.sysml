@@ -13,10 +13,10 @@ package DE4SDV_MiddlewareAutowareSCOREReferenceConfiguration {
     private import DE4SDV_ProductLineDerivation::ProductModelProjectionName;
 
     #featureConfiguration occurrence middlewareAutowareSCOREReference : SDVProductLineFeatureTree :> featureConfigurations {
-        doc /* S-CORE-integrated reference member (ADR 0023) on one SoC: Autoware on
-             * Eclipse S-CORE on Linux on the main side, which is also the KVM
-             * host, and an AAOS SDV guest under KVM that shows the HMI on a
-             * display. Vehicle-target AEBS only (no pedestrian/bicycle
+        doc /* The S-CORE-integrated reference member (ADR 0023) uses one SoC.
+             * Autoware uses Eclipse S-CORE on the main Linux system, which
+             * is also the KVM host. The AAOS SDV guest under KVM shows the HMI
+             * on a display. Vehicle-target AEBS only (no pedestrian/bicycle
              * detection). */
         @ProductModelProjectionName {
             partDefinitionName = "MiddlewareAutowareSCOREReference";

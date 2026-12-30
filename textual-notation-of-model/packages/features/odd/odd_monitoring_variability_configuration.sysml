@@ -12,10 +12,10 @@
  * The feature configuration and generated projection own the selections.
  * This package names selected layers but does not select variants.
  *
- * The monitor depends on visionPilot in the shared ADAS/AD system model.
- * Only REQ-ODD-009 also depends on eclipseSCORE and guestAndroidSDV in the
- * needs and requirements package. The other twelve requirements have no
- * feature dependencies of their own. These traces do not derive a product.
+ * The SDV feature model binds the highway monitor to VisionPilot. Only
+ * REQ-ODD-009 also requires delivery over S-CORE to the AAOS SDV guest.
+ * The other twelve requirements follow the monitor. This package holds
+ * no rule-5 link.
  *
  * The receipt records the configuration as valid, and the governed scope does
  * not admit it. The configured product specializes ProductLineConfiguredProduct
@@ -24,6 +24,7 @@
  */
 
 package DE4SDV_ODDMonitoringVariabilityConfiguration {
+  private import DE4SDV_DriverAssistanceVisionPilotSCOREReferenceProductModel::DriverAssistanceVisionPilotSCOREReference;
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_ODDMonitoringPhysicalSoftwareRealization::ODDMonitoringPhysicalSystem;
@@ -96,7 +97,7 @@ package DE4SDV_ODDMonitoringVariabilityConfiguration {
      * gate, gateway, presentation, or platform behavior and no requirement
      * satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "88121d4e3f8eeaa3764add1baeee7e1695d6bf2781e6d3afaed4c4844f052f4c";
+    attribute receiptSha256 : ScalarValues::String = "9fb53c996b6dd5963197ac48dbf6c12a7cb29f0d88ff2e7e103324e2e7b00a9d";
   }
 
   dependency oddConfiguredRealizationTrace

@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import importlib.util
 import itertools
+import os
 import re
 import subprocess
 from collections import Counter
@@ -43,8 +44,9 @@ import pytest
 import yaml
 
 from de4sdv.sysml_api.baseline import PINNED_DEPENDENCIES, REVIEWED_ROOTS, BaselineManifest
+from projection_sources import committed_projections
 from scripts import check_naming, check_repo, run_ple_authority as runner, validate_sysml
-from sysml_shapes import strip_comments
+from sysml_shapes import code_with_offsets, strip_comments
 from tools.sysml_html_viewer.generate import DEFAULT_ROOTS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -554,16 +556,45 @@ def test_the_runner_lists_every_pleml_file_and_only_those() -> None:
     assert not any("/fixtures/" in path for path in runner.AUTHORITY_SOURCES)
 
 
-def _tracked_sysml() -> list[str]:
-    return [path for path in subprocess.run(
-        ["git", "ls-files", "-z", "--", "*.sysml"], cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout.split("\0") if path]
+def _tracked_models(root: Path = ROOT) -> list[str]:
+    entries = subprocess.check_output(
+        ["git", "ls-files", "--stage", "-z", "--", "*.sysml", "*.kerml"], cwd=root
+    )
+    paths = []
+    for entry in filter(None, entries.split(b"\0")):
+        metadata, raw_path = entry.split(b"\t", 1)
+        mode, _, stage = metadata.split()
+        path = os.fsdecode(raw_path)
+        assert mode in {b"100644", b"100755"} and stage == b"0", f"expected regular Git file: {path}"
+        paths.append(path)
+    return paths
+
+
+def test_import_inventory_includes_tracked_sysml_and_kerml(tmp_path: Path, monkeypatch) -> None:
+    for key in list(os.environ):
+        if key.startswith("GIT_"):
+            monkeypatch.delenv(key)
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    products = tmp_path / PLE / "product-models"
+    products.mkdir(parents=True)
+    models = ["product.sysml", "extra.kerml"]
+    if os.name == "posix":
+        models.extend(["probe\r.kerml", "probe\n.kerml"])
+    for name in (*models, "notes.md", "untracked.sysml"):
+        (products / name).write_text("private import PLEML::FCFGB;", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "--", *models, "notes.md"], cwd=products, check=True)
+    assert set(_tracked_models(tmp_path)) == {
+        (PLE / "product-models" / name).as_posix() for name in models
+    }
 
 
 def test_every_pleml_file_declares_one_unique_package() -> None:
     declaration = re.compile(r"^\s*(?:library\s+)?package\s+(\w+)\b", re.MULTILINE)
     owners: dict[str, list[str]] = {}
-    for path in {*_tracked_sysml(), *PLEML_FILES}:
+    for path in {*_tracked_models(), *PLEML_FILES}:
         for name in declaration.findall(strip_comments(_raw(path))):
             owners.setdefault(name, []).append(path)
     for path in PLEML_FILES:
@@ -572,10 +603,28 @@ def test_every_pleml_file_declares_one_unique_package() -> None:
         assert owners[names[0]] == [path], names[0]
 
 
-def test_only_the_pleml_files_import_the_pleml_library() -> None:
-    importing = {path for path in {*_tracked_sysml(), *PLEML_FILES}
-                 if re.search(r"\bimport\s+PLEML::", strip_comments(_raw(path)))}
-    assert importing == set(PLEML_FILES)
+def test_only_authority_documents_and_generated_projections_import_pleml() -> None:
+    """Authority documents import the library. Each unified projection imports only FCFGB."""
+    products = committed_projections()
+    assert products and sorted(products) == sorted(runner.CONFIGURATIONS)
+    projected = {p.relative_to(ROOT).as_posix(): document for document, p in products.items()}
+    tracked = set(_tracked_models())
+    assert set(projected) <= tracked and set(projected).isdisjoint(PLEML_FILES)
+    assert set(PLEML_FILES) <= tracked
+    for path in sorted(tracked):
+        code = code_with_offsets(_raw(path), keep_identifiers=True)
+        imports = re.findall(r"\bimport\b\s*(?:all\b\s*)?(?:\bPLEML\b|'PLEML')", code)
+        if path in PLEML_FILES:
+            assert len(imports) == 1 and re.search(r"\bprivate\s+import\s+PLEML::\*;", code), path
+        elif path in projected:
+            # A header alone cannot grant an import to a wrapper or another configuration.
+            [name] = _owned_metadata(_configuration_body(projected[path]), "ProductModelProjectionName")
+            package = f"DE4SDV_{name['partDefinitionName']}ProductModel"
+            assert len(imports) == 1 and re.match(
+                rf"\s*package\s+{re.escape(package)}\s*\{{\s*private\s+import\s+PLEML::FCFGB;", code
+            ), path
+        else:
+            assert not imports, path
 
 
 def test_the_pleml_files_are_the_model_files_of_the_import_roots() -> None:
@@ -827,22 +876,68 @@ def test_the_superset_wiring_says_where_each_layer_runs() -> None:
         assert _variants(SUPERSETS["DE4SDV_SDVPlatformStack"], "SDVPlatformStack", variation) == expected
 
 
-def test_the_derived_variation_and_its_rules_target_the_superset_and_no_binding() -> None:
+_STACK = "DE4SDV_SDVPlatformStack::SDVPlatformStack"
+_ADAPTER = "applicationMiddlewareAdapter"
+_GUEST_ROLES = {
+    "cockpitDisplayEndpoint": ("vehicleApplication", "visionPilot", "visionPilotAAOS"),
+    "guestDeliveryEndpoint": ("middleware", "eclipseSCORE", "scoreToAAOS"),
+}
+
+
+def test_the_derived_variations_and_their_rules_target_the_superset_and_no_binding() -> None:
     family = FAMILIES["sdv"]
     dependencies = _dependencies(family.model)
-    [derived] = [dependency for dependency in dependencies if dependency.metadata == "DerivedVariation"]
-    client = "DE4SDV_SDVPlatformStack::SDVPlatformStack::applicationMiddlewareAdapter"
-    assert (derived.short, derived.client, derived.suppliers) == (
-        "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER", client,
-        (f"{family.tree}::platformStack::vehicleApplication", f"{family.tree}::platformStack::middleware"))
+    source = f"{family.tree}::platformStack"
+    expected = {
+        _ADAPTER: ("D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER", "vehicleApplication", "middleware"),
+        "cockpitDisplayEndpoint": ("D-ASSET-COCKPIT-DISPLAY-ENDPOINT", "vehicleApplication", "guestMiddleware"),
+        "guestDeliveryEndpoint": ("D-ASSET-GUEST-DELIVERY-ENDPOINT", "middleware", "guestMiddleware"),
+    }
+    derived = [d for d in dependencies if d.metadata == "DerivedVariation"]
+    assert Counter((d.short, d.client, tuple(sorted(d.suppliers))) for d in derived) == Counter(
+        (short, f"{_STACK}::{role}", tuple(sorted((f"{source}::{left}", f"{source}::{right}"))))
+        for role, (short, left, right) in expected.items())
     rules = [dependency for dependency in dependencies if dependency.metadata == "DerivationRule"]
     assert rules and not any(rule.short for rule in rules)
-    assert all(rule.client.rsplit("::", 1)[0] == client for rule in rules)
-    variants = _variants(SUPERSETS["DE4SDV_SDVPlatformStack"], "SDVPlatformStack", "applicationMiddlewareAdapter")
-    assert {rule.client.rsplit("::", 1)[1] for rule in rules} <= variants
-    # A derived variant is never a feature: no binding targets the derived variation.
-    assert not any(dependency.client.startswith(client) for dependency in dependencies
-                   if dependency.metadata == "FeatureBinding")
+    assert {rule.client.rsplit("::", 1)[0] for rule in rules} == {d.client for d in derived}
+    for role in expected:
+        variants = _variants(SUPERSETS["DE4SDV_SDVPlatformStack"], "SDVPlatformStack", role)
+        assert {rule.client.rsplit("::", 1)[1] for rule in _rules(family, role)} == variants
+        assert not any(d.client.startswith(f"{_STACK}::{role}") for d in dependencies
+                       if d.metadata == "FeatureBinding")
+
+
+@pytest.mark.parametrize("role", _GUEST_ROLES)
+def test_the_guest_endpoint_refers_to_the_selected_guest_only(role: str) -> None:
+    """The two roles share an existing AAOS SDV; neither adds a second middleware."""
+    _, _, endpoint = _GUEST_ROLES[role]
+    code = _code(SUPERSETS["DE4SDV_SDVPlatformStack"])
+    [owner] = re.finditer(r"\bpart def SDVPlatformStack\s*\{", code)
+    body, _ = _braced(code, owner.end() - 1)
+    matches = list(re.finditer(rf"\bvariation part {role}\s*:\s*MiddlewareLayer\s*\{{", body))
+    assert len(matches) == 1, role
+    assert body[:matches[0].start()].count("{") == body[:matches[0].start()].count("}")
+    variants, _ = _braced(body, matches[0].end() - 1)
+    assert " ".join(variants.split()) == (
+        f"variant ref part {endpoint} : AndroidSDVMiddleware references guestMiddleware::androidSDV; "
+        "variant part none[0];")
+
+
+@pytest.mark.parametrize("role", _GUEST_ROLES)
+def test_each_guest_pair_derives_exactly_the_intended_endpoint(role: str) -> None:
+    family = FAMILIES["sdv"]
+    group, trigger, endpoint = _GUEST_ROLES[role]
+    features = _tree(family)[1]
+    left = [f for f in features if f.parent == group]
+    right = [f for f in features if f.parent == "guestMiddleware"]
+    assert len(left) == (5 if group == "vehicleApplication" else 4) and len(right) == 2
+    assert trigger in {f.name for f in left} and {f.name for f in right} == {"guestAndroidSDV", "noGuestMiddleware"}
+    expected = Counter()
+    for first, guest in itertools.product(left, right):
+        variant = endpoint if first.name == trigger and guest.name == "guestAndroidSDV" else "none"
+        premises = tuple(sorted((_qualified(family, first), _qualified(family, guest))))
+        expected[premises, f"{_STACK}::{role}::{variant}"] += 1
+    assert Counter((tuple(sorted(r.suppliers)), r.client) for r in _rules(family, role)) == expected
 
 
 def test_the_agreement_check_covers_all_twenty_pairs_exactly_once() -> None:
@@ -850,7 +945,7 @@ def test_the_agreement_check_covers_all_twenty_pairs_exactly_once() -> None:
     by_name = _by_name(_tree(family)[1])
     applications = {_qualified(family, feature) for feature in by_name.values() if feature.parent == "vehicleApplication"}
     middlewares = {_qualified(family, feature) for feature in by_name.values() if feature.parent == "middleware"}
-    rules = [dependency for dependency in _dependencies(family.model) if dependency.metadata == "DerivationRule"]
+    rules = _rules(family, _ADAPTER)
     covered: dict[tuple[str, str], list[str]] = {}
     for rule in rules:
         assert len(rule.suppliers) == 2, rule.name
@@ -947,11 +1042,11 @@ def test_the_dropped_rules_keep_their_rationale_in_the_model() -> None:
 
 
 def test_the_hmi_display_comment_states_its_common_content() -> None:
-    """ADR 0026: every member selects the display, it corresponds to the common content, and no shared asset
-    implements it yet; C010 is gone, and its ID is not re-used."""
+    """ADR 0026: every member selects the display, it corresponds to the common content, but the VisionPilot
+    display is not a universal realization. C010 is gone, and its ID is not re-used."""
     rationale = _rationale(_raw(FAMILIES["sdv"].model), "hmiDisplay")
     for phrase in ("Every member configuration selects it", "corresponds to the common content driverHMIDisplay",
-                   "No shared asset implements the display yet", "Removed rule C010",
+                   "The VisionPilot display does not resolve the common selection", "Removed rule C010",
                    "its ID is not re-used"):
         assert phrase in rationale, phrase
     for stale in ("distinguishes no governed member", "no governed-scope element",
@@ -1011,8 +1106,8 @@ def _model_verdict(features: list[Feature], rules: list[Dependency], selected: s
     at least one. An exclusion of a selected owner fails when it selects an
     excluded feature, a requires constraint when it misses a required one;
     an exclusion without an ID is a pair exclusion. A valid configuration
-    then derives the variant of the one rule whose premises are all selected;
-    none or several rejects it.
+    then derives one variant per derived variation. Report the adapter in the
+    verdict table and check the two guest roles separately for each pair.
     """
     by_name = _by_name(features)
     reasons: set[str] = set()
@@ -1030,11 +1125,13 @@ def _model_verdict(features: list[Feature], rules: list[Dependency], selected: s
                     reasons.add(constraint["id"] or f"pair {feature.name}")
     variant = None
     if rules and not reasons:
-        matching = [rule for rule in rules if {premise.rsplit("::", 1)[1] for premise in rule.suppliers} <= selected]
-        if len(matching) == 1:
-            variant = matching[0].client.rsplit("::", 1)[1]
-        else:
-            reasons.add("no rule" if not matching else "several rules")
+        for role in (_ADAPTER, *_GUEST_ROLES):
+            matching = [rule for rule in rules if rule.client.rsplit("::", 1)[0] == f"{_STACK}::{role}"
+                        and all(premise.rsplit("::", 1)[1] in selected for premise in rule.suppliers)]
+            if len(matching) != 1:
+                reasons.add("no rule" if not matching else "several rules")
+            elif role == _ADAPTER:
+                variant = matching[0].client.rsplit("::", 1)[1]
     ids = frozenset(reason for reason in reasons if " " not in reason and reason != "no rule")
     return not reasons, ids, any(reason.startswith("pair ") for reason in reasons), variant
 
@@ -1259,8 +1356,9 @@ ENVIRONMENT_MIXES = [
 ]
 
 
-def _rules(family: Family) -> list[Dependency]:
-    return [dependency for dependency in _dependencies(family.model) if dependency.metadata == "DerivationRule"]
+def _rules(family: Family, role: str | None = None) -> list[Dependency]:
+    return [d for d in _dependencies(family.model) if d.metadata == "DerivationRule"
+            and (role is None or d.client.rsplit("::", 1)[0] == f"{_STACK}::{role}")]
 
 
 @pytest.mark.parametrize("name", FAMILIES)
@@ -1289,8 +1387,13 @@ def test_the_feature_model_document_quotes_the_closed_world_and_the_pair_coverag
         row = f"| {label} | {sum(table.values()):,} | {sum(v for k, v in table.items() if k[0]):,} | {len(table)} |"
         assert row in doc, row
     flat = " ".join(doc.split())
-    assert ("The ten derivation rules and the exclusions of Openpilot, Apollo, AutoE2E and VisionPilot cover all "
+    assert ("The ten adapter rules and the exclusions of Openpilot, Apollo, AutoE2E and VisionPilot cover all "
             "twenty application-middleware pairs, each exactly once") in flat
+    for row in (
+        "| `cockpitDisplayEndpoint::visionPilotAAOS` | `visionPilot` and `guestAndroidSDV` | This display and its ten requirements |",
+        "| `guestDeliveryEndpoint::scoreToAAOS` | `eclipseSCORE` and `guestAndroidSDV` | REQ-DRIVING-042, REQ-DRIVING-043 and REQ-ODD-009 |",
+    ):
+        assert doc.splitlines().count(row) == 1
     assert "twelve application-middleware pairs" not in flat and "all eight derivation rules" not in flat
 
 
@@ -1320,6 +1423,198 @@ def test_the_requires_constraints_reject_a_cross_platform_mix(stem: str, replace
 # -- bindings, correspondences and projection metadata -------------------------------------------------
 
 
+def test_only_exact_package_level_bindings_are_exempt_from_the_domain_scan(tmp_path: Path) -> None:
+    from sysml_shapes import without_bindings
+
+    path = tmp_path / "sample.sysml"
+    expected = {"select": ("FeatureBinding", "Sample::unit", "Choices::enabled")}
+    link = "#FeatureBinding dependency select from Sample::unit to Choices::enabled;"
+    extra = "dependency extra from Sample::unit to Choices::other;"
+    path.write_text(f"package Sample {{ {link} {extra} }}", encoding="utf-8")
+    assert extra in without_bindings(path, expected)
+    for wrong in (f"/* {link} */", f'attribute note = "{link}";', f"part local {{ {link} }}",
+                  f"{link} {link}", link.replace("enabled", "disabled"), link.replace("unit", "other")):
+        path.write_text(f"package Sample {{ {wrong} }}", encoding="utf-8")
+        with pytest.raises(AssertionError):
+            without_bindings(path, expected)
+
+
+def test_dependency_ends_keep_quoted_names_and_anonymous_links() -> None:
+    from sysml_shapes import dependency_ends
+
+    sample = """
+        dependency copy from other, 'Contracts' :: 'alert' to Stack::hardware,
+            'Stack'::adapter::'to';
+        dependency 'REQ-EXAMPLE-001' to Choices::enabled;
+        dependency trace from alert to Stack::hardware;
+        // dependency ignored from alert to Choices::enabled;
+        attribute note = "dependency ignored from alert to Choices::enabled;";
+    """
+    pairs = dependency_ends(sample)
+    assert len(pairs) == 6
+    assert (("Contracts", "alert"), ("Stack", "adapter", "to")) in pairs
+    assert (("REQ-EXAMPLE-001",), ("Choices", "enabled")) in pairs
+    assert (("alert",), ("Stack", "hardware")) in pairs
+
+
+def test_dependency_ends_follow_local_aliases_without_equating_namesakes() -> None:
+    from sysml_shapes import dependency_ends
+
+    sample = """
+        private alias named for 'Contracts'::alert;
+        private alias path for 'Stack'::adapter;
+        dependency named to path::route;
+        dependency peer from Other::named to Other::route;
+    """
+    assert dependency_ends(sample) == [
+        (("Contracts", "alert"), ("Stack", "adapter", "route")),
+        (("Other", "named"), ("Other", "route")),
+    ]
+
+
+def test_dependency_ends_follow_short_and_long_aliases_on_both_ends() -> None:
+    from sysml_shapes import dependency_ends
+
+    sample = """
+        private alias <A> named for Contracts::alert;
+        private alias <'VP-ROUTE'> 'long route'
+            for Stack::adapter;
+        private alias <'ONLY'> for 'VP-ROUTE'::route;
+        dependency copy from A to 'VP-ROUTE'::route;
+        dependency named to 'long route'::route;
+        dependency A to 'ONLY';
+        dependency Other::A to Other::'VP-ROUTE';
+    """
+    pair = (("Contracts", "alert"), ("Stack", "adapter", "route"))
+    assert dependency_ends(sample) == [pair, pair, pair, (("Other", "A"), ("Other", "VP-ROUTE"))]
+
+
+def test_dependency_ends_resolve_aliases_in_their_declaring_package() -> None:
+    from sysml_shapes import dependency_ends
+
+    sample = """
+        package A {
+            alias <'ID'> itemAlias for Contracts::first;
+            alias route for Choices::group;
+            package Nested { dependency A::'ID' to route::enabled; }
+        }
+        package B {
+            alias itemAlias for Contracts::second;
+            dependency itemAlias to A::route::enabled;
+            dependency A::itemAlias to Other::route;
+        }
+    """
+    assert dependency_ends(sample) == [
+        (("Contracts", "first"), ("Choices", "group", "enabled")),
+        (("Contracts", "second"), ("Choices", "group", "enabled")),
+        (("Contracts", "first"), ("Other", "route")),
+    ]
+
+
+@pytest.mark.parametrize("supplier", [
+    "DE4SDV_SDVProductLineFeatureModel::'PL-DE4SDV'::platformStack::visionPilot",
+    "SDVProductLineFeatureTree::'F-PLATFORM-STACK'::'F-PLATFORM-VEHICLE-APPLICATION-VISIONPILOT'",
+    "DE4SDV_PlatformStackFeatureModel::'PL-PLATFORM-STACK'::visionPilot",
+    "Extra::route::visionPilot",
+], ids=["tree", "group", "subtree", "alias"])
+def test_duplicate_selection_cannot_hide_behind_another_spelling(monkeypatch, supplier: str) -> None:
+    original = _raw
+    target = ROOT / "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml"
+    client = "DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem"
+    extra = f"""package Extra {{
+        alias candidate for {client};
+        alias route for DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack;
+        dependency duplicate from {'Extra::candidate' if supplier.startswith('Extra::') else client} to {supplier};
+    }}"""
+    monkeypatch.setitem(globals(), "_raw", lambda p: original(p) + (extra if ROOT / p == target else ""))
+    with pytest.raises(AssertionError, match="candidateDriverAssistanceSystem"):
+        test_shared_assets_do_not_restate_the_driving_monitor_or_display_selection()
+
+
+def test_shared_assets_do_not_restate_the_driving_monitor_or_display_selection() -> None:
+    from sysml_shapes import dependency_ends, member_references
+
+    family = FAMILIES["sdv"]
+    links = _dependencies(family.model)
+    tree_id, features = _tree(family)
+    # Each component can use either spelling, in both the composed path
+    # and the defining tree. Keep the parent path when looking up a short ID.
+    spellings = {f.path: (f.name, f.id) for f in features}
+    tree_names = {family.tree: (family.tree, tree_id)}
+    for name, (_, path) in family.sub_trees.items():
+        [short] = re.findall(rf"#featureTree occurrence def <'([^']+)'> {name}\b", _code(path))
+        tree_names[name] = (name, short)
+    selections = set()
+    for feature in features:
+        parts = [spellings[feature.path[:n]] for n in range(1, len(feature.path) + 1)]
+        selections.update(itertools.product([family.package], tree_names[family.tree], *parts))
+        if feature.tree_def in family.sub_trees:
+            package, _ = family.sub_trees[feature.tree_def]
+            selections.update(itertools.product([package], tree_names[feature.tree_def], *parts[1:]))
+    selections.update(tuple(d.client.split("::")) for d in links if d.client.startswith(f"{_STACK}::")
+                      and d.metadata in {"FeatureBinding", "DerivationRule"})
+    suppliers = {path[i:] for path in selections for i in range(len(path))}
+    assert ("visionPilot",) in suppliers and (_ADAPTER, "visionPilotToSCORE") in suppliers
+
+    clients = member_references("DE4SDV_DriverAssistanceSystem", {"candidateDriverAssistanceSystem"})
+    clients |= member_references("DE4SDV_ODDMonitoringSystem", {"oddComplianceMonitorSystem"})
+    clients |= member_references("DE4SDV_HmiDisplaySystem", {"hmiDisplaySystem"})
+    shared = ROOT / "textual-notation-of-model/packages/shared-assets"
+    for stem in ("adas-ad/driver_assistance", "adas-ad/odd_monitoring", "hmi/hmi_display"):
+        requirements = _code(shared / f"{stem}_needs_requirements.sysml")
+        [owner] = re.findall(r"\bpackage\s+(\w+)\s*\{", requirements)
+        rows = re.findall(r"\brequirement\s+<'(REQ-[^']+)'>\s+(\w+)\s*:", requirements)
+        assert rows, stem
+        clients |= member_references(owner, {key for row in rows for key in row})
+
+    # The next test checks the exact central links. Ordinary architecture and gap
+    # traces are legal. A second selection counts even outside the client file.
+    allowed = Counter((tuple(d.client.split("::")), tuple(s.split("::")))
+                      for d in links if d.metadata in {"FeatureBinding", "DerivedVariantBinding"}
+                      and tuple(d.client.split("::")) in clients for s in d.suppliers)
+    assert sum(allowed.values()) == 9
+    for path in sorted(p for root in REVIEWED_ROOTS for p in (ROOT / root).rglob("*.sysml")):
+        for client, supplier in dependency_ends(_raw(path)):
+            if client not in clients:
+                continue
+            if path == ROOT / family.model and allowed[client, supplier]:
+                allowed[client, supplier] -= 1
+                continue
+            if supplier in suppliers:
+                raise AssertionError(f"Duplicate selection: {client} to {supplier} in {path}")
+    assert not +allowed
+
+
+def test_the_display_and_driving_bindings_keep_their_distinct_premises() -> None:
+    """The two guest routes constrain different subjects. Neither is the common display."""
+    group = "SDVProductLineFeatureTree::platformStack"
+    driving = "DE4SDV_DriverAssistanceNeedsRequirements"
+    monitor = "DE4SDV_ODDMonitoringNeedsRequirements"
+    delivery = f"{_STACK}::guestDeliveryEndpoint::scoreToAAOS"
+    cockpit = f"{_STACK}::cockpitDisplayEndpoint::visionPilotAAOS"
+    direct = {
+        "DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem": f"{group}::visionPilot",
+        "DE4SDV_ODDMonitoringSystem::oddComplianceMonitorSystem": f"{group}::visionPilot",
+        f"{driving}::reqDrivingCommandOverSCORE": f"{group}::eclipseSCORE",
+        f"{driving}::reqDetectableDrivingCommand": f"{group}::eclipseSCORE",
+        f"{driving}::reqWithholdWarningRequest": f"{group}::guestAndroidSDV",
+    }
+    pairs = {
+        "DE4SDV_HmiDisplaySystem::hmiDisplaySystem": cockpit,
+        f"{driving}::reqWarningRequestBeforeEmergencyBraking": delivery,
+        f"{driving}::reqWarningRequestOverSCORE": delivery,
+        f"{monitor}::reqExchangeODDMonitorOutputsOverEclipseSCORE": delivery,
+    }
+    expected = Counter((kind, client, (supplier,))
+                       for kind, links in (("FeatureBinding", direct), ("DerivedVariantBinding", pairs))
+                       for client, supplier in links.items())
+    links = [d for d in _dependencies(FAMILIES["sdv"].model)
+             if d.metadata == "DerivedVariantBinding"
+             or (d.metadata == "FeatureBinding" and not d.client.startswith(f"{_STACK}::"))]
+    assert Counter((d.metadata, d.client, d.suppliers) for d in links) == expected
+    assert len({d.name for d in links}) == len(links) and not any(d.short for d in links)
+
+
 @pytest.mark.parametrize("name", FAMILIES)
 def test_one_binding_per_shared_asset_variant_with_the_asset_as_client(name: str) -> None:
     """Every variant of a bound variation is bound exactly once, by a choice of one group, and the
@@ -1327,7 +1622,9 @@ def test_one_binding_per_shared_asset_variant_with_the_asset_as_client(name: str
     family = FAMILIES[name]
     package, owner, _label = PROJECTIONS[name]
     features = _tree(family)[1]
-    bindings = [dependency for dependency in _dependencies(family.model) if dependency.metadata == "FeatureBinding"]
+    # Non-variant targets can share a feature. Check those exact links separately.
+    bindings = [d for d in _dependencies(family.model) if d.metadata == "FeatureBinding"
+                and (name != "sdv" or d.client.startswith(f"{package}::{owner}::"))]
     assert bindings and all(len(binding.suppliers) == 1 and binding.short is None for binding in bindings)
     assert len({binding.client for binding in bindings}) == len(bindings), "a variant is bound more than once"
     assert len({binding.suppliers[0] for binding in bindings}) == len(bindings), "a feature binds two variants"

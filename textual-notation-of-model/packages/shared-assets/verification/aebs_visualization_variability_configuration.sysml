@@ -18,6 +18,7 @@
  */
 
 package DE4SDV_AEBSVisualizationVariabilityConfiguration {
+  private import DE4SDV_MiddlewareAutowareAAOSSDVReferenceProductModel::MiddlewareAutowareAAOSSDVReference;
   private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_ProductLine::*;

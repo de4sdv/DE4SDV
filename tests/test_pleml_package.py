@@ -13,12 +13,15 @@ package runs where Sysand has installed it (the public CI syncs it first).
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import io
 import json
+import os
 import re
 import tomllib
 import zipfile
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -27,6 +30,7 @@ import yaml
 from de4sdv.semantic import pleml_package as package
 from de4sdv.sysml_api.baseline import PINNED_DEPENDENCIES, REVIEWED_ROOTS, BaselineManifest
 from scripts import check_naming, check_repo, validate_sysml
+from sysml_shapes import code_with_offsets
 from tools.sysml_html_viewer.generate import DEFAULT_ROOTS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -246,13 +250,78 @@ def _glob(pattern: str) -> re.Pattern[str]:
 # -- confinement: only the feature-model packages and their fixtures import PLEML ---------
 
 
+def _direct_use(name: str) -> str:
+    return rf"{name}\s*::|\bimport\b\s*(?:all\b\s*)?{name}\s*[;{{]"
+
+
 #: SysML syntax, with the name plain or quoted: a name qualified by PLEML (imports
 #: of its members included), an import of the whole namespace, or an alias of it.
 _NAME = r"(?:\bPLEML\b|'PLEML')"
-_PLEML_USE = re.compile(rf"{_NAME}\s*::|\bimport\s+(?:all\s+)?{_NAME}\s*;|\balias\s+\S+\s+for\s+{_NAME}")
+_PLEML_USE = re.compile(rf"{_direct_use(_NAME)}|\balias\b[^;{{}}]*?\bfor\b\s*{_NAME}")
+_MODEL_SUFFIXES = {".sysml", ".kerml"}
 
 
-def _importers() -> set[str]:
+# Match one compact name template, not the grammar of each formatting API.
+# code_with_offsets has already masked spaces inside quoted identifiers.
+_ALIAS_NAME = r"[^\s;]+"
+# A field can supply a quoted alias name next to 'alias'. It is not a literal
+# opening brace or a boundary that proves the namespace is exactly PLEML.
+_FIELD = "\0"
+_TEMPLATE_NAME = rf"(?:(?<!{_FIELD})\bPLEML\b(?![{_FIELD}%$])|'PLEML')"
+_TEMPLATE_USE = re.compile(
+    rf"{_direct_use(_TEMPLATE_NAME)}|"
+    rf"(?<!')\balias\b\s*(?:<\s*{_ALIAS_NAME}\s*>\s*(?:{_ALIAS_NAME})?|{_ALIAS_NAME})\s*\bfor\b\s*{_TEMPLATE_NAME}"
+)
+
+
+def _literal_text(value: str | bytes) -> str:
+    # Keep a literal NUL as a non-word separator, distinct from a substitution.
+    text = value if isinstance(value, str) else value.decode(errors="replace")
+    return text.replace(_FIELD, "\ufffd")
+
+
+def _literal_templates(node: ast.AST) -> Iterator[str]:
+    if isinstance(node, ast.JoinedStr):
+        # A fragment after a field can still be inside a comment or a string.
+        parts = []
+        for value in node.values:
+            if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                parts.append(_literal_text(value.value))
+            elif (isinstance(value, ast.FormattedValue) and value.conversion == -1
+                  and value.format_spec is None and isinstance(value.value, ast.Constant)
+                  and isinstance(value.value.value, str)):
+                # This string is inserted unchanged. Scan it once, in context.
+                parts.append(_literal_text(value.value.value))
+            else:
+                parts.append(_FIELD)
+                yield from _literal_templates(value)
+        yield "".join(parts)
+    elif isinstance(node, ast.FormattedValue):
+        yield from _literal_templates(node.value)
+        # A width or precision can itself run an expression. Its format text
+        # is not an independent model literal.
+        if node.format_spec is not None:
+            for value in node.format_spec.values:
+                if isinstance(value, ast.FormattedValue):
+                    yield from _literal_templates(value)
+    elif isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes)):
+        yield _literal_text(node.value)
+    else:
+        for child in ast.iter_child_nodes(node):
+            yield from _literal_templates(child)
+
+
+def _emits_pleml(path: Path) -> bool:
+    """Scan Python literal templates separately, without running a generator."""
+    for text in _literal_templates(ast.parse(path.read_bytes(), filename=str(path))):
+        if "PLEML" in text:
+            source = text.replace("\r\n", "\n").replace("\r", "\n")
+            if _TEMPLATE_USE.search(code_with_offsets(source, keep_identifiers=True)):
+                return True
+    return False
+
+
+def _importers(root: Path = ROOT) -> set[str]:
     """Tracked model sources, and tracked code that writes model text, that import or qualify PLEML.
 
     Tests are not scanned: they assert on the text the code writes. Docs are
@@ -260,24 +329,102 @@ def _importers() -> set[str]:
     """
     import subprocess
 
-    tracked = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True,
-                             check=True).stdout.split("\0")
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).split(b"\0")
     found = set()
-    for path in filter(None, tracked):
+    for path in map(os.fsdecode, filter(None, tracked)):
         suffix = Path(path).suffix
-        if suffix in (".sysml", ".kerml") or (suffix == ".py" and not path.startswith("tests/")):
-            if _PLEML_USE.search((ROOT / path).read_text(encoding="utf-8", errors="replace")):
+        if suffix in _MODEL_SUFFIXES:
+            code = code_with_offsets((root / path).read_text(encoding="utf-8"), keep_identifiers=True)
+            if _PLEML_USE.search(code):
+                found.add(path)
+        elif suffix == ".py" and not path.startswith("tests/"):
+            if _emits_pleml(root / path):
                 found.add(path)
     return found
 
 
+def test_importers_distinguish_model_prose_from_code_and_python_emitters(tmp_path, monkeypatch) -> None:
+    import subprocess
+
+    for key in list(os.environ):
+        if key.startswith("GIT_"):
+            monkeypatch.delenv(key)
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    sources = {
+        "notes.sysml": 'doc /* @PLEML::FCFGB */\n// import PLEML;\nattribute note = "PLEML::Feature";',
+        "notes.kerml": "//* import 'PLEML'::*;\nimport PLEML; */\npart 'PLEML::Feature';",
+        "quoted.sysml": '''attribute url = "https://example.org"; private import 'PLEML' /* root */ ::*;''',
+        "split.kerml": "alias P for /* namespace */ PLEML;",
+        "emitter.py": 'line = "private import PLEML::FCFGB;"',
+        "alias.py": 'name = "P"\nprint(f"private alias {name} for PLEML;")',
+        "short.py": '''line = "private alias <P> 'the library' for 'PLEML';"''',
+        "template.py": 'line = "alias Prefix_{} for PLEML;"',
+        "notes.py": 'alias = "Vehicle"\nline = "doc /* Example for PLEML */"',
+        "escaped.py": r"print('private alias <P> \'the library\' for PLEML;')",
+        "line_note.py": 'print("""private alias P // local shorthand\n    for PLEML;""")',
+        "assignment.py": 'alias="{} for PLEML".format("Vehicle")',
+        "adjacent.py": 'print("private alias " "P for PLEML;")',
+        "separate.py": 'first = "alias P"\nsecond = "for PLEML;"',
+        "tight.py": '''line = "alias{} for PLEML;".format("'P'")''',
+        "tight_f.py": '''line = f"alias{'P'!r} for PLEML;"''',
+        "width.py": 'line = "alias P{0:0{1}d} for PLEML;".format(7, 2)',
+        "aligned.py": 'line = "alias P{:0>2} for PLEML;".format(7)',
+        "visibility.py": 'line = f"{visibility}import PLEML;"',
+        "percent.py": 'line = "alias P%02d for PLEML;" % 7',
+        "dollar.py": 'from string import Template\nline = Template("alias $name for PLEML;").substitute(name="P")',
+        "nested.py": '''import sys\nline = f"{0:{sys.stdout.write('import PLEML;')}}"''',
+        "percent_suffix.py": 'line = "alias P%02d for PLEML%02d;" % (7, 2)',
+        "dollar_suffix.py": 'from string import Template\nline = Template("alias $name for PLEML$suffix;")',
+        "quoted_help.py": 'message = "Use \'alias\' for PLEML;"',
+        "tight_literal.py": 'line = "alias\'P\' for PLEML;"',
+        "null_bytes.py": r'line = b"Other::Type\x00PLEML::Feature"',
+        "null_f.py": r'line = f"{name}\x00PLEML::Feature"',
+        "other_import.py": 'line = f"private import PLEML{2};"',
+        "other_alias.py": '''line = f"alias {'P'} for PLEML{2};"''',
+        "other_prefix.py": 'line = f"{name}PLEML::Feature;"',
+        "literal_prefix.py": '''line = f"{'private import '}PLEML::Feature;"''',
+        "literal_split.py": '''line = f"private import PL{'EM'}L::Feature;"''',
+        "literal_other.py": '''line = f"{'Other'}PLEML::Feature;"''',
+        "literal_note.py": '''line = f"// {'private import PLEML::Feature;'}"''',
+        "other_note.py": 'line = f"// {name}: import PLEML; {number:{width}}"',
+        "cr.py": r'line = "// note\r private alias P for PLEML;"',
+        "comment.py": r'line = f"// {name}: alias P\tfor PLEML;"',
+        "help.py": 'message = "Choose an alias to use for PLEML."',
+    }
+    for path, text in sources.items():
+        (tmp_path / path).write_text(text, encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "--", *sources], cwd=tmp_path, check=True)
+    assert _importers(tmp_path) == {
+        "quoted.sysml", "split.kerml", "emitter.py", "alias.py", "short.py", "template.py",
+        "escaped.py", "line_note.py", "adjacent.py",
+        "tight.py", "tight_f.py", "width.py", "cr.py",
+        "percent.py", "dollar.py", "nested.py",
+        "aligned.py", "visibility.py", "tight_literal.py", "null_bytes.py", "null_f.py",
+        "literal_prefix.py", "literal_split.py",
+    }
+
+
+def _permitted_importer(path: str) -> bool:
+    if path in package.IMPORT_EXEMPTIONS:
+        return True
+    source = Path(path)
+    return source.suffix in _MODEL_SUFFIXES and any(
+        source.is_relative_to(root) for root in (*package.IMPORT_ROOTS, *package.PRODUCT_MODEL_IMPORT_ROOTS)
+    )
+
+
+def test_model_roots_do_not_exempt_python_emitters() -> None:
+    for root in (*package.IMPORT_ROOTS, *package.PRODUCT_MODEL_IMPORT_ROOTS):
+        assert not _permitted_importer((root / "emitter.py").as_posix())
+        for suffix in _MODEL_SUFFIXES:
+            assert _permitted_importer((root / ("model" + suffix)).as_posix())
+
+
 def test_only_the_feature_model_packages_and_the_named_exemptions_import_pleml() -> None:
-    roots = [
-        root.as_posix().rstrip("/") + "/"
-        for root in (*package.IMPORT_ROOTS, *package.PRODUCT_MODEL_IMPORT_ROOTS)
-    ]
-    outside = sorted(path for path in _importers()
-                     if path not in package.IMPORT_EXEMPTIONS and not path.startswith(tuple(roots)))
+    outside = sorted(path for path in _importers() if not _permitted_importer(path))
     assert outside == [], f"PLEML is imported outside the feature-model packages: {outside}"
 
 
@@ -299,16 +446,44 @@ def test_every_import_exemption_is_named_with_its_end_and_still_needed() -> None
         )
 
 
+def _disallowed_product_use(raw: str) -> str | None:
+    """Remove only the permitted imports, then check uses across line breaks."""
+    code = code_with_offsets(raw, keep_identifiers=True)
+    allowed = re.compile(
+        rf"^[ \t]*private\s+import\s+{_NAME}\s*::\s*(?:FCFGB|FeatureConfigurationBinding)\s*;[ \t]*$", re.MULTILINE
+    )
+    remaining = allowed.sub(" ", code)
+    match = _PLEML_USE.search(remaining)
+    return remaining[match.start():match.end() + 60].strip() if match else None
+
+
+@pytest.mark.parametrize("statement", [
+    "private import PLEML\n  ::Feature;",
+    'attribute url = "https://example.org"; part x : PLEML::X;',
+    "private import 'PLEML'::FCFGB;\npart f : 'PLEML'::Feature;",
+    "alias 'the library' for PLEML;",
+    "alias <lib> 'the library' for 'PLEML';",
+    "private import PLEML { doc /* a namespace */ }",
+    "public import PLEML::FCFGB;",
+])
+def test_product_guard_sees_qualified_names_after_line_breaks_and_urls(statement) -> None:
+    assert _disallowed_product_use(statement) is not None
+
+
+def test_product_guard_accepts_only_the_configuration_binding_in_code() -> None:
+    assert _disallowed_product_use("private import 'PLEML'::FCFGB;") is None
+    assert _disallowed_product_use("private import PLEML::FeatureConfigurationBinding;") is None
+    assert _disallowed_product_use("doc /* @PLEML::FCFGB */\nprivate import PLEML\n    ::FCFGB;") is None
+
+
 def test_product_models_may_import_only_pleml_fcfgb_never_feature_modeling_constructs() -> None:
     """ADR 0029 allows generated product models to import PLEML::FCFGB only."""
-    allowed = re.compile(r"^\s*private\s+import\s+(?:PLEML|'PLEML')\s*::\s*(?:FCFGB|FeatureConfigurationBinding)\s*;$")
     for root in package.PRODUCT_MODEL_IMPORT_ROOTS:
-        for path in sorted((ROOT / root).rglob("*.sysml")):
-            raw = path.read_text(encoding="utf-8")
-            code = re.sub(r"/\*.*?\*/|//[^\n]*", "", raw, flags=re.DOTALL)
-            for line in code.splitlines():
-                if _PLEML_USE.search(line):
-                    assert allowed.match(line), f"{path.relative_to(ROOT)} uses disallowed PLEML syntax: {line}"
+        for path in sorted((ROOT / root).rglob("*")):
+            if path.suffix not in _MODEL_SUFFIXES:
+                continue
+            violation = _disallowed_product_use(path.read_text(encoding="utf-8"))
+            assert violation is None, f"{path.relative_to(ROOT)} uses disallowed PLEML syntax: {violation}"
 
 
 def test_the_guard_pattern_finds_imports_and_qualified_names_only() -> None:

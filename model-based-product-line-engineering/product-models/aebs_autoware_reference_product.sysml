@@ -44,6 +44,7 @@
  */
 
 package DE4SDV_AEBSAutowareReferenceProduct {
+  private import DE4SDV_AEBSAutowareLinuxLidarCameraProductModel::AEBSAutowareLinuxLidarCamera;
   private import DE4SDV_SDVPlatformStack::*;
   private import DE4SDV_VehicleSensingBoundary::*;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::*;

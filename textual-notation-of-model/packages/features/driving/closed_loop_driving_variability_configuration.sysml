@@ -36,6 +36,7 @@
  */
 
 package DE4SDV_ClosedLoopDrivingVariabilityConfiguration {
+  private import DE4SDV_ClosedLoopDrivingAutoE2ESCOREReferenceProductModel::ClosedLoopDrivingAutoE2ESCOREReference;
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization::ClosedLoopDrivingSoftwareRealization;
@@ -81,7 +82,7 @@ package DE4SDV_ClosedLoopDrivingVariabilityConfiguration {
      * the whole AutoE2E stack, and the agent is the program DE4SDV writes
      * around it.
      *
-     * No shared asset implements the HMI display, so no feature binding
+     * The VisionPilot display does not apply to AutoE2E. No feature binding
      * resolves the hmiDisplay selection. The projection lists it among the
      * selections that SysML does not resolve. The observer application of
      * the IVI guest is the display of this product, context content of
@@ -135,7 +136,7 @@ package DE4SDV_ClosedLoopDrivingVariabilityConfiguration {
      * publisher, gateway or observer behavior and no requirement
      * satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "88121d4e3f8eeaa3764add1baeee7e1695d6bf2781e6d3afaed4c4844f052f4c";
+    attribute receiptSha256 : ScalarValues::String = "9fb53c996b6dd5963197ac48dbf6c12a7cb29f0d88ff2e7e103324e2e7b00a9d";
   }
 
   dependency configuredDrivingSoftwareTrace

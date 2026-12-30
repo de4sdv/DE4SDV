@@ -16,10 +16,10 @@ package DE4SDV_ClosedLoopDrivingAutoE2ESCOREReferenceConfiguration {
     private import DE4SDV_ProductLineDerivation::ProductModelProjectionName;
 
     #featureConfiguration occurrence closedLoopDrivingAutoE2ESCOREReference : SDVProductLineFeatureTree :> featureConfigurations {
-        doc /* Closed-loop driving reference configuration on one SoC: AutoE2E
-             * on Eclipse S-CORE on Linux on the main side, which is also the
-             * KVM host, and an AAOS SDV guest under KVM that shows the driving
-             * system's operational state on a display. Cameras only: AutoE2E
+        doc /* The closed-loop driving reference configuration uses one SoC.
+             * AutoE2E uses Eclipse S-CORE on the main Linux system, which
+             * is also the KVM host. The AAOS SDV guest under KVM shows the
+             * driving system's operational state on a display. Cameras only: AutoE2E
              * plans from camera images, so LiDAR and radar are absent (C012
              * requires the camera and leaves the others selectable).
              * Vehicle-target AEBS only (no pedestrian/bicycle detection). */

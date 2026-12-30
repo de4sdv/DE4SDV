@@ -802,7 +802,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     assert guide.endswith("\n") and not guide.endswith("\n\n")
 
 
-def test_monitor_owns_the_feature_dependency_assistance_context_and_input_limits() -> None:
+def test_monitor_owns_the_assistance_context_and_input_limits_but_no_feature_link() -> None:
     assert SYSTEM.is_file(), "The shared ADAS/AD monitor boundary is missing"
     raw = SYSTEM.read_text(encoding="utf-8")
     code = _flat(verification_code(raw))
@@ -813,8 +813,7 @@ def test_monitor_owns_the_feature_dependency_assistance_context_and_input_limits
     assert "private import DE4SDV_DriverAssistanceSystem::gapDeclaredOperatingConditions;" in code
     assert "dependency oddMonitoringUsesAssistanceCandidate from asmODDBuildsOnDrivingBaseline to candidateDriverAssistanceSystem;" in code
     assert "dependency oddMonitoringAddressesDeclaredConditionsGap from oddComplianceMonitorSystem to gapDeclaredOperatingConditions;" in code
-    assert ("dependency oddComplianceMonitorSystemOnVisionPilotFeature from oddComplianceMonitorSystem to "
-            "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::visionPilot;") in code
+    assert "DE4SDV_SDVProductLineFeatureModel" not in code
     assert sorted(re.findall(r"\bitem (\w+) : IncrementAssumption\b", code)) == [
         "asmODDBuildsOnDrivingBaseline", "asmODDDeclaredBoundsSufficient",
     ]

@@ -1319,6 +1319,8 @@ def test_derived_links_report_the_verified_requirement_and_container_constraints
 
 def test_real_committed_receipt_renders_valid_pleml_fcfgb_product_model(tmp_path):
     """--format pleml on the live committed sdv_product_line receipt emits valid SysML v2 with @FCFGB."""
+    from scripts import validate_sysml
+
     receipt = ROOT / "model-based-product-line-engineering/feature-models/receipts/sdv_product_line.receipt.json"
     output = tmp_path / "aebs_pleml.sysml"
     run = subprocess.run(
@@ -1333,6 +1335,14 @@ def test_real_committed_receipt_renders_valid_pleml_fcfgb_product_model(tmp_path
         capture_output=True, text=True, cwd=ROOT, check=False, timeout=120,
     )
     assert run.returncode == 0, run.stderr
+    committed = ROOT / "model-based-product-line-engineering/product-models/aebs_autoware_linux_lidar_camera.sysml"
+    assert output.read_bytes() == committed.read_bytes()
+    # Check membership even on hosts without Syside. The exclusion also applies to the root itself.
+    relative = committed.relative_to(ROOT)
+    assert validate_sysml.EXCLUDED_PART not in relative.parts and any(
+        committed in validate_sysml.model_files(ROOT, root) for root in validate_sysml.MODEL_PATHS
+        if relative.is_relative_to(root)
+    ), f"{relative} missing from validation inputs"
     text = output.read_text(encoding="utf-8")
     assert "private import PLEML::FCFGB;" in text
     assert 'featureConfiguration = "aebsAutowareLinuxLidarCamera";' in text
@@ -1344,11 +1354,9 @@ def test_real_committed_receipt_renders_valid_pleml_fcfgb_product_model(tmp_path
     )
     pleml_lib = ROOT / pleml_package.LIBRARY_PATH
     if syside_bin and pleml_lib.is_file():
-        from scripts import validate_sysml
-
-        roots = [str(ROOT / path) for path in validate_sysml.MODEL_PATHS]
+        # The checked roots already include the byte-identical product. Do not load its package twice.
         check = subprocess.run(
-            [syside_bin, "check", *roots, str(output)],
+            validate_sysml.check_command(syside_bin),
             capture_output=True, text=True, cwd=ROOT, check=False, timeout=90,
         )
         assert check.returncode == 0, f"syside check failed:\n{check.stdout}\n{check.stderr}"

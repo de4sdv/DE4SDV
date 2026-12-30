@@ -4,8 +4,8 @@
  * Metadata definitions that a feature model and its configurations apply:
  * the shared-asset variations that no configuration selects (derived
  * variations), the rules that derive their variants, the product-model
- * projection a feature model generates, the projection name of each
- * configuration, and the features whose binding time is not yet decided.
+ * projection roots, the base name for each configuration's product model,
+ * and the features whose binding time is not yet decided.
  *
  * In these definitions a feature is a feature of a PLEML feature model, not
  * the ontology class Feature (kernel ProductLineFeatureCandidate), as the
@@ -70,20 +70,21 @@ package DE4SDV_ProductLineDerivation {
   }
 
   metadata def ProductModelProjection {
-    doc /* Feature-model metadata naming the product-model projection that each
-         * configuration of the annotated feature model generates. ownerName is the
-         * shared-asset part definition that owns the variations the feature bindings and
-         * derived variations resolve, and packageName is the package that owns it; every
-         * generated product model specializes that part definition. label names the
-         * projection in the generated text. The names identify nothing: they must agree
-         * with the owner of the bound and derived variants. */
+    doc /* Each annotation describes one shared-asset root. A feature model
+         * can carry multiple projections, one annotation per root. Each root
+         * is a part, requirement, action, occurrence, item or port definition.
+         * The unified writer emits one product model per configuration. Its
+         * package carries @PLEML::FCFGB and a specialization of each root.
+         * The names identify nothing on their own: packageName and ownerName
+         * must agree with the shared assets in the evaluated model. A bound
+         * variation must have an unambiguous path from its root. */
     :> annotatedElement : SysML::OccurrenceDefinition;
     :> annotatedElement : SysML::OccurrenceUsage;
     attribute packageName : String {
-      doc /* The package that owns the shared-asset part definition. */
+      doc /* The package that owns the shared-asset root. */
     }
     attribute ownerName : String {
-      doc /* The shared-asset part definition that every generated product model specializes. */
+      doc /* The definition that the product model specializes for this root. */
     }
     attribute label : String {
       doc /* The projection label in the generated text. */
@@ -91,13 +92,14 @@ package DE4SDV_ProductLineDerivation {
   }
 
   metadata def ProductModelProjectionName {
-    doc /* Configuration metadata: the name of the part definition that the product-model
-         * projection of the annotated configuration declares. It annotates the
+    doc /* Configuration metadata: the base name for the product model. The
+         * unified writer derives the package name and the names of the root
+         * specializations from it. This annotation belongs to the
          * configuration and is not one of its features. */
     :> annotatedElement : SysML::OccurrenceDefinition;
     :> annotatedElement : SysML::OccurrenceUsage;
     attribute partDefinitionName : String {
-      doc /* The name of the generated product-model part definition. */
+      doc /* The base name for generated definitions, including non-part roots. */
     }
   }
 

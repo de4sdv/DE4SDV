@@ -137,6 +137,21 @@ def test_the_definitions_state_the_closed_world_the_evaluator_implements():
         assert clause in unassigned, clause
 
 
+def test_projection_metadata_describes_roots_not_a_single_part():
+    projection = _first_doc("ProductModelProjection")
+    for clause in ("one shared-asset root", "one annotation per root",
+                   "part, requirement, action, occurrence, item or port definition",
+                   "one product model per configuration", "@PLEML::FCFGB",
+                   "a specialization of each root", "The names identify nothing"):
+        assert clause in projection, clause
+    naming = _first_doc("ProductModelProjectionName")
+    assert "base name" in naming and "configuration" in naming
+    for name in ("ProductModelProjection", "ProductModelProjectionName"):
+        body = braced_body(_source(), f"metadata def {name}")
+        assert "shared-asset part definition" not in body
+        assert "generated product-model part definition" not in body
+
+
 def test_the_header_states_the_authority_of_the_switch():
     header = " ".join(_source().split("package DE4SDV_ProductLineDerivation", 1)[0].replace("*", " ").split())
     assert ("since the switch of ADR 0022 the PLEML feature models and the derivation rules that apply these "

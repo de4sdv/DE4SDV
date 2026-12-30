@@ -19,13 +19,10 @@
  * required (C015), the pairs with androidSDV, autosarAdaptive and
  * noMiddleware excluded, and one derivation rule that derives the adapter
  * visionPilotToSCORE for the pair with Eclipse S-CORE, in the form that
- * INC-DRIVING-001 took for AutoE2E on 2026-11-06. The links of rule 5 are
- * declared with their clients, in the rule's dependency form: the shared system
- * links the system of interest to the feature visionPilot, and the
- * requirements package links each requirement that names the Eclipse
- * S-CORE path to the feature eclipseSCORE and each requirement that names
- * the warning request, which asks the AAOS SDV for the warning, to the
- * feature guestAndroidSDV. This package holds none of them.
+ * INC-DRIVING-001 took for AutoE2E on 2026-11-06. The SDV feature model
+ * binds the system of interest to VisionPilot. Its requirements inherit
+ * that choice. Only the warning timing and delivery requirements add the
+ * S-CORE path to the AAOS SDV guest. This package owns no feature link.
  *
  * The configuration is valid and not admitted. It realizes the alternative
  * S-CORE Integrated with its derived realizations. The model's reading of
@@ -43,6 +40,7 @@
  */
 
 package DE4SDV_DriverAssistanceVariabilityConfiguration {
+  private import DE4SDV_DriverAssistanceVisionPilotSCOREReferenceProductModel::DriverAssistanceVisionPilotSCOREReference;
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DriverAssistanceSoftwareRealization;
@@ -84,15 +82,18 @@ package DE4SDV_DriverAssistanceVariabilityConfiguration {
      * that too, because the application layer of the stack is the whole
      * VisionPilot application.
      *
-     * No shared asset implements the HMI display, so no feature binding
-     * resolves the hmiDisplay selection. The projection lists it among the
-     * selections that SysML does not resolve. The collision warning
+     * The display endpoint does not resolve the common hmiDisplay selection.
+     * It identifies the VisionPilot display in the AAOS SDV guest. The
+     * delivery endpoint identifies the path from S-CORE to that guest.
+     * Neither endpoint supplies a display to a member without this guest.
+     * The projection lists hmiDisplay among the selections that SysML
+     * does not resolve. The collision warning
      * presentation of the IVI guest is the display of this product, context
      * content of phase 8. No requirement of the increment names the display:
      * the warning requirements name the warning request, so this package
      * adds no requirement dependency on hmiDisplay.
      * Adaptive cruise control and lane-keep assist have no shared asset
-     * either, and the projection lists them too. VisionPilot runs a
+     * and the projection lists them too. VisionPilot runs a
      * speed-following function and a lane-keeping function. No case of
      * INC-DRIVING-002 judges them, and no requirement of the increment names
      * them. Therefore, no requirement depends on those two features.
@@ -144,7 +145,7 @@ package DE4SDV_DriverAssistanceVariabilityConfiguration {
      * Configuration evidence only. This usage proves no candidate, adapter,
      * gateway or presentation behavior and no requirement satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "88121d4e3f8eeaa3764add1baeee7e1695d6bf2781e6d3afaed4c4844f052f4c";
+    attribute receiptSha256 : ScalarValues::String = "9fb53c996b6dd5963197ac48dbf6c12a7cb29f0d88ff2e7e103324e2e7b00a9d";
   }
 
   dependency configuredAssistanceSoftwareTrace

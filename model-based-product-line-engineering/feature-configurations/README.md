@@ -86,4 +86,4 @@ metadata. A configuration without evidence has no record.
    its artifact. A new configuration needs that licensed serialization: it
    cannot be serialized locally.
 6. Generate the projection from the receipt:
-   `python tools/configure_variant.py --receipt <receipt> --configuration <name> --output <file>`.
+   `python tools/configure_variant.py --receipt <receipt> --configuration <name> --format pleml --output <file>`.
