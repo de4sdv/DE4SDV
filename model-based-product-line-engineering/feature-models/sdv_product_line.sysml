@@ -303,6 +303,15 @@ package DE4SDV_SDVProductLineFeatureModel {
 
     // A requirement inherits its subject's selection. An extra link adds
     // only the transport or guest that the subject does not supply.
+    #FeatureBinding dependency closedLoopDrivingSubjectBinding
+        from DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem
+        to SDVProductLineFeatureTree::platformStack::autoE2E;
+    #FeatureBinding dependency closedLoopTransportBinding
+        from DE4SDV_ClosedLoopDrivingNeedsRequirements::reqPlansAndCommandsOverSCORE
+        to SDVProductLineFeatureTree::platformStack::eclipseSCORE;
+    #DerivedVariantBinding dependency closedLoopSoftwareBinding
+        from DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization::ClosedLoopDrivingSoftwareRealization
+        to DE4SDV_SDVPlatformStack::SDVPlatformStack::applicationMiddlewareAdapter::autoE2EToSCORE;
     #FeatureBinding dependency driverAssistanceSubjectBinding
         from DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem
         to SDVProductLineFeatureTree::platformStack::visionPilot;

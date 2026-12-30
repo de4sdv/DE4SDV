@@ -1557,10 +1557,14 @@ def test_shared_assets_do_not_restate_the_driving_monitor_or_display_selection()
     assert ("visionPilot",) in suppliers and (_ADAPTER, "visionPilotToSCORE") in suppliers
 
     clients = member_references("DE4SDV_DriverAssistanceSystem", {"candidateDriverAssistanceSystem"})
+    clients |= member_references("DE4SDV_ClosedLoopDrivingSystem", {"candidateDrivingSystem"})
+    clients |= member_references("DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization",
+                                {"ClosedLoopDrivingSoftwareRealization"})
     clients |= member_references("DE4SDV_ODDMonitoringSystem", {"oddComplianceMonitorSystem"})
     clients |= member_references("DE4SDV_HmiDisplaySystem", {"hmiDisplaySystem"})
     shared = ROOT / "textual-notation-of-model/packages/shared-assets"
-    for stem in ("adas-ad/driver_assistance", "adas-ad/odd_monitoring", "hmi/hmi_display"):
+    for stem in ("adas-ad/closed_loop_driving", "adas-ad/driver_assistance",
+                 "adas-ad/odd_monitoring", "hmi/hmi_display"):
         requirements = _code(shared / f"{stem}_needs_requirements.sysml")
         [owner] = re.findall(r"\bpackage\s+(\w+)\s*\{", requirements)
         rows = re.findall(r"\brequirement\s+<'(REQ-[^']+)'>\s+(\w+)\s*:", requirements)
@@ -1572,7 +1576,7 @@ def test_shared_assets_do_not_restate_the_driving_monitor_or_display_selection()
     allowed = Counter((tuple(d.client.split("::")), tuple(s.split("::")))
                       for d in links if d.metadata in {"FeatureBinding", "DerivedVariantBinding"}
                       and tuple(d.client.split("::")) in clients for s in d.suppliers)
-    assert sum(allowed.values()) == 9
+    assert sum(allowed.values()) == 12
     for path in sorted(p for root in REVIEWED_ROOTS for p in (ROOT / root).rglob("*.sysml")):
         for client, supplier in dependency_ends(_raw(path)):
             if client not in clients:
@@ -1593,6 +1597,8 @@ def test_the_display_and_driving_bindings_keep_their_distinct_premises() -> None
     delivery = f"{_STACK}::guestDeliveryEndpoint::scoreToAAOS"
     cockpit = f"{_STACK}::cockpitDisplayEndpoint::visionPilotAAOS"
     direct = {
+        "DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem": f"{group}::autoE2E",
+        "DE4SDV_ClosedLoopDrivingNeedsRequirements::reqPlansAndCommandsOverSCORE": f"{group}::eclipseSCORE",
         "DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem": f"{group}::visionPilot",
         "DE4SDV_ODDMonitoringSystem::oddComplianceMonitorSystem": f"{group}::visionPilot",
         f"{driving}::reqDrivingCommandOverSCORE": f"{group}::eclipseSCORE",
@@ -1600,6 +1606,8 @@ def test_the_display_and_driving_bindings_keep_their_distinct_premises() -> None
         f"{driving}::reqWithholdWarningRequest": f"{group}::guestAndroidSDV",
     }
     pairs = {
+        "DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization::ClosedLoopDrivingSoftwareRealization":
+            f"{_STACK}::{_ADAPTER}::autoE2EToSCORE",
         "DE4SDV_HmiDisplaySystem::hmiDisplaySystem": cockpit,
         f"{driving}::reqWarningRequestBeforeEmergencyBraking": delivery,
         f"{driving}::reqWarningRequestOverSCORE": delivery,
