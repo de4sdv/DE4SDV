@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "73cc7f2b25243005daf8ef1d7781367c0d1d4278a4d04909023d805f3036c4ab",
+    "content_sha256": "1f6a9a941ba68ea9347c1829342f934009aa0effb275521bcdcaea0215de90bc",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "dd2eb8aae07f0eab3699286cd05bb53220132c54d735f53f8e9c0460c7b2acae"
+    "sha256": "4232f51fc62e86b445fe1b22bbc71b23fb4d72ab4ad013699104a5b081be65cd"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -864,6 +864,33 @@
             "element_id": "01c24551-6a90-5b5e-a730-5d80b95f4943",
             "inactive_elements": [
               {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
+              {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
                 "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
@@ -1236,6 +1263,33 @@
             "element_id": "4cb14e8b-0ba2-5712-8ff7-2352425e0df3",
             "inactive_elements": [
               {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
+              {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
                 "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
@@ -1384,9 +1438,1089 @@
             "valid": true
           },
           {
-            "active_elements": [],
-            "active_requirements": [],
-            "active_verification_cases": [],
+            "active_elements": [
+              {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              }
+            ],
+            "active_requirements": [
+              {
+                "binding_mode": "subject",
+                "element_id": "eb82d6d9-9959-56e0-8a27-1171e84fc0a1",
+                "kind": "RequirementUsage",
+                "name": "reqPlanEachStep",
+                "short_name": "REQ-DRIVING-001",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "4f8e7f74-9809-5e4b-8c6a-cc9991b47df6",
+                "kind": "RequirementUsage",
+                "name": "reqPlansByCheckpointInference",
+                "short_name": "REQ-DRIVING-002",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "27a1a576-9c2e-5b88-85ba-d8de7bd1d67d",
+                "kind": "RequirementUsage",
+                "name": "reqCameraImagesInCheckpointForm",
+                "short_name": "REQ-DRIVING-003",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "607e761a-9ea5-5666-9082-3f64bbcfda84",
+                "kind": "RequirementUsage",
+                "name": "reqCameraHistory",
+                "short_name": "REQ-DRIVING-004",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "fcb2ca82-3e1d-5b6a-84a6-c78a27dd1a0d",
+                "kind": "RequirementUsage",
+                "name": "reqProjectionOperators",
+                "short_name": "REQ-DRIVING-005",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "6160e0e5-0cda-5805-8aaa-1ae8fff4c67d",
+                "kind": "RequirementUsage",
+                "name": "reqMapContextRaster",
+                "short_name": "REQ-DRIVING-006",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "553c6f66-2461-5107-8be0-c666d9e0a4ec",
+                "kind": "RequirementUsage",
+                "name": "reqRouteMaskRaster",
+                "short_name": "REQ-DRIVING-007",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "a756d3c5-6c47-57e3-8fc3-fb8b1c0c9a9c",
+                "kind": "RequirementUsage",
+                "name": "reqEgoMotionHistory",
+                "short_name": "REQ-DRIVING-008",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "9f932625-ad04-5f07-a461-314a51d20f40",
+                "kind": "RequirementUsage",
+                "name": "reqHoldUntilHistoriesComplete",
+                "short_name": "REQ-DRIVING-009",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "f78f25dc-0ac7-5418-a961-019f233d4c6c",
+                "kind": "RequirementUsage",
+                "name": "reqHistoriesFromCapturedInputs",
+                "short_name": "REQ-DRIVING-010",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "dff5eeaa-c337-5162-9f68-8abab13f0eb7",
+                "kind": "RequirementUsage",
+                "name": "reqCommandsFromNewestValidPlan",
+                "short_name": "REQ-DRIVING-011",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "085f3f39-0426-5d86-aca8-d5b9800da2bf",
+                "kind": "RequirementUsage",
+                "name": "reqCommandsWithinActuationLimits",
+                "short_name": "REQ-DRIVING-012",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "7a09387d-462c-5c84-a98c-5ddcfe50d3cf",
+                "kind": "RequirementUsage",
+                "name": "reqPlanWithinPlanningPeriod",
+                "short_name": "REQ-DRIVING-013",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "9506b2fc-5f5b-5ee1-a9c4-e8cd5583bdd5",
+                "kind": "RequirementUsage",
+                "name": "reqPublishPlans",
+                "short_name": "REQ-DRIVING-015",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "26ef6615-a726-53e1-a4a8-d56ab378e147",
+                "kind": "RequirementUsage",
+                "name": "reqPublishVehicleState",
+                "short_name": "REQ-DRIVING-016",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "ddc16493-6e2f-5b4c-9376-6210e762ab73",
+                "kind": "RequirementUsage",
+                "name": "reqPublishHealthPeriodically",
+                "short_name": "REQ-DRIVING-017",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "640e7b15-8026-5e13-a17b-af9c58353e1f",
+                "kind": "RequirementUsage",
+                "name": "reqPlansIndependentOfObservation",
+                "short_name": "REQ-DRIVING-018",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "49085d56-4130-56fe-a93a-3ff7757c7be1",
+                "kind": "RequirementUsage",
+                "name": "reqPlanningTimeIndependentOfObservation",
+                "short_name": "REQ-DRIVING-019",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "df6c8f3c-f450-5caa-b7e4-fa081843cfdf",
+                "kind": "RequirementUsage",
+                "name": "reqStopResponseDeceleration",
+                "short_name": "REQ-DRIVING-020",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "5b875355-3cdf-53bb-bb8f-bad2cc54f00e",
+                "kind": "RequirementUsage",
+                "name": "reqStopResponseSteeringHeld",
+                "short_name": "REQ-DRIVING-021",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "19eaa6de-4fc6-5396-954e-8c9a09833a4c",
+                "kind": "RequirementUsage",
+                "name": "reqStandstillAfterStop",
+                "short_name": "REQ-DRIVING-022",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "1890a49c-7b4a-5bba-848e-06139f7a30ac",
+                "kind": "RequirementUsage",
+                "name": "reqStopOnDegradedCameraImages",
+                "short_name": "REQ-DRIVING-023",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "d3acc596-69a4-54b6-b076-871cb42380f0",
+                "kind": "RequirementUsage",
+                "name": "reqStopOnDegradedMotion",
+                "short_name": "REQ-DRIVING-024",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "424362df-73ca-5dbb-95cc-f2e94eb5d20b",
+                "kind": "RequirementUsage",
+                "name": "reqStopOnDegradedRoute",
+                "short_name": "REQ-DRIVING-025",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "a6f75c50-2b02-520e-a790-99ba279551be",
+                "kind": "RequirementUsage",
+                "name": "reqStopOnStalePlan",
+                "short_name": "REQ-DRIVING-026",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "0520dae8-a120-5752-a01d-d0ad19978794",
+                "kind": "RequirementUsage",
+                "name": "reqStopOnInvalidPlan",
+                "short_name": "REQ-DRIVING-027",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "649ed80b-0b9b-5bc4-8d14-5e5315b30461",
+                "kind": "RequirementUsage",
+                "name": "reqStopOnLostCommands",
+                "short_name": "REQ-DRIVING-028",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "c44a6b23-e061-5692-8a70-9f93e89710ec",
+                "kind": "RequirementUsage",
+                "name": "reqPublishStop",
+                "short_name": "REQ-DRIVING-029",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "c3aeebd7-7c16-538f-a6e5-12df73180741",
+                "kind": "RequirementUsage",
+                "name": "reqStampInputs",
+                "short_name": "REQ-DRIVING-030",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "3a21c649-d292-501c-86b8-a52e4ea131c0",
+                "kind": "RequirementUsage",
+                "name": "reqStampPlans",
+                "short_name": "REQ-DRIVING-031",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "120a75ce-e69f-5766-811b-ce36e7fdcfb2",
+                "kind": "RequirementUsage",
+                "name": "reqStampCommands",
+                "short_name": "REQ-DRIVING-032",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "bf62d2bc-e6e2-5100-a942-71a8d5a6a1cb",
+                "kind": "RequirementUsage",
+                "name": "reqRecordRunIdentity",
+                "short_name": "REQ-DRIVING-033",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "afb327d7-4892-50a1-945d-136aaa1137ae",
+                "kind": "RequirementUsage",
+                "name": "reqPlansNameRunRecord",
+                "short_name": "REQ-DRIVING-034",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding_mode": "subject",
+                "element_id": "3074a5e7-83e1-5425-9d72-898f1a0cc4a5",
+                "kind": "RequirementUsage",
+                "name": "reqRefuseUnpinnedCheckpoint",
+                "short_name": "REQ-DRIVING-035",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              }
+            ],
+            "active_verification_cases": [
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "893293f4-25e4-52bd-9cb4-32c15880f29d",
+                "kind": "VerificationCaseDefinition",
+                "name": "PlanPerStepVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlanEachStep"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "fa2d4f2f-c45d-5aa7-9929-347b52663a71",
+                "kind": "VerificationCaseDefinition",
+                "name": "PlanByCheckpointInferenceVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlansByCheckpointInference"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "765a7021-479d-5277-805d-dec4389be7a7",
+                "kind": "VerificationCaseDefinition",
+                "name": "CameraImagesInCheckpointFormVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqCameraImagesInCheckpointForm"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "80292802-0239-5254-8332-204e8d4c07a1",
+                "kind": "VerificationCaseDefinition",
+                "name": "CameraHistoryVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqCameraHistory"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "17478ba6-db30-5bb6-84eb-89e593441752",
+                "kind": "VerificationCaseDefinition",
+                "name": "ProjectionOperatorsVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqProjectionOperators"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "f6668577-a323-5bbb-8e48-e281407faeb3",
+                "kind": "VerificationCaseDefinition",
+                "name": "MapContextRasterVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqMapContextRaster"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "28182d74-e30f-55a8-9376-87c7b14fcd56",
+                "kind": "VerificationCaseDefinition",
+                "name": "RouteMaskRasterVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRouteMaskRaster"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "c8afa81c-e2bc-5268-8e4f-eebea8f8ebb2",
+                "kind": "VerificationCaseDefinition",
+                "name": "EgoMotionHistoryVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqEgoMotionHistory"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "69647dd4-117b-5606-83ae-6559d31c24d4",
+                "kind": "VerificationCaseDefinition",
+                "name": "HoldUntilHistoriesCompleteVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqHoldUntilHistoriesComplete"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "622d6c7d-423d-5467-bb41-82d2ad70833b",
+                "kind": "VerificationCaseDefinition",
+                "name": "HistoriesFromCapturedInputsVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqHistoriesFromCapturedInputs"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "debcac9f-32b8-5959-b500-7ba273a17936",
+                "kind": "VerificationCaseDefinition",
+                "name": "CommandsFromNewestValidPlanVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqCommandsFromNewestValidPlan"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "a3965c83-472c-5e1b-97b2-5c3eb2d34a9b",
+                "kind": "VerificationCaseDefinition",
+                "name": "CommandsWithinActuationLimitsVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqCommandsWithinActuationLimits"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "2852e960-1e4e-5b5e-8609-bfa7757a45c2",
+                "kind": "VerificationCaseDefinition",
+                "name": "PlanWithinPlanningPeriodVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlanWithinPlanningPeriod"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "2b7caf49-4e94-515d-9e76-76ef534035d4",
+                "kind": "VerificationCaseDefinition",
+                "name": "PlansAndCommandsOverSCOREVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlansAndCommandsOverSCORE"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "43675d5a-ea21-5286-b907-d1ae28253064",
+                "kind": "VerificationCaseDefinition",
+                "name": "PublishPlansVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPublishPlans"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "9bd21f0f-a990-5284-9bcd-0fbf7a2a7c98",
+                "kind": "VerificationCaseDefinition",
+                "name": "PublishVehicleStateVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPublishVehicleState"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "e4ceba49-4e62-59ff-b105-90e8b30c5596",
+                "kind": "VerificationCaseDefinition",
+                "name": "PublishHealthPeriodicallyVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPublishHealthPeriodically"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "ab3ce435-b051-5fea-8f92-f74256817cb2",
+                "kind": "VerificationCaseDefinition",
+                "name": "PlansIndependentOfObservationVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlansIndependentOfObservation"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "99740194-a18c-56d6-b0e2-bc40c6d855a5",
+                "kind": "VerificationCaseDefinition",
+                "name": "PlanningTimeIndependentOfObservationVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlanningTimeIndependentOfObservation"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "16b9364d-3fac-5d55-a24e-4f33363c924a",
+                "kind": "VerificationCaseDefinition",
+                "name": "StopResponseDecelerationVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopResponseDeceleration"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "3b41152e-ed1f-5f10-b3d9-6b294dd4ca7d",
+                "kind": "VerificationCaseDefinition",
+                "name": "StopResponseSteeringHeldVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopResponseSteeringHeld"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "1811c2c8-ed65-5ed4-b6a1-fa8000a90c65",
+                "kind": "VerificationCaseDefinition",
+                "name": "StandstillAfterStopVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStandstillAfterStop"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "c568026c-87ca-5264-8ae6-19d441458e3f",
+                "kind": "VerificationCaseDefinition",
+                "name": "StopOnDegradedCameraImagesVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopOnDegradedCameraImages"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "1d17abc3-fce4-5333-8f6b-48f1c92985e8",
+                "kind": "VerificationCaseDefinition",
+                "name": "StopOnDegradedMotionVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopOnDegradedMotion"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "7838818b-3d13-5b4d-affd-51d97d255f81",
+                "kind": "VerificationCaseDefinition",
+                "name": "StopOnDegradedRouteVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopOnDegradedRoute"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "ea28f362-d1b0-54f0-b2bf-ba3eda6f12fa",
+                "kind": "VerificationCaseDefinition",
+                "name": "StopOnStalePlanVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopOnStalePlan"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "612f643f-3738-5760-accc-4fc2aed7881f",
+                "kind": "VerificationCaseDefinition",
+                "name": "StopOnInvalidPlanVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopOnInvalidPlan"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "32aafd4c-1d47-5ea9-9c30-cd514f46f0bd",
+                "kind": "VerificationCaseDefinition",
+                "name": "StopOnLostCommandsVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopOnLostCommands"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "f4897490-a225-59e0-ad03-48b868b3d9d5",
+                "kind": "VerificationCaseDefinition",
+                "name": "PublishStopVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPublishStop"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "02832fe9-0e48-5489-aa17-020da81a127c",
+                "kind": "VerificationCaseDefinition",
+                "name": "StampInputsVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStampInputs"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "805e785d-22c9-5600-bf87-7f40988a3807",
+                "kind": "VerificationCaseDefinition",
+                "name": "StampPlansVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStampPlans"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "bf2c9b51-326b-52c3-acdc-e8975bd2c882",
+                "kind": "VerificationCaseDefinition",
+                "name": "StampCommandsVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStampCommands"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "166a776e-fdd6-54ee-a60e-8d2945a964ab",
+                "kind": "VerificationCaseDefinition",
+                "name": "RecordRunIdentityVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRecordRunIdentity"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "15247582-3da4-5b71-95b2-9ce8eb6935a6",
+                "kind": "VerificationCaseDefinition",
+                "name": "PlansNameRunRecordVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlansNameRunRecord"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "9dcd10a4-e8f7-5239-a138-69a909c512db",
+                "kind": "VerificationCaseDefinition",
+                "name": "RefuseUnpinnedCheckpointVerification",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRefuseUnpinnedCheckpoint"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "10751ef6-9dfa-5d58-9fb2-bc093699a236",
+                "kind": "VerificationCaseUsage",
+                "name": "planPerStepVerification",
+                "short_name": "VC-DRIVING-001",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlanEachStep"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "abdc4e24-3077-52c1-9a1c-df60bcd5abc4",
+                "kind": "VerificationCaseUsage",
+                "name": "planByCheckpointInferenceVerification",
+                "short_name": "VC-DRIVING-002",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlansByCheckpointInference"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "a5ae35ea-e92b-5299-bd3b-d00069a7816b",
+                "kind": "VerificationCaseUsage",
+                "name": "cameraImagesInCheckpointFormVerification",
+                "short_name": "VC-DRIVING-003",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqCameraImagesInCheckpointForm"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "4ff9eac8-58a8-5015-b361-a09bafbee06c",
+                "kind": "VerificationCaseUsage",
+                "name": "cameraHistoryVerification",
+                "short_name": "VC-DRIVING-004",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqCameraHistory"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "1f7b056f-8cfa-5792-92f1-5451e2abf77b",
+                "kind": "VerificationCaseUsage",
+                "name": "projectionOperatorsVerification",
+                "short_name": "VC-DRIVING-005",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqProjectionOperators"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "2001acf6-70cf-53af-85ad-6b3bead68cff",
+                "kind": "VerificationCaseUsage",
+                "name": "mapContextRasterVerification",
+                "short_name": "VC-DRIVING-006",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqMapContextRaster"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "3a61cf04-1ecc-5bbe-9781-9d988e429753",
+                "kind": "VerificationCaseUsage",
+                "name": "routeMaskRasterVerification",
+                "short_name": "VC-DRIVING-007",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRouteMaskRaster"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "08b5e634-036c-5344-8d9f-93c28e9d211c",
+                "kind": "VerificationCaseUsage",
+                "name": "egoMotionHistoryVerification",
+                "short_name": "VC-DRIVING-008",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqEgoMotionHistory"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "59af0ad1-3e8d-5b6d-879e-a2275efc8768",
+                "kind": "VerificationCaseUsage",
+                "name": "holdUntilHistoriesCompleteVerification",
+                "short_name": "VC-DRIVING-009",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqHoldUntilHistoriesComplete"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "b5f464c4-621d-5148-98ca-340994359206",
+                "kind": "VerificationCaseUsage",
+                "name": "historiesFromCapturedInputsVerification",
+                "short_name": "VC-DRIVING-010",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqHistoriesFromCapturedInputs"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "491e488e-64cf-5937-bfb1-8f303be612ce",
+                "kind": "VerificationCaseUsage",
+                "name": "commandsFromNewestValidPlanVerification",
+                "short_name": "VC-DRIVING-011",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqCommandsFromNewestValidPlan"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "99b7bcf4-391e-5ba6-829d-f54a3dc70b55",
+                "kind": "VerificationCaseUsage",
+                "name": "commandsWithinActuationLimitsVerification",
+                "short_name": "VC-DRIVING-012",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqCommandsWithinActuationLimits"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "4465c4e9-3082-5a6f-be87-7216a8836022",
+                "kind": "VerificationCaseUsage",
+                "name": "planWithinPlanningPeriodVerification",
+                "short_name": "VC-DRIVING-013",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlanWithinPlanningPeriod"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "3eaac87e-4faa-548e-9875-4aadbfbac8ea",
+                "kind": "VerificationCaseUsage",
+                "name": "plansAndCommandsOverSCOREVerification",
+                "short_name": "VC-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlansAndCommandsOverSCORE"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "9fc96b9f-591b-5fd3-9d24-f9ab3bace946",
+                "kind": "VerificationCaseUsage",
+                "name": "publishPlansVerification",
+                "short_name": "VC-DRIVING-015",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPublishPlans"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "27636aa3-5d10-5194-8fe9-6b35c4f9845e",
+                "kind": "VerificationCaseUsage",
+                "name": "publishVehicleStateVerification",
+                "short_name": "VC-DRIVING-016",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPublishVehicleState"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "cd22a634-4c6a-55f5-a08a-093440b3d175",
+                "kind": "VerificationCaseUsage",
+                "name": "publishHealthPeriodicallyVerification",
+                "short_name": "VC-DRIVING-017",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPublishHealthPeriodically"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "070ebd7f-2ba0-5a84-a354-0250101c84a7",
+                "kind": "VerificationCaseUsage",
+                "name": "plansIndependentOfObservationVerification",
+                "short_name": "VC-DRIVING-018",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlansIndependentOfObservation"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "df8bf2a9-fdb4-599d-8cb2-04e0d3433dd5",
+                "kind": "VerificationCaseUsage",
+                "name": "planningTimeIndependentOfObservationVerification",
+                "short_name": "VC-DRIVING-019",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlanningTimeIndependentOfObservation"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "ca5e7758-bdbd-56f4-8337-9758f4c71c07",
+                "kind": "VerificationCaseUsage",
+                "name": "stopResponseDecelerationVerification",
+                "short_name": "VC-DRIVING-020",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopResponseDeceleration"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "7dd80042-7ce8-58f3-b0ec-c99bac0b3717",
+                "kind": "VerificationCaseUsage",
+                "name": "stopResponseSteeringHeldVerification",
+                "short_name": "VC-DRIVING-021",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopResponseSteeringHeld"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "9f68dc36-e6c7-51bf-94b0-eef366800070",
+                "kind": "VerificationCaseUsage",
+                "name": "standstillAfterStopVerification",
+                "short_name": "VC-DRIVING-022",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStandstillAfterStop"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "29955237-6abe-58c4-8f8e-b4257837dece",
+                "kind": "VerificationCaseUsage",
+                "name": "stopOnDegradedCameraImagesVerification",
+                "short_name": "VC-DRIVING-023",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopOnDegradedCameraImages"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "dc6cb3c7-4ed8-53f7-ba49-c52c6f8092b5",
+                "kind": "VerificationCaseUsage",
+                "name": "stopOnDegradedMotionVerification",
+                "short_name": "VC-DRIVING-024",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopOnDegradedMotion"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "b3c4722d-8caa-50e6-9bf0-b983b09429c6",
+                "kind": "VerificationCaseUsage",
+                "name": "stopOnDegradedRouteVerification",
+                "short_name": "VC-DRIVING-025",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopOnDegradedRoute"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "c3f03f35-182e-5f85-84e4-4cfdf06d6037",
+                "kind": "VerificationCaseUsage",
+                "name": "stopOnStalePlanVerification",
+                "short_name": "VC-DRIVING-026",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopOnStalePlan"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "9c260782-980c-5eb5-83b7-a13d22384d83",
+                "kind": "VerificationCaseUsage",
+                "name": "stopOnInvalidPlanVerification",
+                "short_name": "VC-DRIVING-027",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopOnInvalidPlan"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "9c79bf02-0a0c-5f3b-a54d-c43a1b119991",
+                "kind": "VerificationCaseUsage",
+                "name": "stopOnLostCommandsVerification",
+                "short_name": "VC-DRIVING-028",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStopOnLostCommands"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "0d564873-d115-5479-9ae3-194d8796a5b0",
+                "kind": "VerificationCaseUsage",
+                "name": "publishStopVerification",
+                "short_name": "VC-DRIVING-029",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPublishStop"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "7fbf8dda-f35f-581c-b66a-19b31c219d8f",
+                "kind": "VerificationCaseUsage",
+                "name": "stampInputsVerification",
+                "short_name": "VC-DRIVING-030",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStampInputs"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "baf90a1c-cb6b-51b8-9af4-22ff0aea84cd",
+                "kind": "VerificationCaseUsage",
+                "name": "stampPlansVerification",
+                "short_name": "VC-DRIVING-031",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStampPlans"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "8f9d0ce7-cd48-53d0-bec8-891e06e4454b",
+                "kind": "VerificationCaseUsage",
+                "name": "stampCommandsVerification",
+                "short_name": "VC-DRIVING-032",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqStampCommands"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "ca4455b4-bbc5-547d-8812-3c94cd1a9d9b",
+                "kind": "VerificationCaseUsage",
+                "name": "recordRunIdentityVerification",
+                "short_name": "VC-DRIVING-033",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRecordRunIdentity"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "0b700b06-7543-553d-83a3-df6e9e317db8",
+                "kind": "VerificationCaseUsage",
+                "name": "plansNameRunRecordVerification",
+                "short_name": "VC-DRIVING-034",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqPlansNameRunRecord"
+                ]
+              },
+              {
+                "binding_mode": "verified-requirement",
+                "element_id": "795f3b75-b38e-55b0-b361-55194c983e22",
+                "kind": "VerificationCaseUsage",
+                "name": "refuseUnpinnedCheckpointVerification",
+                "short_name": "VC-DRIVING-035",
+                "source": "textual-notation-of-model/packages/shared-assets/verification/closed_loop_driving_verification_evidence.sysml",
+                "verified_requirements": [
+                  "reqRefuseUnpinnedCheckpoint"
+                ]
+              }
+            ],
             "admission": {
               "admitted": false,
               "alternative": "scoreIntegrated",
@@ -3018,7 +4152,35 @@
             ],
             "description": "The driver-assistance reference configuration uses one SoC.\nVisionPilot uses Eclipse S-CORE on the main Linux system,\nwhich is also the KVM host. The AAOS SDV guest under KVM gives\nthe collision warning on a display. Camera only:\nVisionPilot reads one front-camera image, so LiDAR and radar\nare absent (C014 requires the camera and leaves the others\nselectable). Vehicle-target AEBS only (no pedestrian or\nbicycle detection). It selects adaptive cruise control and\nlane-keep assist: VisionPilot runs a speed-following and a\nlane-keeping function, which no case of INC-DRIVING-002\njudges.",
             "element_id": "a8a52ceb-4747-546c-a21f-e5bb21220c8f",
-            "inactive_elements": [],
+            "inactive_elements": [
+              {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              }
+            ],
             "optional_resolutions": [],
             "projection_name": "DriverAssistanceVisionPilotSCOREReference",
             "reasons": [],
@@ -3483,6 +4645,33 @@
             "description": "Parity probe catalogue-only-adaptive-cruise-control. Adaptive\ncruise control enabled, a catalogue option without a governed\nelement.",
             "element_id": "78e84e25-4e3a-5583-a288-160fbadb2ea3",
             "inactive_elements": [
+              {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
               {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
@@ -4187,6 +5376,33 @@
             "element_id": "9a3fb85e-9957-5ba1-90f8-a5d2a7ee8582",
             "inactive_elements": [
               {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
+              {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
                 "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
@@ -4548,6 +5764,33 @@
             "description": "Parity probe ug-09-autosar-acrn. AUTOSAR Adaptive with the ACRN\nhypervisor, on Linux.",
             "element_id": "f14629b3-347d-5b78-92d0-e4986e314f64",
             "inactive_elements": [
+              {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
               {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
@@ -5123,6 +6366,33 @@
             "element_id": "f1512a2e-d407-539d-a072-f2cfd8480c8b",
             "inactive_elements": [
               {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
+              {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
                 "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
@@ -5647,6 +6917,33 @@
             "element_id": "666d406c-c331-5cd2-8e04-a5feaf3b13c2",
             "inactive_elements": [
               {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
+              {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
                 "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
@@ -6015,6 +7312,33 @@
             "description": "Parity probe derived-set-mixed. No middleware, with KVM and an\nAAOS SDV guest, which mixes the realizations of both integration\nmodes. Until INC-MW-011 phase 9 it selected Android SDV on Linux\nwithout a hypervisor; the AAOS SDV partner now needs the guest\n(C009), and a guest needs a hypervisor (C007).",
             "element_id": "35e9d0a3-a1fa-50a2-8ab0-adf3a250f0b7",
             "inactive_elements": [
+              {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
               {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
@@ -6915,6 +8239,33 @@
             "element_id": "c0d7ffe8-db7a-5494-b29c-baeb95019c1a",
             "inactive_elements": [
               {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
+              {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
                 "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
@@ -7279,6 +8630,33 @@
             "description": "Parity probe ug-10-openpilot-no-middleware. Openpilot without\nmiddleware.",
             "element_id": "5ee232af-4baf-5fcd-94e0-c8da8ebadbf4",
             "inactive_elements": [
+              {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
               {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
@@ -7646,6 +9024,33 @@
             "element_id": "3709ca4b-c011-5789-9d37-7d194617837d",
             "inactive_elements": [
               {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
+              {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
                 "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
@@ -8002,6 +9407,33 @@
             "description": "Parity probe ug-10-vehicle-target-aebs-false. The common\nvehicle-target AEBS capability switched off, which a bill of\nfeatures could state and a PLEML configuration cannot, because\ncommon content has no feature. It selects the HMI display, common\ncontent of every member since ADR 0026, so it still probes only\nthe common vehicle-target AEBS switched off.",
             "element_id": "0cf0519e-2863-54a5-9b96-b7c6df5bb524",
             "inactive_elements": [
+              {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
               {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
@@ -8367,6 +9799,33 @@
             "element_id": "e4b7316b-9878-5127-af74-e525e518be3a",
             "inactive_elements": [
               {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
+              {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
                 "element_id": "98a24beb-071c-5420-b184-8f7342ee5856",
@@ -8730,6 +10189,33 @@
             "description": "The S-CORE-integrated reference member (ADR 0023) uses one SoC.\nAutoware uses Eclipse S-CORE on the main Linux system, which\nis also the KVM host. The AAOS SDV guest under KVM shows the HMI\non a display. Vehicle-target AEBS only (no pedestrian/bicycle\ndetection).",
             "element_id": "935078fc-afd7-56f8-8510-d578c2c19b8b",
             "inactive_elements": [
+              {
+                "binding": "closedLoopTransportBinding",
+                "binding_mode": "direct+subject",
+                "element_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+                "kind": "RequirementUsage",
+                "name": "reqPlansAndCommandsOverSCORE",
+                "short_name": "REQ-DRIVING-014",
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
+              },
+              {
+                "binding": "closedLoopSoftwareBinding",
+                "binding_mode": "derived-variant",
+                "element_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+                "kind": "PartDefinition",
+                "name": "ClosedLoopDrivingSoftwareRealization",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+              },
+              {
+                "binding": "closedLoopDrivingSubjectBinding",
+                "binding_mode": "direct",
+                "element_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+                "kind": "PartUsage",
+                "name": "candidateDrivingSystem",
+                "short_name": null,
+                "source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+              },
               {
                 "binding": "drivingCommandDetectionBinding",
                 "binding_mode": "direct+subject",
@@ -9661,6 +11147,23 @@
         ],
         "derived_variant_bindings": [
           {
+            "binding": "closedLoopSoftwareBinding",
+            "derived_variant": "autoE2EToSCORE",
+            "derived_variant_id": "1081802d-e6bd-56c6-bcd8-08577694547f",
+            "derived_variation": "applicationMiddlewareAdapter",
+            "derived_variation_id": "e7b72568-3ba4-511f-a74e-5214ef39c53b",
+            "element_id": "58227da9-5380-5e3c-859f-e268e413ddd4",
+            "is_optional": false,
+            "projection_owner": null,
+            "relative_path": null,
+            "relative_path_kinds": null,
+            "target_id": "dffc1475-1abd-5b35-9b24-8603f0ea98f2",
+            "target_kind": "PartDefinition",
+            "target_name": "ClosedLoopDrivingSoftwareRealization",
+            "target_short_name": null,
+            "target_source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+          },
+          {
             "binding": "cockpitDisplaySubjectBinding",
             "derived_variant": "visionPilotAAOS",
             "derived_variant_id": "f7123bb2-3a84-5c93-bb5b-b53799da9fc7",
@@ -9731,6 +11234,22 @@
         ],
         "element_bindings": [
           {
+            "binding": "closedLoopDrivingSubjectBinding",
+            "element_id": "ea60a688-43f9-5f96-a9b9-864a4324f71c",
+            "feature": "platformStack.autoE2E",
+            "feature_id": "4d1ef595-0486-5c73-9d87-76778b3d3f5e",
+            "feature_short_name": "F-PLATFORM-VEHICLE-APPLICATION-AUTOE2E",
+            "is_optional": false,
+            "projection_owner": null,
+            "relative_path": null,
+            "relative_path_kinds": null,
+            "target_id": "b2d7ec26-b3ae-50f3-867c-ab611eb3e068",
+            "target_kind": "PartUsage",
+            "target_name": "candidateDrivingSystem",
+            "target_short_name": null,
+            "target_source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml"
+          },
+          {
             "binding": "driverAssistanceSubjectBinding",
             "element_id": "317a5d90-335d-5263-88a5-9f617ef45a50",
             "feature": "platformStack.visionPilot",
@@ -9793,6 +11312,22 @@
             "target_name": "reqDrivingCommandOverSCORE",
             "target_short_name": "REQ-DRIVING-038",
             "target_source": "textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml"
+          },
+          {
+            "binding": "closedLoopTransportBinding",
+            "element_id": "1cd6ef60-0a7f-5b21-b010-afd075731649",
+            "feature": "platformStack.eclipseSCORE",
+            "feature_id": "75dfc3da-815c-5ec0-8d09-f82b8452f74f",
+            "feature_short_name": "F-PLATFORM-MIDDLEWARE-ECLIPSE-SCORE",
+            "is_optional": false,
+            "projection_owner": null,
+            "relative_path": null,
+            "relative_path_kinds": null,
+            "target_id": "993ae95d-16db-5146-a137-aa7e610814ba",
+            "target_kind": "RequirementUsage",
+            "target_name": "reqPlansAndCommandsOverSCORE",
+            "target_short_name": "REQ-DRIVING-014",
+            "target_source": "textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml"
           },
           {
             "binding": "warningRequestBinding",
@@ -10567,8 +12102,8 @@
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "f7512827958638f61ada27b3ab413f0a99ffa40a",
-    "executor_revision": "f7512827958638f61ada27b3ab413f0a99ffa40a"
+    "bundle_git_commit": "27d21bbfb919362d465417d7513d58f27725cec1",
+    "executor_revision": "27d21bbfb919362d465417d7513d58f27725cec1"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -10761,8 +12296,8 @@
     {
       "authority": "pleml-feature-model",
       "path": "model-based-product-line-engineering/feature-models/sdv_product_line.sysml",
-      "sha256": "52fe45c6a9128c7dfa772434ab1c3be8c2bab7f1c64d429d3cea43aafc63de11",
-      "size": 33862
+      "sha256": "0b51e0e4903b1528878456bbdb6bc14de565f00e40b654a0056598ac95fef559",
+      "size": 34532
     },
     {
       "authority": "pleml-feature-model",

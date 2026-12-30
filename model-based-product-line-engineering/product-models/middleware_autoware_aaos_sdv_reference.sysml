@@ -5,6 +5,15 @@
  * Shared-assets model: textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml
  * Shared-assets model SHA-256 (serialized): 7cd7a99e7e59016d82ba6955f4138c1b5250ce3b449894f7cfe5fc1f29a60da6
  * Shared-assets model variability SHA-256: 4030fbb9eec85008c13a7a89fba52dd06ac8fd5811eaccd75a6fd9d58a2cc64b
+ * Shared-assets model: textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_needs_requirements.sysml
+ * Shared-assets model SHA-256 (serialized): 6bb263aefd0e9c80d6d96d0bc229694b503f26be4efc61b60c3f60fd3877fc64
+ * Shared-assets model variability SHA-256: 91eb6760163213a2a3fc6ace6702da45a5735a45e6c201d60d4b004456c1735e
+ * Shared-assets model: textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml
+ * Shared-assets model SHA-256 (serialized): bc8062c1e76e025dfe69d3df5603fe26d03b7ddabc57a784e903c8e330ac7d0b
+ * Shared-assets model variability SHA-256: 1373809f7bdd57ff63cffcdc69725ec8bb1e169dd3117fe1c1f6dad092aa1ef0
+ * Shared-assets model: textual-notation-of-model/packages/shared-assets/adas-ad/closed_loop_driving_system.sysml
+ * Shared-assets model SHA-256 (serialized): 9873dadcb9de120fab0a521fdee4ac4a9d220ec1386b29782296212a30284aa3
+ * Shared-assets model variability SHA-256: b14da26c9b6886e346a2bcffe1d094be2c1d764da5a3ab90bd290e50bddc949f
  * Shared-assets model: textual-notation-of-model/packages/shared-assets/adas-ad/driver_assistance_needs_requirements.sysml
  * Shared-assets model SHA-256 (serialized): 5022747825a00fb372eb6f7b035f8cd40255379701e278064365d1e777182cb4
  * Shared-assets model variability SHA-256: dfcccfa54abd27800801e91300ab9ca047704f169023e3ee40757be98616445c
@@ -21,12 +30,12 @@
  * Shared-assets model SHA-256 (serialized): 39e946bf477583170d12dd6092297074a42509aa822e0e7d583188ec39ad4f11
  * Shared-assets model variability SHA-256: ab51f2f4c2373d3d5ba3e7615aaa2d4223329536aef2e3f52fd5428a86820ff7
  * Receipt: model-based-product-line-engineering/feature-models/receipts/sdv_product_line.receipt.json
- * Receipt SHA-256: 9fb53c996b6dd5963197ac48dbf6c12a7cb29f0d88ff2e7e103324e2e7b00a9d
- * Elements SHA-256: dd2eb8aae07f0eab3699286cd05bb53220132c54d735f53f8e9c0460c7b2acae
+ * Receipt SHA-256: ba100bbe4a7a8425b1865789afd0e4909d8eb0b7ff200f4c949adae4a4c1f885
+ * Elements SHA-256: 4232f51fc62e86b445fe1b22bbc71b23fb4d72ab4ad013699104a5b081be65cd
  * Feature configuration: model-based-product-line-engineering/feature-configurations/middleware_autoware_aaos_sdv_reference.sysml (middlewareAutowareAAOSSDVReference)
  * Feature configuration SHA-256: 91ce409bf1c0846679d0fdf4a2cdcfaaa30afb0a7b88f082fd4f423237f16648
  * PLEML feature model: model-based-product-line-engineering/feature-models/sdv_product_line.sysml
- * PLEML feature model SHA-256: 52fe45c6a9128c7dfa772434ab1c3be8c2bab7f1c64d429d3cea43aafc63de11
+ * PLEML feature model SHA-256: 0b51e0e4903b1528878456bbdb6bc14de565f00e40b654a0056598ac95fef559
  * Composed PLEML sub-tree: model-based-product-line-engineering/feature-models/platform_stack.sysml
  * Composed PLEML sub-tree SHA-256: 7a3de61f015e05725c99cd4677dc6f686a3897420202844f6fd460cce50707a4
  * Composed PLEML sub-tree: model-based-product-line-engineering/feature-models/vehicle_capabilities.sysml
