@@ -1256,6 +1256,28 @@ A criterion that is derived from the regulation and met in simulation holds
 for the simulated configuration only. It is no statement about compliance or
 type approval.
 
+### When the application stops reporting a car ahead
+
+The [road encounter](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_following_operational_context.sysml)
+starts while the vehicle slows and the application still reports the car.
+Compare each row with and without a prior emergency brake request.
+
+| What the lead car does | What a missing report cannot establish |
+| --- | --- |
+| Stays in the path | That the obstruction has gone. |
+| Moves away along the lane | That there is enough space to continue. |
+| Moves and stops again | That an earlier opening still exists. |
+
+The [offline review](../../textual-notation-of-model/packages/shared-assets/verification/aebs_input_review_operational_context.sysml)
+asks a different question. Could the application access a particular observation
+when it read its input? For example, a replacement can arrive after the scheduled
+time but before the read. If both orders fit the records and change the answer,
+the engineer cannot tell. Incomplete evidence is a separate problem.
+
+Neither story changes the earlier scenarios or grants authority to resume driving.
+The vehicle team still owns command coordination (`GAP-VEHICLE-001`).
+Check startup before the first closed-loop command separately from driver assistance.
+
 ## Next obligation and execution limits
 
 The increment ended at its baseline decision. Use the Method Check of the
