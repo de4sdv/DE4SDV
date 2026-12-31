@@ -211,8 +211,15 @@ def test_auto_e2e_receipt_selects_the_closed_loop_requirements_and_their_cases()
         cases["VerificationCaseUsage", f"VC-DRIVING-{number:03}", usage, target] += 1
     source = REQUIREMENTS.relative_to(ROOT).as_posix()
     verification = SLICE.relative_to(ROOT).as_posix()
+    system = (ADAS / "closed_loop_driving_system.sysml").relative_to(ROOT).as_posix()
+    subject = [("PartUsage", "candidateDrivingSystem", "direct", "closedLoopDrivingSubjectBinding")]
     for row in rows:
         selected = row["valid"] and "platformStack.autoE2E" in row["selected"]
+        for inventory, included in (("active_elements", selected),
+                                    ("inactive_elements", row["valid"] and not selected)):
+            members = [(e["kind"], e["name"], e["binding_mode"], e["binding"]) for e in row[inventory]
+                       if e["source"] == system or e["name"] == "candidateDrivingSystem"]
+            assert members == (subject if included else []), (row["configuration"], inventory)
         actual = Counter((r["kind"], r["short_name"], r["name"], r["binding_mode"])
                          for r in row["active_requirements"] if r["source"] == source)
         verified = Counter((c["kind"], c["short_name"], c["name"], tuple(c["verified_requirements"]))
@@ -245,12 +252,23 @@ def test_visionpilot_retains_the_other_driving_monitor_and_display_cases() -> No
     groups = {"DRIVING": range(36, 45), "ODD": range(1, 14), "HMI": range(1, 11)}
     expected = Counter(f"REQ-{group}-{i:03}" for group, numbers in groups.items() for i in numbers)
     assert Counter(r["short_name"] for r in row["active_requirements"]) == expected
+    # A definition has no short name. Pair it with its own objective, not
+    # just the set of targets of all the definitions in the receipt.
     cases = Counter()
-    for requirement in row["active_requirements"]:
-        target = (requirement["name"],)
-        cases["VerificationCaseDefinition", None, target] += 1
-        cases["VerificationCaseUsage", requirement["short_name"].replace("REQ-", "VC-"), target] += 1
-    assert Counter((c["kind"], c["short_name"], tuple(c["verified_requirements"]))
+    targets = {r["short_name"].replace("REQ-", "VC-"): r["name"] for r in row["active_requirements"]}
+    for filename in ("driver_assistance_verification_evidence.sysml", "odd_monitoring_verification_evidence.sysml",
+                     "hmi_verification.sysml"):
+        path = SLICE.with_name(filename)
+        source = path.relative_to(ROOT).as_posix()
+        code = _code(path)
+        for key, usage, definition in re.findall(r"\bverification\s+<'(VC-[-\w]+)'>\s+(\w+)\s*:\s*(\w+)\s*\{", code):
+            body = _body(code, rf"\bverification\s+def\s+{re.escape(definition)}\s*\{{")
+            [target] = re.findall(r"\bverify\s+(\w+)\s*\{", body)
+            assert target == targets.pop(key), key
+            cases["VerificationCaseDefinition", None, definition, source, (target,)] += 1
+            cases["VerificationCaseUsage", key, usage, source, (target,)] += 1
+    assert not targets
+    assert Counter((c["kind"], c["short_name"], c["name"], c["source"], tuple(c["verified_requirements"]))
                    for c in row["active_verification_cases"]) == cases
 
 

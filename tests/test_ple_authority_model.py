@@ -1534,13 +1534,14 @@ def test_duplicate_selection_cannot_hide_behind_another_spelling(monkeypatch, su
 @pytest.mark.parametrize(("client", "supplier"), [
     ("ClosedLoopDrivingSoftwareRealization", "DE4SDV_SDVPlatformStack::AutoE2EStack"),
     ("ClosedLoopDrivingSoftwareRealization", "AutoE2EToSCOREAdapter"),
+    ("ClosedLoopDrivingSoftwareRealization::drivingAgent", f"{_STACK}::{_ADAPTER}::autoE2EToSCORE"),
     ("configuredProduct::drivingSoftware", f"{_STACK}::{_ADAPTER}::autoE2EToSCORE"),
     ("'DRIVING-CONFIG-001'::drivingSoftware::drivingAgent", "vehicleApplication::autoE2E"),
-], ids=["stack-type", "adapter-type", "adapter-variant", "application-variant"])
+], ids=["stack-type", "adapter-type", "realization-program", "adapter-variant", "application-variant"])
 def test_closed_loop_software_cannot_repeat_a_stack_selection(monkeypatch, client: str, supplier: str) -> None:
     original = _raw
     packages = ROOT / "textual-notation-of-model/packages"
-    if client == "ClosedLoopDrivingSoftwareRealization":
+    if client.split("::")[0] == "ClosedLoopDrivingSoftwareRealization":
         target = packages / "shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
     else:
         target = packages / "features/driving/closed_loop_driving_variability_configuration.sysml"
@@ -1606,9 +1607,10 @@ def test_shared_assets_do_not_restate_the_driving_monitor_or_display_selection()
     assert sum(allowed.values()) == 12
     for path in sorted(p for root in REVIEWED_ROOTS for p in (ROOT / root).rglob("*.sysml")):
         for client, supplier in dependency_ends(_raw(path)):
-            # Cover the configured role and its programs, including paths
-            # qualified by the product's short name or a file-local alias.
-            if client not in clients and "drivingSoftware" not in client:
+            # A program can be reached through the realization type or the
+            # configured role. Neither route may select the stack again.
+            software = {"drivingSoftware", "ClosedLoopDrivingSoftwareRealization"}
+            if client not in clients and software.isdisjoint(client):
                 continue
             if path == ROOT / family.model and allowed[client, supplier]:
                 allowed[client, supplier] -= 1
