@@ -23,8 +23,9 @@ Review the composites through the normal pull request and privileged validation 
 
 Each generated file records the digests of its receipt, of the receipt's
 elements, of its configuration, of its feature model and of its shared asset.
-Use `--format pleml` to reproduce the committed bytes. The default can
-still produce a flat projection for a model with only flat part choices.
+The default and `--format pleml` produce the same unified model. Use
+`--format legacy` only to request a flat projection for a model with
+only flat part choices.
 
 ```bash
 python tools/configure_variant.py \

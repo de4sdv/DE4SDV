@@ -212,12 +212,13 @@ def test_auto_e2e_receipt_selects_the_closed_loop_requirements_and_their_cases()
     source = REQUIREMENTS.relative_to(ROOT).as_posix()
     verification = SLICE.relative_to(ROOT).as_posix()
     system = (ADAS / "closed_loop_driving_system.sysml").relative_to(ROOT).as_posix()
-    subject = [("PartUsage", "candidateDrivingSystem", "direct", "closedLoopDrivingSubjectBinding")]
+    subject = [(system, "PartUsage", "candidateDrivingSystem", "direct", "closedLoopDrivingSubjectBinding")]
     for row in rows:
         selected = row["valid"] and "platformStack.autoE2E" in row["selected"]
         for inventory, included in (("active_elements", selected),
                                     ("inactive_elements", row["valid"] and not selected)):
-            members = [(e["kind"], e["name"], e["binding_mode"], e["binding"]) for e in row[inventory]
+            members = [(e["source"], e["kind"], e["name"], e["binding_mode"], e["binding"])
+                       for e in row[inventory]
                        if e["source"] == system or e["name"] == "candidateDrivingSystem"]
             assert members == (subject if included else []), (row["configuration"], inventory)
         actual = Counter((r["kind"], r["short_name"], r["name"], r["binding_mode"])

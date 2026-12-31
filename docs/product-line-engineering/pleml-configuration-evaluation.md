@@ -375,8 +375,9 @@ It attributes a choice to the subject only if the subject adds a condition.
 A requirement with only a short name follows its container but does not
 add a path for the writer to redefine.
 
-Use `--format pleml` to regenerate the committed product models. The
-`@FCFGB` annotation identifies the configuration and feature model.
+The default format (`auto`) and `--format pleml` both reproduce the
+committed product models. The `@FCFGB` annotation identifies the
+configuration and feature model.
 Admission is a separate decision in the receipt.
 
 Use `--format legacy` only for flat part models. One shared-assets document
@@ -384,10 +385,19 @@ can still contain an optional part or a nested selection. The flat writer
 cannot express those decisions or preserve a root other than a part
 definition. It also omits the lists of active requirements and verification
 cases. The configurator rejects legacy output when the model needs these
-decisions or either list has entries. The default (`auto`) selects the
-unified format when needed. It can still emit a flat projection.
+decisions or either list has entries.
 
-For unified output (`--format pleml` or automatic selection of that format),
+If a member imports a part by the configuration's projection name, declare
+that part as the first projection root. It keeps its name when you add a
+second root. For example, `Sample` stays `Sample` and a second part from
+`Sensors` becomes `Sample_Sensors`. The order of root declarations matters
+even when the writer prints requirements first.
+
+If a generated definition would hide a shared root, the writer names the
+root with its package, for example `Other::Sensors`. It rejects duplicate
+definition names and conflicts with a required package or `FCFGB`.
+
+For unified output (`auto` or `--format pleml`),
 the configurator checks `OnlyRedefinedFeatures` before it writes the model.
 Each projected root may redefine only the paths in its receipt and their
 enclosing usages. A `[0]` usage excludes its descendants. The writer checks
