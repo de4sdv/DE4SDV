@@ -108,6 +108,18 @@ How the catalogue was restated:
   (`tests/test_feature_model_docs.py`), and the viewer's Feature Configurator
   shows it.
 
+## Which driving system applies
+
+AutoE2E and VisionPilot can both use Eclipse S-CORE. The middleware alone
+does not select either driving system. `autoE2E` selects the subject
+`candidateDrivingSystem`. REQ-DRIVING-014 also needs `eclipseSCORE` for
+the transport of plans and commands. The software realization follows
+the adapter that the two selections derive, `autoE2EToSCORE`.
+
+REQ-DRIVING-018 and REQ-DRIVING-019 test whether the receiver can affect
+planning or control. They apply even when no receiver takes the data.
+Their comparison runs use AAOS SDV. They do not select a cockpit display.
+
 ## When the guest middleware matters
 
 An Android guest can run without AAOS SDV middleware. Two configurations

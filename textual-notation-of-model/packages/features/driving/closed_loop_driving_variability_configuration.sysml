@@ -18,9 +18,9 @@
  * required (C012, owner decision of 2026-11-02), Linux required (C013) and
  * the pairs with androidSDV, autosarAdaptive and noMiddleware excluded, and
  * one derivation rule that derives the adapter autoE2EToSCORE for the pair
- * with Eclipse S-CORE (owner decisions of 2026-11-06). This package links
- * the system of interest to that feature and to the two shared-asset
- * variants, as phase 5 promised.
+ * with Eclipse S-CORE (owner decisions of 2026-11-06). The feature model
+ * binds the driving system to AutoE2E and its software to the adapter.
+ * This package traces the configured programs to the selected stack.
  *
  * The configuration is valid and not admitted. It realizes the alternative
  * S-CORE Integrated with its derived realizations, and the receipt gives two
@@ -136,7 +136,7 @@ package DE4SDV_ClosedLoopDrivingVariabilityConfiguration {
      * publisher, gateway or observer behavior and no requirement
      * satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "9fb53c996b6dd5963197ac48dbf6c12a7cb29f0d88ff2e7e103324e2e7b00a9d";
+    attribute receiptSha256 : ScalarValues::String = "ba100bbe4a7a8425b1865789afd0e4909d8eb0b7ff200f4c949adae4a4c1f885";
   }
 
   dependency configuredDrivingSoftwareTrace
@@ -153,16 +153,6 @@ package DE4SDV_ClosedLoopDrivingVariabilityConfiguration {
   dependency configuredProductAdmissionGap
     from configuredProduct
     to DE4SDV_ClosedLoopDrivingSystem::gapProductLineAdmission;
-
-  dependency drivingSystemOnAutoE2EFeature
-    from ClosedLoopDrivingSoftwareRealization
-    to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::autoE2E;
-  dependency drivingSystemOnAutoE2EStackVariant
-    from ClosedLoopDrivingSoftwareRealization
-    to DE4SDV_SDVPlatformStack::AutoE2EStack;
-  dependency drivingSystemOnAutoE2EToSCOREAdapter
-    from ClosedLoopDrivingSoftwareRealization
-    to DE4SDV_SDVPlatformStack::AutoE2EToSCOREAdapter;
 
   comment drivingMemberCandidateExpressed
     about configuredProduct,

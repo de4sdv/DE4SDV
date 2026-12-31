@@ -794,6 +794,11 @@ the driving stack is a feature and requires the camera:
   the binding and the rule target: `autoE2E : AutoE2EStack` and
   `autoE2EToSCORE : AutoE2EToSCOREAdapter`. The adapter is the mw::com
   binding code of the three programs of Phase 8, no program of its own.
+- **Which requirements apply.** The feature model binds `candidateDrivingSystem`
+  to `autoE2E`. The 35 requirements follow that subject. REQ-DRIVING-014
+  also requires `eclipseSCORE`. The software realization follows the derived
+  adapter `autoE2EToSCORE`. Each verification case follows the requirement
+  it verifies. Selection does not mean that a case has run.
 - **The configuration.** `closedLoopDrivingAutoE2ESCOREReference` selects
   AutoE2E, Eclipse S-CORE, Linux and KVM on the main side. It selects Android
   with the AAOS SDV middleware in the guest, the camera alone, and the HMI

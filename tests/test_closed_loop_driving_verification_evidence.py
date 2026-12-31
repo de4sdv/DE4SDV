@@ -12,6 +12,7 @@ from __future__ import annotations
 import ast
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -34,6 +35,7 @@ BENCH_DEF = "ClosedLoopDrivingVerificationBench"
 RECORD = "RetainedDrivingRunEvidence"
 GAP = "GAP-DRIVING-009"
 CASE_COUNT = 35
+SDV_RECEIPT = ROOT / "model-based-product-line-engineering/feature-models/receipts/sdv_product_line.receipt.json"
 
 #: requirement number -> (scenario literal, or the literals in the order the usage names them; the bench phrase
 #: the case usage must state)
@@ -189,6 +191,85 @@ def test_each_requirement_of_the_increment_is_verified_by_exactly_one_case() -> 
         verified[number] = target
     assert verified == requirements, "every case verifies the requirement of its number and nothing else"
     assert len(set(verified.values())) == CASE_COUNT
+
+
+def test_auto_e2e_receipt_selects_the_closed_loop_requirements_and_their_cases() -> None:
+    """Check both case forms against the source, not just the size of the inventory."""
+    [model] = json.loads(SDV_RECEIPT.read_text(encoding="utf-8"))["evaluation"]["feature_models"]
+    rows = model["configurations"]
+    [reference] = [row for row in rows if row["configuration"] == "closedLoopDrivingAutoE2ESCOREReference"]
+    assert reference["valid"] and not reference["admission"]["admitted"]
+    assert "platformStack.autoE2E" in reference["selected"]
+    requirements, usages = _requirements(), _usages()
+    assert set(requirements) == set(usages) == set(range(1, CASE_COUNT + 1))
+    targets = Counter(("RequirementUsage", f"REQ-DRIVING-{n:03}", name,
+                       "direct+subject" if n == 14 else "subject") for n, name in requirements.items())
+    cases = Counter()
+    for number, (usage, definition, _) in usages.items():
+        target = (requirements[number],)
+        cases["VerificationCaseDefinition", None, definition, target] += 1
+        cases["VerificationCaseUsage", f"VC-DRIVING-{number:03}", usage, target] += 1
+    source = REQUIREMENTS.relative_to(ROOT).as_posix()
+    verification = SLICE.relative_to(ROOT).as_posix()
+    system = (ADAS / "closed_loop_driving_system.sysml").relative_to(ROOT).as_posix()
+    subject = [("PartUsage", "candidateDrivingSystem", "direct", "closedLoopDrivingSubjectBinding")]
+    for row in rows:
+        selected = row["valid"] and "platformStack.autoE2E" in row["selected"]
+        for inventory, included in (("active_elements", selected),
+                                    ("inactive_elements", row["valid"] and not selected)):
+            members = [(e["kind"], e["name"], e["binding_mode"], e["binding"]) for e in row[inventory]
+                       if e["source"] == system or e["name"] == "candidateDrivingSystem"]
+            assert members == (subject if included else []), (row["configuration"], inventory)
+        actual = Counter((r["kind"], r["short_name"], r["name"], r["binding_mode"])
+                         for r in row["active_requirements"] if r["source"] == source)
+        verified = Counter((c["kind"], c["short_name"], c["name"], tuple(c["verified_requirements"]))
+                           for c in row["active_verification_cases"] if c["source"] == verification)
+        if row is reference:
+            assert len(row["active_requirements"]) == CASE_COUNT
+            assert len(row["active_verification_cases"]) == 2 * CASE_COUNT
+        assert actual == (targets if selected else Counter()), row["configuration"]
+        assert verified == (cases if selected else Counter()), row["configuration"]
+
+
+def test_auto_e2e_software_follows_the_derived_adapter() -> None:
+    source = PHYSICAL.relative_to(ROOT).as_posix()
+    [model] = json.loads(SDV_RECEIPT.read_text(encoding="utf-8"))["evaluation"]["feature_models"]
+    for row in model["configurations"]:
+        adapters = [v["variant"] for v in row["derived_variants"]
+                    if v["variation"] == "applicationMiddlewareAdapter"]
+        selected = row["valid"] and "autoE2EToSCORE" in adapters
+        software = [(e["kind"], e["name"], e["binding_mode"]) for e in row["active_elements"]
+                    if e["source"] == source]
+        expected = [("PartDefinition", "ClosedLoopDrivingSoftwareRealization", "derived-variant")]
+        assert software == (expected if selected else []), row["configuration"]
+
+
+def test_visionpilot_retains_the_other_driving_monitor_and_display_cases() -> None:
+    [model] = json.loads(SDV_RECEIPT.read_text(encoding="utf-8"))["evaluation"]["feature_models"]
+    [row] = [r for r in model["configurations"] if r["configuration"] == "driverAssistanceVisionPilotSCOREReference"]
+    assert row["valid"] and not row["admission"]["admitted"]
+    assert "platformStack.visionPilot" in row["selected"]
+    groups = {"DRIVING": range(36, 45), "ODD": range(1, 14), "HMI": range(1, 11)}
+    expected = Counter(f"REQ-{group}-{i:03}" for group, numbers in groups.items() for i in numbers)
+    assert Counter(r["short_name"] for r in row["active_requirements"]) == expected
+    # A definition has no short name. Pair it with its own objective, not
+    # just the set of targets of all the definitions in the receipt.
+    cases = Counter()
+    targets = {r["short_name"].replace("REQ-", "VC-"): r["name"] for r in row["active_requirements"]}
+    for filename in ("driver_assistance_verification_evidence.sysml", "odd_monitoring_verification_evidence.sysml",
+                     "hmi_verification.sysml"):
+        path = SLICE.with_name(filename)
+        source = path.relative_to(ROOT).as_posix()
+        code = _code(path)
+        for key, usage, definition in re.findall(r"\bverification\s+<'(VC-[-\w]+)'>\s+(\w+)\s*:\s*(\w+)\s*\{", code):
+            body = _body(code, rf"\bverification\s+def\s+{re.escape(definition)}\s*\{{")
+            [target] = re.findall(r"\bverify\s+(\w+)\s*\{", body)
+            assert target == targets.pop(key), key
+            cases["VerificationCaseDefinition", None, definition, source, (target,)] += 1
+            cases["VerificationCaseUsage", key, usage, source, (target,)] += 1
+    assert not targets
+    assert Counter((c["kind"], c["short_name"], c["name"], c["source"], tuple(c["verified_requirements"]))
+                   for c in row["active_verification_cases"]) == cases
 
 
 def test_the_case_ids_are_unique_in_the_model() -> None:

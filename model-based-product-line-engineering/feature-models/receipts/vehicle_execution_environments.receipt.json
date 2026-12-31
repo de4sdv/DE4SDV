@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "73cc7f2b25243005daf8ef1d7781367c0d1d4278a4d04909023d805f3036c4ab",
+    "content_sha256": "1f6a9a941ba68ea9347c1829342f934009aa0effb275521bcdcaea0215de90bc",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "dd2eb8aae07f0eab3699286cd05bb53220132c54d735f53f8e9c0460c7b2acae"
+    "sha256": "4232f51fc62e86b445fe1b22bbc71b23fb4d72ab4ad013699104a5b081be65cd"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -496,8 +496,8 @@
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "f7512827958638f61ada27b3ab413f0a99ffa40a",
-    "executor_revision": "f7512827958638f61ada27b3ab413f0a99ffa40a"
+    "bundle_git_commit": "27d21bbfb919362d465417d7513d58f27725cec1",
+    "executor_revision": "27d21bbfb919362d465417d7513d58f27725cec1"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -690,8 +690,8 @@
     {
       "authority": "pleml-feature-model",
       "path": "model-based-product-line-engineering/feature-models/sdv_product_line.sysml",
-      "sha256": "52fe45c6a9128c7dfa772434ab1c3be8c2bab7f1c64d429d3cea43aafc63de11",
-      "size": 33862
+      "sha256": "0b51e0e4903b1528878456bbdb6bc14de565f00e40b654a0056598ac95fef559",
+      "size": 34532
     },
     {
       "authority": "pleml-feature-model",

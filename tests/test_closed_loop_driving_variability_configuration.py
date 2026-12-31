@@ -16,7 +16,8 @@ from pathlib import Path
 import pytest
 
 from driving_sources import FRAMING
-from projection_sources import assert_driving_stack
+from projection_sources import assert_driving_stack, without_requirement_inventory
+from sysml_shapes import without_bindings
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVING = ROOT / "textual-notation-of-model" / "packages" / "features" / "driving"
@@ -255,15 +256,10 @@ def test_the_shared_asset_carries_the_two_variants_the_rule_targets() -> None:
     assert "no program of its own" in _docs(PLATFORM_STACK)
 
 
-def test_the_system_of_interest_links_to_the_feature_and_the_two_variants() -> None:
-    """What phase 5 promised: phase 9 links the system of interest to the feature it enters a member product with."""
+def test_the_configured_product_traces_the_programs_but_does_not_select_them() -> None:
     code = " ".join(_code(SLICE).split())
-    targets = dict(re.findall(r"dependency (drivingSystemOn\w+) from ClosedLoopDrivingSoftwareRealization to ([\w:]+);", code))
-    assert targets == {
-        "drivingSystemOnAutoE2EFeature": "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::autoE2E",
-        "drivingSystemOnAutoE2EStackVariant": "DE4SDV_SDVPlatformStack::AutoE2EStack",
-        "drivingSystemOnAutoE2EToSCOREAdapter": "DE4SDV_SDVPlatformStack::AutoE2EToSCOREAdapter",
-    }
+    for name in ("SDVProductLineFeatureTree", "AutoE2EStack", "AutoE2EToSCOREAdapter"):
+        assert name not in code
     assert ("dependency derivedAdapterIsTheProgramsBindingCode from configuredProduct::drivingSoftware::drivingAgent, "
             "configuredProduct::drivingSoftware::actuationAdapter, configuredProduct::drivingSoftware::statePublisherApplication "
             "to configuredProduct::platformStack::applicationMiddlewareAdapter;") in code
@@ -291,10 +287,30 @@ def test_the_context_layers_of_phase_8_are_typed_by_the_selected_variants() -> N
     assert "KVMHypervisor" not in host, "the S-CORE host nests no VM (amendment of 2026-11-09)"
 
 
-def test_no_feature_model_or_configuration_document_names_an_increment_requirement() -> None:
-    for path in [FEATURE_MODEL, CONFIGURATION, PRODUCT_MODEL, PLATFORM_STACK]:
-        assert "DE4SDV_ClosedLoopDrivingNeedsRequirements" not in path.read_text(encoding="utf-8"), path
-        assert "REQ-DRIVING" not in path.read_text(encoding="utf-8"), path
+def test_only_the_feature_model_selects_the_closed_loop_subject_transport_and_software() -> None:
+    group = "SDVProductLineFeatureTree::platformStack::"
+    software = "DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization::ClosedLoopDrivingSoftwareRealization"
+    bindings = {
+        "closedLoopDrivingSubjectBinding": (
+            "FeatureBinding", "DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem", group + "autoE2E"),
+        "closedLoopTransportBinding": (
+            "FeatureBinding", "DE4SDV_ClosedLoopDrivingNeedsRequirements::reqPlansAndCommandsOverSCORE",
+            group + "eclipseSCORE"),
+        "closedLoopSoftwareBinding": (
+            "DerivedVariantBinding", software,
+            "DE4SDV_SDVPlatformStack::SDVPlatformStack::applicationMiddlewareAdapter::autoE2EToSCORE"),
+    }
+    documents = [*sorted((PLE / "feature-models").rglob("*.sysml")),
+                 *sorted((PLE / "feature-configurations").rglob("*.sysml")),
+                 *sorted((PLE / "product-models").glob("*.sysml")), PLATFORM_STACK]
+    assert {FEATURE_MODEL, CONFIGURATION, PRODUCT_MODEL} <= set(documents)
+    for path in documents:
+        text = without_bindings(path, bindings) if path == FEATURE_MODEL else path.read_text(encoding="utf-8")
+        text = without_requirement_inventory(path, text)
+        for name in ("DE4SDV_ClosedLoopDrivingNeedsRequirements", "DE4SDV_ClosedLoopDrivingSystem",
+                     "candidateDrivingSystem", "ClosedLoopDrivingSoftwareRealization"):
+            assert name not in text, (path, name)
+        assert not re.search(r"\bREQ-DRIVING-0(?:0[1-9]|[12]\d|3[0-5])\b", text), path
 
 
 def test_no_driving_requirement_depends_on_the_hmi_display() -> None:

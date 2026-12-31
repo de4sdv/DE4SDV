@@ -1531,6 +1531,28 @@ def test_duplicate_selection_cannot_hide_behind_another_spelling(monkeypatch, su
         test_shared_assets_do_not_restate_the_driving_monitor_or_display_selection()
 
 
+@pytest.mark.parametrize(("client", "supplier"), [
+    ("ClosedLoopDrivingSoftwareRealization", "DE4SDV_SDVPlatformStack::AutoE2EStack"),
+    ("ClosedLoopDrivingSoftwareRealization", "AutoE2EToSCOREAdapter"),
+    ("ClosedLoopDrivingSoftwareRealization::drivingAgent", f"{_STACK}::{_ADAPTER}::autoE2EToSCORE"),
+    ("configuredProduct::drivingSoftware", f"{_STACK}::{_ADAPTER}::autoE2EToSCORE"),
+    ("'DRIVING-CONFIG-001'::drivingSoftware::drivingAgent", "vehicleApplication::autoE2E"),
+], ids=["stack-type", "adapter-type", "realization-program", "adapter-variant", "application-variant"])
+def test_closed_loop_software_cannot_repeat_a_stack_selection(monkeypatch, client: str, supplier: str) -> None:
+    original = _raw
+    packages = ROOT / "textual-notation-of-model/packages"
+    if client.split("::")[0] == "ClosedLoopDrivingSoftwareRealization":
+        target = packages / "shared-assets/adas-ad/closed_loop_driving_physical_software_realization.sysml"
+    else:
+        target = packages / "features/driving/closed_loop_driving_variability_configuration.sysml"
+    source, end, _ = original(target).rpartition("}")
+    assert end
+    extra = f"dependency duplicate from {client} to {supplier};"
+    monkeypatch.setitem(globals(), "_raw", lambda p: source + extra + end if ROOT / p == target else original(p))
+    with pytest.raises(AssertionError, match="Duplicate selection:"):
+        test_shared_assets_do_not_restate_the_driving_monitor_or_display_selection()
+
+
 def test_shared_assets_do_not_restate_the_driving_monitor_or_display_selection() -> None:
     from sysml_shapes import dependency_ends, member_references
 
@@ -1555,12 +1577,22 @@ def test_shared_assets_do_not_restate_the_driving_monitor_or_display_selection()
                       and d.metadata in {"FeatureBinding", "DerivationRule"})
     suppliers = {path[i:] for path in selections for i in range(len(path))}
     assert ("visionPilot",) in suppliers and (_ADAPTER, "visionPilotToSCORE") in suppliers
+    # A link to the type of a platform variant repeats the selection just
+    # as a link to the variant usage does. Layer-level traces remain legal.
+    package, _, _ = PROJECTIONS["sdv"]
+    variant_types = set(re.findall(r"\bvariant (?:ref )?part \w+\s*:\s*(\w+)", _code(SUPERSETS[package])))
+    assert {"AutoE2EStack", "AutoE2EToSCOREAdapter"} <= variant_types
+    suppliers |= member_references(package, variant_types)
 
     clients = member_references("DE4SDV_DriverAssistanceSystem", {"candidateDriverAssistanceSystem"})
+    clients |= member_references("DE4SDV_ClosedLoopDrivingSystem", {"candidateDrivingSystem"})
+    clients |= member_references("DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization",
+                                {"ClosedLoopDrivingSoftwareRealization"})
     clients |= member_references("DE4SDV_ODDMonitoringSystem", {"oddComplianceMonitorSystem"})
     clients |= member_references("DE4SDV_HmiDisplaySystem", {"hmiDisplaySystem"})
     shared = ROOT / "textual-notation-of-model/packages/shared-assets"
-    for stem in ("adas-ad/driver_assistance", "adas-ad/odd_monitoring", "hmi/hmi_display"):
+    for stem in ("adas-ad/closed_loop_driving", "adas-ad/driver_assistance",
+                 "adas-ad/odd_monitoring", "hmi/hmi_display"):
         requirements = _code(shared / f"{stem}_needs_requirements.sysml")
         [owner] = re.findall(r"\bpackage\s+(\w+)\s*\{", requirements)
         rows = re.findall(r"\brequirement\s+<'(REQ-[^']+)'>\s+(\w+)\s*:", requirements)
@@ -1572,10 +1604,13 @@ def test_shared_assets_do_not_restate_the_driving_monitor_or_display_selection()
     allowed = Counter((tuple(d.client.split("::")), tuple(s.split("::")))
                       for d in links if d.metadata in {"FeatureBinding", "DerivedVariantBinding"}
                       and tuple(d.client.split("::")) in clients for s in d.suppliers)
-    assert sum(allowed.values()) == 9
+    assert sum(allowed.values()) == 12
     for path in sorted(p for root in REVIEWED_ROOTS for p in (ROOT / root).rglob("*.sysml")):
         for client, supplier in dependency_ends(_raw(path)):
-            if client not in clients:
+            # A program can be reached through the realization type or the
+            # configured role. Neither route may select the stack again.
+            software = {"drivingSoftware", "ClosedLoopDrivingSoftwareRealization"}
+            if client not in clients and software.isdisjoint(client):
                 continue
             if path == ROOT / family.model and allowed[client, supplier]:
                 allowed[client, supplier] -= 1
@@ -1593,6 +1628,8 @@ def test_the_display_and_driving_bindings_keep_their_distinct_premises() -> None
     delivery = f"{_STACK}::guestDeliveryEndpoint::scoreToAAOS"
     cockpit = f"{_STACK}::cockpitDisplayEndpoint::visionPilotAAOS"
     direct = {
+        "DE4SDV_ClosedLoopDrivingSystem::candidateDrivingSystem": f"{group}::autoE2E",
+        "DE4SDV_ClosedLoopDrivingNeedsRequirements::reqPlansAndCommandsOverSCORE": f"{group}::eclipseSCORE",
         "DE4SDV_DriverAssistanceSystem::candidateDriverAssistanceSystem": f"{group}::visionPilot",
         "DE4SDV_ODDMonitoringSystem::oddComplianceMonitorSystem": f"{group}::visionPilot",
         f"{driving}::reqDrivingCommandOverSCORE": f"{group}::eclipseSCORE",
@@ -1600,6 +1637,8 @@ def test_the_display_and_driving_bindings_keep_their_distinct_premises() -> None
         f"{driving}::reqWithholdWarningRequest": f"{group}::guestAndroidSDV",
     }
     pairs = {
+        "DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization::ClosedLoopDrivingSoftwareRealization":
+            f"{_STACK}::{_ADAPTER}::autoE2EToSCORE",
         "DE4SDV_HmiDisplaySystem::hmiDisplaySystem": cockpit,
         f"{driving}::reqWarningRequestBeforeEmergencyBraking": delivery,
         f"{driving}::reqWarningRequestOverSCORE": delivery,
