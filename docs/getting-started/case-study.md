@@ -173,6 +173,16 @@ This is the vehicle-target **Advanced Emergency Braking System (AEBS)** case.
 The [operational story](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml)
 records the situation; it is not a report that a real vehicle passed a test.
 
+Compare two [vehicle-target encounters](../../textual-notation-of-model/packages/shared-assets/adas-ad/aebs_vehicle_target_encounters.sysml).
+First, a stopped car blocks the lane. Then place that car beside the road,
+clear of the vehicle's path. Keep the approach speed and forward distance
+the same. Suppose the driving application reports no car in either case.
+What can the vehicle still observe in time to tell the two situations apart?
+
+Now consider a slower car moving ahead in the same lane. Check the warning
+and emergency braking separately. The driver may slow down enough after a
+warning to avoid emergency braking.
+
 The case tests whether we can follow one connected thread:
 
 **Road-user need → requirement → design → configured member → implementation

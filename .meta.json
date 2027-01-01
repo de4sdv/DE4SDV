@@ -49,6 +49,7 @@
     "DE4SDV_AEBSNeedsRequirements": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_needs_requirements.sysml",
     "DE4SDV_AEBSNonActivationVerification": "textual-notation-of-model/packages/shared-assets/verification/aebs_non_activation_verification.sysml",
     "DE4SDV_AEBSOperationalContext": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml",
+    "DE4SDV_AEBSVehicleTargetOperationalContext": "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_vehicle_target_encounters.sysml",
     "DE4SDV_AEBSOverrideVerification": "textual-notation-of-model/packages/shared-assets/verification/aebs_override_verification.sysml",
     "DE4SDV_AEBSPartialInterventionVerification": "textual-notation-of-model/packages/shared-assets/verification/aebs_partial_intervention_verification.sysml",
     "DE4SDV_AEBSPedestrianVerification": "textual-notation-of-model/packages/shared-assets/verification/aebs_pedestrian_verification.sysml",
@@ -296,6 +297,10 @@
       "algorithm": "NONE"
     },
     "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_operational_context.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "textual-notation-of-model/packages/shared-assets/adas-ad/aebs_vehicle_target_encounters.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
