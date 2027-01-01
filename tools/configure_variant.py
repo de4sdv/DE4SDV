@@ -385,6 +385,71 @@ def _validate_root_kinds(projections, root_kinds):
             raise ValueError(f"projection root {key} has no supported definition type")
 
 
+def _projection_symbols(name, projections, root_kinds, req_count):
+    """Reserve every local definition before choosing imports or superclass names."""
+    packages_by_owner = {}
+    for proj in projections:
+        package = _validate_identifier(proj["package"], "projection package")
+        owner = _validate_identifier(proj["owner"], "projection owner")
+        if package == f"DE4SDV_{name}ProductModel":
+            raise ValueError(f"projection name collision: {package}")
+        packages_by_owner.setdefault(owner, []).append(package)
+
+    non_req_count = len(projections) - req_count
+    definitions = {}
+    reserved = {"FCFGB"}
+    for index, proj in enumerate(projections):
+        package, owner = proj["package"], proj["owner"]
+        key = f"{package}::{owner}"
+        kind = root_kinds[key]
+        suffix = f"{package}_{owner}" if len(packages_by_owner[owner]) > 1 else owner
+        if kind == "RequirementDefinition":
+            if req_count > 1:
+                local = f"{name}_{suffix}"
+            else:
+                local = f"{name}Requirements" if non_req_count else name
+        elif index == 0 and kind == "PartDefinition":
+            # Member products import the first declared part by its projection name.
+            local = name
+        else:
+            local = f"{name}_{suffix}" if non_req_count > 1 else name
+        if local in reserved:
+            raise ValueError(f"projection name collision: {local}")
+        reserved.add(local)
+        definitions[key] = local
+
+    # Importing A::B binds B, not A. Only a package we actually import can
+    # force another root to use a qualified name. Visit each such root once.
+    qualified = {owner for owner, packages in packages_by_owner.items()
+                 if len(packages) > 1 or owner in reserved}
+    pending = list(qualified)
+    while pending:
+        for package in packages_by_owner[pending.pop()]:
+            if package in reserved:
+                raise ValueError(f"projection name collision: {package}")
+            if package in packages_by_owner and package not in qualified:
+                qualified.add(package)
+                pending.append(package)
+
+    # A local declaration or imported member can hide the source package
+    # in a direct import. Start those paths in the global namespace.
+    hidden = reserved | (packages_by_owner.keys() - qualified)
+
+    def member(package, owner):
+        prefix = "$::" if package in hidden else ""
+        return f"{prefix}{package}::{owner}"
+
+    imports = {member("PLEML", "FCFGB"): None}
+    roots = {}
+    for proj in projections:
+        package, owner = proj["package"], proj["owner"]
+        key = f"{package}::{owner}"
+        target = package if owner in qualified else member(package, owner)
+        imports[target] = None
+        roots[key] = (definitions[key], key if owner in qualified else owner)
+    return list(imports), roots
+
+
 def render_pleml_product_model(
     name,
     configuration_name,
@@ -423,32 +488,10 @@ def render_pleml_product_model(
         " */",
         "",
         f"package {pkg_name} {{",
-        "  private import PLEML::FCFGB;",
     ]
     # Imports, owner checks and root emission must see the same projections.
     projections = tuple(projections)
     _validate_root_kinds(projections, root_kinds)
-    owner_name_counts = {}
-    for proj in projections:
-        owner_name_counts[proj["owner"]] = owner_name_counts.get(proj["owner"], 0) + 1
-
-    seen_imports = set()
-    for proj in projections:
-        pkg_ident = _validate_identifier(proj["package"], "projection package")
-        owner_ident = _validate_identifier(proj["owner"], "projection owner")
-        imp = pkg_ident if owner_name_counts.get(proj["owner"], 0) > 1 else f"{pkg_ident}::{owner_ident}"
-        if imp not in seen_imports:
-            lines.append(f"  private import {imp};")
-            seen_imports.add(imp)
-
-    lines.extend([
-        "",
-        "  @FCFGB {",
-        f'    featureConfiguration = "{_sysml_string_literal(configuration_name)}";',
-    ])
-    if feature_model_name:
-        lines.append(f'    featureModel = "{_sysml_string_literal(feature_model_name)}";')
-    lines.append("  }")
 
     # Order requirement roots before architecture/part roots while keeping declared order within each group.
     ordered_projections = sorted(
@@ -460,7 +503,6 @@ def render_pleml_product_model(
         if root_kinds.get(f"{p['package']}::{p['owner']}") == "RequirementDefinition"
     )
     non_req_count = len(ordered_projections) - req_count
-    has_req_and_arch = req_count > 0 and non_req_count > 0
 
     # Fail closed if any variant or optional entry targets an undeclared projection owner.
     declared_owners = {f"{p['package']}::{p['owner']}" for _, p in ordered_projections}
@@ -470,26 +512,25 @@ def render_pleml_product_model(
     if extra_owners:
         raise ValueError(f"projection entries target undeclared owners: {extra_owners}")
 
-    req_doc_emitted = False
+    imports, roots = _projection_symbols(name, projections, root_kinds, req_count)
+    lines.extend(f"  private import {target};" for target in imports)
+    lines.extend([
+        "",
+        "  @FCFGB {",
+        f'    featureConfiguration = "{_sysml_string_literal(configuration_name)}";',
+    ])
+    if feature_model_name:
+        lines.append(f'    featureModel = "{_sysml_string_literal(feature_model_name)}";')
+    lines.append("  }")
+
     vc_doc_emitted = False
 
-    for index, (_orig_idx, proj) in enumerate(ordered_projections):
+    for index, (_, proj) in enumerate(ordered_projections):
         owner_key = f"{proj['package']}::{proj['owner']}"
         root_kind = root_kinds[owner_key]
         is_req_root = root_kind == "RequirementDefinition"
         def_kw = SYSML_DEF_KEYWORDS[root_kind]
-        owner_collides = owner_name_counts.get(proj["owner"], 0) > 1
-        super_ref = owner_key if owner_collides else proj["owner"]
-        disambig = f"{proj['package']}_{proj['owner']}" if owner_collides else proj["owner"]
-        if is_req_root:
-            if req_count > 1:
-                def_name = f"{name}_{disambig}"
-            elif has_req_and_arch:
-                def_name = f"{name}Requirements"
-            else:
-                def_name = name
-        else:
-            def_name = f"{name}_{disambig}" if non_req_count > 1 else name
+        def_name, super_ref = roots[owner_key]
 
         # Snapshot selections before either validation or documentation consumes them.
         variant_entries = tuple(variant_entries_by_owner.get(owner_key, ()))
@@ -524,8 +565,8 @@ def render_pleml_product_model(
             for path_tuple, _kw, mult, _anc in optional_entries:
                 lines.append(f"     * - {sysml_comment_text('.'.join(path_tuple))} = [{mult}]")
         is_last = index == len(ordered_projections) - 1
-        if active_requirements and not req_doc_emitted and (is_req_root or (req_count == 0 and is_last)):
-            req_doc_emitted = True
+        # Requirement roots sort first. Without one, the primary projection owns the report.
+        if active_requirements and index == 0:
             lines.append("     *")
             lines.append(f"     * Active requirements ({len(active_requirements)}):")
             for req in active_requirements:
@@ -755,7 +796,7 @@ def receipt_projection(receipt_path, receipt, model, configuration, writer,
 
     Keep the flat projection byte-compatible for legacy part models. Reject
     explicit legacy output when it would lose the root type, selections or case summary.
-    Automatic output uses the unified ``@PLEML::FCFGB`` form in those cases.
+    Both auto and pleml reproduce the unified ``@PLEML::FCFGB`` form.
     """
     name = configuration["projection_name"]
     if not configuration["valid"]:
@@ -776,12 +817,11 @@ def receipt_projection(receipt_path, receipt, model, configuration, writer,
     )
     if output_format == "legacy" and requires_pleml:
         raise ValueError("legacy projection supports only flat part models; use --format pleml")
-    use_pleml = output_format == "pleml" or requires_pleml
     digests = {item["path"]: item["sha256"] for item in receipt["sources"]}
     receipt_path = Path(receipt_path)
     shared_docs = list(shared_assets) if isinstance(shared_assets, (list, tuple)) else [shared_assets]
 
-    if not use_pleml:
+    if output_format == "legacy":
         if len(shared_docs) != 1:
             raise ValueError(
                 f"legacy projection requires one shared-assets model, got {shared_docs}; use --format pleml"
@@ -1023,7 +1063,7 @@ def main():
     )
     parser.add_argument(
         "--format", choices=("auto", "legacy", "pleml"), default="auto",
-        help="Output format: auto (default), legacy (flat part models only), or unified @PLEML::FCFGB product model"
+        help="Output format: auto (default) and pleml write unified product models; legacy supports flat parts only"
     )
     main_receipt(parser.parse_args())
 

@@ -54,8 +54,8 @@ def without_requirement_inventory(path: Path, text: str) -> str:
         if path != projection:
             continue
         receipt = json.loads(receipt_of(document).read_text(encoding="utf-8"))
-        [record] = [c for m in receipt["evaluation"]["feature_models"] for c in m["configurations"]
-                    if c["source"] == document]
+        [(model, record)] = [(m, c) for m in receipt["evaluation"]["feature_models"]
+                             for c in m["configurations"] if c["source"] == document]
         requirements = record.get("active_requirements", [])
         if not requirements:
             return text
@@ -66,9 +66,15 @@ def without_requirement_inventory(path: Path, text: str) -> str:
 
         # The writer places the report in the primary definition's first doc.
         owner = re.escape(record["projection_name"])
-        headers = list(re.finditer(rf"\bpart def {owner} :> \w+ \{{\s*doc\b", code_with_offsets(text)))
-        assert len(headers) == 1, (path, "requirement inventory owner")
-        doc = re.match(r"\s*/\*.*?\*/", text[headers[0].end():], re.DOTALL)
+        declarations = list(re.finditer(rf"\bpart\s+def\s+{owner}\b", code_with_offsets(text)))
+        assert len(declarations) == 1, (path, "requirement inventory owner")
+        # A name collision makes the writer qualify the shared root with its package.
+        primary = model["projection"]
+        root = rf"(?:{re.escape(primary['package'])}::)?{re.escape(primary['owner'])}"
+        body = text[declarations[0].end():]
+        header = re.match(rf" :> {root} \{{\s*doc\b", body)
+        assert header, (path, "requirement inventory owner")
+        doc = re.match(r"\s*/\*.*?\*/", body[header.end():], re.DOTALL)
         assert doc and text.count(report) == 1 and report in doc[0], (path, "requirement inventory")
         return text.replace(report, "", 1)
     return text

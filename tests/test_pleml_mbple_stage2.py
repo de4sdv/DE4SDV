@@ -718,7 +718,8 @@ def test_flat_part_selections_on_a_part_root_still_allow_legacy(tmp_path, monkey
     project = _single_document_projection(tmp_path, monkeypatch)
     flat = project("integrated", "legacy")
     assert "part def Integrated :> SDVPlatformStack {" in flat and "@FCFGB" not in flat
-    assert flat == project("integrated", "auto")
+    unified = project("integrated", "auto")
+    assert "@FCFGB" in unified and unified == project("integrated", "pleml")
 
 
 @pytest.mark.parametrize("protected", [evaluator.LIBRARY_SOURCE, evaluator.KERNEL_SOURCE,

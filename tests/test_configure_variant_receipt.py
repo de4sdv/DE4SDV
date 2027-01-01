@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from projection_sources import committed_projections
+from projection_sources import committed_projections, without_requirement_inventory
 from sysml_shapes import code_with_offsets
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,14 +89,17 @@ def test_automatic_and_legacy_formats_on_the_served_models(document: str, tmp_pa
     default, legacy = tmp_path / "default.sysml", tmp_path / "legacy.sysml"
     auto = _run(*args, "--output", str(default))
     assert auto.returncode == 0, auto.stderr
+    explicit = tmp_path / "auto.sysml"
+    result = _run(*args, "--format", "auto", "--output", str(explicit))
+    assert result.returncode == 0, result.stderr
+    assert default.read_bytes() == explicit.read_bytes() == PROJECTIONS[document].read_bytes()
     flat = _run(*args, "--format", "legacy", "--output", str(legacy))
     if model.get("element_bindings") or model.get("derived_variant_bindings"):
-        assert default.read_bytes() == PROJECTIONS[document].read_bytes()
         assert flat.returncode == 2 and "use --format pleml" in flat.stderr
         assert not legacy.exists()
         return
     assert flat.returncode == 0, flat.stderr
-    assert default.read_bytes() == legacy.read_bytes()
+    assert default.read_bytes() != legacy.read_bytes()
     text = legacy.read_text(encoding="utf-8")
     assert "projection from PLEML configuration receipt." in text
     assert f" * Receipt: {receipt.relative_to(ROOT).as_posix()}\n" in text
@@ -171,6 +174,147 @@ def test_unified_writer_rejects_repeated_projection_root():
     inputs = _unified_inputs()
     inputs["projections"].append(dict(inputs["projections"][0]))
     with pytest.raises(ValueError, match="OnlyRedefinedFeatures"):
+        configurator.render_pleml_product_model(**inputs)
+
+
+def _two_part_inputs(requirements, owner):
+    inputs = _unified_inputs()
+    if not requirements:
+        inputs["projections"].pop()
+        del inputs["root_kinds"]["Contracts::Needs"]
+        del inputs["optional_entries_by_owner"]["Contracts::Needs"]
+    inputs["projections"].append({"package": "Other", "owner": owner, "label": "secondary"})
+    inputs["root_kinds"][f"Other::{owner}"] = "PartDefinition"
+    inputs["optional_entries_by_owner"][f"Other::{owner}"] = [(("camera",), "part", 0, ())]
+    return inputs
+
+
+@pytest.mark.parametrize("requirements", [False, True])
+def test_adding_sensors_keeps_the_requirement_inventory_with_its_owner(requirements):
+    inputs = _two_part_inputs(requirements, "Sensors")
+    inputs["active_requirements"] = [{"short_name": "REQ-001"}]
+    text = configurator.render_pleml_product_model(**inputs)
+    owner = "requirement def SampleRequirements :> Needs" if requirements else "part def Sample :> Vehicle"
+    report = "     * Active requirements (1):\n     * - REQ-001 (core)\n"
+    assert text.count(report) == 1
+    primary_doc = text.split(owner + " {\n    doc /*", 1)[1].split("*/", 1)[0]
+    assert report in primary_doc, "secondary sensor root took the requirement inventory"
+
+
+@pytest.mark.parametrize("form", ["plain", "qualified", "foreign", "wrong", "duplicate"])
+def test_requirement_report_belongs_to_the_recorded_primary_root(form):
+    """The writer qualifies the superclass if another root has the same name."""
+    receipt = json.loads((RECEIPTS / "sdv_product_line.receipt.json").read_text(encoding="utf-8"))
+    [model] = receipt["evaluation"]["feature_models"]
+    primary = model["projection"]
+    owner = primary["owner"]
+    checked = []
+    for record in model["configurations"]:
+        if record["source"] not in PROJECTIONS or not record["active_requirements"]:
+            continue
+        path = PROJECTIONS[record["source"]]
+        text = path.read_text(encoding="utf-8")
+        part = f"part def {record['projection_name']} :> "
+        [header] = re.finditer(rf"\b{re.escape(part)}([\w:]+) \{{", code_with_offsets(text))
+        assert header[1] in {owner, f"{primary['package']}::{owner}"}, path
+        if form == "duplicate":
+            text += f"\n{part}Other::{owner} {{ doc /* unrelated */ }}\n"
+        else:
+            superclass = {"plain": owner, "qualified": f"{primary['package']}::{owner}",
+                          "wrong": "Different", "foreign": f"Other::{owner}"}[form]
+            text = text[:header.start(1)] + superclass + text[header.end(1):]
+        if form in {"plain", "qualified"}:
+            assert "Active requirements (" not in without_requirement_inventory(path, text)
+        else:
+            with pytest.raises(AssertionError, match="requirement inventory owner"):
+                without_requirement_inventory(path, text)
+        checked.append(path)
+    assert checked
+
+
+@pytest.mark.parametrize("requirements", [False, True])
+@pytest.mark.parametrize("shared_name", [False, True])
+def test_another_root_preserves_the_part_imported_by_member_products(requirements, shared_name):
+    inputs = _two_part_inputs(requirements, "Vehicle" if shared_name else "Sensors")
+    code = code_with_offsets(configurator.render_pleml_product_model(**inputs))
+    assert re.findall(r"\bpackage (\w+) \{", code) == ["DE4SDV_SampleProductModel"]
+    primary = "Assets::Vehicle" if shared_name else "Vehicle"
+    secondary = ("Sample_Other_Vehicle", "Other::Vehicle") if shared_name else ("Sample_Sensors", "Sensors")
+    assert re.findall(r"\bpart def (\w+) :> ([\w:]+) \{", code) == [("Sample", primary), secondary]
+    assert code.count("requirement def SampleRequirements :> Needs {") == int(requirements)
+    first, second = code.split(f"part def {secondary[0]} :>")
+    assert "part :>> screen[0];" in first and "part :>> camera[0];" not in first
+    assert "part :>> camera[0];" in second and "part :>> screen[0];" not in second
+
+
+@pytest.mark.parametrize("collision", ["Vehicle", "Sensors", "Needs", "SampleRequirements"])
+def test_local_definition_cannot_hide_a_projection_root(collision):
+    requirements = collision in ("Needs", "SampleRequirements")
+    owner = "SampleRequirements" if collision == "SampleRequirements" else "Sensors"
+    inputs = _two_part_inputs(requirements, owner)
+    name = inputs["name"] = "Sample" if collision == "SampleRequirements" else collision
+    code = code_with_offsets(configurator.render_pleml_product_model(**inputs))
+    expected = [(name, "Assets::Vehicle" if collision == "Vehicle" else "Vehicle"),
+                (f"{name}_{owner}", f"Other::{owner}" if collision == owner else owner)]
+    if requirements:
+        expected.insert(0, (f"{name}Requirements", "Contracts::Needs" if collision == "Needs" else "Needs"))
+    assert re.findall(r"\bdef (\w+) :> ([\w:]+) \{", code) == expected
+    imports = re.findall(r"\bprivate import ([\w:]+);", code)
+    assert len(imports) == len(set(imports)) == len(expected) + 1
+    assert set(imports) == {"PLEML::FCFGB"} | {
+        p["package"] if p["owner"] == collision else f"{p['package']}::{p['owner']}"
+        for p in inputs["projections"]
+    }
+
+
+def test_direct_imports_do_not_reserve_their_source_packages():
+    inputs = _two_part_inputs(False, "Assets")
+    inputs["name"] = "Other"
+    code = code_with_offsets(configurator.render_pleml_product_model(**inputs))
+    assert re.findall(r"\bprivate import ([\w:$]+);", code) == [
+        "PLEML::FCFGB", "$::Assets::Vehicle", "$::Other::Assets",
+    ]
+    assert re.findall(r"\bpart def (\w+) :> ([\w:]+) \{", code) == [
+        ("Other", "Vehicle"), ("Other_Assets", "Assets"),
+    ]
+
+
+def test_imports_propagate_only_required_package_names():
+    inputs = _two_part_inputs(False, "Assets")
+    inputs["name"] = "Vehicle"
+    inputs["projections"].append({"package": "More", "owner": "Other", "label": "third"})
+    inputs["root_kinds"]["More::Other"] = "PartDefinition"
+    code = code_with_offsets(configurator.render_pleml_product_model(**inputs))
+    assert re.findall(r"\bprivate import ([\w:$]+);", code) == [
+        "PLEML::FCFGB", "Assets", "Other", "More",
+    ]
+    assert re.findall(r"\bpart def (\w+) :> ([\w:]+) \{", code) == [
+        ("Vehicle", "Assets::Vehicle"), ("Vehicle_Assets", "Other::Assets"),
+        ("Vehicle_Other", "More::Other"),
+    ]
+
+
+def test_annotation_import_uses_global_scope_when_its_package_is_hidden():
+    inputs = _two_part_inputs(False, "PLEML")
+    code = code_with_offsets(configurator.render_pleml_product_model(**inputs))
+    assert re.findall(r"\bprivate import ([\w:$]+);", code) == [
+        "$::PLEML::FCFGB", "Assets::Vehicle", "Other::PLEML",
+    ]
+
+
+@pytest.mark.parametrize("name", ["Assets", "FCFGB"])
+def test_writer_refuses_to_hide_a_required_package_or_annotation(name):
+    inputs = _two_part_inputs(False, "Vehicle")
+    inputs["name"] = name
+    with pytest.raises(ValueError, match="projection name collision"):
+        configurator.render_pleml_product_model(**inputs)
+
+
+def test_distinct_roots_cannot_emit_the_same_definition_name():
+    inputs = _two_part_inputs(False, "Vehicle")
+    inputs["projections"].append({"package": "More", "owner": "Other_Vehicle", "label": "third"})
+    inputs["root_kinds"]["More::Other_Vehicle"] = "PartDefinition"
+    with pytest.raises(ValueError, match="projection name collision"):
         configurator.render_pleml_product_model(**inputs)
 
 
